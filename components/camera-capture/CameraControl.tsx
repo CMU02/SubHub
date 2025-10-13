@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { FlashMode } from "expo-camera";
 import { TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
@@ -30,11 +29,12 @@ const CaptureArea = styled(View)`
   flex-direction: row;
   justify-content: center;
   align-items: center;
+  position: relative;
 `;
 const CaptureButton = styled(TouchableOpacity)`
   width: 80px;
   height: 80px;
-  border-radius: 50%;
+  border-radius: 40px;
   background-color: white;
   border: 4px solid rgba(255, 255, 255, 0.3);
   align-items: center;
@@ -46,17 +46,29 @@ const CaptureButtonInner = styled(View)`
   border-radius: 30px;
   background-color: white;
 `;
+const GalleryButton = styled(TouchableOpacity)`
+  position: absolute;
+  right: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 26px;
+  background-color: rgba(0, 0, 0, 0.5);
+  align-items: center;
+  justify-content: center;
+`;
 
 interface CameraControlsProps {
   onBack: () => void;
   onToggleCamera: () => void;
   onCapture: () => void;
+  onPickImage: () => void;
 }
 
 export default function CameraControl({
   onBack,
   onToggleCamera,
   onCapture,
+  onPickImage,
 }: CameraControlsProps) {
   const { top, bottom } = useSafeAreaInsets();
 
@@ -76,6 +88,9 @@ export default function CameraControl({
           <CaptureButton onPress={onCapture}>
             <CaptureButtonInner />
           </CaptureButton>
+          <GalleryButton onPress={onPickImage}>
+            <Ionicons name="images-outline" size={28} color={"white"} />
+          </GalleryButton>
         </CaptureArea>
       </BottomControl>
     </>

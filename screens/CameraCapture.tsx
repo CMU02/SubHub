@@ -7,6 +7,7 @@ import CameraControl from "../components/camera-capture/CameraControl";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../navigations/MainStack";
+import * as ImagePicker from "expo-image-picker";
 
 const Container = styled(View)`
   flex: 1;
@@ -56,6 +57,22 @@ export default function CameraCapture() {
     console.log("사진촬영");
   };
 
+  /**
+   * 갤러리에서 이미지 선택
+   */
+  const handlePickImage = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: false,
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      console.log("선택한 이미지:", result.assets[0].uri);
+      // TODO: OCR 처리 로직 추가
+    }
+  };
+
   // 권한 로딩 중
   if (!permission) {
     return <PermissionScreen type="loading" />;
@@ -77,6 +94,7 @@ export default function CameraCapture() {
             onToggleCamera={toggleCameraFacing}
             onBack={handleBack}
             onCapture={handleTakePicture}
+            onPickImage={handlePickImage}
           />
         </Overlay>
       </CameraContainer>
