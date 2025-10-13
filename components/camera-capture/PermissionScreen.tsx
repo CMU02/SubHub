@@ -68,8 +68,11 @@ export default function PermissionScreen({
         구독 정보를 인식하기 위해{"\n"}카메라 접근 권한을 허용해주세요.
       </Message>
       {onRequestPermission && (
-        <PermissionButton>
-          <ButtonText>r권한 허용하기</ButtonText>
+        <PermissionButton
+          onPress={onRequestPermission}
+          style={{ backgroundColor: theme.primary }}
+        >
+          <ButtonText>권한 허용하기</ButtonText>
         </PermissionButton>
       )}
     </Container>
