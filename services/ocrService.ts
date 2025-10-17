@@ -114,7 +114,7 @@ class OCRService {
           },
         };
       }
-
+      console.log(`[OCR Service] 추출된 텍스트: ${result.text}`);
       console.log(`[OCR Service] 추출된 텍스트 길이: ${result.text.length}자`);
 
       // 메모리 사용량 체크

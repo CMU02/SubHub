@@ -15,6 +15,7 @@ export default function LeftButton() {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
+        marginRight: 10,
       }}
       onPress={() => navigation.goBack()}
     >
