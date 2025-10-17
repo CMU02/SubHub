@@ -1,6 +1,6 @@
 # Implementation Plan
 
-- [ ] 1. Supabase 프로젝트 초기 설정
+- [x] 1. Supabase 프로젝트 초기 설정
 
   - Supabase 프로젝트 생성 및 환경 변수 설정
   - `.env.local` 파일에 EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY 추가
