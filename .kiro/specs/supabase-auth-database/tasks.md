@@ -7,7 +7,7 @@
   - 기존 `utils/supabase.ts` 파일 검증 및 설정 확인
   - _Requirements: 1.1, 1.2, 1.3, 1.4_
 
-- [ ] 2. 데이터베이스 스키마 및 보안 정책 구축
+- [x] 2. 데이터베이스 스키마 및 보안 정책 구축
 
   - Supabase SQL Editor에서 데이터베이스 마이그레이션 실행
   - user_agreements 테이블 생성 (id, user_id, agreed_at, agreement_version)
