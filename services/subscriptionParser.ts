@@ -136,11 +136,11 @@ class SubscriptionParser {
   /**
    * 텍스트에서 금액을 추출합니다
    * @param text 입력 텍스트
-   * @returns 파싱된 금액 (찾지 못한 경우 0)
+   * @returns 파싱된 금액 문자열 (찾지 못한 경우 빈 문자열)
    */
-  private parsePrice(text: string): number {
+  private parsePrice(text: string): string {
     if (!text || text.trim().length === 0) {
-      return 0;
+      return "";
     }
 
     // 금액 패턴 정규식
@@ -158,7 +158,7 @@ class SubscriptionParser {
       /(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d{2})?)\s*USD/gi,
     ];
 
-    const foundPrices: number[] = [];
+    const foundPrices: Array<{ value: number; text: string }> = [];
 
     // 모든 패턴으로 금액 추출 시도
     for (const pattern of pricePatterns) {
@@ -166,24 +166,28 @@ class SubscriptionParser {
       while ((match = pattern.exec(text)) !== null) {
         const priceStr = match[1];
 
-        // 쉼표와 점 제거 후 숫자로 변환
+        // 숫자 값 계산 (유효성 검증용)
         const cleanedPrice = priceStr.replace(/[,\.]/g, "");
-        const price = parseInt(cleanedPrice, 10);
+        const priceValue = parseInt(cleanedPrice, 10);
 
         // 유효한 금액인지 확인 (100원 이상, 1,000,000원 이하)
-        if (!isNaN(price) && price >= 100 && price <= 1000000) {
-          foundPrices.push(price);
+        if (!isNaN(priceValue) && priceValue >= 100 && priceValue <= 1000000) {
+          foundPrices.push({
+            value: priceValue,
+            text: priceStr, // 원본 텍스트 그대로 저장
+          });
         }
       }
     }
 
     // 금액을 찾지 못한 경우
     if (foundPrices.length === 0) {
-      return 0;
+      return "";
     }
 
-    // 여러 금액이 발견된 경우 가장 큰 값 선택
-    return Math.max(...foundPrices);
+    // 여러 금액이 발견된 경우 가장 큰 값의 원본 텍스트 반환
+    foundPrices.sort((a, b) => b.value - a.value);
+    return foundPrices[0].text;
   }
 }
 

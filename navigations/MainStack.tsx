@@ -17,7 +17,8 @@ export type MainStackList = {
   CameraCapture: undefined;
   AddSubscription: {
     serviceName?: string;
-    price?: number;
+    price?: number | string;
+    parsedTexts?: string[];
   };
 };
 

@@ -77,12 +77,6 @@ const LoadingOverlay = styled(View)`
   justify-content: center;
 `;
 
-// Types
-interface AddSubscriptionProps {
-  route: RouteProp<MainStackList, "AddSubscription">;
-  navigation: NativeStackNavigationProp<MainStackList, "AddSubscription">;
-}
-
 export default function AddSubscription() {
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
@@ -97,29 +91,23 @@ export default function AddSubscription() {
     route.params?.price ? String(route.params.price) : ""
   );
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [errors, setErrors] = useState<{
-    serviceName?: string;
-    price?: string;
-  }>({});
 
   // 유효성 검증 함수
   const validateForm = (): boolean => {
-    const newErrors: { serviceName?: string; price?: string } = {};
-
     // 서비스 이름 검증
     if (!serviceName || serviceName.trim() === "") {
       Alert.alert("입력 오류", "서비스 이름을 입력해주세요");
       return false;
     }
 
-    // 요금 검증
-    const priceNumber = parseFloat(price);
+    // 요금 검증 - 쉼표 제거 후 숫자로 변환
+    const cleanedPrice = price.replace(/[,]/g, "");
+    const priceNumber = parseFloat(cleanedPrice);
     if (!price || isNaN(priceNumber) || priceNumber <= 0) {
       Alert.alert("입력 오류", "유효한 요금을 입력해주세요");
       return false;
     }
 
-    setErrors(newErrors);
     return true;
   };
 
@@ -143,12 +131,15 @@ export default function AddSubscription() {
         return;
       }
 
+      // 쉼표 제거 후 숫자로 변환
+      const cleanedPrice = price.replace(/[,]/g, "");
+
       // Supabase에 구독 정보 저장
-      const { data, error } = await supabase.from("subscriptions").insert([
+      const { error } = await supabase.from("subscriptions").insert([
         {
           user_id: user.id,
           service_name: serviceName.trim(),
-          price: parseFloat(price),
+          price: parseFloat(cleanedPrice),
         },
       ]);
 
@@ -213,9 +204,8 @@ export default function AddSubscription() {
               <StyledTextInput
                 value={price}
                 onChangeText={setPrice}
-                placeholder="예: 9900"
+                placeholder="예: 9,900"
                 placeholderTextColor={theme.text + "80"}
-                keyboardType="numeric"
                 style={{
                   backgroundColor: theme.bg,
                   borderColor: theme.text + "30",
