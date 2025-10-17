@@ -112,10 +112,18 @@ export default function CameraCapture() {
         // 텍스트 파싱
         const parsed = subscriptionParser.parse(ocrResult.text);
 
+        // OCR 텍스트를 개별 라인으로 분리 (빈 라인 제거, 공백 정리)
+        const parsedTexts = ocrResult.text
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0);
+
         // 성공 - AddSubscription 화면으로 이동
         navigation.navigate("AddSubscription", {
           serviceName: parsed.serviceName,
           price: parsed.price,
+          currency: parsed.currency,
+          parsedTexts: parsedTexts,
         });
 
         // 실패 카운트 초기화

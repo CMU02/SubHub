@@ -39,6 +39,7 @@ export interface OCRResult {
 export interface ParsedSubscription {
   serviceName: string;
   price: number | string;
+  currency?: string;
 }
 
 /**

@@ -66,15 +66,17 @@ class SubscriptionParser {
   /**
    * 텍스트에서 구독 정보를 파싱합니다
    * @param text OCR로 추출된 텍스트
-   * @returns 파싱된 구독 정보 (서비스 이름과 금액)
+   * @returns 파싱된 구독 정보 (서비스 이름, 금액, 통화)
    */
   parse(text: string): ParsedSubscription {
     const serviceName = this.parseServiceName(text);
     const price = this.parsePrice(text);
+    const currency = this.parseCurrency(text);
 
     return {
       serviceName,
       price,
+      currency,
     };
   }
 
@@ -188,6 +190,39 @@ class SubscriptionParser {
     // 여러 금액이 발견된 경우 가장 큰 값의 원본 텍스트 반환
     foundPrices.sort((a, b) => b.value - a.value);
     return foundPrices[0].text;
+  }
+
+  /**
+   * 텍스트에서 통화를 추출합니다
+   * @param text 입력 텍스트
+   * @returns 파싱된 통화 코드 (찾지 못한 경우 "KRW")
+   */
+  private parseCurrency(text: string): string {
+    if (!text || text.trim().length === 0) {
+      return "KRW";
+    }
+
+    // 통화 패턴 정의
+    const currencyPatterns = [
+      // 한국 원화
+      { pattern: /원|KRW|₩/i, currency: "KRW" },
+      // 미국 달러
+      { pattern: /달러|USD|\$|dollar/i, currency: "USD" },
+      // 유로
+      { pattern: /유로|EUR|€|euro/i, currency: "EUR" },
+      // 일본 엔
+      { pattern: /엔|JPY|¥|yen/i, currency: "JPY" },
+    ];
+
+    // 각 통화 패턴 확인
+    for (const { pattern, currency } of currencyPatterns) {
+      if (pattern.test(text)) {
+        return currency;
+      }
+    }
+
+    // 기본값: 한국 원화
+    return "KRW";
   }
 }
 

@@ -11,9 +11,11 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  Modal,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
+import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
 import { supabase } from "../utils/supabase";
@@ -28,42 +30,77 @@ const ContentContainer = styled(ScrollView)`
 `;
 
 const FormContainer = styled(View)`
-  padding: 24px;
+  padding: 20px;
+`;
+
+const SectionCard = styled(View)`
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  shadow-color: #000;
+  shadow-offset: 0px 2px;
+  shadow-opacity: 0.1;
+  shadow-radius: 8px;
+  elevation: 3;
+`;
+
+const SectionTitle = styled(Text)`
+  font-family: Paperlogy-Bold;
+  font-size: 18px;
+  margin-bottom: 16px;
 `;
 
 const InputGroup = styled(View)`
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 `;
 
 const Label = styled(Text)`
   font-family: Paperlogy-Medium;
-  font-size: 16px;
+  font-size: 14px;
   margin-bottom: 8px;
+  opacity: 0.7;
+`;
+
+const InputContainer = styled(View)`
+  flex-direction: row;
+  align-items: center;
+  border-radius: 12px;
+  padding: 14px 16px;
+  border-width: 1.5px;
+`;
+
+const InputIcon = styled(View)`
+  margin-right: 12px;
 `;
 
 const StyledTextInput = styled(TextInput)`
   font-family: Paperlogy-Regular;
   font-size: 16px;
-  padding: 16px;
-  border-radius: 12px;
-  border-width: 1px;
+  flex: 1;
 `;
 
 const ButtonContainer = styled(View)`
-  padding: 24px;
+  padding: 20px;
 `;
 
 const SaveButton = styled(TouchableOpacity)`
-  padding: 16px;
-  border-radius: 12px;
+  padding: 18px;
+  border-radius: 16px;
   align-items: center;
   justify-content: center;
+  flex-direction: row;
+  shadow-color: #007aff;
+  shadow-offset: 0px 4px;
+  shadow-opacity: 0.3;
+  shadow-radius: 8px;
+  elevation: 5;
 `;
 
 const ButtonText = styled(Text)`
-  font-family: Paperlogy-SemiBold;
-  font-size: 16px;
+  font-family: Paperlogy-Bold;
+  font-size: 17px;
   color: white;
+  margin-left: 8px;
 `;
 
 const LoadingOverlay = styled(View)`
@@ -75,6 +112,82 @@ const LoadingOverlay = styled(View)`
   background-color: rgba(0, 0, 0, 0.5);
   align-items: center;
   justify-content: center;
+`;
+
+const PickerButton = styled(TouchableOpacity)`
+  flex-direction: row;
+  align-items: center;
+  border-radius: 12px;
+  padding: 14px 16px;
+  border-width: 1.5px;
+`;
+
+const PickerButtonContent = styled(View)`
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+`;
+
+const PickerButtonText = styled(Text)`
+  font-family: Paperlogy-Regular;
+  font-size: 16px;
+  flex: 1;
+  margin-left: 12px;
+`;
+
+const ModalOverlay = styled(View)`
+  flex: 1;
+  background-color: rgba(0, 0, 0, 0.6);
+  justify-content: flex-end;
+`;
+
+const ModalContent = styled(View)`
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  padding-bottom: 34px;
+  max-height: 500px;
+`;
+
+const ModalHeader = styled(View)`
+  padding: 24px 20px 16px;
+  border-bottom-width: 1px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+`;
+
+const ModalTitle = styled(Text)`
+  font-family: Paperlogy-Bold;
+  font-size: 20px;
+`;
+
+const ModalCloseButton = styled(TouchableOpacity)`
+  padding: 8px;
+  border-radius: 20px;
+`;
+
+const ModalCloseText = styled(Text)`
+  font-family: Paperlogy-SemiBold;
+  font-size: 16px;
+  color: #007aff;
+`;
+
+const OptionButton = styled(TouchableOpacity)`
+  padding: 18px 20px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+`;
+
+const OptionText = styled(Text)`
+  font-family: Paperlogy-Regular;
+  font-size: 16px;
+  flex: 1;
+`;
+
+const Divider = styled(View)`
+  height: 1px;
+  opacity: 0.1;
 `;
 
 export default function AddSubscription() {
@@ -90,7 +203,71 @@ export default function AddSubscription() {
   const [price, setPrice] = useState<string>(
     route.params?.price ? String(route.params.price) : ""
   );
+  const [currency, setCurrency] = useState<string>(
+    route.params?.currency || "KRW"
+  );
+  const [category, setCategory] = useState<string>("");
+  const [customCategory, setCustomCategory] = useState<string>("");
+  const [billingCycle, setBillingCycle] = useState<string>("monthly");
+  const [paymentMethod, setPaymentMethod] = useState<string>("");
+  const [billingDate, setBillingDate] = useState<string>("1");
   const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  // 모달 상태
+  const [showCurrencyModal, setShowCurrencyModal] = useState<boolean>(false);
+  const [showCategoryModal, setShowCategoryModal] = useState<boolean>(false);
+  const [showBillingCycleModal, setShowBillingCycleModal] =
+    useState<boolean>(false);
+  const [showPaymentMethodModal, setShowPaymentMethodModal] =
+    useState<boolean>(false);
+
+  // 선택 옵션들
+  const currencies = [
+    { value: "KRW", label: "원 (KRW)" },
+    { value: "USD", label: "달러 (USD)" },
+    { value: "EUR", label: "유로 (EUR)" },
+    { value: "JPY", label: "엔 (JPY)" },
+  ];
+
+  const categories = [
+    { value: "streaming", label: "스트리밍" },
+    { value: "music", label: "음악" },
+    { value: "cloud", label: "클라우드" },
+    { value: "productivity", label: "생산성" },
+    { value: "shopping", label: "쇼핑" },
+    { value: "other", label: "기타" },
+  ];
+
+  const billingCycles = [
+    { value: "monthly", label: "매월" },
+    { value: "yearly", label: "매년" },
+    { value: "weekly", label: "매주" },
+  ];
+
+  const paymentMethods = [
+    { value: "credit_card", label: "신용카드" },
+    { value: "debit_card", label: "체크카드" },
+    { value: "bank_transfer", label: "계좌이체" },
+    { value: "mobile", label: "휴대폰 결제" },
+    { value: "other", label: "기타" },
+  ];
+
+  // 라벨 가져오기 헬퍼 함수
+  const getCurrencyLabel = () =>
+    currencies.find((c) => c.value === currency)?.label || "통화 선택";
+  const getCategoryLabel = () => {
+    if (category === "other" && customCategory) {
+      return customCategory;
+    }
+    return (
+      categories.find((c) => c.value === category)?.label || "카테고리 선택"
+    );
+  };
+  const getBillingCycleLabel = () =>
+    billingCycles.find((c) => c.value === billingCycle)?.label || "결제 주기";
+  const getPaymentMethodLabel = () =>
+    paymentMethods.find((p) => p.value === paymentMethod)?.label ||
+    "결제 수단 선택";
 
   // 유효성 검증 함수
   const validateForm = (): boolean => {
@@ -105,6 +282,18 @@ export default function AddSubscription() {
     const priceNumber = parseFloat(cleanedPrice);
     if (!price || isNaN(priceNumber) || priceNumber <= 0) {
       Alert.alert("입력 오류", "유효한 요금을 입력해주세요");
+      return false;
+    }
+
+    // 결제일 검증
+    const billingDateNum = parseInt(billingDate);
+    if (
+      !billingDate ||
+      isNaN(billingDateNum) ||
+      billingDateNum < 1 ||
+      billingDateNum > 31
+    ) {
+      Alert.alert("입력 오류", "유효한 결제일을 입력해주세요 (1-31)");
       return false;
     }
 
@@ -134,12 +323,23 @@ export default function AddSubscription() {
       // 쉼표 제거 후 숫자로 변환
       const cleanedPrice = price.replace(/[,]/g, "");
 
+      // 카테고리 값 결정 (기타인 경우 커스텀 카테고리 사용)
+      const finalCategory =
+        category === "other" && customCategory
+          ? customCategory
+          : category || null;
+
       // Supabase에 구독 정보 저장
       const { error } = await supabase.from("subscriptions").insert([
         {
           user_id: user.id,
           service_name: serviceName.trim(),
           price: parseFloat(cleanedPrice),
+          currency: currency,
+          category: finalCategory,
+          billing_cycle: billingCycle,
+          payment_method: paymentMethod || null,
+          billing_date: parseInt(billingDate),
         },
       ]);
 
@@ -182,37 +382,253 @@ export default function AddSubscription() {
           keyboardShouldPersistTaps="handled"
         >
           <FormContainer>
-            {/* 서비스 이름 입력 */}
-            <InputGroup>
-              <Label style={{ color: theme.text }}>서비스 이름</Label>
-              <StyledTextInput
-                value={serviceName}
-                onChangeText={setServiceName}
-                placeholder="예: Netflix, 유튜브 프리미엄"
-                placeholderTextColor={theme.text + "80"}
-                style={{
-                  backgroundColor: theme.bg,
-                  borderColor: theme.text + "30",
-                  color: theme.text,
-                }}
-              />
-            </InputGroup>
+            {/* 기본 정보 섹션 */}
+            <SectionCard style={{ backgroundColor: theme.bg }}>
+              <SectionTitle style={{ color: theme.text }}>
+                기본 정보
+              </SectionTitle>
 
-            {/* 요금 입력 */}
-            <InputGroup>
-              <Label style={{ color: theme.text }}>요금</Label>
-              <StyledTextInput
-                value={price}
-                onChangeText={setPrice}
-                placeholder="예: 9,900"
-                placeholderTextColor={theme.text + "80"}
-                style={{
-                  backgroundColor: theme.bg,
-                  borderColor: theme.text + "30",
-                  color: theme.text,
-                }}
-              />
-            </InputGroup>
+              {/* 서비스 이름 입력 */}
+              <InputGroup>
+                <Label style={{ color: theme.text }}>서비스 이름</Label>
+                <InputContainer
+                  style={{
+                    backgroundColor: theme.bg,
+                    borderColor: theme.text + "20",
+                  }}
+                >
+                  <InputIcon>
+                    <Ionicons
+                      name="apps-outline"
+                      size={20}
+                      color={theme.text + "80"}
+                    />
+                  </InputIcon>
+                  <StyledTextInput
+                    value={serviceName}
+                    onChangeText={setServiceName}
+                    placeholder="Netflix, 유튜브 프리미엄"
+                    placeholderTextColor={theme.text + "50"}
+                    style={{ color: theme.text }}
+                  />
+                </InputContainer>
+              </InputGroup>
+
+              {/* 카테고리 선택 */}
+              <InputGroup>
+                <Label style={{ color: theme.text }}>카테고리</Label>
+                <PickerButton
+                  onPress={() => setShowCategoryModal(true)}
+                  style={{
+                    backgroundColor: theme.bg,
+                    borderColor: theme.text + "20",
+                  }}
+                >
+                  <PickerButtonContent>
+                    <Ionicons
+                      name="grid-outline"
+                      size={20}
+                      color={theme.text + "80"}
+                    />
+                    <PickerButtonText
+                      style={{
+                        color: category ? theme.text : theme.text + "50",
+                      }}
+                    >
+                      {getCategoryLabel()}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
+              </InputGroup>
+
+              {/* 기타 카테고리 입력 */}
+              {category === "other" && (
+                <InputGroup>
+                  <Label style={{ color: theme.text }}>카테고리 이름</Label>
+                  <InputContainer
+                    style={{
+                      backgroundColor: theme.bg,
+                      borderColor: "#007AFF40",
+                    }}
+                  >
+                    <InputIcon>
+                      <Ionicons
+                        name="create-outline"
+                        size={20}
+                        color="#007AFF"
+                      />
+                    </InputIcon>
+                    <StyledTextInput
+                      value={customCategory}
+                      onChangeText={setCustomCategory}
+                      placeholder="교육, 건강, 게임 등"
+                      placeholderTextColor={theme.text + "50"}
+                      style={{ color: theme.text }}
+                    />
+                  </InputContainer>
+                </InputGroup>
+              )}
+            </SectionCard>
+
+            {/* 요금 정보 섹션 */}
+            <SectionCard style={{ backgroundColor: theme.bg }}>
+              <SectionTitle style={{ color: theme.text }}>
+                요금 정보
+              </SectionTitle>
+
+              {/* 요금 입력 */}
+              <InputGroup>
+                <Label style={{ color: theme.text }}>요금</Label>
+                <InputContainer
+                  style={{
+                    backgroundColor: theme.bg,
+                    borderColor: theme.text + "20",
+                  }}
+                >
+                  <InputIcon>
+                    <Ionicons
+                      name="cash-outline"
+                      size={20}
+                      color={theme.text + "80"}
+                    />
+                  </InputIcon>
+                  <StyledTextInput
+                    value={price}
+                    onChangeText={setPrice}
+                    placeholder="9,900"
+                    placeholderTextColor={theme.text + "50"}
+                    style={{ color: theme.text }}
+                  />
+                </InputContainer>
+              </InputGroup>
+
+              {/* 통화 선택 */}
+              <InputGroup>
+                <Label style={{ color: theme.text }}>통화</Label>
+                <PickerButton
+                  onPress={() => setShowCurrencyModal(true)}
+                  style={{
+                    backgroundColor: theme.bg,
+                    borderColor: theme.text + "20",
+                  }}
+                >
+                  <PickerButtonContent>
+                    <Ionicons
+                      name="globe-outline"
+                      size={20}
+                      color={theme.text + "80"}
+                    />
+                    <PickerButtonText style={{ color: theme.text }}>
+                      {getCurrencyLabel()}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
+              </InputGroup>
+            </SectionCard>
+
+            {/* 결제 정보 섹션 */}
+            <SectionCard style={{ backgroundColor: theme.bg }}>
+              <SectionTitle style={{ color: theme.text }}>
+                결제 정보
+              </SectionTitle>
+
+              {/* 결제 주기 선택 */}
+              <InputGroup>
+                <Label style={{ color: theme.text }}>결제 주기</Label>
+                <PickerButton
+                  onPress={() => setShowBillingCycleModal(true)}
+                  style={{
+                    backgroundColor: theme.bg,
+                    borderColor: theme.text + "20",
+                  }}
+                >
+                  <PickerButtonContent>
+                    <Ionicons
+                      name="calendar-outline"
+                      size={20}
+                      color={theme.text + "80"}
+                    />
+                    <PickerButtonText style={{ color: theme.text }}>
+                      {getBillingCycleLabel()}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
+              </InputGroup>
+
+              {/* 결제일 입력 */}
+              <InputGroup>
+                <Label style={{ color: theme.text }}>매월 결제일</Label>
+                <InputContainer
+                  style={{
+                    backgroundColor: theme.bg,
+                    borderColor: theme.text + "20",
+                  }}
+                >
+                  <InputIcon>
+                    <Ionicons
+                      name="today-outline"
+                      size={20}
+                      color={theme.text + "80"}
+                    />
+                  </InputIcon>
+                  <StyledTextInput
+                    value={billingDate}
+                    onChangeText={setBillingDate}
+                    placeholder="15"
+                    placeholderTextColor={theme.text + "50"}
+                    keyboardType="numeric"
+                    style={{ color: theme.text }}
+                  />
+                </InputContainer>
+              </InputGroup>
+
+              {/* 결제 수단 선택 */}
+              <InputGroup>
+                <Label style={{ color: theme.text }}>결제 수단</Label>
+                <PickerButton
+                  onPress={() => setShowPaymentMethodModal(true)}
+                  style={{
+                    backgroundColor: theme.bg,
+                    borderColor: theme.text + "20",
+                  }}
+                >
+                  <PickerButtonContent>
+                    <Ionicons
+                      name="card-outline"
+                      size={20}
+                      color={theme.text + "80"}
+                    />
+                    <PickerButtonText
+                      style={{
+                        color: paymentMethod ? theme.text : theme.text + "50",
+                      }}
+                    >
+                      {getPaymentMethodLabel()}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
+              </InputGroup>
+            </SectionCard>
           </FormContainer>
         </ContentContainer>
 
@@ -223,9 +639,17 @@ export default function AddSubscription() {
             onPress={handleSave}
             style={{
               backgroundColor: isLoading ? theme.text + "50" : "#007AFF",
+              opacity: isLoading ? 0.6 : 1,
             }}
           >
-            <ButtonText>구독 추가하기</ButtonText>
+            {isLoading ? (
+              <ActivityIndicator size="small" color="white" />
+            ) : (
+              <>
+                <Ionicons name="checkmark-circle" size={24} color="white" />
+                <ButtonText>구독 추가하기</ButtonText>
+              </>
+            )}
           </SaveButton>
         </ButtonContainer>
       </KeyboardAvoidingView>
@@ -236,6 +660,246 @@ export default function AddSubscription() {
           <ActivityIndicator size="large" color="white" />
         </LoadingOverlay>
       )}
+
+      {/* 통화 선택 모달 */}
+      <Modal
+        visible={showCurrencyModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowCurrencyModal(false)}
+      >
+        <ModalOverlay>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setShowCurrencyModal(false)}
+          />
+          <ModalContent style={{ backgroundColor: theme.bg }}>
+            <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
+              <ModalTitle style={{ color: theme.text }}>통화 선택</ModalTitle>
+              <ModalCloseButton onPress={() => setShowCurrencyModal(false)}>
+                <ModalCloseText>닫기</ModalCloseText>
+              </ModalCloseButton>
+            </ModalHeader>
+            <ScrollView>
+              {currencies.map((item, index) => (
+                <View key={item.value}>
+                  <OptionButton
+                    onPress={() => {
+                      setCurrency(item.value);
+                      setShowCurrencyModal(false);
+                    }}
+                  >
+                    <OptionText
+                      style={{
+                        color: theme.text,
+                        fontFamily:
+                          currency === item.value
+                            ? "Paperlogy-SemiBold"
+                            : "Paperlogy-Regular",
+                      }}
+                    >
+                      {item.label}
+                    </OptionText>
+                    {currency === item.value && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={24}
+                        color="#007AFF"
+                      />
+                    )}
+                  </OptionButton>
+                  {index < currencies.length - 1 && (
+                    <Divider style={{ backgroundColor: theme.text }} />
+                  )}
+                </View>
+              ))}
+            </ScrollView>
+          </ModalContent>
+        </ModalOverlay>
+      </Modal>
+
+      {/* 카테고리 선택 모달 */}
+      <Modal
+        visible={showCategoryModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowCategoryModal(false)}
+      >
+        <ModalOverlay>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setShowCategoryModal(false)}
+          />
+          <ModalContent style={{ backgroundColor: theme.bg }}>
+            <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
+              <ModalTitle style={{ color: theme.text }}>
+                카테고리 선택
+              </ModalTitle>
+              <ModalCloseButton onPress={() => setShowCategoryModal(false)}>
+                <ModalCloseText>닫기</ModalCloseText>
+              </ModalCloseButton>
+            </ModalHeader>
+            <ScrollView>
+              {categories.map((item, index) => (
+                <View key={item.value}>
+                  <OptionButton
+                    onPress={() => {
+                      setCategory(item.value);
+                      setShowCategoryModal(false);
+                    }}
+                  >
+                    <OptionText
+                      style={{
+                        color: theme.text,
+                        fontFamily:
+                          category === item.value
+                            ? "Paperlogy-SemiBold"
+                            : "Paperlogy-Regular",
+                      }}
+                    >
+                      {item.label}
+                    </OptionText>
+                    {category === item.value && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={24}
+                        color="#007AFF"
+                      />
+                    )}
+                  </OptionButton>
+                  {index < categories.length - 1 && (
+                    <Divider style={{ backgroundColor: theme.text }} />
+                  )}
+                </View>
+              ))}
+            </ScrollView>
+          </ModalContent>
+        </ModalOverlay>
+      </Modal>
+
+      {/* 결제 주기 선택 모달 */}
+      <Modal
+        visible={showBillingCycleModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowBillingCycleModal(false)}
+      >
+        <ModalOverlay>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setShowBillingCycleModal(false)}
+          />
+          <ModalContent style={{ backgroundColor: theme.bg }}>
+            <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
+              <ModalTitle style={{ color: theme.text }}>
+                결제 주기 선택
+              </ModalTitle>
+              <ModalCloseButton onPress={() => setShowBillingCycleModal(false)}>
+                <ModalCloseText>닫기</ModalCloseText>
+              </ModalCloseButton>
+            </ModalHeader>
+            <ScrollView>
+              {billingCycles.map((item, index) => (
+                <View key={item.value}>
+                  <OptionButton
+                    onPress={() => {
+                      setBillingCycle(item.value);
+                      setShowBillingCycleModal(false);
+                    }}
+                  >
+                    <OptionText
+                      style={{
+                        color: theme.text,
+                        fontFamily:
+                          billingCycle === item.value
+                            ? "Paperlogy-SemiBold"
+                            : "Paperlogy-Regular",
+                      }}
+                    >
+                      {item.label}
+                    </OptionText>
+                    {billingCycle === item.value && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={24}
+                        color="#007AFF"
+                      />
+                    )}
+                  </OptionButton>
+                  {index < billingCycles.length - 1 && (
+                    <Divider style={{ backgroundColor: theme.text }} />
+                  )}
+                </View>
+              ))}
+            </ScrollView>
+          </ModalContent>
+        </ModalOverlay>
+      </Modal>
+
+      {/* 결제 수단 선택 모달 */}
+      <Modal
+        visible={showPaymentMethodModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowPaymentMethodModal(false)}
+      >
+        <ModalOverlay>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setShowPaymentMethodModal(false)}
+          />
+          <ModalContent style={{ backgroundColor: theme.bg }}>
+            <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
+              <ModalTitle style={{ color: theme.text }}>
+                결제 수단 선택
+              </ModalTitle>
+              <ModalCloseButton
+                onPress={() => setShowPaymentMethodModal(false)}
+              >
+                <ModalCloseText>닫기</ModalCloseText>
+              </ModalCloseButton>
+            </ModalHeader>
+            <ScrollView>
+              {paymentMethods.map((item, index) => (
+                <View key={item.value}>
+                  <OptionButton
+                    onPress={() => {
+                      setPaymentMethod(item.value);
+                      setShowPaymentMethodModal(false);
+                    }}
+                  >
+                    <OptionText
+                      style={{
+                        color: theme.text,
+                        fontFamily:
+                          paymentMethod === item.value
+                            ? "Paperlogy-SemiBold"
+                            : "Paperlogy-Regular",
+                      }}
+                    >
+                      {item.label}
+                    </OptionText>
+                    {paymentMethod === item.value && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={24}
+                        color="#007AFF"
+                      />
+                    )}
+                  </OptionButton>
+                  {index < paymentMethods.length - 1 && (
+                    <Divider style={{ backgroundColor: theme.text }} />
+                  )}
+                </View>
+              ))}
+            </ScrollView>
+          </ModalContent>
+        </ModalOverlay>
+      </Modal>
     </Container>
   );
 }

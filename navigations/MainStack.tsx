@@ -18,6 +18,7 @@ export type MainStackList = {
   AddSubscription: {
     serviceName?: string;
     price?: number | string;
+    currency?: string;
     parsedTexts?: string[];
   };
 };
