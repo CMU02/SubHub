@@ -77,8 +77,8 @@
   - ThemeProvider와 함께 컨텍스트 계층 구성
   - _Requirements: 5.1_
 
-- [ ] 6. 인증 화면 UI 구현
-- [ ] 6.1 LoginScreen 컴포넌트 생성
+- [x] 6. 인증 화면 UI 구현
+- [x] 6.1 LoginScreen 컴포넌트 생성
 
   - `screens/LoginScreen.tsx` 파일 생성
   - 이메일, 비밀번호 입력 필드 UI 구현
@@ -88,7 +88,7 @@
   - styled-components로 스타일링 (기존 디자인 시스템 준수)
   - _Requirements: 3.1, 4.1_
 
-- [ ] 6.2 SignUpScreen 컴포넌트 생성
+- [x] 6.2 SignUpScreen 컴포넌트 생성
 
   - `screens/SignUpScreen.tsx` 파일 생성
   - 이메일, 비밀번호, 비밀번호 확인 입력 필드 UI 구현
@@ -98,14 +98,14 @@
   - styled-components로 스타일링
   - _Requirements: 2.1_
 
-- [ ] 6.3 LoginScreen 로직 연결
+- [x] 6.3 LoginScreen 로직 연결
 
   - AuthContext의 signIn, signInWithGoogle 메서드 연결
   - 입력 검증 및 오류 메시지 표시
   - 로그인 성공 시 Home 화면으로 네비게이션
   - _Requirements: 3.2, 3.3, 4.3, 4.4_
 
-- [ ] 6.4 SignUpScreen 로직 연결
+- [x] 6.4 SignUpScreen 로직 연결
 
   - AuthContext의 signUp 메서드 연결
   - 입력 검증 (이메일 형식, 비밀번호 일치, 약관 동의)
