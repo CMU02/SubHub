@@ -16,12 +16,7 @@ import { useAuth } from "../context/AuthProvider";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
-
-// 네비게이션 타입 정의 (임시 - 7.1에서 AuthStack 생성 시 업데이트 예정)
-type AuthStackList = {
-  Login: undefined;
-  SignUp: undefined;
-};
+import { AuthStackList } from "../navigations/AuthStack";
 
 type SignUpScreenNavigationProp = NativeStackNavigationProp<
   AuthStackList,

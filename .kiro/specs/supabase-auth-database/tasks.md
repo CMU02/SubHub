@@ -112,15 +112,15 @@
   - 회원가입 성공 시 안내 메시지 표시 및 LoginScreen으로 이동
   - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6_
 
-- [ ] 7. 네비게이션 구조 업데이트
-- [ ] 7.1 AuthStack 생성
+- [x] 7. 네비게이션 구조 업데이트
+- [x] 7.1 AuthStack 생성
 
   - `navigations/AuthStack.tsx` 파일 생성
   - LoginScreen, SignUpScreen을 포함하는 Stack Navigator 구현
   - 헤더 스타일링 (기존 MainStack과 일관성 유지)
   - _Requirements: 5.3_
 
-- [ ] 7.2 AppNaviContainer 업데이트
+- [x] 7.2 AppNaviContainer 업데이트
 
   - AuthContext의 user 상태에 따라 AuthStack 또는 MainStack 표시
   - 로딩 상태 처리 (스플래시 화면 또는 로딩 인디케이터)
