@@ -1,5 +1,5 @@
 import * as ImageManipulator from "expo-image-manipulator";
-import * as FileSystem from "expo-file-system";
+import { File } from "expo-file-system";
 import performanceMonitor from "./performanceMonitor";
 
 // 최대 이미지 크기 (바이트)
@@ -16,11 +16,9 @@ const MAX_WIDTH = 1920;
  */
 async function getImageSize(imageUri: string): Promise<number> {
   try {
-    const fileInfo = await FileSystem.getInfoAsync(imageUri);
-    if (fileInfo.exists && "size" in fileInfo) {
-      return fileInfo.size;
-    }
-    return 0;
+    const file = new File(imageUri);
+    const size = await file.size;
+    return size;
   } catch (error) {
     console.error("이미지 크기 확인 실패:", error);
     return 0;
