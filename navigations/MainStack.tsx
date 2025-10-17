@@ -7,6 +7,7 @@ import LeftButton from "../components/LeftButton";
 import ChooseSubscriptionSource from "../screens/ChooseSubscriptionSource";
 import { RouteProp } from "@react-navigation/native";
 import CameraCapture from "../screens/CameraCapture";
+import AddSubscription from "../screens/AddSubscription";
 
 export type MainStackList = {
   Home: undefined;
@@ -14,6 +15,10 @@ export type MainStackList = {
   Settings: undefined;
   ChooseSubscriptionSource: undefined;
   CameraCapture: undefined;
+  AddSubscription: {
+    serviceName?: string;
+    price?: number;
+  };
 };
 
 const Stack = createNativeStackNavigator<MainStackList>();
@@ -28,6 +33,8 @@ const getHeader = (screenName: keyof MainStackList) => {
       return "알림 목록";
     case "Settings":
       return "설정";
+    case "AddSubscription":
+      return "구독 추가";
   }
 };
 
@@ -72,6 +79,13 @@ export default function MainStack() {
         }}
       />
       <Stack.Screen name="CameraCapture" component={CameraCapture} />
+      <Stack.Screen
+        name="AddSubscription"
+        component={AddSubscription}
+        options={{
+          headerShown: true,
+        }}
+      />
     </Stack.Navigator>
   );
 }
