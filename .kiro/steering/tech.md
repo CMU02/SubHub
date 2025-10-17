@@ -27,6 +27,14 @@
 - `@supabase/supabase-js`: 2.58.0
 - `@react-native-async-storage/async-storage`: 2.2.0
 
+**Supabase Configuration:**
+
+- Project URL: Available via `mcp_Supabase_SubHub_get_project_url`
+- Anon Key: Available via `mcp_Supabase_SubHub_get_anon_key`
+- Client setup: `utils/supabase.ts`
+- Migrations: `supabase/migrations/`
+- **Important**: Use Supabase MCP tools for database operations (see `.kiro/steering/supabase-mcp.md`)
+
 ### Camera & ML
 
 - `expo-camera`: 17.0.8

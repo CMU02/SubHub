@@ -16,22 +16,22 @@
   - 인덱스 생성 (user_id, created_at)
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-- [ ] 3. Row Level Security (RLS) 정책 설정
+- [x] 3. Row Level Security (RLS) 정책 설정
 
   - user_agreements 테이블에 RLS 활성화 및 정책 생성
   - subscriptions 테이블에 RLS 활성화 및 정책 생성 (SELECT, INSERT, UPDATE, DELETE)
   - RLS 정책 테스트 (다른 사용자 데이터 접근 차단 확인)
   - _Requirements: 6.5, 7.1, 7.2, 7.3, 7.4_
 
-- [ ] 4. Storage Bucket 생성 및 정책 설정
+- [x] 4. Storage Bucket 생성 및 정책 설정
 
   - subscription_images 이름의 public bucket 생성
   - 파일 크기 제한 5MB, 허용 파일 형식 설정 (image/jpeg, image/png, image/webp)
   - Storage 정책 생성 (인증된 사용자 업로드, 공개 읽기)
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
 
-- [ ] 5. AuthContext 구현
-- [ ] 5.1 AuthContext 및 AuthProvider 생성
+- [x] 5. AuthContext 구현
+- [x] 5.1 AuthContext 및 AuthProvider 생성
 
   - `context/AuthProvider.tsx` 파일 생성
   - AuthContextType 인터페이스 정의 (user, session, loading, signUp, signIn, signInWithGoogle, signOut)
@@ -39,7 +39,7 @@
   - AsyncStorage를 통한 세션 영속성 구현
   - _Requirements: 1.2, 5.1, 5.2, 5.4_
 
-- [ ] 5.2 이메일 회원가입 메서드 구현
+- [x] 5.2 이메일 회원가입 메서드 구현
 
   - signUp(email, password) 메서드 구현
   - 입력 검증 로직 (이메일 형식, 비밀번호 최소 6자)
@@ -47,7 +47,7 @@
   - 에러 핸들링 및 한국어 메시지 매핑
   - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
-- [ ] 5.3 이메일 로그인 메서드 구현
+- [x] 5.3 이메일 로그인 메서드 구현
 
   - signIn(email, password) 메서드 구현
   - Supabase auth.signInWithPassword() 호출
@@ -55,7 +55,7 @@
   - 에러 핸들링 및 한국어 메시지 매핑
   - _Requirements: 3.2, 3.4, 3.5_
 
-- [ ] 5.4 Google SSO 메서드 구현
+- [x] 5.4 Google SSO 메서드 구현
 
   - signInWithGoogle() 메서드 구현
   - Supabase auth.signInWithOAuth({provider: 'google'}) 호출
@@ -63,7 +63,7 @@
   - 에러 핸들링 및 한국어 메시지 매핑
   - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.6_
 
-- [ ] 5.5 로그아웃 메서드 구현
+- [x] 5.5 로그아웃 메서드 구현
 
   - signOut() 메서드 구현
   - Supabase auth.signOut() 호출
@@ -71,7 +71,7 @@
   - 상태 초기화
   - _Requirements: 5.4_
 
-- [ ] 5.6 App.tsx에 AuthProvider 통합
+- [x] 5.6 App.tsx에 AuthProvider 통합
 
   - App.tsx에서 AuthProvider로 앱 래핑
   - ThemeProvider와 함께 컨텍스트 계층 구성

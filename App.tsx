@@ -1,6 +1,7 @@
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import FontLoader from "./components/FontLoader";
 import ThemeProvider from "./context/ThemeProvider";
+import AuthProvider from "./context/AuthProvider";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 
 export default function App() {
@@ -8,7 +9,9 @@ export default function App() {
     <FontLoader>
       <SafeAreaProvider>
         <ThemeProvider>
-          <AppNaviContainer />
+          <AuthProvider>
+            <AppNaviContainer />
+          </AuthProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </FontLoader>
