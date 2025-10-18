@@ -133,12 +133,13 @@ export const uploadImage = async (file: FileInfo): Promise<UploadResult> => {
       };
     }
 
-    // 파일 데이터 가져오기
+    // React Native에서 파일 데이터 가져오기
     const response = await fetch(file.uri);
-    const blob = await response.blob();
+    const arrayBuffer = await response.arrayBuffer();
+    const fileData = new Uint8Array(arrayBuffer);
 
     // 파일 크기 검증 (Requirement 9.1)
-    if (!validateFileSize(blob.size)) {
+    if (!validateFileSize(fileData.byteLength)) {
       return {
         success: false,
         error: ERROR_MESSAGES.file_too_large,
@@ -151,7 +152,7 @@ export const uploadImage = async (file: FileInfo): Promise<UploadResult> => {
     // Supabase Storage에 업로드
     const { data, error } = await supabase.storage
       .from("subscription_images")
-      .upload(filePath, blob, {
+      .upload(filePath, fileData, {
         contentType: file.type,
         cacheControl: "3600",
         upsert: false,

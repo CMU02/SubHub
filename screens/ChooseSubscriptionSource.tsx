@@ -13,15 +13,17 @@ const SectionContainer = styled(View)`
   padding: 0 16px;
   margin: 20px 0;
 `;
-const SectionTitle = styled(Text)`
+const SectionTitle = styled(Text)<{ color: string }>`
   font-size: 20px;
   font-family: "Paperlogy-SemiBold";
   line-height: 24px;
   margin-bottom: 10px;
+  color: ${(props) => props.color};
 `;
-const SectionDescription = styled(Text)`
+const SectionDescription = styled(Text)<{ color: string }>`
   font-size: 14px;
   font-family: "Paperlogy-Regular";
+  color: ${(props) => props.color};
 `;
 const Content = styled(View)`
   padding: 0 16px;
@@ -40,8 +42,10 @@ export default function ChooseSubscriptionSource() {
   return (
     <Container style={{ backgroundColor: theme.bg }}>
       <SectionContainer>
-        <SectionTitle>어떤 방식으로 추가하시겠어요?</SectionTitle>
-        <SectionDescription>
+        <SectionTitle color={theme.text}>
+          어떤 방식으로 추가하시겠어요?
+        </SectionTitle>
+        <SectionDescription color={theme.textSecondary}>
           구독 정보를 추가할 방법을 선택해주세요.{"\n"}각 방식에 따라 다른
           정보를 입력할 수 있어요.
         </SectionDescription>

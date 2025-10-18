@@ -9,8 +9,6 @@ import { supabase } from "./supabase";
  * 앱 시작 시 한 번만 호출되어야 합니다
  */
 export const configureGoogleSignIn = () => {
-  console.log(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID);
-
   GoogleSignin.configure({
     // iOS Client ID (Google Cloud Console에서 생성)
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,

@@ -12,13 +12,16 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  Image,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 import { useColors } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
-import { supabase } from "../utils/supabase";
+import { createSubscription } from "../services/subscriptionService";
+import { uploadImage, FileInfo } from "../services/storageService";
 
 // Styled Components
 const Container = styled(View)`
@@ -190,6 +193,59 @@ const Divider = styled(View)`
   opacity: 0.1;
 `;
 
+const ImageSection = styled(View)`
+  margin-bottom: 16px;
+`;
+
+const ImagePreviewContainer = styled(View)<{ $bgColor: string }>`
+  width: 100%;
+  height: 200px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background-color: ${(props) => props.$bgColor};
+  justify-content: center;
+  align-items: center;
+`;
+
+const PreviewImage = styled(Image)`
+  width: 100%;
+  height: 100%;
+`;
+
+const ImagePlaceholder = styled(View)`
+  justify-content: center;
+  align-items: center;
+`;
+
+const ImagePlaceholderText = styled(Text)`
+  font-family: Paperlogy-Regular;
+  font-size: 14px;
+  margin-top: 8px;
+  opacity: 0.5;
+`;
+
+const ImageButtonRow = styled(View)`
+  flex-direction: row;
+  gap: 8px;
+`;
+
+const ImageButton = styled(TouchableOpacity)`
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 8px;
+  border-width: 1.5px;
+`;
+
+const ImageButtonText = styled(Text)`
+  font-family: Paperlogy-Medium;
+  font-size: 14px;
+  margin-left: 6px;
+`;
+
 export default function AddSubscription() {
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
@@ -212,6 +268,8 @@ export default function AddSubscription() {
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const [billingDate, setBillingDate] = useState<string>("1");
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<FileInfo | null>(null);
 
   // 모달 상태
   const [showCurrencyModal, setShowCurrencyModal] = useState<boolean>(false);
@@ -269,6 +327,53 @@ export default function AddSubscription() {
     paymentMethods.find((p) => p.value === paymentMethod)?.label ||
     "결제 수단 선택";
 
+  // 이미지 선택 함수 (갤러리)
+  const pickImage = async () => {
+    try {
+      // 권한 요청
+      const { status } =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (status !== "granted") {
+        Alert.alert("권한 필요", "갤러리 접근 권한이 필요합니다");
+        return;
+      }
+
+      // 이미지 선택
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: "images" as any,
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        const asset = result.assets[0];
+        setSelectedImage(asset.uri);
+
+        // FileInfo 객체 생성
+        const fileName = asset.uri.split("/").pop() || "image.jpg";
+        const fileType =
+          asset.type === "image" ? "image/jpeg" : asset.type || "image/jpeg";
+
+        setImageFile({
+          uri: asset.uri,
+          name: fileName,
+          type: fileType,
+        });
+      }
+    } catch (error) {
+      console.error("이미지 선택 오류:", error);
+      Alert.alert("오류", "이미지 선택에 실패했습니다");
+    }
+  };
+
+  // 이미지 제거 함수
+  const removeImage = () => {
+    setSelectedImage(null);
+    setImageFile(null);
+  };
+
   // 유효성 검증 함수
   const validateForm = (): boolean => {
     // 서비스 이름 검증
@@ -300,7 +405,7 @@ export default function AddSubscription() {
     return true;
   };
 
-  // 저장 핸들러
+  // 저장 핸들러 (Requirements 9.3, 9.4, 9.5, 9.6, 10.1)
   const handleSave = async () => {
     if (!validateForm()) {
       return;
@@ -309,15 +414,24 @@ export default function AddSubscription() {
     setIsLoading(true);
 
     try {
-      // 현재 사용자 가져오기
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      let imageUrl: string | undefined = undefined;
 
-      if (!user) {
-        Alert.alert("오류", "로그인이 필요합니다");
-        setIsLoading(false);
-        return;
+      // 이미지가 선택된 경우 업로드 (Requirement 9.3, 9.4)
+      if (imageFile) {
+        const uploadResult = await uploadImage(imageFile);
+
+        if (!uploadResult.success) {
+          // 이미지 업로드 실패 시 오류 표시 (Requirement 9.5)
+          Alert.alert(
+            "이미지 업로드 실패",
+            uploadResult.error || "이미지 업로드에 실패했습니다"
+          );
+          setIsLoading(false);
+          return;
+        }
+
+        // Public URL 받기 (Requirement 9.4)
+        imageUrl = uploadResult.publicUrl;
       }
 
       // 쉼표 제거 후 숫자로 변환
@@ -327,45 +441,39 @@ export default function AddSubscription() {
       const finalCategory =
         category === "other" && customCategory
           ? customCategory
-          : category || null;
+          : category || undefined;
 
-      // Supabase에 구독 정보 저장
-      const { error } = await supabase.from("subscriptions").insert([
-        {
-          user_id: user.id,
-          service_name: serviceName.trim(),
-          price: parseFloat(cleanedPrice),
-          currency: currency,
-          category: finalCategory,
-          billing_cycle: billingCycle,
-          payment_method: paymentMethod || null,
-          billing_date: parseInt(billingDate),
-        },
-      ]);
+      // SubscriptionService.createSubscription() 호출 (Requirement 10.1)
+      const response = await createSubscription({
+        serviceName: serviceName.trim(),
+        price: parseFloat(cleanedPrice),
+        currency: currency,
+        category: finalCategory,
+        billingCycle: billingCycle,
+        paymentMethod: paymentMethod || undefined,
+        paymentDate: parseInt(billingDate),
+        imageUrl: imageUrl, // 이미지 URL 포함 (Requirement 9.6)
+      });
 
-      if (error) {
-        throw error;
+      if (!response.success) {
+        // 오류 상태 처리
+        Alert.alert("오류", response.error || "구독 추가에 실패했습니다");
+        setIsLoading(false);
+        return;
       }
 
-      // 성공 메시지 표시
+      // 성공 시 Home 화면으로 네비게이션
       Alert.alert("성공", "구독이 추가되었습니다", [
         {
           text: "확인",
           onPress: () => {
-            // 홈 화면으로 이동
             navigation.navigate("Home");
           },
         },
       ]);
     } catch (error: any) {
       console.error("구독 저장 오류:", error);
-
-      // 에러 타입에 따른 메시지 표시
-      if (error.message?.includes("network")) {
-        Alert.alert("네트워크 오류", "네트워크 연결을 확인해주세요");
-      } else {
-        Alert.alert("오류", "구독 추가에 실패했습니다. 다시 시도해주세요");
-      }
+      Alert.alert("오류", "구독 추가에 실패했습니다. 다시 시도해주세요");
     } finally {
       setIsLoading(false);
     }
@@ -387,6 +495,64 @@ export default function AddSubscription() {
               <SectionTitle style={{ color: theme.text }}>
                 기본 정보
               </SectionTitle>
+
+              {/* 이미지 선택 섹션 */}
+              <ImageSection>
+                <Label style={{ color: theme.text }}>구독 이미지 (선택)</Label>
+                <ImagePreviewContainer
+                  $bgColor={theme.bg === "#FFFFFF" ? "#F5F5F5" : "#2C2C2E"}
+                >
+                  {selectedImage ? (
+                    <PreviewImage
+                      source={{ uri: selectedImage }}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <ImagePlaceholder>
+                      <Ionicons
+                        name="image-outline"
+                        size={48}
+                        color={theme.text + "30"}
+                      />
+                      <ImagePlaceholderText style={{ color: theme.text }}>
+                        이미지를 선택해주세요
+                      </ImagePlaceholderText>
+                    </ImagePlaceholder>
+                  )}
+                </ImagePreviewContainer>
+                <ImageButtonRow>
+                  <ImageButton
+                    onPress={pickImage}
+                    style={{
+                      backgroundColor: theme.bg,
+                      borderColor: "#007AFF",
+                    }}
+                  >
+                    <Ionicons name="images-outline" size={18} color="#007AFF" />
+                    <ImageButtonText style={{ color: "#007AFF" }}>
+                      갤러리
+                    </ImageButtonText>
+                  </ImageButton>
+                  {selectedImage && (
+                    <ImageButton
+                      onPress={removeImage}
+                      style={{
+                        backgroundColor: theme.bg,
+                        borderColor: "#FF3B30",
+                      }}
+                    >
+                      <Ionicons
+                        name="trash-outline"
+                        size={18}
+                        color="#FF3B30"
+                      />
+                      <ImageButtonText style={{ color: "#FF3B30" }}>
+                        제거
+                      </ImageButtonText>
+                    </ImageButton>
+                  )}
+                </ImageButtonRow>
+              </ImageSection>
 
               {/* 서비스 이름 입력 */}
               <InputGroup>

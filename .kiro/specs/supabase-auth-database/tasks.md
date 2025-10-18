@@ -168,8 +168,8 @@
   - checkAgreement() 메서드 구현 (Supabase SELECT)
   - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
-- [ ] 10. 기존 화면에 Supabase 연동
-- [ ] 10.1 Home 화면 업데이트
+- [x] 10. 기존 화면에 Supabase 연동
+- [x] 10.1 Home 화면 업데이트
 
   - SubscriptionService.getSubscriptions() 호출하여 구독 목록 조회
   - 로딩 상태 및 오류 상태 처리
@@ -177,7 +177,7 @@
   - 구독 목록 UI 구현 (FlatList 또는 ScrollView)
   - _Requirements: 10.2_
 
-- [ ] 10.2 AddSubscription 화면 업데이트
+- [x] 10.2 AddSubscription 화면 업데이트
 
   - 이미지 선택 시 StorageService.uploadImage() 호출
   - 이미지 업로드 성공 후 publicUrl 받기
@@ -186,7 +186,7 @@
   - 성공 시 Home 화면으로 네비게이션
   - _Requirements: 9.3, 9.4, 9.5, 9.6, 10.1_
 
-- [ ] 10.3 구독 삭제 기능 추가
+- [x] 10.3 구독 삭제 기능 추가
 
   - Home 화면에 구독 삭제 버튼 또는 스와이프 액션 추가
   - 삭제 확인 다이얼로그 표시
