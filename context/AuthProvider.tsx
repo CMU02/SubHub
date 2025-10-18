@@ -193,25 +193,23 @@ export default function AuthProvider({ children }: AuthProviderProps) {
   // Google SSO 메서드 (Requirements: 4.2, 4.3, 4.4, 4.5, 4.6)
   const signInWithGoogle = async (): Promise<AuthResponse> => {
     try {
-      // Supabase auth.signInWithOAuth() 호출 (Requirement 4.3)
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          // OAuth 리디렉션 처리 (Requirement 4.3)
-          redirectTo: undefined, // React Native에서는 딥링크 설정 필요
-        },
-      });
+      // React Native용 Google Sign-In 유틸리티 동적 임포트
+      const { signInWithGoogle: googleSignIn } = await import(
+        "../utils/googleSignIn"
+      );
 
-      if (error) {
+      // Google Sign-In 실행 및 Supabase 인증 (Requirements 4.3, 4.4, 4.5)
+      const result = await googleSignIn();
+
+      if (!result.success) {
         // 에러 핸들링 및 한국어 메시지 매핑 (Requirement 4.6)
         return {
           success: false,
-          error: "Google 로그인에 실패했습니다. 다시 시도해주세요",
+          error: result.error || "Google 로그인에 실패했습니다",
         };
       }
 
-      // OAuth 플로우가 시작되면 성공으로 간주
-      // 실제 인증 완료는 onAuthStateChange에서 처리됨
+      // 로그인 성공 - onAuthStateChange에서 세션 상태 업데이트됨
       return {
         success: true,
       };
