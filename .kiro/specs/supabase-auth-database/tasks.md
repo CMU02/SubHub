@@ -291,7 +291,7 @@
   - RLS 정책이 올바르게 적용되었는지 검증
   - _Requirements: 7.1, 7.2, 7.3, 7.4_
 
-- [ ] 17. Settings 화면에 로그아웃 기능 추가
+- [x] 17. Settings 화면에 로그아웃 기능 추가
   - Settings 화면에 [로그아웃] 버튼 추가
   - AuthContext.signOut() 호출
   - 로그아웃 확인 다이얼로그 표시
