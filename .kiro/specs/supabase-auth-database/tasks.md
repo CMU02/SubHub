@@ -243,28 +243,28 @@
   - 온라인 복귀 시 자동 동기화
   - _Requirements: 10.2_
 
-- [ ]\* 15. 테스트 작성
-- [ ]\* 15.1 AuthContext 단위 테스트
+- [x] 15. 테스트 작성
+- [x]\* 15.1 AuthContext 단위 테스트
 
   - signUp, signIn, signOut 메서드 테스트
   - 입력 검증 로직 테스트
   - 세션 저장 및 복원 테스트
   - _Requirements: 2.2, 2.3, 2.4, 3.2, 5.4_
 
-- [ ]\* 15.2 SubscriptionService 단위 테스트
+- [x]\* 15.2 SubscriptionService 단위 테스트
 
   - createSubscription, getSubscriptions, updateSubscription, deleteSubscription 메서드 테스트
   - RLS 정책 테스트 (다른 사용자 데이터 접근 차단)
   - _Requirements: 10.1, 10.2, 10.3, 10.4, 7.2_
 
-- [ ]\* 15.3 StorageService 단위 테스트
+- [x]\* 15.3 StorageService 단위 테스트
 
   - uploadImage 메서드 테스트 (파일 크기 검증)
   - deleteImage 메서드 테스트
   - 파일 경로 생성 로직 테스트
   - _Requirements: 9.1, 9.2, 9.3_
 
-- [ ]\* 15.4 통합 테스트
+- [x]\* 15.4 통합 테스트
 
   - 회원가입 → 로그인 → 구독 추가 → 구독 삭제 → 로그아웃 전체 플로우 테스트
   - Google SSO 로그인 플로우 테스트 (Mock OAuth)
