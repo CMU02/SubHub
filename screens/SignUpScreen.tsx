@@ -17,6 +17,8 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
 import { AuthStackList } from "../navigations/AuthStack";
+import { recordAgreement } from "../services/userAgreementService";
+import { supabase } from "../utils/supabase";
 
 type SignUpScreenNavigationProp = NativeStackNavigationProp<
   AuthStackList,
@@ -172,7 +174,7 @@ export default function SignUpScreen() {
     return null;
   };
 
-  // 회원가입 처리 (Requirements: 2.2, 2.3, 2.4, 2.5, 2.6)
+  // 회원가입 처리 (Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 11.1, 11.2, 11.3)
   const handleSignUp = async () => {
     // 입력 검증
     const validationError = validateInputs();
@@ -189,6 +191,22 @@ export default function SignUpScreen() {
       const response = await signUp(email, password);
 
       if (response.success) {
+        // 회원가입 성공 후 약관 동의 기록 (Requirements 11.1, 11.2, 11.3)
+        // Supabase는 회원가입 후 자동으로 세션을 생성하므로 user 정보를 가져올 수 있음
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (user) {
+          // 약관 동의 기록 생성 (현재 약관 버전 "v1.0")
+          const agreementResponse = await recordAgreement(user.id, "v1.0");
+
+          if (!agreementResponse.success) {
+            console.error("약관 동의 기록 실패:", agreementResponse.error);
+            // 약관 동의 기록 실패는 회원가입 자체를 막지 않음 (선택사항)
+          }
+        }
+
         // 회원가입 성공 시 안내 메시지 표시 (Requirement 2.6)
         Alert.alert(
           "회원가입 완료",

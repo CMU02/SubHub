@@ -1,4 +1,5 @@
 import { supabase } from "../utils/supabase";
+import { handleError, getErrorMessage } from "../utils/errorHandler";
 
 /**
  * 파일 정보 인터페이스
@@ -18,48 +19,6 @@ export interface UploadResult {
   path?: string;
   error?: string;
 }
-
-/**
- * 에러 메시지 매핑
- */
-const ERROR_MESSAGES: Record<string, string> = {
-  file_too_large: "이미지 크기는 5MB 이하여야 합니다",
-  invalid_file_type: "지원하지 않는 파일 형식입니다 (JPEG, PNG, WebP만 가능)",
-  upload_failed: "이미지 업로드에 실패했습니다. 다시 시도해주세요",
-  delete_failed: "이미지 삭제에 실패했습니다. 다시 시도해주세요",
-  network_error: "네트워크 연결을 확인해주세요",
-  permission_denied: "접근 권한이 없습니다",
-  unknown_error: "작업에 실패했습니다. 다시 시도해주세요",
-};
-
-/**
- * Supabase 에러를 한국어 메시지로 변환
- */
-const handleError = (error: any): string => {
-  // Supabase 에러 코드 매핑
-  if (error?.code) {
-    return ERROR_MESSAGES[error.code] || ERROR_MESSAGES.unknown_error;
-  }
-
-  // 네트워크 에러
-  if (
-    error?.message?.includes("network") ||
-    error?.message?.includes("fetch")
-  ) {
-    return ERROR_MESSAGES.network_error;
-  }
-
-  // 권한 에러
-  if (
-    error?.message?.includes("permission") ||
-    error?.message?.includes("policy")
-  ) {
-    return ERROR_MESSAGES.permission_denied;
-  }
-
-  // 기본 에러 메시지
-  return ERROR_MESSAGES.unknown_error;
-};
 
 /**
  * 파일 크기 검증 (Requirement 9.1)
@@ -129,7 +88,7 @@ export const uploadImage = async (file: FileInfo): Promise<UploadResult> => {
     if (!validateFileType(file.type)) {
       return {
         success: false,
-        error: ERROR_MESSAGES.invalid_file_type,
+        error: getErrorMessage("invalid_file_type"),
       };
     }
 
@@ -142,7 +101,7 @@ export const uploadImage = async (file: FileInfo): Promise<UploadResult> => {
     if (!validateFileSize(fileData.byteLength)) {
       return {
         success: false,
-        error: ERROR_MESSAGES.file_too_large,
+        error: getErrorMessage("file_too_large"),
       };
     }
 
@@ -162,7 +121,7 @@ export const uploadImage = async (file: FileInfo): Promise<UploadResult> => {
       console.error("이미지 업로드 에러:", error);
       return {
         success: false,
-        error: handleError(error) || ERROR_MESSAGES.upload_failed,
+        error: handleError(error),
       };
     }
 
@@ -180,7 +139,7 @@ export const uploadImage = async (file: FileInfo): Promise<UploadResult> => {
     console.error("이미지 업로드 예외:", error);
     return {
       success: false,
-      error: handleError(error) || ERROR_MESSAGES.upload_failed,
+      error: handleError(error),
     };
   }
 };
@@ -210,7 +169,7 @@ export const deleteImage = async (
     if (!path.startsWith(user.id)) {
       return {
         success: false,
-        error: ERROR_MESSAGES.permission_denied,
+        error: getErrorMessage("permission_denied"),
       };
     }
 
@@ -223,7 +182,7 @@ export const deleteImage = async (
       console.error("이미지 삭제 에러:", error);
       return {
         success: false,
-        error: handleError(error) || ERROR_MESSAGES.delete_failed,
+        error: handleError(error),
       };
     }
 
@@ -234,7 +193,7 @@ export const deleteImage = async (
     console.error("이미지 삭제 예외:", error);
     return {
       success: false,
-      error: handleError(error) || ERROR_MESSAGES.delete_failed,
+      error: handleError(error),
     };
   }
 };

@@ -3,6 +3,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import FontLoader from "./components/FontLoader";
 import ThemeProvider from "./context/ThemeProvider";
 import AuthProvider from "./context/AuthProvider";
+import ToastProvider from "./context/ToastProvider";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import { configureGoogleSignIn } from "./utils/googleSignIn";
 
@@ -16,9 +17,11 @@ export default function App() {
     <FontLoader>
       <SafeAreaProvider>
         <ThemeProvider>
-          <AuthProvider>
-            <AppNaviContainer />
-          </AuthProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <AppNaviContainer />
+            </AuthProvider>
+          </ToastProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </FontLoader>

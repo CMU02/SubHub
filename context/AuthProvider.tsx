@@ -6,7 +6,9 @@ import {
   useEffect,
   useState,
 } from "react";
-import { Session, User, AuthError } from "@supabase/supabase-js";
+import { Session, User } from "@supabase/supabase-js";
+import { checkAgreement } from "../services/userAgreementService";
+import { handleError } from "../utils/errorHandler";
 
 // AuthContext 타입 정의
 interface AuthContextType {
@@ -30,36 +32,6 @@ interface AuthProviderProps {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-// 에러 메시지 매핑 함수
-const getErrorMessage = (error: AuthError | Error | null): string => {
-  if (!error) return "알 수 없는 오류가 발생했습니다";
-
-  // AuthError의 경우 code 속성 확인
-  if ("code" in error) {
-    const authError = error as AuthError;
-    switch (authError.code) {
-      case "invalid_credentials":
-        return "이메일 또는 비밀번호가 올바르지 않습니다";
-      case "email_exists":
-      case "user_already_exists":
-        return "이미 가입된 이메일입니다";
-      case "weak_password":
-        return "비밀번호는 최소 6자 이상이어야 합니다";
-      case "invalid_email":
-        return "유효한 이메일 주소를 입력해주세요";
-      default:
-        return authError.message || "인증 오류가 발생했습니다";
-    }
-  }
-
-  // 네트워크 에러 확인
-  if (error.message?.includes("network") || error.message?.includes("fetch")) {
-    return "네트워크 연결을 확인해주세요";
-  }
-
-  return error.message || "알 수 없는 오류가 발생했습니다";
-};
 
 export default function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
@@ -138,7 +110,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         // 에러 핸들링 및 한국어 메시지 매핑 (Requirement 2.7)
         return {
           success: false,
-          error: getErrorMessage(error),
+          error: handleError(error),
         };
       }
 
@@ -150,19 +122,19 @@ export default function AuthProvider({ children }: AuthProviderProps) {
       console.error("회원가입 오류:", error);
       return {
         success: false,
-        error: getErrorMessage(error as Error),
+        error: handleError(error),
       };
     }
   };
 
-  // 로그인 메서드 (Requirements: 3.2, 3.4, 3.5)
+  // 로그인 메서드 (Requirements: 3.2, 3.4, 3.5, 11.4)
   const signIn = async (
     email: string,
     password: string
   ): Promise<AuthResponse> => {
     try {
       // Supabase auth.signInWithPassword() 호출 (Requirement 3.2)
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
@@ -171,8 +143,20 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         // 에러 핸들링 및 한국어 메시지 매핑 (Requirements 3.4, 3.5)
         return {
           success: false,
-          error: getErrorMessage(error),
+          error: handleError(error),
         };
+      }
+
+      // 로그인 성공 후 약관 동의 확인 (Requirement 11.4)
+      if (data.user) {
+        const agreementResponse = await checkAgreement(data.user.id, "v1.0");
+
+        if (agreementResponse.success && !agreementResponse.data) {
+          // 최신 약관에 동의하지 않은 경우
+          console.log("사용자가 최신 약관에 동의하지 않았습니다");
+          // 선택사항: 약관 동의 화면으로 이동하는 로직을 여기에 추가할 수 있음
+          // 현재는 로그를 남기고 로그인을 허용함
+        }
       }
 
       // 세션은 Supabase 클라이언트가 자동으로 AsyncStorage에 저장 (Requirement 3.2)
@@ -185,12 +169,12 @@ export default function AuthProvider({ children }: AuthProviderProps) {
       console.error("로그인 오류:", error);
       return {
         success: false,
-        error: getErrorMessage(error as Error),
+        error: handleError(error),
       };
     }
   };
 
-  // Google SSO 메서드 (Requirements: 4.2, 4.3, 4.4, 4.5, 4.6)
+  // Google SSO 메서드 (Requirements: 4.2, 4.3, 4.4, 4.5, 4.6, 11.4)
   const signInWithGoogle = async (): Promise<AuthResponse> => {
     try {
       // React Native용 Google Sign-In 유틸리티 동적 임포트
@@ -207,6 +191,22 @@ export default function AuthProvider({ children }: AuthProviderProps) {
           success: false,
           error: result.error || "Google 로그인에 실패했습니다",
         };
+      }
+
+      // 로그인 성공 후 약관 동의 확인 (Requirement 11.4)
+      const {
+        data: { user: currentUser },
+      } = await supabase.auth.getUser();
+
+      if (currentUser) {
+        const agreementResponse = await checkAgreement(currentUser.id, "v1.0");
+
+        if (agreementResponse.success && !agreementResponse.data) {
+          // 최신 약관에 동의하지 않은 경우
+          console.log("사용자가 최신 약관에 동의하지 않았습니다");
+          // 선택사항: 약관 동의 화면으로 이동하는 로직을 여기에 추가할 수 있음
+          // 현재는 로그를 남기고 로그인을 허용함
+        }
       }
 
       // 로그인 성공 - onAuthStateChange에서 세션 상태 업데이트됨

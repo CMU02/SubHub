@@ -37,7 +37,6 @@ export default function ChooseSubscriptionSource() {
     navigation.navigate("CameraCapture");
   };
   const handleDocumentUpload = () => {};
-  const handleDirectAdd = () => {};
 
   return (
     <Container style={{ backgroundColor: theme.bg }}>
@@ -67,13 +66,13 @@ export default function ChooseSubscriptionSource() {
           iconColor={theme.secondary}
           onPress={handleDocumentUpload}
         />
-        <OptionCard
+        {/* <OptionCard
           title="직접 추가하기"
           description={`자동 등록되지 않은 구독을 직접 입력해 등록합니다.`}
           iconName="add-circle-outline"
           iconColor={theme.primaryFg}
           onPress={handleDirectAdd}
-        />
+        /> */}
       </Content>
     </Container>
   );

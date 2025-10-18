@@ -195,35 +195,35 @@
   - 목록 새로고침
   - _Requirements: 10.4_
 
-- [ ] 11. Subscription 타입 업데이트
+- [x] 11. Subscription 타입 업데이트
 
   - `types/Subscription.ts` 파일 업데이트
   - Subscription 인터페이스에 category, currency, billingCycle, paymentDate, paymentMethod, imageUrl 필드 추가
   - CreateSubscriptionInput 인터페이스 업데이트
   - _Requirements: 6.2_
 
-- [ ] 12. 약관 동의 기능 통합
-- [ ] 12.1 SignUpScreen에서 약관 동의 기록
+- [x] 12. 약관 동의 기능 통합
+- [x] 12.1 SignUpScreen에서 약관 동의 기록
 
   - 회원가입 성공 후 UserAgreementService.recordAgreement() 호출
   - 현재 약관 버전 "v1.0" 전달
   - _Requirements: 11.1, 11.2, 11.3_
 
-- [ ] 12.2 로그인 시 약관 동의 확인
+- [x] 12.2 로그인 시 약관 동의 확인
 
   - AuthContext에서 로그인 성공 후 UserAgreementService.checkAgreement() 호출
   - 최신 약관에 동의하지 않은 경우 약관 동의 화면으로 이동 (선택사항)
   - _Requirements: 11.4_
 
-- [ ] 13. 에러 핸들링 및 사용자 피드백
-- [ ] 13.1 공통 에러 핸들러 구현
+- [x] 13. 에러 핸들링 및 사용자 피드백
+- [x] 13.1 공통 에러 핸들러 구현
 
   - `utils/errorHandler.ts` 파일 생성
   - Supabase 에러 코드를 한국어 메시지로 매핑하는 함수 구현
   - 네트워크 에러, 타임아웃 에러 처리
   - _Requirements: 3.4, 3.5, 4.6, 10.5_
 
-- [ ] 13.2 Toast 또는 Alert 컴포넌트 추가
+- [x] 13.2 Toast 또는 Alert 컴포넌트 추가
 
   - 성공/오류 메시지를 표시하는 공통 컴포넌트 생성
   - 모든 화면에서 일관된 피드백 제공

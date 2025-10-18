@@ -4,6 +4,7 @@ import {
   CreateSubscriptionInput,
   UpdateSubscriptionInput,
 } from "../types/Subscription";
+import { handleError } from "../utils/errorHandler";
 
 /**
  * 서비스 응답 타입
@@ -13,46 +14,6 @@ interface ServiceResponse<T> {
   data?: T;
   error?: string;
 }
-
-/**
- * 에러 메시지 매핑
- */
-const ERROR_MESSAGES: Record<string, string> = {
-  permission_denied: "접근 권한이 없습니다",
-  not_found: "요청한 데이터를 찾을 수 없습니다",
-  timeout: "요청 시간이 초과되었습니다. 다시 시도해주세요",
-  network_error: "네트워크 연결을 확인해주세요",
-  unknown_error: "작업에 실패했습니다. 다시 시도해주세요",
-};
-
-/**
- * Supabase 에러를 한국어 메시지로 변환
- */
-const handleError = (error: any): string => {
-  // Supabase 에러 코드 매핑
-  if (error?.code) {
-    return ERROR_MESSAGES[error.code] || ERROR_MESSAGES.unknown_error;
-  }
-
-  // 네트워크 에러
-  if (
-    error?.message?.includes("network") ||
-    error?.message?.includes("fetch")
-  ) {
-    return ERROR_MESSAGES.network_error;
-  }
-
-  // 권한 에러
-  if (
-    error?.message?.includes("permission") ||
-    error?.message?.includes("policy")
-  ) {
-    return ERROR_MESSAGES.permission_denied;
-  }
-
-  // 기본 에러 메시지
-  return ERROR_MESSAGES.unknown_error;
-};
 
 /**
  * 구독 정보 생성 (Requirement 10.1)
@@ -256,7 +217,7 @@ export const updateSubscription = async (
     if (!subscription) {
       return {
         success: false,
-        error: ERROR_MESSAGES.not_found,
+        error: "요청한 데이터를 찾을 수 없습니다",
       };
     }
 
