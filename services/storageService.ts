@@ -1,5 +1,6 @@
 import { supabase } from "../utils/supabase";
 import { handleError, getErrorMessage } from "../utils/errorHandler";
+import { compressImageIfNeeded } from "../utils/imageCompressor";
 
 /**
  * 파일 정보 인터페이스
@@ -92,8 +93,12 @@ export const uploadImage = async (file: FileInfo): Promise<UploadResult> => {
       };
     }
 
+    // 이미지 압축 (Requirement 9.1 - 성능 최적화)
+    // 5MB 이상의 이미지는 자동으로 압축됨
+    const compressedUri = await compressImageIfNeeded(file.uri);
+
     // React Native에서 파일 데이터 가져오기
-    const response = await fetch(file.uri);
+    const response = await fetch(compressedUri);
     const arrayBuffer = await response.arrayBuffer();
     const fileData = new Uint8Array(arrayBuffer);
 

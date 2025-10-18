@@ -5,6 +5,7 @@ import {
   UpdateSubscriptionInput,
 } from "../types/Subscription";
 import { handleError } from "../utils/errorHandler";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 /**
  * 서비스 응답 타입
@@ -14,6 +15,65 @@ interface ServiceResponse<T> {
   data?: T;
   error?: string;
 }
+
+/**
+ * 캐시 키 상수
+ */
+const CACHE_KEY = "@subhub_subscriptions_cache";
+const CACHE_TIMESTAMP_KEY = "@subhub_subscriptions_cache_timestamp";
+const CACHE_EXPIRY_MS = 5 * 60 * 1000; // 5분
+
+/**
+ * 구독 목록을 캐시에 저장
+ * @param subscriptions 저장할 구독 목록
+ */
+const saveToCache = async (subscriptions: Subscription[]): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(subscriptions));
+    await AsyncStorage.setItem(CACHE_TIMESTAMP_KEY, Date.now().toString());
+  } catch (error) {
+    console.error("캐시 저장 실패:", error);
+  }
+};
+
+/**
+ * 캐시에서 구독 목록 가져오기
+ * @returns 캐시된 구독 목록 또는 null
+ */
+const getFromCache = async (): Promise<Subscription[] | null> => {
+  try {
+    const cachedData = await AsyncStorage.getItem(CACHE_KEY);
+    const timestamp = await AsyncStorage.getItem(CACHE_TIMESTAMP_KEY);
+
+    if (!cachedData || !timestamp) {
+      return null;
+    }
+
+    // 캐시 만료 확인
+    const cacheAge = Date.now() - parseInt(timestamp, 10);
+    if (cacheAge > CACHE_EXPIRY_MS) {
+      console.log("캐시 만료됨");
+      return null;
+    }
+
+    return JSON.parse(cachedData);
+  } catch (error) {
+    console.error("캐시 읽기 실패:", error);
+    return null;
+  }
+};
+
+/**
+ * 캐시 삭제
+ */
+const clearCache = async (): Promise<void> => {
+  try {
+    await AsyncStorage.removeItem(CACHE_KEY);
+    await AsyncStorage.removeItem(CACHE_TIMESTAMP_KEY);
+  } catch (error) {
+    console.error("캐시 삭제 실패:", error);
+  }
+};
 
 /**
  * 구독 정보 생성 (Requirement 10.1)
@@ -77,6 +137,9 @@ export const createSubscription = async (
       updatedAt: subscription.updated_at,
     };
 
+    // 캐시 무효화 (새 구독이 추가되었으므로)
+    await clearCache();
+
     return {
       success: true,
       data: formattedSubscription,
@@ -92,11 +155,12 @@ export const createSubscription = async (
 
 /**
  * 현재 사용자의 모든 구독 정보 조회 (Requirement 10.2)
+ * @param forceRefresh 캐시를 무시하고 서버에서 새로 가져올지 여부
  * @returns 구독 정보 배열
  */
-export const getSubscriptions = async (): Promise<
-  ServiceResponse<Subscription[]>
-> => {
+export const getSubscriptions = async (
+  forceRefresh: boolean = false
+): Promise<ServiceResponse<Subscription[]>> => {
   try {
     // 현재 사용자 확인
     const {
@@ -110,6 +174,18 @@ export const getSubscriptions = async (): Promise<
       };
     }
 
+    // 강제 새로고침이 아닌 경우 캐시 확인
+    if (!forceRefresh) {
+      const cachedData = await getFromCache();
+      if (cachedData) {
+        console.log("캐시에서 구독 목록 로드");
+        return {
+          success: true,
+          data: cachedData,
+        };
+      }
+    }
+
     // user_id로 필터링하여 구독 정보 조회 (RLS 정책에 의해 자동으로 필터링됨)
     const { data: subscriptions, error } = await supabase
       .from("subscriptions")
@@ -119,6 +195,22 @@ export const getSubscriptions = async (): Promise<
 
     if (error) {
       console.error("구독 조회 에러:", error);
+
+      // 네트워크 에러인 경우 캐시된 데이터 반환 시도
+      if (
+        error.message?.includes("network") ||
+        error.message?.includes("fetch")
+      ) {
+        const cachedData = await getFromCache();
+        if (cachedData) {
+          console.log("오프라인 모드: 캐시에서 구독 목록 로드");
+          return {
+            success: true,
+            data: cachedData,
+          };
+        }
+      }
+
       return {
         success: false,
         error: handleError(error),
@@ -143,12 +235,27 @@ export const getSubscriptions = async (): Promise<
       })
     );
 
+    // 캐시에 저장
+    await saveToCache(formattedSubscriptions);
+    console.log("서버에서 구독 목록 로드 및 캐시 저장");
+
     return {
       success: true,
       data: formattedSubscriptions,
     };
   } catch (error) {
     console.error("구독 조회 예외:", error);
+
+    // 예외 발생 시에도 캐시된 데이터 반환 시도
+    const cachedData = await getFromCache();
+    if (cachedData) {
+      console.log("예외 발생: 캐시에서 구독 목록 로드");
+      return {
+        success: true,
+        data: cachedData,
+      };
+    }
+
     return {
       success: false,
       error: handleError(error),
@@ -237,6 +344,9 @@ export const updateSubscription = async (
       updatedAt: subscription.updated_at,
     };
 
+    // 캐시 무효화 (구독이 수정되었으므로)
+    await clearCache();
+
     return {
       success: true,
       data: formattedSubscription,
@@ -285,6 +395,9 @@ export const deleteSubscription = async (
         error: handleError(error),
       };
     }
+
+    // 캐시 무효화 (구독이 삭제되었으므로)
+    await clearCache();
 
     return {
       success: true,

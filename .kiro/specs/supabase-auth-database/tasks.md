@@ -229,14 +229,14 @@
   - 모든 화면에서 일관된 피드백 제공
   - _Requirements: 2.6, 3.3, 10.5_
 
-- [ ] 14. 성능 최적화
-- [ ] 14.1 이미지 압축 통합
+- [x] 14. 성능 최적화
+- [x] 14.1 이미지 압축 통합
 
   - 기존 `utils/imageCompressor.ts` 활용
   - StorageService.uploadImage()에서 업로드 전 이미지 압축
   - _Requirements: 9.1_
 
-- [ ] 14.2 구독 목록 캐싱
+- [x] 14.2 구독 목록 캐싱
 
   - AsyncStorage에 최근 조회한 구독 목록 캐싱
   - 오프라인 시 캐시된 데이터 표시

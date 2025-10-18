@@ -143,31 +143,43 @@ export default function Home() {
 
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const goToChooseSubscription = () =>
     navigation.navigate("ChooseSubscriptionSource");
 
   // 구독 목록 조회 함수 (Requirement 10.2)
-  const loadSubscriptions = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
+  // forceRefresh: 캐시를 무시하고 서버에서 새로 가져올지 여부
+  const loadSubscriptions = useCallback(
+    async (forceRefresh: boolean = false) => {
+      try {
+        setLoading(true);
+        setError(null);
 
-      const response = await getSubscriptions();
+        const response = await getSubscriptions(forceRefresh);
 
-      if (response.success && response.data) {
-        setSubscriptions(response.data);
-      } else {
-        setError(response.error || "구독 목록을 불러오는데 실패했습니다");
+        if (response.success && response.data) {
+          setSubscriptions(response.data);
+        } else {
+          setError(response.error || "구독 목록을 불러오는데 실패했습니다");
+        }
+      } catch (err) {
+        console.error("구독 목록 조회 오류:", err);
+        setError("구독 목록을 불러오는데 실패했습니다");
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      console.error("구독 목록 조회 오류:", err);
-      setError("구독 목록을 불러오는데 실패했습니다");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    []
+  );
+
+  // Pull-to-Refresh 핸들러
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadSubscriptions(true); // 강제 새로고침
+    setRefreshing(false);
+  }, [loadSubscriptions]);
 
   // 화면이 포커스될 때마다 구독 목록 새로고침
   useFocusEffect(
@@ -287,7 +299,7 @@ export default function Home() {
         <Header />
         <ErrorContainer>
           <ErrorText style={{ color: theme.text }}>{error}</ErrorText>
-          <RetryButton onPress={loadSubscriptions}>
+          <RetryButton onPress={() => loadSubscriptions(false)}>
             <RetryButtonText>다시 시도</RetryButtonText>
           </RetryButton>
         </ErrorContainer>
@@ -322,6 +334,8 @@ export default function Home() {
         renderItem={renderSubscriptionItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ paddingBottom: 20 }}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
       />
       <FABContainer style={{ bottom: 20 + insets.bottom }}>
         <FAB onPress={goToChooseSubscription}>
