@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "name": "Source to Docs Sync",
+  "description": "TypeScript 소스 파일, 설정 파일, 패키지 파일이 변경되면 README 또는 docs 폴더의 문서를 자동으로 업데이트합니다",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*.ts",
+      "**/*.tsx",
+      "package.json",
+      "tsconfig.json",
+      "app.json"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "소스 코드가 변경되었습니다. 변경된 파일들을 분석하고 README.md 파일 또는 supabase 폴더의 관련 문서를 업데이트해주세요. 변경 사항이 API, 컴포넌트 구조, 설정, 또는 사용 방법에 영향을 미치는 경우 문서에 반영해주세요. 문서는 한국어와 영어를 병행하여 작성하고, 기술적으로 정확하면서도 이해하기 쉽게 작성해주세요."
+  }
+}
