@@ -11,6 +11,7 @@ supabase/
 │   ├── 20251017000002_create_subscriptions.sql
 │   └── 20251017000003_create_storage_bucket.sql
 ├── STORAGE_SETUP.md              # Storage Bucket 설정 가이드
+├── GOOGLE_OAUTH_SETUP.md         # Google OAuth 설정 가이드
 ├── VERIFICATION_RESULTS.md       # 설정 검증 결과
 └── README.md                     # 이 파일
 ```
@@ -133,6 +134,16 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 
 **주의**: `.env.local` 파일은 `.gitignore`에 포함되어 있어 버전 관리에서 제외됩니다.
 
+## Google OAuth 설정
+
+Google SSO(Single Sign-On) 로그인을 활성화하려면 추가 설정이 필요합니다:
+
+1. Google Cloud Console에서 OAuth 2.0 클라이언트 ID 생성
+2. Supabase Dashboard에서 Google Provider 활성화
+3. Client ID와 Secret 입력
+
+**자세한 가이드**: [GOOGLE_OAUTH_SETUP.md](./GOOGLE_OAUTH_SETUP.md) 참조
+
 ## 검증
 
 설정이 올바르게 완료되었는지 확인하려면:
@@ -177,6 +188,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 
 - [Supabase 공식 문서](https://supabase.com/docs)
 - [Storage 가이드](./STORAGE_SETUP.md)
+- [Google OAuth 설정 가이드](./GOOGLE_OAUTH_SETUP.md)
 - [검증 결과](./VERIFICATION_RESULTS.md)
 - [Design Document](../.kiro/specs/supabase-auth-database/design.md)
 - [Requirements Document](../.kiro/specs/supabase-auth-database/requirements.md)

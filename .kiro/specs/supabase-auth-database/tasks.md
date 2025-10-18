@@ -126,15 +126,15 @@
   - 로딩 상태 처리 (스플래시 화면 또는 로딩 인디케이터)
   - _Requirements: 5.2, 5.3_
 
-- [ ] 8. Google OAuth 설정
-- [ ] 8.1 Google Cloud Console 설정
+- [x] 8. Google OAuth 설정
+- [x] 8.1 Google Cloud Console 설정
 
   - OAuth 2.0 클라이언트 ID 생성
   - Authorized redirect URIs 설정
   - OAuth consent screen 설정
   - _Requirements: 4.2_
 
-- [ ] 8.2 Supabase Dashboard에서 Google Provider 활성화
+- [x] 8.2 Supabase Dashboard에서 Google Provider 활성화
 
   - Google Client ID 및 Secret 입력
   - Redirect URL 확인
