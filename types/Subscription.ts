@@ -7,13 +7,15 @@ export interface Subscription {
   id: string;
   userId: string;
   serviceName: string;
+  category?: string;
   price: number;
+  currency: string;
+  billingCycle: string;
+  paymentDate?: number;
+  paymentMethod?: string;
+  imageUrl?: string;
   createdAt: string;
   updatedAt: string;
-  // 향후 확장 가능 필드
-  // billingDate?: number;
-  // category?: string;
-  // currency?: string;
 }
 
 /**
@@ -21,8 +23,20 @@ export interface Subscription {
  */
 export interface CreateSubscriptionInput {
   serviceName: string;
+  category?: string;
   price: number;
+  currency: string;
+  billingCycle: string;
+  paymentDate?: number;
+  paymentMethod?: string;
+  imageUrl?: string;
 }
+
+/**
+ * 구독 정보 업데이트 시 필요한 입력 데이터
+ */
+export interface UpdateSubscriptionInput
+  extends Partial<CreateSubscriptionInput> {}
 
 /**
  * OCR 처리 결과

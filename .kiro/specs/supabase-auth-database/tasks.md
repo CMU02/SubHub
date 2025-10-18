@@ -140,8 +140,8 @@
   - Redirect URL 확인
   - _Requirements: 4.3_
 
-- [ ] 9. 서비스 레이어 구현
-- [ ] 9.1 SubscriptionService 생성
+- [x] 9. 서비스 레이어 구현
+- [x] 9.1 SubscriptionService 생성
 
   - `services/subscriptionService.ts` 파일 생성
   - createSubscription() 메서드 구현 (Supabase INSERT)
@@ -151,7 +151,7 @@
   - 에러 핸들링 및 한국어 메시지 매핑
   - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5_
 
-- [ ] 9.2 StorageService 생성
+- [x] 9.2 StorageService 생성
 
   - `services/storageService.ts` 파일 생성
   - uploadImage() 메서드 구현 (파일 크기 검증, Supabase Storage upload)
@@ -161,7 +161,7 @@
   - 에러 핸들링 및 한국어 메시지 매핑
   - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-- [ ] 9.3 UserAgreementService 생성
+- [x] 9.3 UserAgreementService 생성
 
   - `services/userAgreementService.ts` 파일 생성
   - recordAgreement() 메서드 구현 (Supabase INSERT)
