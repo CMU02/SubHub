@@ -44,28 +44,28 @@
   - 윤년 테스트
   - _Requirements: 2.1, 2.6_
 
-- [ ] 3. 알림 스케줄링 구현
+- [x] 3. 알림 스케줄링 구현
 
   - 구독 추가 시 알림 예약
   - 구독 수정 시 알림 재예약
   - 구독 삭제 시 알림 취소
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
 
-- [ ] 3.1 알림 예약 메서드 구현
+- [x] 3.1 알림 예약 메서드 구현
 
   - `schedulePaymentNotification()` 메서드 구현
   - expo-notifications의 `scheduleNotificationAsync()` 사용
   - 알림 ID를 AsyncStorage에 저장
   - _Requirements: 2.1, 2.5_
 
-- [ ] 3.2 알림 취소 메서드 구현
+- [x] 3.2 알림 취소 메서드 구현
 
   - `cancelNotification()` 메서드 구현
   - `cancelAllNotifications()` 메서드 구현
   - AsyncStorage에서 알림 ID 삭제
   - _Requirements: 2.3_
 
-- [ ] 3.3 알림 재예약 로직 구현
+- [x] 3.3 알림 재예약 로직 구현
 
   - `rescheduleAllNotifications()` 메서드 구현
   - 모든 구독에 대해 알림 취소 후 재예약

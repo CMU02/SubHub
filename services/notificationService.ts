@@ -207,3 +207,267 @@ export async function setupPlatformNotifications(): Promise<void> {
     throw error;
   }
 }
+
+// 알림 ID 매핑 타입
+export interface NotificationIdMap {
+  [subscriptionId: string]: string; // subscriptionId -> notificationId
+}
+
+/**
+ * 구독에 대한 결제 알림 예약
+ * @param subscriptionId 구독 ID
+ * @param serviceName 서비스명
+ * @param amount 금액
+ * @param paymentDay 결제일 (1-31)
+ * @returns 예약된 알림 ID
+ */
+export async function schedulePaymentNotification(
+  subscriptionId: string,
+  serviceName: string,
+  amount: number,
+  paymentDay: number
+): Promise<string | null> {
+  try {
+    // 알림 설정 가져오기
+    const settings = await getSettings();
+
+    // 알림이 비활성화되어 있거나 권한이 없으면 예약하지 않음
+    if (!settings.isEnabled || !settings.hasPermission) {
+      console.log("알림이 비활성화되어 있거나 권한이 없습니다");
+      return null;
+    }
+
+    // 날짜 계산 (동적 import를 피하기 위해 여기서 직접 계산)
+    const { calculateNextNotificationDate } = await import(
+      "../utils/dateCalculator"
+    );
+
+    const notificationDate = calculateNextNotificationDate(
+      paymentDay,
+      settings.daysBeforePayment,
+      settings.notificationTime
+    );
+
+    // 알림 콘텐츠 생성
+    const trigger: Notifications.DateTriggerInput = {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: notificationDate,
+    };
+
+    const content: Notifications.NotificationContentInput = {
+      title: "구독 결제 예정 알림",
+      body: `${serviceName} 결제일이 ${
+        settings.daysBeforePayment
+      }일 남았습니다. (${amount.toLocaleString("ko-KR")}원)`,
+      data: {
+        subscriptionId,
+        serviceName,
+        amount,
+        paymentDay,
+        type: "payment-reminder",
+      },
+      sound: "default",
+      priority: Notifications.AndroidNotificationPriority.HIGH,
+      categoryIdentifier:
+        Platform.OS === "ios" ? "payment-reminder" : undefined,
+    };
+
+    // Android 채널 설정
+    if (Platform.OS === "android") {
+      (content as any).channelId = "payment-reminders";
+    }
+
+    // 알림 예약
+    const notificationId = await Notifications.scheduleNotificationAsync({
+      content,
+      trigger,
+    });
+
+    // 알림 ID를 AsyncStorage에 저장
+    await saveNotificationId(subscriptionId, notificationId);
+
+    console.log(
+      `알림 예약 완료: ${serviceName} (${notificationDate.toISOString()})`
+    );
+
+    return notificationId;
+  } catch (error) {
+    console.error("알림 예약 실패:", error);
+    throw error;
+  }
+}
+
+/**
+ * 알림 ID를 AsyncStorage에 저장
+ * @param subscriptionId 구독 ID
+ * @param notificationId 알림 ID
+ */
+async function saveNotificationId(
+  subscriptionId: string,
+  notificationId: string
+): Promise<void> {
+  try {
+    const idsJson = await AsyncStorage.getItem(NOTIFICATION_IDS_KEY);
+    const ids: NotificationIdMap = idsJson ? JSON.parse(idsJson) : {};
+
+    ids[subscriptionId] = notificationId;
+
+    await AsyncStorage.setItem(NOTIFICATION_IDS_KEY, JSON.stringify(ids));
+  } catch (error) {
+    console.error("알림 ID 저장 실패:", error);
+  }
+}
+
+/**
+ * 알림 ID 가져오기
+ * @param subscriptionId 구독 ID
+ * @returns 알림 ID 또는 null
+ */
+async function getNotificationId(
+  subscriptionId: string
+): Promise<string | null> {
+  try {
+    const idsJson = await AsyncStorage.getItem(NOTIFICATION_IDS_KEY);
+    if (!idsJson) return null;
+
+    const ids: NotificationIdMap = JSON.parse(idsJson);
+    return ids[subscriptionId] || null;
+  } catch (error) {
+    console.error("알림 ID 조회 실패:", error);
+    return null;
+  }
+}
+
+/**
+ * 모든 알림 ID 가져오기
+ * @returns 알림 ID 맵
+ */
+export async function getAllNotificationIds(): Promise<NotificationIdMap> {
+  try {
+    const idsJson = await AsyncStorage.getItem(NOTIFICATION_IDS_KEY);
+    return idsJson ? JSON.parse(idsJson) : {};
+  } catch (error) {
+    console.error("알림 ID 목록 조회 실패:", error);
+    return {};
+  }
+}
+
+/**
+ * 특정 구독의 알림 취소
+ * @param subscriptionId 구독 ID
+ */
+export async function cancelNotification(
+  subscriptionId: string
+): Promise<void> {
+  try {
+    // 알림 ID 가져오기
+    const notificationId = await getNotificationId(subscriptionId);
+
+    if (!notificationId) {
+      console.log(`구독 ${subscriptionId}에 대한 알림이 없습니다`);
+      return;
+    }
+
+    // 알림 취소
+    await Notifications.cancelScheduledNotificationAsync(notificationId);
+
+    // AsyncStorage에서 알림 ID 삭제
+    await removeNotificationId(subscriptionId);
+
+    console.log(`알림 취소 완료: ${subscriptionId}`);
+  } catch (error) {
+    console.error("알림 취소 실패:", error);
+    throw error;
+  }
+}
+
+/**
+ * 모든 예약된 알림 취소
+ */
+export async function cancelAllNotifications(): Promise<void> {
+  try {
+    // 모든 예약된 알림 취소
+    await Notifications.cancelAllScheduledNotificationsAsync();
+
+    // AsyncStorage에서 모든 알림 ID 삭제
+    await AsyncStorage.removeItem(NOTIFICATION_IDS_KEY);
+
+    console.log("모든 알림 취소 완료");
+  } catch (error) {
+    console.error("모든 알림 취소 실패:", error);
+    throw error;
+  }
+}
+
+/**
+ * AsyncStorage에서 알림 ID 삭제
+ * @param subscriptionId 구독 ID
+ */
+async function removeNotificationId(subscriptionId: string): Promise<void> {
+  try {
+    const idsJson = await AsyncStorage.getItem(NOTIFICATION_IDS_KEY);
+    if (!idsJson) return;
+
+    const ids: NotificationIdMap = JSON.parse(idsJson);
+    delete ids[subscriptionId];
+
+    await AsyncStorage.setItem(NOTIFICATION_IDS_KEY, JSON.stringify(ids));
+  } catch (error) {
+    console.error("알림 ID 삭제 실패:", error);
+  }
+}
+
+/**
+ * 모든 구독에 대한 알림 재예약
+ * 설정 변경 시 또는 동기화 시 사용
+ * @param subscriptions 구독 목록
+ */
+export async function rescheduleAllNotifications(
+  subscriptions: Array<{
+    id: string;
+    service_name: string;
+    price: number;
+    payment_date: number | null;
+  }>
+): Promise<void> {
+  try {
+    // 먼저 모든 기존 알림 취소
+    await cancelAllNotifications();
+
+    // 알림 설정 확인
+    const settings = await getSettings();
+    if (!settings.isEnabled || !settings.hasPermission) {
+      console.log("알림이 비활성화되어 있거나 권한이 없어 재예약하지 않습니다");
+      return;
+    }
+
+    // 각 구독에 대해 알림 재예약
+    let scheduledCount = 0;
+    for (const subscription of subscriptions) {
+      // payment_date가 없으면 스킵
+      if (!subscription.payment_date) {
+        continue;
+      }
+
+      try {
+        await schedulePaymentNotification(
+          subscription.id,
+          subscription.service_name,
+          subscription.price,
+          subscription.payment_date
+        );
+        scheduledCount++;
+      } catch (error) {
+        console.error(
+          `구독 ${subscription.service_name} 알림 예약 실패:`,
+          error
+        );
+      }
+    }
+
+    console.log(`${scheduledCount}개의 알림 재예약 완료`);
+  } catch (error) {
+    console.error("알림 재예약 실패:", error);
+    throw error;
+  }
+}
