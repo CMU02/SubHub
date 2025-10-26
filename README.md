@@ -18,6 +18,10 @@ SubHub는 여러분의 모든 구독 서비스를 한눈에 관리할 수 있는
 
 이메일 또는 Google 계정으로 간편하게 로그인하고, 여러 기기에서 동기화된 데이터를 확인하세요.
 
+### 🔔 스마트 알림
+
+결제일을 잊지 않도록 미리 알림을 받으세요. 알림 시간과 전송 시점을 자유롭게 설정할 수 있습니다.
+
 ### 🌓 나만의 테마
 
 라이트 모드와 다크 모드를 지원하여 언제 어디서나 편안하게 사용할 수 있습니다.
@@ -70,6 +74,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
 - **[Supabase 설정](docs/supabase_setup.md)** - 데이터베이스 및 인증 설정
 - **[Supabase Storage 설정](docs/supabase_storage.md)** - 이미지 업로드를 위한 Storage 설정
 - **[Google OAuth 설정](docs/google_oauth_setup.md)** - Google 로그인 연동 방법
+- **[알림 기능 가이드](docs/notification_guide.md)** - 알림 설정 및 사용 방법
 - **[프로젝트 구조](docs/project_structure.md)** - 코드 구조 및 아키텍처
 - **[개발 가이드](docs/development_guide.md)** - 개발 환경 및 명령어
 - **[문제 해결](docs/troubleshooting.md)** - 자주 발생하는 문제 해결 방법
