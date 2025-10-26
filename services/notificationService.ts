@@ -806,3 +806,46 @@ export async function cleanupOldNotifications(): Promise<void> {
     console.error("오래된 알림 정리 실패:", error);
   }
 }
+
+/**
+ * 개별 알림 삭제
+ * @param notificationId 알림 ID
+ */
+export async function deleteNotification(
+  notificationId: string
+): Promise<void> {
+  try {
+    const historyJson = await AsyncStorage.getItem(NOTIFICATION_HISTORY_KEY);
+    if (!historyJson) {
+      return;
+    }
+
+    const history: NotificationHistory[] = JSON.parse(historyJson);
+
+    // 해당 알림 제외하고 필터링
+    const updatedHistory = history.filter((item) => item.id !== notificationId);
+
+    await AsyncStorage.setItem(
+      NOTIFICATION_HISTORY_KEY,
+      JSON.stringify(updatedHistory)
+    );
+
+    console.log("알림 삭제 완료:", notificationId);
+  } catch (error) {
+    console.error("알림 삭제 실패:", error);
+    throw error;
+  }
+}
+
+/**
+ * 모든 알림 삭제
+ */
+export async function deleteAllNotifications(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(NOTIFICATION_HISTORY_KEY);
+    console.log("모든 알림 삭제 완료");
+  } catch (error) {
+    console.error("모든 알림 삭제 실패:", error);
+    throw error;
+  }
+}
