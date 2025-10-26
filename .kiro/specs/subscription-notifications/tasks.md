@@ -1,13 +1,13 @@
 # Implementation Plan
 
-- [ ] 1. 알림 권한 및 기본 설정
+- [x] 1. 알림 권한 및 기본 설정
 
   - expo-notifications 설정 및 권한 요청 구현
   - 알림 채널 생성 (Android)
   - 알림 카테고리 설정 (iOS)
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
 
-- [ ] 1.1 알림 권한 요청 함수 구현
+- [x] 1.1 알림 권한 요청 함수 구현
 
   - `services/notificationService.ts` 파일 생성
   - `requestPermissions()` 메서드 구현
@@ -15,7 +15,7 @@
   - 권한 상태를 AsyncStorage에 저장
   - _Requirements: 1.1, 1.2, 1.3_
 
-- [ ] 1.2 플랫폼별 알림 설정
+- [x] 1.2 플랫폼별 알림 설정
 
   - Android notification channel 생성
   - iOS notification category 설정
