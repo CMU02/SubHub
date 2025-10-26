@@ -47,6 +47,14 @@ export interface NotificationContextType {
       payment_date: number | null;
     }>
   ) => Promise<void>;
+  syncNotifications: (
+    subscriptions: Array<{
+      id: string;
+      service_name: string;
+      price: number;
+      payment_date: number | null;
+    }>
+  ) => Promise<void>;
 
   // 로딩 상태
   isLoading: boolean;
@@ -90,6 +98,14 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       // 설정 로드
       const loadedSettings = await NotificationService.getSettings();
       setSettings(loadedSettings);
+
+      // 권한 확인 (Requirement 6.1)
+      if (loadedSettings.hasPermission) {
+        // 권한이 있는 경우에만 동기화 실행
+        // 구독 목록은 useSubscriptions 훅에서 가져오므로
+        // 여기서는 권한 확인만 수행
+        console.log("[NotificationProvider] 알림 권한 확인 완료");
+      }
 
       // 알림 내역 로드
       await loadNotifications();
@@ -271,6 +287,23 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     }
   };
 
+  // 알림 동기화
+  const syncNotifications = async (
+    subscriptions: Array<{
+      id: string;
+      service_name: string;
+      price: number;
+      payment_date: number | null;
+    }>
+  ) => {
+    try {
+      await NotificationService.syncNotifications(subscriptions);
+    } catch (error) {
+      console.error("알림 동기화 실패:", error);
+      throw error;
+    }
+  };
+
   const value: NotificationContextType = {
     notifications,
     unreadCount,
@@ -289,6 +322,7 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     scheduleNotification,
     cancelNotification,
     rescheduleAllNotifications,
+    syncNotifications,
     isLoading,
   };
 

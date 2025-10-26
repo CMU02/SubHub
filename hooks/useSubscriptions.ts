@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Alert } from "react-native";
 import { Subscription } from "../types/Subscription";
 import {
@@ -14,6 +14,7 @@ export const useSubscriptions = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [shouldSync, setShouldSync] = useState<boolean>(false);
 
   /**
    * 구독 목록 조회
@@ -41,6 +42,15 @@ export const useSubscriptions = () => {
     },
     []
   );
+
+  /**
+   * 구독 목록이 변경될 때마다 동기화 플래그 설정 (Requirement 6.2)
+   */
+  useEffect(() => {
+    if (subscriptions.length > 0) {
+      setShouldSync(true);
+    }
+  }, [subscriptions]);
 
   /**
    * Pull-to-Refresh 핸들러
@@ -128,6 +138,7 @@ export const useSubscriptions = () => {
     loading,
     refreshing,
     error,
+    shouldSync,
     loadSubscriptions,
     handleRefresh,
     handleDeleteSubscription,

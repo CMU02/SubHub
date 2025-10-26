@@ -8,6 +8,7 @@ import { useColors } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
 import { Subscription } from "../types/Subscription";
 import { useSubscriptions } from "../hooks/useSubscriptions";
+import { useNotification } from "../context/NotificationProvider";
 import EmptyState from "../components/EmptyState";
 import Header from "../components/home/Header";
 import LoadingView from "../components/home/LoadingView";
@@ -34,18 +35,48 @@ export default function Home() {
     loading,
     refreshing,
     error,
+    shouldSync,
     loadSubscriptions,
     handleRefresh,
     handleDeleteSubscription,
   } = useSubscriptions();
 
+  const { syncNotifications, hasPermission } = useNotification();
+
   const goToCameraCapture = () => navigation.navigate("CameraCapture");
 
-  // 화면이 포커스될 때마다 구독 목록 새로고침
+  // 화면이 포커스될 때마다 구독 목록 새로고침 (Requirement 6.1)
   useFocusEffect(
     useCallback(() => {
       loadSubscriptions();
     }, [loadSubscriptions])
+  );
+
+  // 구독 목록이 변경될 때마다 알림 동기화 (Requirement 6.2)
+  useFocusEffect(
+    useCallback(() => {
+      const syncIfNeeded = async () => {
+        // 권한이 있고 구독이 있으며 동기화가 필요한 경우에만 실행
+        if (hasPermission && subscriptions.length > 0 && shouldSync) {
+          try {
+            // Subscription 타입을 syncNotifications가 기대하는 형식으로 매핑
+            const mappedSubscriptions = subscriptions.map((sub) => ({
+              id: sub.id,
+              service_name: sub.serviceName,
+              price: sub.price,
+              payment_date: sub.paymentDate ?? null,
+            }));
+
+            await syncNotifications(mappedSubscriptions);
+            console.log("[Home] 알림 동기화 완료");
+          } catch (error) {
+            console.error("[Home] 알림 동기화 실패:", error);
+          }
+        }
+      };
+
+      syncIfNeeded();
+    }, [subscriptions, shouldSync, syncNotifications, hasPermission])
   );
 
   // 구독 카드 렌더링
