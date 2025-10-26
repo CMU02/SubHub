@@ -22,14 +22,14 @@
   - 알림 아이콘 및 사운드 설정
   - _Requirements: 1.1_
 
-- [ ] 2. 날짜 계산 유틸리티 구현
+- [x] 2. 날짜 계산 유틸리티 구현
 
   - 결제일 기반 알림 날짜 계산 로직 구현
   - 월별 마지막 날 처리 (28, 29, 30, 31일)
   - 윤년 처리
   - _Requirements: 2.1, 2.6_
 
-- [ ] 2.1 날짜 계산 함수 작성
+- [x] 2.1 날짜 계산 함수 작성
 
   - `utils/dateCalculator.ts` 파일 생성
   - `calculateNextNotificationDate()` 함수 구현
