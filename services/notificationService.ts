@@ -849,3 +849,94 @@ export async function deleteAllNotifications(): Promise<void> {
     throw error;
   }
 }
+
+/**
+ * 알림 동기화
+ * 모든 구독의 알림 스케줄을 확인하고 누락된 알림을 재예약
+ * @param subscriptions 구독 목록
+ */
+export async function syncNotifications(
+  subscriptions: Array<{
+    id: string;
+    service_name: string;
+    price: number;
+    payment_date: number | null;
+  }>
+): Promise<void> {
+  try {
+    // 알림 설정 확인
+    const settings = await getSettings();
+    if (!settings.isEnabled || !settings.hasPermission) {
+      console.log("알림이 비활성화되어 있거나 권한이 없어 동기화하지 않습니다");
+      return;
+    }
+
+    // 현재 예약된 알림 ID 목록
+    const notificationIds = await getAllNotificationIds();
+    const scheduledSubscriptionIds = Object.keys(notificationIds);
+
+    // 구독 ID 목록
+    const subscriptionIds = subscriptions
+      .filter((s) => s.payment_date !== null)
+      .map((s) => s.id);
+
+    // 누락된 구독 찾기 (구독은 있지만 알림이 없는 경우)
+    const missingSubscriptions = subscriptions.filter(
+      (s) => s.payment_date !== null && !scheduledSubscriptionIds.includes(s.id)
+    );
+
+    // 삭제된 구독 찾기 (알림은 있지만 구독이 없는 경우)
+    const deletedSubscriptionIds = scheduledSubscriptionIds.filter(
+      (id) => !subscriptionIds.includes(id)
+    );
+
+    // 삭제된 구독의 알림 취소
+    for (const subscriptionId of deletedSubscriptionIds) {
+      await cancelNotification(subscriptionId);
+    }
+
+    // 누락된 구독의 알림 예약
+    for (const subscription of missingSubscriptions) {
+      await schedulePaymentNotification(
+        subscription.id,
+        subscription.service_name,
+        subscription.price,
+        subscription.payment_date!
+      );
+    }
+
+    console.log(
+      `알림 동기화 완료: ${missingSubscriptions.length}개 추가, ${deletedSubscriptionIds.length}개 삭제`
+    );
+  } catch (error) {
+    console.error("알림 동기화 실패:", error);
+    throw error;
+  }
+}
+
+/**
+ * 배지 카운트 업데이트
+ * 읽지 않은 알림 수를 앱 아이콘 배지에 표시
+ */
+export async function updateBadgeCount(): Promise<void> {
+  try {
+    const unreadCount = await getUnreadNotificationCount();
+    await Notifications.setBadgeCountAsync(unreadCount);
+    console.log(`배지 카운트 업데이트: ${unreadCount}`);
+  } catch (error) {
+    console.error("배지 카운트 업데이트 실패:", error);
+  }
+}
+
+/**
+ * 배지 제거
+ * 앱 아이콘 배지를 0으로 설정
+ */
+export async function clearBadge(): Promise<void> {
+  try {
+    await Notifications.setBadgeCountAsync(0);
+    console.log("배지 제거 완료");
+  } catch (error) {
+    console.error("배지 제거 실패:", error);
+  }
+}

@@ -111,6 +111,9 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
 
       const count = await NotificationService.getUnreadNotificationCount();
       setUnreadCount(count);
+
+      // 배지 카운트 업데이트
+      await NotificationService.updateBadgeCount();
     } catch (error) {
       console.error("알림 내역 로드 실패:", error);
     }
