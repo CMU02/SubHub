@@ -176,42 +176,42 @@
   - AuthProvider 다음에 배치
   - _Requirements: 5.1_
 
-- [ ] 8. NotificationListScreen 구현
+- [x] 8. NotificationListScreen 구현
 
   - 알림 목록 UI 구현
   - 읽지 않은 알림 표시
   - 스와이프 삭제 기능
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
 
-- [ ] 8.1 NotificationListScreen 컴포넌트 생성
+- [x] 8.1 NotificationListScreen 컴포넌트 생성
 
   - `screens/NotificationList.tsx` 파일 생성
   - FlatList로 알림 목록 렌더링
   - 읽지 않은 알림과 읽은 알림 구분 표시
   - _Requirements: 5.1_
 
-- [ ] 8.2 알림 카드 컴포넌트 구현
+- [x] 8.2 알림 카드 컴포넌트 구현
 
   - `components/notification/NotificationCard.tsx` 파일 생성
   - 서비스명, 금액, 발송 시간 표시
   - 읽음/읽지 않음 상태 시각적 표시
   - _Requirements: 5.1_
 
-- [ ] 8.3 스와이프 삭제 기능 구현
+- [x] 8.3 스와이프 삭제 기능 구현
 
   - react-native-gesture-handler 또는 Swipeable 사용
   - 스와이프 시 삭제 버튼 표시
   - 삭제 확인 없이 즉시 삭제
   - _Requirements: 5.2, 5.3_
 
-- [ ] 8.4 "모두 읽음" 및 "모두 삭제" 버튼 구현
+- [x] 8.4 "모두 읽음" 및 "모두 삭제" 버튼 구현
 
   - 헤더에 액션 버튼 추가
   - "모두 읽음" 버튼 클릭 시 markAllAsRead 호출
   - "모두 삭제" 버튼 클릭 시 확인 다이얼로그 표시
   - _Requirements: 5.4, 5.5_
 
-- [ ] 8.5 빈 상태 UI 구현
+- [x] 8.5 빈 상태 UI 구현
 
   - 알림이 없을 때 EmptyState 컴포넌트 표시
   - "아직 받은 알림이 없습니다" 메시지
