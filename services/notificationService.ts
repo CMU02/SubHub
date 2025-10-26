@@ -248,34 +248,20 @@ export async function schedulePaymentNotification(
       settings.notificationTime
     );
 
-    // 알림 콘텐츠 생성
+    // 알림 트리거 생성
     const trigger: Notifications.DateTriggerInput = {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: notificationDate,
     };
 
-    const content: Notifications.NotificationContentInput = {
-      title: "구독 결제 예정 알림",
-      body: `${serviceName} 결제일이 ${
-        settings.daysBeforePayment
-      }일 남았습니다. (${amount.toLocaleString("ko-KR")}원)`,
-      data: {
-        subscriptionId,
-        serviceName,
-        amount,
-        paymentDay,
-        type: "payment-reminder",
-      },
-      sound: "default",
-      priority: Notifications.AndroidNotificationPriority.HIGH,
-      categoryIdentifier:
-        Platform.OS === "ios" ? "payment-reminder" : undefined,
-    };
-
-    // Android 채널 설정
-    if (Platform.OS === "android") {
-      (content as any).channelId = "payment-reminders";
-    }
+    // 알림 콘텐츠 생성
+    const content = createNotificationContent(
+      serviceName,
+      amount,
+      paymentDay,
+      settings.daysBeforePayment,
+      subscriptionId
+    );
 
     // 알림 예약
     const notificationId = await Notifications.scheduleNotificationAsync({
@@ -470,4 +456,147 @@ export async function rescheduleAllNotifications(
     console.error("알림 재예약 실패:", error);
     throw error;
   }
+}
+
+/**
+ * 알림 콘텐츠 생성
+ * @param serviceName 서비스명
+ * @param amount 금액
+ * @param paymentDay 결제일
+ * @param daysBeforePayment 결제일 며칠 전
+ * @param subscriptionId 구독 ID
+ * @returns 알림 콘텐츠
+ */
+export function createNotificationContent(
+  serviceName: string,
+  amount: number,
+  paymentDay: number,
+  daysBeforePayment: number,
+  subscriptionId: string
+): Notifications.NotificationContentInput {
+  // 금액 포맷팅
+  const formattedAmount = amount.toLocaleString("ko-KR");
+
+  // 알림 제목 및 본문 생성
+  let title: string;
+  let body: string;
+
+  if (daysBeforePayment === 0) {
+    title = "오늘은 결제일입니다!";
+    body = `${serviceName} 결제가 오늘 예정되어 있습니다. (${formattedAmount}원)`;
+  } else if (daysBeforePayment === 1) {
+    title = "내일은 결제일입니다";
+    body = `${serviceName} 결제가 내일 예정되어 있습니다. (${formattedAmount}원)`;
+  } else {
+    title = "구독 결제 예정 알림";
+    body = `${serviceName} 결제일이 ${daysBeforePayment}일 남았습니다. (${formattedAmount}원)`;
+  }
+
+  const content: Notifications.NotificationContentInput = {
+    title,
+    body,
+    data: {
+      subscriptionId,
+      serviceName,
+      amount,
+      paymentDay,
+      type: "payment-reminder",
+      timestamp: new Date().toISOString(),
+    },
+    sound: "default",
+    priority: Notifications.AndroidNotificationPriority.HIGH,
+    categoryIdentifier: Platform.OS === "ios" ? "payment-reminder" : undefined,
+  };
+
+  // Android 채널 설정
+  if (Platform.OS === "android") {
+    (content as any).channelId = "payment-reminders";
+  }
+
+  return content;
+}
+
+/**
+ * 알림 응답 핸들러
+ * 알림 탭 시 호출되는 함수
+ * @param response 알림 응답
+ * @param navigation 네비게이션 객체 (optional)
+ * @returns 구독 ID
+ */
+export function handleNotificationResponse(
+  response: Notifications.NotificationResponse
+): string | null {
+  try {
+    const data = response.notification.request.content.data;
+
+    // 알림 데이터에서 구독 ID 추출
+    const subscriptionId = data.subscriptionId as string;
+
+    if (!subscriptionId) {
+      console.error("알림 데이터에 구독 ID가 없습니다");
+      return null;
+    }
+
+    console.log(`알림 탭: 구독 ID ${subscriptionId}`);
+
+    // 알림을 읽음으로 표시 (Task 5에서 구현 예정)
+    // markNotificationAsRead(subscriptionId);
+
+    return subscriptionId;
+  } catch (error) {
+    console.error("알림 응답 처리 실패:", error);
+    return null;
+  }
+}
+
+/**
+ * 알림 리스너 설정
+ * 앱에서 알림 수신 및 탭 이벤트를 처리하기 위한 리스너 등록
+ * @param onNotificationReceived 알림 수신 시 콜백
+ * @param onNotificationTapped 알림 탭 시 콜백
+ * @returns 리스너 구독 객체들
+ */
+export function setupNotificationListeners(
+  onNotificationReceived?: (notification: Notifications.Notification) => void,
+  onNotificationTapped?: (response: Notifications.NotificationResponse) => void
+): {
+  receivedSubscription: Notifications.Subscription;
+  responseSubscription: Notifications.Subscription;
+} {
+  // 알림 수신 리스너
+  const receivedSubscription = Notifications.addNotificationReceivedListener(
+    (notification) => {
+      console.log("알림 수신:", notification);
+      if (onNotificationReceived) {
+        onNotificationReceived(notification);
+      }
+    }
+  );
+
+  // 알림 탭 리스너
+  const responseSubscription =
+    Notifications.addNotificationResponseReceivedListener((response) => {
+      console.log("알림 탭:", response);
+      const subscriptionId = handleNotificationResponse(response);
+      if (onNotificationTapped && subscriptionId) {
+        onNotificationTapped(response);
+      }
+    });
+
+  return {
+    receivedSubscription,
+    responseSubscription,
+  };
+}
+
+/**
+ * 알림 리스너 제거
+ * @param subscriptions 리스너 구독 객체들
+ */
+export function removeNotificationListeners(subscriptions: {
+  receivedSubscription: Notifications.Subscription;
+  responseSubscription: Notifications.Subscription;
+}): void {
+  subscriptions.receivedSubscription.remove();
+  subscriptions.responseSubscription.remove();
 }
