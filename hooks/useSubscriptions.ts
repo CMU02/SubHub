@@ -7,6 +7,7 @@ import {
 } from "../services/subscriptionService";
 import { deleteImage } from "../services/storageService";
 import { extractImagePath } from "../utils/subscriptionHelpers";
+import * as notificationService from "../services/notificationService";
 
 export const useSubscriptions = () => {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
@@ -88,6 +89,20 @@ export const useSubscriptions = () => {
                     response.error || "구독 삭제에 실패했습니다"
                   );
                   return;
+                }
+
+                // 알림 취소 (Requirement 2.3)
+                try {
+                  await notificationService.cancelNotification(subscription.id);
+                  console.log(
+                    `[useSubscriptions] 구독 ${subscription.id}의 알림 취소 완료`
+                  );
+                } catch (notifError) {
+                  console.error(
+                    "[useSubscriptions] 알림 취소 실패:",
+                    notifError
+                  );
+                  // 알림 취소 실패는 구독 삭제를 막지 않음
                 }
 
                 // 목록 새로고침
