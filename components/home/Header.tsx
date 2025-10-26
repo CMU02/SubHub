@@ -6,6 +6,7 @@ import { useColors } from "../../context/ThemeProvider";
 import { MainStackList } from "../../navigations/MainStack";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, TouchableOpacity, View } from "react-native";
+import { useNotification } from "../../context/NotificationProvider";
 
 const Container = styled(View)`
   padding-left: 16px;
@@ -54,14 +55,11 @@ const BadgeText = styled(Text)`
   font-family: "Paperlogy-Bold";
 `;
 
-interface HeaderProps {
-  notificationCount?: number;
-}
-
-export default function Header({ notificationCount = 1 }: HeaderProps) {
+export default function Header() {
   const theme = useColors();
   const { top } = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  const { unreadCount } = useNotification();
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -95,11 +93,9 @@ export default function Header({ notificationCount = 1 }: HeaderProps) {
         </GreetingSection>
         <Button onPress={goToNotificationListScreen}>
           <Ionicons name="notifications-outline" size={24} color={theme.text} />
-          {notificationCount > 0 && (
+          {unreadCount > 0 && (
             <Badge style={{ backgroundColor: theme.error }}>
-              <BadgeText>
-                {notificationCount > 99 ? "99+" : notificationCount}
-              </BadgeText>
+              <BadgeText>{unreadCount > 99 ? "99+" : unreadCount}</BadgeText>
             </Badge>
           )}
         </Button>
