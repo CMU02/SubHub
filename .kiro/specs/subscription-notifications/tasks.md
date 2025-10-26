@@ -92,35 +92,35 @@
   - 알림을 읽음으로 표시
   - _Requirements: 3.4_
 
-- [ ] 5. 알림 내역 저장 및 관리
+- [x] 5. 알림 내역 저장 및 관리
 
   - 알림 발송 시 내역 저장
   - 알림 내역 조회
   - 읽음 상태 업데이트
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
-- [ ] 5.1 알림 내역 저장 메서드 구현
+- [x] 5.1 알림 내역 저장 메서드 구현
 
   - `saveNotificationHistory()` 메서드 구현
   - AsyncStorage에 알림 정보 저장
   - 알림 ID, 구독 정보, 발송 시간, 읽음 상태 포함
   - _Requirements: 4.1, 4.2_
 
-- [ ] 5.2 알림 내역 조회 메서드 구현
+- [x] 5.2 알림 내역 조회 메서드 구현
 
   - `getNotificationHistory()` 메서드 구현
   - 최근 30일 이내의 알림만 반환
   - 날짜 기준 내림차순 정렬
   - _Requirements: 4.3_
 
-- [ ] 5.3 읽음 상태 업데이트 메서드 구현
+- [x] 5.3 읽음 상태 업데이트 메서드 구현
 
   - `markAsRead()` 메서드 구현
   - `markAllAsRead()` 메서드 구현
   - AsyncStorage 업데이트
   - _Requirements: 4.5_
 
-- [ ] 5.4 오래된 알림 정리 메서드 구현
+- [x] 5.4 오래된 알림 정리 메서드 구현
 
   - `cleanupOldNotifications()` 메서드 구현
   - 30일 이상 된 알림 자동 삭제

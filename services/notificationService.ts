@@ -600,3 +600,209 @@ export function removeNotificationListeners(subscriptions: {
   subscriptions.receivedSubscription.remove();
   subscriptions.responseSubscription.remove();
 }
+
+// 알림 내역 타입
+export interface NotificationHistory {
+  id: string; // 알림 고유 ID
+  subscriptionId: string;
+  serviceName: string;
+  amount: number;
+  paymentDay: number;
+  sentAt: string; // ISO 8601
+  isRead: boolean;
+  title: string;
+  body: string;
+}
+
+/**
+ * 알림 내역 저장
+ * @param notification 알림 정보
+ */
+export async function saveNotificationHistory(
+  notification: Omit<NotificationHistory, "id" | "sentAt" | "isRead">
+): Promise<void> {
+  try {
+    // 기존 알림 내역 가져오기
+    const historyJson = await AsyncStorage.getItem(NOTIFICATION_HISTORY_KEY);
+    const history: NotificationHistory[] = historyJson
+      ? JSON.parse(historyJson)
+      : [];
+
+    // 새 알림 내역 생성
+    const newNotification: NotificationHistory = {
+      ...notification,
+      id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      sentAt: new Date().toISOString(),
+      isRead: false,
+    };
+
+    // 내역에 추가 (최신순)
+    history.unshift(newNotification);
+
+    // 30일 이상 된 알림은 자동 삭제
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const filteredHistory = history.filter((item) => {
+      const sentDate = new Date(item.sentAt);
+      return sentDate >= thirtyDaysAgo;
+    });
+
+    // 저장
+    await AsyncStorage.setItem(
+      NOTIFICATION_HISTORY_KEY,
+      JSON.stringify(filteredHistory)
+    );
+
+    console.log("알림 내역 저장 완료:", newNotification.id);
+  } catch (error) {
+    console.error("알림 내역 저장 실패:", error);
+  }
+}
+
+/**
+ * 알림 내역 조회
+ * @returns 최근 30일 이내의 알림 내역 (날짜 기준 내림차순)
+ */
+export async function getNotificationHistory(): Promise<NotificationHistory[]> {
+  try {
+    const historyJson = await AsyncStorage.getItem(NOTIFICATION_HISTORY_KEY);
+    if (!historyJson) {
+      return [];
+    }
+
+    const history: NotificationHistory[] = JSON.parse(historyJson);
+
+    // 30일 이내의 알림만 필터링
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const filteredHistory = history.filter((item) => {
+      const sentDate = new Date(item.sentAt);
+      return sentDate >= thirtyDaysAgo;
+    });
+
+    // 날짜 기준 내림차순 정렬 (최신순)
+    filteredHistory.sort((a, b) => {
+      return new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime();
+    });
+
+    return filteredHistory;
+  } catch (error) {
+    console.error("알림 내역 조회 실패:", error);
+    return [];
+  }
+}
+
+/**
+ * 읽지 않은 알림 개수 조회
+ * @returns 읽지 않은 알림 개수
+ */
+export async function getUnreadNotificationCount(): Promise<number> {
+  try {
+    const history = await getNotificationHistory();
+    return history.filter((item) => !item.isRead).length;
+  } catch (error) {
+    console.error("읽지 않은 알림 개수 조회 실패:", error);
+    return 0;
+  }
+}
+
+/**
+ * 알림을 읽음으로 표시
+ * @param notificationId 알림 ID
+ */
+export async function markAsRead(notificationId: string): Promise<void> {
+  try {
+    const historyJson = await AsyncStorage.getItem(NOTIFICATION_HISTORY_KEY);
+    if (!historyJson) {
+      return;
+    }
+
+    const history: NotificationHistory[] = JSON.parse(historyJson);
+
+    // 해당 알림 찾아서 읽음 처리
+    const updatedHistory = history.map((item) => {
+      if (item.id === notificationId) {
+        return { ...item, isRead: true };
+      }
+      return item;
+    });
+
+    await AsyncStorage.setItem(
+      NOTIFICATION_HISTORY_KEY,
+      JSON.stringify(updatedHistory)
+    );
+
+    console.log("알림 읽음 처리 완료:", notificationId);
+  } catch (error) {
+    console.error("알림 읽음 처리 실패:", error);
+  }
+}
+
+/**
+ * 모든 알림을 읽음으로 표시
+ */
+export async function markAllAsRead(): Promise<void> {
+  try {
+    const historyJson = await AsyncStorage.getItem(NOTIFICATION_HISTORY_KEY);
+    if (!historyJson) {
+      return;
+    }
+
+    const history: NotificationHistory[] = JSON.parse(historyJson);
+
+    // 모든 알림을 읽음 처리
+    const updatedHistory = history.map((item) => ({
+      ...item,
+      isRead: true,
+    }));
+
+    await AsyncStorage.setItem(
+      NOTIFICATION_HISTORY_KEY,
+      JSON.stringify(updatedHistory)
+    );
+
+    console.log("모든 알림 읽음 처리 완료");
+  } catch (error) {
+    console.error("모든 알림 읽음 처리 실패:", error);
+  }
+}
+
+/**
+ * 오래된 알림 정리
+ * 30일 이상 된 알림을 자동으로 삭제
+ */
+export async function cleanupOldNotifications(): Promise<void> {
+  try {
+    const historyJson = await AsyncStorage.getItem(NOTIFICATION_HISTORY_KEY);
+    if (!historyJson) {
+      return;
+    }
+
+    const history: NotificationHistory[] = JSON.parse(historyJson);
+
+    // 30일 이내의 알림만 유지
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const filteredHistory = history.filter((item) => {
+      const sentDate = new Date(item.sentAt);
+      return sentDate >= thirtyDaysAgo;
+    });
+
+    const removedCount = history.length - filteredHistory.length;
+
+    if (removedCount > 0) {
+      await AsyncStorage.setItem(
+        NOTIFICATION_HISTORY_KEY,
+        JSON.stringify(filteredHistory)
+      );
+      console.log(`${removedCount}개의 오래된 알림 삭제 완료`);
+    } else {
+      console.log("삭제할 오래된 알림이 없습니다");
+    }
+  } catch (error) {
+    console.error("오래된 알림 정리 실패:", error);
+  }
+}
