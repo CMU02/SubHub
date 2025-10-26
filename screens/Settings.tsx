@@ -1,10 +1,11 @@
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Text, TouchableOpacity, View, ScrollView } from "react-native";
 import styled from "styled-components";
 import { useAuth } from "../context/AuthProvider";
 import { useColors } from "../context/ThemeProvider";
 import { Ionicons } from "@expo/vector-icons";
+import NotificationSettings from "../components/settings/NotificationSettings";
 
-const Container = styled(View)`
+const Container = styled(ScrollView)`
   flex: 1;
   padding: 20px;
 `;
@@ -71,6 +72,10 @@ export default function Settings() {
 
   return (
     <Container style={{ backgroundColor: theme.bg }}>
+      {/* 알림 설정 섹션 */}
+      <NotificationSettings />
+
+      {/* 계정 섹션 */}
       <Section>
         <SectionTitle style={{ color: theme.textSecondary }}>계정</SectionTitle>
         <LogoutButton
