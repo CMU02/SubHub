@@ -92,10 +92,6 @@ export default function Home() {
           type="no-subscriptions"
           onChooseAddSubscription={goToCameraCapture}
         />
-        <FloatingActionButton
-          onPress={goToCameraCapture}
-          bottom={20 + insets.bottom}
-        />
       </Container>
     );
   }
