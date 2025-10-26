@@ -5,6 +5,7 @@ import FontLoader from "./components/FontLoader";
 import ThemeProvider from "./context/ThemeProvider";
 import AuthProvider from "./context/AuthProvider";
 import ToastProvider from "./context/ToastProvider";
+import { NotificationProvider } from "./context/NotificationProvider";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import { configureGoogleSignIn } from "./utils/googleSignIn";
 import { validateEnvironmentVariables } from "./utils/validateEnv";
@@ -50,7 +51,9 @@ export default function App() {
         <ThemeProvider>
           <ToastProvider>
             <AuthProvider>
-              <AppNaviContainer />
+              <NotificationProvider>
+                <AppNaviContainer />
+              </NotificationProvider>
             </AuthProvider>
           </ToastProvider>
         </ThemeProvider>

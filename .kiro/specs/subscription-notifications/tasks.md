@@ -141,28 +141,28 @@
   - AsyncStorage에서 알림 제거
   - _Requirements: 5.3, 5.5_
 
-- [ ] 7. NotificationContext 구현
+- [x] 7. NotificationContext 구현
 
   - 알림 상태 전역 관리
   - 알림 관련 메서드 제공
   - 설정 관리
   - _Requirements: 1.4, 5.1, 5.2, 5.3, 5.4, 5.5, 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ] 7.1 NotificationContext 및 Provider 생성
+- [x] 7.1 NotificationContext 및 Provider 생성
 
   - `context/NotificationProvider.tsx` 파일 생성
   - NotificationContextType 인터페이스 정의
   - 알림 상태 관리 (notifications, unreadCount, isEnabled 등)
   - _Requirements: 5.1_
 
-- [ ] 7.2 알림 관리 메서드 통합
+- [x] 7.2 알림 관리 메서드 통합
 
   - loadNotifications, markAsRead, deleteNotification 등 메서드 구현
   - NotificationService 메서드 호출
   - 상태 업데이트
   - _Requirements: 5.2, 5.3, 5.4, 5.5_
 
-- [ ] 7.3 알림 설정 메서드 구현
+- [x] 7.3 알림 설정 메서드 구현
 
   - `toggleNotifications()` 메서드 구현
   - `setNotificationTime()` 메서드 구현
@@ -170,7 +170,7 @@
   - AsyncStorage에 설정 저장
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ] 7.4 App.tsx에 NotificationProvider 통합
+- [x] 7.4 App.tsx에 NotificationProvider 통합
 
   - NotificationProvider로 앱 래핑
   - AuthProvider 다음에 배치

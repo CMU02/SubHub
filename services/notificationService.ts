@@ -26,7 +26,7 @@ export interface NotificationSettings {
 }
 
 // 기본 알림 설정
-const DEFAULT_SETTINGS: NotificationSettings = {
+export const DEFAULT_SETTINGS: NotificationSettings = {
   isEnabled: true,
   notificationTime: 9, // 오전 9시
   daysBeforePayment: 1, // 1일 전
