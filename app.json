@@ -31,14 +31,7 @@
     },
     "plugins": [
       ["expo-font"],
-      [
-        "expo-build-properties",
-        {
-          "ios": {
-            "deploymentTarget": "15.5"
-          }
-        }
-      ],
+      ["expo-build-properties"],
       [
         "expo-camera",
         {
@@ -53,7 +46,12 @@
           "photosPermission": "The app accesses your photos to let you share them with your friends."
         }
       ],
-      ["@react-native-google-signin/google-signin"]
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.941916982417-9gtdirhmdmojlepspldlp6s7k0g0rbpv"
+        }
+      ]
     ]
   }
 }

@@ -33,7 +33,7 @@ SubHub는 최신 기술로 안정적이고 빠른 사용자 경험을 제공합�
 - **Frontend**: React Native 0.81.4 + Expo 54.0.13
 - **Backend**: Supabase (PostgreSQL, Auth, Storage)
 - **UI/UX**: styled-components, React Navigation
-- **AI/ML**: ML Kit Text Recognition
+- **OCR**: Tesseract.js (한국어/영어 텍스트 인식)
 - **State**: React Context API
 
 ## 🚀 빠른 시작
@@ -75,6 +75,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
 - **[Supabase Storage 설정](docs/supabase_storage.md)** - 이미지 업로드를 위한 Storage 설정
 - **[Google OAuth 설정](docs/google_oauth_setup.md)** - Google 로그인 연동 방법
 - **[알림 기능 가이드](docs/notification_guide.md)** - 알림 설정 및 사용 방법
+- **[Tesseract.js 설정](docs/tesseract_setup.md)** - OCR 텍스트 인식 설정 및 사용법
 - **[프로젝트 구조](docs/project_structure.md)** - 코드 구조 및 아키텍처
 - **[개발 가이드](docs/development_guide.md)** - 개발 환경 및 명령어
 - **[문제 해결](docs/troubleshooting.md)** - 자주 발생하는 문제 해결 방법

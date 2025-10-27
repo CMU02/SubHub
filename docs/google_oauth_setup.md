@@ -216,6 +216,39 @@ iOS에서 Google 로그인을 사용하려면 추가 설정이 필요합니다.
 3. Info.plist에 URL Scheme이 추가되었는지 확인하세요
 4. `pod install`을 실행했는지 확인하세요
 
+### "Passed nonce and nonce in id_token should either both exist or not" 에러
+
+**증상**: iOS에서 Google 로그인 시 Supabase 인증 에러 발생
+
+**원인**: Supabase의 `signInWithIdToken` 메서드가 `nonce` 파라미터를 요구하지만 전달되지 않음
+
+**해결 방법**:
+
+이 문제는 이미 `utils/googleSignIn.ts`에서 해결되었습니다:
+
+```typescript
+import * as Crypto from "expo-crypto";
+
+// nonce 생성
+const nonce = await Crypto.digestStringAsync(
+  Crypto.CryptoDigestAlgorithm.SHA256,
+  Math.random().toString()
+);
+
+// Supabase 인증 시 nonce 전달
+const { data, error } = await supabase.auth.signInWithIdToken({
+  provider: "google",
+  token: userInfo.data.idToken,
+  nonce, // iOS에서 필수
+});
+```
+
+만약 여전히 에러가 발생한다면:
+
+1. `expo-crypto` 패키지가 설치되었는지 확인: `npm install expo-crypto`
+2. 앱을 완전히 종료하고 재시작
+3. 개발 서버 재시작: `npm start -- --clear`
+
 ## 프로덕션 배포 시 주의사항
 
 ### Publishing Status 변경

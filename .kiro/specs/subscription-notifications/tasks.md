@@ -217,41 +217,41 @@
   - "아직 받은 알림이 없습니다" 메시지
   - _Requirements: 5.1_
 
-- [ ] 9. 알림 설정 UI 구현
+- [x] 9. 알림 설정 UI 구현
 
   - Settings 화면에 알림 설정 섹션 추가
   - 알림 활성화/비활성화 토글
   - 알림 시간 선택
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ] 9.1 알림 설정 섹션 컴포넌트 생성
+- [x] 9.1 알림 설정 섹션 컴포넌트 생성
 
   - `components/settings/NotificationSettings.tsx` 파일 생성
   - 알림 활성화 토글 스위치
   - 권한 상태 표시
   - _Requirements: 7.1, 1.4_
 
-- [ ] 9.2 알림 시간 선택 UI 구현
+- [x] 9.2 알림 시간 선택 UI 구현
 
   - 시간 선택 Picker 또는 모달
   - 0-23시 선택 가능
   - 선택한 시간 표시
   - _Requirements: 7.4_
 
-- [ ] 9.3 알림 전송 시점 선택 UI 구현
+- [x] 9.3 알림 전송 시점 선택 UI 구현
 
   - 1-7일 전 선택 가능
   - 기본값: 1일 전
   - _Requirements: 7.5_
 
-- [ ] 9.4 권한 설정 안내 UI 구현
+- [x] 9.4 권한 설정 안내 UI 구현
 
   - 권한이 없을 때 안내 메시지 표시
   - "설정으로 이동" 버튼
   - Linking.openSettings() 사용
   - _Requirements: 1.2_
 
-- [ ] 10. 알림 동기화 구현
+- [x] 10. 알림 동기화 구현
 
   - 앱 시작 시 알림 스케줄 검증
   - 구독 변경 시 알림 동기화
@@ -265,13 +265,13 @@
   - 누락된 알림 재예약
   - _Requirements: 6.1, 6.2_
 
-- [ ] 10.2 앱 시작 시 동기화 실행
+- [x] 10.2 앱 시작 시 동기화 실행
 
   - App.tsx에서 useEffect로 동기화 실행
   - 권한 확인 후 동기화
   - _Requirements: 6.1_
 
-- [ ] 10.3 구독 변경 시 동기화 트리거
+- [x] 10.3 구독 변경 시 동기화 트리거
 
   - useSubscriptions 훅에서 구독 변경 감지
   - 변경 시 syncNotifications 호출
@@ -304,40 +304,40 @@
   - 새 알림 수신 시 배지 증가
   - _Requirements: 8.2, 8.3_
 
-- [ ] 12. 구독 서비스와 통합
+- [x] 12. 구독 서비스와 통합
 
   - 구독 추가 시 알림 예약
   - 구독 수정 시 알림 재예약
   - 구독 삭제 시 알림 취소
   - _Requirements: 2.1, 2.2, 2.3_
 
-- [ ] 12.1 useSubscriptions 훅 수정
+- [x] 12.1 useSubscriptions 훅 수정
 
   - createSubscription 후 알림 예약
   - updateSubscription 후 알림 재예약
   - deleteSubscription 후 알림 취소
   - _Requirements: 2.1, 2.2, 2.3_
 
-- [ ] 12.2 CameraCapture 화면 수정
+- [x] 12.2 CameraCapture 화면 수정
 
   - 구독 추가 성공 시 알림 예약
   - 결제일이 있는 경우만 예약
   - _Requirements: 2.1, 2.4_
 
-- [ ] 13. 네비게이션 통합
+- [x] 13. 네비게이션 통합
 
   - MainStack에 NotificationList 화면 추가
   - Header에 알림 아이콘 추가
   - 읽지 않은 알림 배지 표시
   - _Requirements: 3.4, 5.1_
 
-- [ ] 13.1 MainStack에 NotificationList 추가
+- [x] 13.1 MainStack에 NotificationList 추가
 
   - `navigations/MainStack.tsx` 수정
   - NotificationList 화면 라우트 추가
   - _Requirements: 5.1_
 
-- [ ] 13.2 Header에 알림 아이콘 추가
+- [x] 13.2 Header에 알림 아이콘 추가
 
   - `components/home/Header.tsx` 수정
   - 종 모양 아이콘 추가
