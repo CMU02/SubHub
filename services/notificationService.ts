@@ -1,6 +1,7 @@
 import * as Notifications from "expo-notifications";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
+import { retryOnError } from "../utils/notificationErrorHandler";
 
 // AsyncStorage 키
 const NOTIFICATION_SETTINGS_KEY = "@subhub_notification_settings";
@@ -227,60 +228,67 @@ export async function schedulePaymentNotification(
   amount: number,
   paymentDay: number
 ): Promise<string | null> {
-  try {
-    // 알림 설정 가져오기
-    const settings = await getSettings();
+  // 재시도 로직 적용
+  return retryOnError(
+    async () => {
+      // 알림 설정 가져오기
+      const settings = await getSettings();
 
-    // 알림이 비활성화되어 있거나 권한이 없으면 예약하지 않음
-    if (!settings.isEnabled || !settings.hasPermission) {
-      console.log("알림이 비활성화되어 있거나 권한이 없습니다");
-      return null;
-    }
+      // 알림이 비활성화되어 있거나 권한이 없으면 예약하지 않음
+      if (!settings.isEnabled || !settings.hasPermission) {
+        console.log("알림이 비활성화되어 있거나 권한이 없습니다");
+        return null;
+      }
 
-    // 날짜 계산 (동적 import를 피하기 위해 여기서 직접 계산)
-    const { calculateNextNotificationDate } = await import(
-      "../utils/dateCalculator"
-    );
+      // 결제일 유효성 검사
+      if (paymentDay < 1 || paymentDay > 31) {
+        throw new Error("유효하지 않은 결제일입니다");
+      }
 
-    const notificationDate = calculateNextNotificationDate(
-      paymentDay,
-      settings.daysBeforePayment,
-      settings.notificationTime
-    );
+      // 날짜 계산 (동적 import를 피하기 위해 여기서 직접 계산)
+      const { calculateNextNotificationDate } = await import(
+        "../utils/dateCalculator"
+      );
 
-    // 알림 트리거 생성
-    const trigger: Notifications.DateTriggerInput = {
-      type: Notifications.SchedulableTriggerInputTypes.DATE,
-      date: notificationDate,
-    };
+      const notificationDate = calculateNextNotificationDate(
+        paymentDay,
+        settings.daysBeforePayment,
+        settings.notificationTime
+      );
 
-    // 알림 콘텐츠 생성
-    const content = createNotificationContent(
-      serviceName,
-      amount,
-      paymentDay,
-      settings.daysBeforePayment,
-      subscriptionId
-    );
+      // 알림 트리거 생성
+      const trigger: Notifications.DateTriggerInput = {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: notificationDate,
+      };
 
-    // 알림 예약
-    const notificationId = await Notifications.scheduleNotificationAsync({
-      content,
-      trigger,
-    });
+      // 알림 콘텐츠 생성
+      const content = createNotificationContent(
+        serviceName,
+        amount,
+        paymentDay,
+        settings.daysBeforePayment,
+        subscriptionId
+      );
 
-    // 알림 ID를 AsyncStorage에 저장
-    await saveNotificationId(subscriptionId, notificationId);
+      // 알림 예약
+      const notificationId = await Notifications.scheduleNotificationAsync({
+        content,
+        trigger,
+      });
 
-    console.log(
-      `알림 예약 완료: ${serviceName} (${notificationDate.toISOString()})`
-    );
+      // 알림 ID를 AsyncStorage에 저장
+      await saveNotificationId(subscriptionId, notificationId);
 
-    return notificationId;
-  } catch (error) {
-    console.error("알림 예약 실패:", error);
-    throw error;
-  }
+      console.log(
+        `알림 예약 완료: ${serviceName} (${notificationDate.toISOString()})`
+      );
+
+      return notificationId;
+    },
+    2, // 최대 2회 재시도
+    1000 // 1초 간격
+  );
 }
 
 /**
@@ -863,55 +871,73 @@ export async function syncNotifications(
     payment_date: number | null;
   }>
 ): Promise<void> {
-  try {
-    // 알림 설정 확인
-    const settings = await getSettings();
-    if (!settings.isEnabled || !settings.hasPermission) {
-      console.log("알림이 비활성화되어 있거나 권한이 없어 동기화하지 않습니다");
-      return;
-    }
+  // 재시도 로직 적용
+  return retryOnError(
+    async () => {
+      // 알림 설정 확인
+      const settings = await getSettings();
+      if (!settings.isEnabled || !settings.hasPermission) {
+        console.log(
+          "알림이 비활성화되어 있거나 권한이 없어 동기화하지 않습니다"
+        );
+        return;
+      }
 
-    // 현재 예약된 알림 ID 목록
-    const notificationIds = await getAllNotificationIds();
-    const scheduledSubscriptionIds = Object.keys(notificationIds);
+      // 현재 예약된 알림 ID 목록
+      const notificationIds = await getAllNotificationIds();
+      const scheduledSubscriptionIds = Object.keys(notificationIds);
 
-    // 구독 ID 목록
-    const subscriptionIds = subscriptions
-      .filter((s) => s.payment_date !== null)
-      .map((s) => s.id);
+      // 구독 ID 목록
+      const subscriptionIds = subscriptions
+        .filter((s) => s.payment_date !== null)
+        .map((s) => s.id);
 
-    // 누락된 구독 찾기 (구독은 있지만 알림이 없는 경우)
-    const missingSubscriptions = subscriptions.filter(
-      (s) => s.payment_date !== null && !scheduledSubscriptionIds.includes(s.id)
-    );
-
-    // 삭제된 구독 찾기 (알림은 있지만 구독이 없는 경우)
-    const deletedSubscriptionIds = scheduledSubscriptionIds.filter(
-      (id) => !subscriptionIds.includes(id)
-    );
-
-    // 삭제된 구독의 알림 취소
-    for (const subscriptionId of deletedSubscriptionIds) {
-      await cancelNotification(subscriptionId);
-    }
-
-    // 누락된 구독의 알림 예약
-    for (const subscription of missingSubscriptions) {
-      await schedulePaymentNotification(
-        subscription.id,
-        subscription.service_name,
-        subscription.price,
-        subscription.payment_date!
+      // 누락된 구독 찾기 (구독은 있지만 알림이 없는 경우)
+      const missingSubscriptions = subscriptions.filter(
+        (s) =>
+          s.payment_date !== null && !scheduledSubscriptionIds.includes(s.id)
       );
-    }
 
-    console.log(
-      `알림 동기화 완료: ${missingSubscriptions.length}개 추가, ${deletedSubscriptionIds.length}개 삭제`
-    );
-  } catch (error) {
-    console.error("알림 동기화 실패:", error);
-    throw error;
-  }
+      // 삭제된 구독 찾기 (알림은 있지만 구독이 없는 경우)
+      const deletedSubscriptionIds = scheduledSubscriptionIds.filter(
+        (id) => !subscriptionIds.includes(id)
+      );
+
+      // 삭제된 구독의 알림 취소
+      for (const subscriptionId of deletedSubscriptionIds) {
+        try {
+          await cancelNotification(subscriptionId);
+        } catch (error) {
+          console.error(`알림 취소 실패 (${subscriptionId}):`, error);
+          // 개별 취소 실패는 무시하고 계속 진행
+        }
+      }
+
+      // 누락된 구독의 알림 예약
+      for (const subscription of missingSubscriptions) {
+        try {
+          await schedulePaymentNotification(
+            subscription.id,
+            subscription.service_name,
+            subscription.price,
+            subscription.payment_date!
+          );
+        } catch (error) {
+          console.error(
+            `알림 예약 실패 (${subscription.service_name}):`,
+            error
+          );
+          // 개별 예약 실패는 무시하고 계속 진행
+        }
+      }
+
+      console.log(
+        `알림 동기화 완료: ${missingSubscriptions.length}개 추가, ${deletedSubscriptionIds.length}개 삭제`
+      );
+    },
+    2, // 최대 2회 재시도
+    1000 // 1초 간격
+  );
 }
 
 /**

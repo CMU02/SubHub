@@ -6,6 +6,12 @@ import React, {
   ReactNode,
 } from "react";
 import * as NotificationService from "../services/notificationService";
+import {
+  handleNotificationError,
+  isPermissionError,
+  NotificationErrorCode,
+} from "../utils/notificationErrorHandler";
+import { useToast } from "./ToastProvider";
 
 // NotificationContext 타입 정의
 export interface NotificationContextType {
@@ -72,6 +78,7 @@ interface NotificationProviderProps {
 
 // NotificationProvider 컴포넌트
 export function NotificationProvider({ children }: NotificationProviderProps) {
+  const toast = useToast();
   const [notifications, setNotifications] = useState<
     NotificationService.NotificationHistory[]
   >([]);
@@ -142,6 +149,8 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       await loadNotifications();
     } catch (error) {
       console.error("알림 읽음 처리 실패:", error);
+      const { message } = handleNotificationError(error);
+      toast.showError(message);
       throw error;
     }
   };
@@ -151,8 +160,11 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     try {
       await NotificationService.markAllAsRead();
       await loadNotifications();
+      toast.showSuccess("모든 알림을 읽음으로 표시했습니다");
     } catch (error) {
       console.error("모든 알림 읽음 처리 실패:", error);
+      const { message } = handleNotificationError(error);
+      toast.showError(message);
       throw error;
     }
   };
@@ -162,8 +174,11 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     try {
       await NotificationService.deleteNotification(notificationId);
       await loadNotifications();
+      toast.showSuccess("알림을 삭제했습니다");
     } catch (error) {
       console.error("알림 삭제 실패:", error);
+      const { message } = handleNotificationError(error);
+      toast.showError(message);
       throw error;
     }
   };
@@ -173,8 +188,11 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     try {
       await NotificationService.deleteAllNotifications();
       await loadNotifications();
+      toast.showSuccess("모든 알림을 삭제했습니다");
     } catch (error) {
       console.error("모든 알림 삭제 실패:", error);
+      const { message } = handleNotificationError(error);
+      toast.showError(message);
       throw error;
     }
   };
@@ -188,8 +206,16 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       };
       await NotificationService.saveSettings(newSettings);
       setSettings(newSettings);
+
+      if (newSettings.isEnabled) {
+        toast.showSuccess("알림이 활성화되었습니다");
+      } else {
+        toast.showInfo("알림이 비활성화되었습니다");
+      }
     } catch (error) {
       console.error("알림 토글 실패:", error);
+      const { message } = handleNotificationError(error);
+      toast.showError(message);
       throw error;
     }
   };
@@ -203,8 +229,11 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       };
       await NotificationService.saveSettings(newSettings);
       setSettings(newSettings);
+      toast.showSuccess(`알림 시간이 ${hour}시로 변경되었습니다`);
     } catch (error) {
       console.error("알림 시간 설정 실패:", error);
+      const { message } = handleNotificationError(error);
+      toast.showError(message);
       throw error;
     }
   };
@@ -218,8 +247,11 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       };
       await NotificationService.saveSettings(newSettings);
       setSettings(newSettings);
+      toast.showSuccess(`알림 전송 시점이 ${days}일 전으로 변경되었습니다`);
     } catch (error) {
       console.error("알림 전송 시점 설정 실패:", error);
+      const { message } = handleNotificationError(error);
+      toast.showError(message);
       throw error;
     }
   };
@@ -233,9 +265,25 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       const updatedSettings = await NotificationService.getSettings();
       setSettings(updatedSettings);
 
+      if (result.granted) {
+        toast.showSuccess("알림 권한이 허용되었습니다");
+      } else if (!result.canAskAgain) {
+        toast.showWarning("설정에서 알림 권한을 허용해주세요");
+      } else {
+        toast.showInfo("알림 권한이 거부되었습니다");
+      }
+
       return result.granted;
     } catch (error) {
       console.error("권한 요청 실패:", error);
+      const { message, suggestion } = handleNotificationError(error);
+
+      if (isPermissionError(error) && suggestion) {
+        toast.showError(`${message}\n${suggestion}`, 5000);
+      } else {
+        toast.showError(message);
+      }
+
       return false;
     }
   };
@@ -248,14 +296,31 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     paymentDay: number
   ) => {
     try {
-      await NotificationService.schedulePaymentNotification(
-        subscriptionId,
-        serviceName,
-        amount,
-        paymentDay
-      );
+      const notificationId =
+        await NotificationService.schedulePaymentNotification(
+          subscriptionId,
+          serviceName,
+          amount,
+          paymentDay
+        );
+
+      if (notificationId) {
+        toast.showSuccess(`${serviceName} 결제 알림이 예약되었습니다`);
+      }
     } catch (error) {
       console.error("알림 예약 실패:", error);
+      const { message, code } = handleNotificationError(error);
+
+      // 권한 에러인 경우 권한 요청 안내
+      if (isPermissionError(error)) {
+        toast.showWarning("알림 권한을 허용하면 결제 알림을 받을 수 있습니다");
+      } else if (code === NotificationErrorCode.INVALID_DATE) {
+        toast.showError(message);
+      } else {
+        // 다른 에러는 조용히 처리 (사용자 경험 방해하지 않음)
+        console.error("알림 예약 에러:", message);
+      }
+
       throw error;
     }
   };
@@ -266,6 +331,9 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       await NotificationService.cancelNotification(subscriptionId);
     } catch (error) {
       console.error("알림 취소 실패:", error);
+      // 알림 취소 실패는 조용히 처리 (사용자 경험 방해하지 않음)
+      const { message } = handleNotificationError(error);
+      console.error("알림 취소 에러:", message);
       throw error;
     }
   };
@@ -281,8 +349,14 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
   ) => {
     try {
       await NotificationService.rescheduleAllNotifications(subscriptions);
+      const count = subscriptions.filter((s) => s.payment_date !== null).length;
+      if (count > 0) {
+        toast.showSuccess(`${count}개의 알림이 재예약되었습니다`);
+      }
     } catch (error) {
       console.error("알림 재예약 실패:", error);
+      const { message } = handleNotificationError(error);
+      toast.showError(message);
       throw error;
     }
   };
@@ -298,8 +372,12 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
   ) => {
     try {
       await NotificationService.syncNotifications(subscriptions);
+      // 동기화는 백그라운드 작업이므로 Toast 표시하지 않음
     } catch (error) {
       console.error("알림 동기화 실패:", error);
+      // 동기화 실패는 조용히 처리 (사용자 경험 방해하지 않음)
+      const { message } = handleNotificationError(error);
+      console.error("알림 동기화 에러:", message);
       throw error;
     }
   };
