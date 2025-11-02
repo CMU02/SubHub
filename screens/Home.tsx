@@ -86,8 +86,6 @@ export default function Home() {
     return (
       <SubscriptionCard
         subscription={item}
-        isDark={isDark}
-        textColor={theme.text}
         onPress={() => {
           // 향후 구독 상세 화면으로 이동
           console.log("구독 선택:", item.serviceName);
