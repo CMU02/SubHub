@@ -31,7 +31,14 @@
     },
     "plugins": [
       ["expo-font"],
-      ["expo-build-properties"],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "18.6"
+          }
+        }
+      ],
       [
         "expo-camera",
         {

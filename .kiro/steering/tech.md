@@ -35,11 +35,11 @@
 - Migrations: `supabase/migrations/`
 - **Important**: Use Supabase MCP tools for database operations (see `.kiro/steering/supabase-mcp.md`)
 
-### Camera & OCR
+### Camera & ML
 
 - `expo-camera`: 17.0.8
 - `expo-image-picker`: 17.0.8
-- `tesseract.js`: 5.1.1 (OCR 텍스트 인식)
+- `@react-native-ml-kit/text-recognition`: 2.0.0
 
 ### Other Expo Modules
 
