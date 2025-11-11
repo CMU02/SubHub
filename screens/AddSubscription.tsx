@@ -214,18 +214,6 @@ const PreviewImage = styled(Image)`
   height: 100%;
 `;
 
-const ImagePlaceholder = styled(View)`
-  justify-content: center;
-  align-items: center;
-`;
-
-const ImagePlaceholderText = styled(Text)`
-  font-family: Paperlogy-Regular;
-  font-size: 14px;
-  margin-top: 8px;
-  opacity: 0.5;
-`;
-
 const ImageButtonRow = styled(View)`
   flex-direction: row;
   gap: 8px;
@@ -519,27 +507,16 @@ export default function AddSubscription() {
               {/* 이미지 선택 섹션 */}
               <ImageSection>
                 <Label style={{ color: theme.text }}>구독 이미지 (선택)</Label>
-                <ImagePreviewContainer
-                  $bgColor={theme.bg === "#FFFFFF" ? "#F5F5F5" : "#2C2C2E"}
-                >
-                  {selectedImage ? (
+                {selectedImage && (
+                  <ImagePreviewContainer
+                    $bgColor={theme.bg === "#FFFFFF" ? "#F5F5F5" : "#2C2C2E"}
+                  >
                     <PreviewImage
                       source={{ uri: selectedImage }}
                       resizeMode="cover"
                     />
-                  ) : (
-                    <ImagePlaceholder>
-                      <Ionicons
-                        name="image-outline"
-                        size={48}
-                        color={theme.text + "30"}
-                      />
-                      <ImagePlaceholderText style={{ color: theme.text }}>
-                        이미지를 선택해주세요
-                      </ImagePlaceholderText>
-                    </ImagePlaceholder>
-                  )}
-                </ImagePreviewContainer>
+                  </ImagePreviewContainer>
+                )}
                 <ImageButtonRow>
                   <ImageButton
                     onPress={pickImage}
