@@ -22,7 +22,6 @@ import { useColors } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
 import { createSubscription } from "../services/subscriptionService";
 import { uploadImage, FileInfo } from "../services/storageService";
-import * as notificationService from "../services/notificationService";
 
 // Styled Components
 const Container = styled(View)`
@@ -449,25 +448,6 @@ export default function AddSubscription() {
         Alert.alert("오류", response.error || "구독 추가에 실패했습니다");
         setIsLoading(false);
         return;
-      }
-
-      // 알림 예약 (Requirement 2.1, 2.4)
-      // 결제일이 있는 경우만 알림 예약
-      if (response.data && response.data.paymentDate) {
-        try {
-          await notificationService.schedulePaymentNotification(
-            response.data.id,
-            response.data.serviceName,
-            response.data.price,
-            response.data.paymentDate
-          );
-          console.log(
-            `[AddSubscription] 구독 ${response.data.id}의 알림 예약 완료`
-          );
-        } catch (notifError) {
-          console.error("[AddSubscription] 알림 예약 실패:", notifError);
-          // 알림 예약 실패는 구독 추가를 막지 않음
-        }
       }
 
       // 성공 시 Home 화면으로 네비게이션

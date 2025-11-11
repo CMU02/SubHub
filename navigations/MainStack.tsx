@@ -1,6 +1,5 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Home from "../screens/Home";
-import NotificationList from "../screens/NotificationList";
 import Settings from "../screens/Settings";
 import { useColors } from "../context/ThemeProvider";
 import LeftButton from "../components/LeftButton";
@@ -11,7 +10,6 @@ import AddSubscription from "../screens/AddSubscription";
 
 export type MainStackList = {
   Home: undefined;
-  NotificationList: undefined;
   Settings: undefined;
   ChooseSubscriptionSource: undefined;
   CameraCapture: undefined;
@@ -31,8 +29,6 @@ const getHeader = (screenName: keyof MainStackList) => {
       return "메인";
     case "ChooseSubscriptionSource":
       return "구독 추가 방식";
-    case "NotificationList":
-      return "알림 목록";
     case "Settings":
       return "설정";
     case "AddSubscription":
@@ -59,13 +55,6 @@ export default function MainStack() {
       })}
     >
       <Stack.Screen name="Home" component={Home} />
-      <Stack.Screen
-        name="NotificationList"
-        component={NotificationList}
-        options={{
-          headerShown: true,
-        }}
-      />
       <Stack.Screen
         name="Settings"
         component={Settings}

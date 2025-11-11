@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { Alert } from "react-native";
 import { Subscription } from "../types/Subscription";
 import {
@@ -7,14 +7,12 @@ import {
 } from "../services/subscriptionService";
 import { deleteImage } from "../services/storageService";
 import { extractImagePath } from "../utils/subscriptionHelpers";
-import * as notificationService from "../services/notificationService";
 
 export const useSubscriptions = () => {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [shouldSync, setShouldSync] = useState<boolean>(false);
 
   /**
    * 구독 목록 조회
@@ -42,15 +40,6 @@ export const useSubscriptions = () => {
     },
     []
   );
-
-  /**
-   * 구독 목록이 변경될 때마다 동기화 플래그 설정 (Requirement 6.2)
-   */
-  useEffect(() => {
-    if (subscriptions.length > 0) {
-      setShouldSync(true);
-    }
-  }, [subscriptions]);
 
   /**
    * Pull-to-Refresh 핸들러
@@ -101,20 +90,6 @@ export const useSubscriptions = () => {
                   return;
                 }
 
-                // 알림 취소 (Requirement 2.3)
-                try {
-                  await notificationService.cancelNotification(subscription.id);
-                  console.log(
-                    `[useSubscriptions] 구독 ${subscription.id}의 알림 취소 완료`
-                  );
-                } catch (notifError) {
-                  console.error(
-                    "[useSubscriptions] 알림 취소 실패:",
-                    notifError
-                  );
-                  // 알림 취소 실패는 구독 삭제를 막지 않음
-                }
-
                 // 목록 새로고침
                 await loadSubscriptions();
 
@@ -138,7 +113,6 @@ export const useSubscriptions = () => {
     loading,
     refreshing,
     error,
-    shouldSync,
     loadSubscriptions,
     handleRefresh,
     handleDeleteSubscription,

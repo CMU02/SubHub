@@ -6,7 +6,6 @@ import { useColors } from "../../context/ThemeProvider";
 import { MainStackList } from "../../navigations/MainStack";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, TouchableOpacity, View } from "react-native";
-import { useNotification } from "../../context/NotificationProvider";
 
 const Container = styled(View)`
   padding-left: 16px;
@@ -36,30 +35,12 @@ const Button = styled(TouchableOpacity)`
   border-radius: 22px;
   align-items: center;
   justify-content: center;
-  position: relative;
-`;
-const Badge = styled(View)`
-  position: absolute;
-  top: 7px;
-  right: 8.5px;
-  min-width: 15px;
-  height: 15px;
-  border-radius: 9px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 4px;
-`;
-const BadgeText = styled(Text)`
-  color: white;
-  font-size: 10px;
-  font-family: "Paperlogy-Bold";
 `;
 
 export default function Header() {
   const theme = useColors();
   const { top } = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
-  const { unreadCount } = useNotification();
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -72,9 +53,6 @@ export default function Header() {
 
   const goToSettingScreen = () => {
     navigation.navigate("Settings");
-  };
-  const goToNotificationListScreen = () => {
-    navigation.navigate("NotificationList");
   };
 
   return (
@@ -91,14 +69,6 @@ export default function Header() {
           </Greeting>
           <Username style={{ color: theme.text }}>최현준님!</Username>
         </GreetingSection>
-        <Button onPress={goToNotificationListScreen}>
-          <Ionicons name="notifications-outline" size={24} color={theme.text} />
-          {unreadCount > 0 && (
-            <Badge style={{ backgroundColor: theme.error }}>
-              <BadgeText>{unreadCount > 99 ? "99+" : unreadCount}</BadgeText>
-            </Badge>
-          )}
-        </Button>
         <Button onPress={goToSettingScreen}>
           <Ionicons name="settings-outline" size={24} color={theme.text} />
         </Button>
