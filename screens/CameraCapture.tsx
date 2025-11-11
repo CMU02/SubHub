@@ -63,6 +63,33 @@ const LoadingSubText = styled(Text)<{ color: string }>`
   opacity: 0.7;
 `;
 
+const GuideContainer = styled(View)`
+  position: absolute;
+  top: 80px;
+  left: 0;
+  right: 0;
+  align-items: center;
+  padding: 0 24px;
+`;
+
+const GuideTitle = styled(Text)`
+  color: #ffffff;
+  font-size: 20px;
+  font-family: Paperlogy-Bold;
+  text-align: center;
+  text-shadow: 0px 2px 8px rgba(0, 0, 0, 0.6);
+`;
+
+const GuideSubtitle = styled(Text)`
+  color: #ffffff;
+  font-size: 14px;
+  font-family: Paperlogy-Regular;
+  text-align: center;
+  margin-top: 8px;
+  text-shadow: 0px 2px 8px rgba(0, 0, 0, 0.6);
+  opacity: 0.9;
+`;
+
 /**
  * 카메라를 사용한 사진 촬영하기
  * OCR 처리를 위한 청구서/영수증 촬영 기능 제공
@@ -266,6 +293,12 @@ export default function CameraCapture() {
       <CameraContainer>
         <Camera ref={cameraRef} facing={facing} />
         <Overlay>
+          <GuideContainer>
+            <GuideTitle>영수증을 선명하게 촬영해 주세요</GuideTitle>
+            <GuideSubtitle>
+              밝은 곳에서, 글자가 흔들리지 않게 초점을 맞춰주세요.
+            </GuideSubtitle>
+          </GuideContainer>
           <CameraControl
             onToggleCamera={toggleCameraFacing}
             onBack={handleBack}
