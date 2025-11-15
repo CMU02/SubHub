@@ -1,51 +1,28 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import LoginScreen from "../screens/LoginScreen";
-import SignUpScreen from "../screens/SignUpScreen";
-import { useColors } from "../context/ThemeProvider";
-import LeftButton from "../components/LeftButton";
+import PrivacyPolicy from "../screens/PrivacyPolicy";
+import TermsOfService from "../screens/TermsOfService";
 
 export type AuthStackList = {
   Login: undefined;
-  SignUp: undefined;
+  PrivacyPolicy: undefined;
+  TermsOfService: undefined;
 };
 
 const Stack = createNativeStackNavigator<AuthStackList>();
 
-const getHeader = (screenName: keyof AuthStackList) => {
-  switch (screenName) {
-    case "Login":
-      return "로그인";
-    case "SignUp":
-      return "회원가입";
-  }
-};
-
 export default function AuthStack() {
-  const theme = useColors();
-
   return (
-    <Stack.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: true,
-        headerTitle: getHeader(route.name),
-        headerTitleStyle: {
-          fontFamily: "Paperlogy-Medium",
-          color: theme.text,
-        },
-        headerStyle: {
-          backgroundColor: theme.bg,
-        },
-        headerLeft: () => <LeftButton />,
-      })}
-    >
+    <Stack.Navigator>
       <Stack.Screen
         name="Login"
         component={LoginScreen}
         options={{
-          headerShown: false, // 로그인 화면은 헤더 없음
+          headerShown: false,
         }}
       />
-      <Stack.Screen name="SignUp" component={SignUpScreen} />
+      <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicy} />
+      <Stack.Screen name="TermsOfService" component={TermsOfService} />
     </Stack.Navigator>
   );
 }

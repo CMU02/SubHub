@@ -7,6 +7,8 @@ import ChooseSubscriptionSource from "../screens/ChooseSubscriptionSource";
 import { RouteProp } from "@react-navigation/native";
 import CameraCapture from "../screens/CameraCapture";
 import AddSubscription from "../screens/AddSubscription";
+import PrivacyPolicy from "../screens/PrivacyPolicy";
+import TermsOfService from "../screens/TermsOfService";
 
 export type MainStackList = {
   Home: undefined;
@@ -19,6 +21,8 @@ export type MainStackList = {
     currency?: string;
     parsedTexts?: string[];
   };
+  PrivacyPolicy: undefined;
+  TermsOfService: undefined;
 };
 
 const Stack = createNativeStackNavigator<MainStackList>();
@@ -33,6 +37,10 @@ const getHeader = (screenName: keyof MainStackList) => {
       return "설정";
     case "AddSubscription":
       return "구독 추가";
+    case "PrivacyPolicy":
+      return "개인정보 처리방침";
+    case "TermsOfService":
+      return "이용약관";
   }
 };
 
@@ -73,6 +81,20 @@ export default function MainStack() {
       <Stack.Screen
         name="AddSubscription"
         component={AddSubscription}
+        options={{
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="PrivacyPolicy"
+        component={PrivacyPolicy}
+        options={{
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="TermsOfService"
+        component={TermsOfService}
         options={{
           headerShown: true,
         }}
