@@ -8,6 +8,7 @@ import ToastProvider from "./context/ToastProvider";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import { configureGoogleSignIn } from "./utils/googleSignIn";
 import { validateEnvironmentVariables } from "./utils/validateEnv";
+import mobileAds from "react-native-google-mobile-ads";
 
 export default function App() {
   const [envValidation, setEnvValidation] = useState<{
@@ -23,6 +24,16 @@ export default function App() {
     if (validation.isValid) {
       // Google Sign-In 초기화 (앱 시작 시 한 번만 실행)
       configureGoogleSignIn();
+
+      // Google Mobile Ads 초기화
+      mobileAds()
+        .initialize()
+        .then((adapterStatuses) => {
+          console.log("[AdMob] 초기화 완료:", adapterStatuses);
+        })
+        .catch((error) => {
+          console.error("[AdMob] 초기화 실패:", error);
+        });
     } else {
       // 환경 변수 오류를 콘솔에 출력
       console.error(validation.errorMessage);

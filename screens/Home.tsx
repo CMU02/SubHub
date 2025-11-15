@@ -16,6 +16,7 @@ import ErrorView from "../components/home/ErrorView";
 import SubscriptionCard from "../components/home/SubscriptionCard";
 import FloatingActionButton from "../components/home/FloatingActionButton";
 import AgreementModal from "../components/AgreementModal";
+import AdBanner from "../components/AdBanner";
 import {
   checkUserAgreement,
   recordUserAgreement,
@@ -154,6 +155,7 @@ export default function Home() {
     return (
       <Container style={{ backgroundColor: theme.bg }}>
         <Header />
+        <AdBanner />
         <EmptyState
           type="no-subscriptions"
           onChooseAddSubscription={
@@ -180,6 +182,7 @@ export default function Home() {
   return (
     <Container style={{ backgroundColor: theme.bg }}>
       <Header />
+      <AdBanner />
       <SubscriptionList
         data={subscriptions}
         renderItem={renderSubscriptionItem}

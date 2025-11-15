@@ -55,7 +55,7 @@ export default function TermsOfService() {
       <Content contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         <Title style={{ color: theme.text }}>이용약관</Title>
         <UpdateDate style={{ color: theme.textSecondary }}>
-          최종 수정일: 2024년 11월 15일
+          최종 수정일: 2025년 11월 15일
         </UpdateDate>
 
         <SectionTitle style={{ color: theme.text }}>제1조 (목적)</SectionTitle>
@@ -159,7 +159,7 @@ export default function TermsOfService() {
 
         <SectionTitle style={{ color: theme.text }}>부칙</SectionTitle>
         <Paragraph style={{ color: theme.text }}>
-          본 약관은 2024년 11월 15일부터 시행됩니다.
+          본 약관은 2025년 11월 15일부터 시행됩니다.
         </Paragraph>
       </Content>
     </Container>

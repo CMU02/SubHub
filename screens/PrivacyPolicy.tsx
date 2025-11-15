@@ -67,7 +67,7 @@ export default function PrivacyPolicy() {
       <Content contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         <Title style={{ color: theme.text }}>개인정보 처리방침</Title>
         <UpdateDate style={{ color: theme.textSecondary }}>
-          최종 수정일: 2024년 11월 15일
+          최종 수정일: 2025년 11월 15일
         </UpdateDate>
 
         <Paragraph style={{ color: theme.text }}>
@@ -243,7 +243,7 @@ export default function PrivacyPolicy() {
           개인정보 보호책임자를 지정하고 있습니다.
         </Paragraph>
         <BulletPoint style={{ color: theme.text }}>
-          • 이메일: privacy@subhub.com
+          • 이메일: hyeonjun1968@naver.com
         </BulletPoint>
 
         <SectionTitle style={{ color: theme.text }}>
@@ -257,7 +257,7 @@ export default function PrivacyPolicy() {
 
         <SectionTitle style={{ color: theme.text }}>부칙</SectionTitle>
         <Paragraph style={{ color: theme.text }}>
-          본 방침은 2024년 11월 15일부터 시행됩니다.
+          본 방침은 2025년 11월 15일부터 시행됩니다.
         </Paragraph>
       </Content>
     </Container>
