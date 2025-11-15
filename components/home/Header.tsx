@@ -3,6 +3,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
 import { useColors } from "../../context/ThemeProvider";
+import { useAuth } from "../../context/AuthProvider";
 import { MainStackList } from "../../navigations/MainStack";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, TouchableOpacity, View } from "react-native";
@@ -41,6 +42,7 @@ export default function Header() {
   const theme = useColors();
   const { top } = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  const { user } = useAuth();
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -49,6 +51,24 @@ export default function Header() {
     if (hour < 18) return "좋은 오후에요.";
 
     return "좋은 저녁이에요.";
+  };
+
+  // 사용자 이름 추출 (이메일에서 @ 앞부분 또는 user_metadata의 name 사용)
+  const getUserDisplayName = () => {
+    if (!user) return "사용자";
+
+    // Google 로그인의 경우 user_metadata에 full_name이 있을 수 있음
+    if (user.user_metadata?.full_name) {
+      return user.user_metadata.full_name;
+    }
+
+    // 이메일에서 @ 앞부분 추출
+    if (user.email) {
+      const emailName = user.email.split("@")[0];
+      return emailName;
+    }
+
+    return "사용자";
   };
 
   const goToSettingScreen = () => {
@@ -67,7 +87,9 @@ export default function Header() {
           <Greeting style={{ color: theme.textSecondary }}>
             {getGreeting()}
           </Greeting>
-          <Username style={{ color: theme.text }}>최현준님!</Username>
+          <Username style={{ color: theme.text }}>
+            {getUserDisplayName()}님!
+          </Username>
         </GreetingSection>
         <Button onPress={goToSettingScreen}>
           <Ionicons name="settings-outline" size={24} color={theme.text} />

@@ -4,12 +4,12 @@
     "slug": "SubHub",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/images/only_logo_icon.png",
     "userInterfaceStyle": "Automatic",
     "newArchEnabled": true,
     "scheme": "subhub",
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/images/logo_icon_with_name.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -18,8 +18,9 @@
       "bundleIdentifier": "com.hyeonjun1968.SubHub"
     },
     "android": {
+      "icon": "./assets/images/only_logo_icon.png",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/images/only_logo_icon.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
@@ -57,6 +58,18 @@
         "@react-native-google-signin/google-signin",
         {
           "iosUrlScheme": "com.googleusercontent.apps.941916982417-9gtdirhmdmojlepspldlp6s7k0g0rbpv"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#ffffff",
+          "image": "./assets/images/logo_icon_with_name.png",
+          "imageWidth": 250,
+          "dark": {
+            "image": "./assets/images/logo_icon_with_name_dark.png",
+            "backgroundColor": "#0b111a"
+          }
         }
       ]
     ]
