@@ -1,0 +1,101 @@
+{
+  "common": {
+    "ok": "확인",
+    "cancel": "취소",
+    "save": "저장",
+    "edit": "수정",
+    "delete": "삭제",
+    "back": "뒤로",
+    "error": "오류",
+    "success": "성공",
+    "appName": "SubHub",
+    "loading": "로딩 중...",
+    "confirm": "확인",
+    "close": "닫기"
+  },
+  "auth": {
+    "loginScreen": {
+      "welcome": "SubHub에 오신 것을 환영합니다",
+      "subtitle": "모든 구독을 한 곳에서 관리하세요",
+      "googleSignIn": "Google로 로그인",
+      "tos": "이용약관",
+      "privacyPolicy": "개인정보 처리방침",
+      "agreementText": "로그인하시면 {{tos}} 및 {{privacyPolicy}}에 동의하는 것으로 간주됩니다"
+    }
+  },
+  "dashboard": {
+    "title": "내 구독",
+    "totalCost": "월 총액: {{amount}}",
+    "nextPayment": "다음 결제일: {{date}}",
+    "addSubscriptionButton": "구독 추가",
+    "emptyState": "아직 구독이 없습니다",
+    "emptyStateDescription": "구독을 추가하여 관리를 시작하세요",
+    "subscriptionCount": "{{count}}개의 구독"
+  },
+  "addSubscription": {
+    "title": "구독 추가",
+    "scanButton": "카메라로 스캔",
+    "uploadButton": "갤러리에서 선택",
+    "manualButton": "직접 입력",
+    "ocrScanning": "스캔 중...",
+    "ocrSuccess": "텍스트 인식 완료",
+    "ocrFailure": "텍스트 인식 실패. 다시 시도해주세요.",
+    "serviceName": "서비스 이름",
+    "amount": "금액",
+    "billingCycle": "결제 주기",
+    "billingDate": "결제일",
+    "notes": "메모"
+  },
+  "permissions": {
+    "cameraTitle": "카메라 권한 필요",
+    "cameraBody": "{{appName}}에서 구독 정보를 스캔하려면 카메라 접근 권한이 필요합니다",
+    "galleryTitle": "사진 라이브러리 권한 필요",
+    "galleryBody": "{{appName}}에서 이미지를 선택하려면 사진 라이브러리 접근 권한이 필요합니다",
+    "goToSettings": "설정으로 이동",
+    "permissionDenied": "권한이 거부되었습니다"
+  },
+  "settings": {
+    "title": "설정",
+    "language": "언어",
+    "currency": "통화",
+    "notifications": "알림",
+    "theme": "테마",
+    "themeLight": "라이트",
+    "themeDark": "다크",
+    "themeSystem": "시스템",
+    "logout": "로그아웃",
+    "deleteAccount": "계정 삭제",
+    "about": "정보",
+    "version": "버전 {{version}}"
+  },
+  "subscriptionDetails": {
+    "serviceName": "서비스 이름",
+    "paymentAmount": "결제 금액",
+    "billingCycle": "결제 주기",
+    "billingDate": "결제일",
+    "nextPayment": "다음 결제",
+    "notes": "메모",
+    "edit": "구독 수정",
+    "delete": "구독 삭제",
+    "deleteConfirm": "이 구독을 삭제하시겠습니까?",
+    "cycleOptions": {
+      "monthly": "월간",
+      "yearly": "연간",
+      "weekly": "주간",
+      "daily": "일간"
+    }
+  },
+  "errors": {
+    "generic": "문제가 발생했습니다. 다시 시도해주세요.",
+    "network": "네트워크 오류. 연결을 확인해주세요.",
+    "auth": "인증 실패. 다시 시도해주세요.",
+    "notFound": "찾을 수 없습니다",
+    "unauthorized": "권한이 없습니다"
+  },
+  "toast": {
+    "subscriptionAdded": "구독이 추가되었습니다",
+    "subscriptionUpdated": "구독이 수정되었습니다",
+    "subscriptionDeleted": "구독이 삭제되었습니다",
+    "changesSaved": "변경사항이 저장되었습니다"
+  }
+}

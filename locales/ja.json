@@ -1,0 +1,101 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "edit": "編集",
+    "delete": "削除",
+    "back": "戻る",
+    "error": "エラー",
+    "success": "成功",
+    "appName": "SubHub",
+    "loading": "読み込み中...",
+    "confirm": "確認",
+    "close": "閉じる"
+  },
+  "auth": {
+    "loginScreen": {
+      "welcome": "SubHubへようこそ",
+      "subtitle": "すべてのサブスクリプションを一箇所で管理",
+      "googleSignIn": "Googleでサインイン",
+      "tos": "利用規約",
+      "privacyPolicy": "プライバシーポリシー",
+      "agreementText": "サインインすることで、{{tos}}と{{privacyPolicy}}に同意したものとみなされます"
+    }
+  },
+  "dashboard": {
+    "title": "マイサブスクリプション",
+    "totalCost": "月額合計: {{amount}}",
+    "nextPayment": "次回支払日: {{date}}",
+    "addSubscriptionButton": "サブスクリプションを追加",
+    "emptyState": "サブスクリプションがありません",
+    "emptyStateDescription": "サブスクリプションを追加して管理を始めましょう",
+    "subscriptionCount": "{{count}}件のサブスクリプション"
+  },
+  "addSubscription": {
+    "title": "サブスクリプションを追加",
+    "scanButton": "カメラでスキャン",
+    "uploadButton": "ギャラリーから選択",
+    "manualButton": "手動で入力",
+    "ocrScanning": "スキャン中...",
+    "ocrSuccess": "テキスト認識完了",
+    "ocrFailure": "テキスト認識に失敗しました。もう一度お試しください。",
+    "serviceName": "サービス名",
+    "amount": "金額",
+    "billingCycle": "請求サイクル",
+    "billingDate": "請求日",
+    "notes": "メモ"
+  },
+  "permissions": {
+    "cameraTitle": "カメラの許可が必要です",
+    "cameraBody": "{{appName}}がサブスクリプション情報をスキャンするには、カメラへのアクセスが必要です",
+    "galleryTitle": "フォトライブラリの許可が必要です",
+    "galleryBody": "{{appName}}が画像を選択するには、フォトライブラリへのアクセスが必要です",
+    "goToSettings": "設定へ移動",
+    "permissionDenied": "許可が拒否されました"
+  },
+  "settings": {
+    "title": "設定",
+    "language": "言語",
+    "currency": "通貨",
+    "notifications": "通知",
+    "theme": "テーマ",
+    "themeLight": "ライト",
+    "themeDark": "ダーク",
+    "themeSystem": "システム",
+    "logout": "ログアウト",
+    "deleteAccount": "アカウント削除",
+    "about": "について",
+    "version": "バージョン {{version}}"
+  },
+  "subscriptionDetails": {
+    "serviceName": "サービス名",
+    "paymentAmount": "支払金額",
+    "billingCycle": "請求サイクル",
+    "billingDate": "請求日",
+    "nextPayment": "次回支払",
+    "notes": "メモ",
+    "edit": "サブスクリプションを編集",
+    "delete": "サブスクリプションを削除",
+    "deleteConfirm": "このサブスクリプションを削除してもよろしいですか？",
+    "cycleOptions": {
+      "monthly": "月次",
+      "yearly": "年次",
+      "weekly": "週次",
+      "daily": "日次"
+    }
+  },
+  "errors": {
+    "generic": "問題が発生しました。もう一度お試しください。",
+    "network": "ネットワークエラー。接続を確認してください。",
+    "auth": "認証に失敗しました。もう一度お試しください。",
+    "notFound": "見つかりません",
+    "unauthorized": "権限がありません"
+  },
+  "toast": {
+    "subscriptionAdded": "サブスクリプションが追加されました",
+    "subscriptionUpdated": "サブスクリプションが更新されました",
+    "subscriptionDeleted": "サブスクリプションが削除されました",
+    "changesSaved": "変更が保存されました"
+  }
+}
