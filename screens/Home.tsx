@@ -1,10 +1,11 @@
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import styled from "styled-components";
-import { View, FlatList } from "react-native";
-import { useCallback } from "react";
+import { View, FlatList, Alert } from "react-native";
+import { useCallback, useState, useEffect } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "../context/ThemeProvider";
+import { useAuth } from "../context/AuthProvider";
 import { MainStackList } from "../navigations/MainStack";
 import { Subscription } from "../types/Subscription";
 import { useSubscriptions } from "../hooks/useSubscriptions";
@@ -14,6 +15,11 @@ import LoadingView from "../components/home/LoadingView";
 import ErrorView from "../components/home/ErrorView";
 import SubscriptionCard from "../components/home/SubscriptionCard";
 import FloatingActionButton from "../components/home/FloatingActionButton";
+import AgreementModal from "../components/AgreementModal";
+import {
+  checkUserAgreement,
+  recordUserAgreement,
+} from "../services/agreementService";
 
 const Container = styled(View)`
   flex: 1;
@@ -24,10 +30,21 @@ const SubscriptionList = styled(FlatList)`
   padding: 20px 16px;
 ` as unknown as typeof FlatList;
 
+const BlockingOverlay = styled(View)`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  z-index: 999;
+`;
+
 export default function Home() {
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
 
   const {
     subscriptions,
@@ -39,7 +56,55 @@ export default function Home() {
     handleDeleteSubscription,
   } = useSubscriptions();
 
+  const [showAgreementModal, setShowAgreementModal] = useState(false);
+  const [agreementLoading, setAgreementLoading] = useState(false);
+  const [checkingAgreement, setCheckingAgreement] = useState(true);
+
   const goToCameraCapture = () => navigation.navigate("CameraCapture");
+
+  // 약관 동의 여부 확인
+  useEffect(() => {
+    const checkAgreement = async () => {
+      if (!user) {
+        setCheckingAgreement(false);
+        return;
+      }
+
+      try {
+        const result = await checkUserAgreement(user.id);
+        if (result.success && !result.hasAgreed) {
+          setShowAgreementModal(true);
+        }
+      } catch (error) {
+        console.error("[Home] 약관 동의 확인 오류:", error);
+      } finally {
+        setCheckingAgreement(false);
+      }
+    };
+
+    checkAgreement();
+  }, [user]);
+
+  // 약관 동의 처리
+  const handleAgree = async () => {
+    if (!user) return;
+
+    setAgreementLoading(true);
+    try {
+      const result = await recordUserAgreement(user.id);
+      if (result.success) {
+        setShowAgreementModal(false);
+        Alert.alert("환영합니다!", "SubHub 서비스를 이용하실 수 있습니다.");
+      } else {
+        Alert.alert("오류", result.error || "약관 동의 처리에 실패했습니다.");
+      }
+    } catch (error) {
+      console.error("[Home] 약관 동의 처리 오류:", error);
+      Alert.alert("오류", "약관 동의 처리 중 오류가 발생했습니다.");
+    } finally {
+      setAgreementLoading(false);
+    }
+  };
 
   // 화면이 포커스될 때마다 구독 목록 새로고침
   useFocusEffect(
@@ -50,8 +115,6 @@ export default function Home() {
 
   // 구독 카드 렌더링
   const renderSubscriptionItem = ({ item }: { item: Subscription }) => {
-    const isDark = theme.bg !== "#FFFFFF";
-
     return (
       <SubscriptionCard
         subscription={item}
@@ -63,6 +126,11 @@ export default function Home() {
       />
     );
   };
+
+  // 약관 동의 확인 중
+  if (checkingAgreement) {
+    return <LoadingView backgroundColor={theme.bg} />;
+  }
 
   // 로딩 상태
   if (loading) {
@@ -88,7 +156,21 @@ export default function Home() {
         <Header />
         <EmptyState
           type="no-subscriptions"
-          onChooseAddSubscription={goToCameraCapture}
+          onChooseAddSubscription={
+            showAgreementModal ? undefined : goToCameraCapture
+          }
+        />
+
+        {/* 약관 미동의 시 화면 차단 오버레이 */}
+        {showAgreementModal && <BlockingOverlay />}
+
+        {/* 약관 동의 모달 */}
+        <AgreementModal
+          visible={showAgreementModal}
+          onAgree={handleAgree}
+          onViewTerms={() => navigation.navigate("TermsOfService")}
+          onViewPrivacy={() => navigation.navigate("PrivacyPolicy")}
+          loading={agreementLoading}
         />
       </Container>
     );
@@ -106,10 +188,23 @@ export default function Home() {
         refreshing={refreshing}
         onRefresh={handleRefresh}
         showsVerticalScrollIndicator={false}
+        scrollEnabled={!showAgreementModal}
       />
       <FloatingActionButton
         onPress={goToCameraCapture}
         bottom={20 + insets.bottom}
+      />
+
+      {/* 약관 미동의 시 화면 차단 오버레이 */}
+      {showAgreementModal && <BlockingOverlay />}
+
+      {/* 약관 동의 모달 */}
+      <AgreementModal
+        visible={showAgreementModal}
+        onAgree={handleAgree}
+        onViewTerms={() => navigation.navigate("TermsOfService")}
+        onViewPrivacy={() => navigation.navigate("PrivacyPolicy")}
+        loading={agreementLoading}
       />
     </Container>
   );
