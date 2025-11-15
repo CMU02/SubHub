@@ -44,7 +44,51 @@
     "amount": "금액",
     "billingCycle": "결제 주기",
     "billingDate": "결제일",
-    "notes": "메모"
+    "notes": "메모",
+    "basicInfo": "기본 정보",
+    "subscriptionImage": "구독 이미지 (선택)",
+    "gallery": "갤러리",
+    "remove": "제거",
+    "category": "카테고리",
+    "selectCategory": "카테고리 선택",
+    "categoryName": "카테고리 이름",
+    "categoryPlaceholder": "교육, 건강, 게임 등",
+    "pricingInfo": "요금 정보",
+    "price": "요금",
+    "currency": "통화",
+    "selectCurrency": "통화 선택",
+    "paymentInfo": "결제 정보",
+    "paymentCycle": "결제 주기",
+    "monthlyPaymentDate": "매월 결제일",
+    "paymentMethod": "결제 수단",
+    "selectPaymentMethod": "결제 수단 선택",
+    "saveButton": "구독 추가하기",
+    "categories": {
+      "streaming": "스트리밍",
+      "music": "음악",
+      "cloud": "클라우드",
+      "productivity": "생산성",
+      "shopping": "쇼핑",
+      "other": "기타"
+    },
+    "currencies": {
+      "KRW": "원 (KRW)",
+      "USD": "달러 (USD)",
+      "EUR": "유로 (EUR)",
+      "JPY": "엔 (JPY)"
+    },
+    "cycles": {
+      "monthly": "매월",
+      "yearly": "매년",
+      "weekly": "매주"
+    },
+    "paymentMethods": {
+      "credit_card": "신용카드",
+      "debit_card": "체크카드",
+      "bank_transfer": "계좌이체",
+      "mobile": "휴대폰 결제",
+      "other": "기타"
+    }
   },
   "permissions": {
     "cameraTitle": "카메라 권한 필요",

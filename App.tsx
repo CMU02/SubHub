@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { View, Text, StyleSheet } from "react-native";
 import FontLoader from "./components/FontLoader";
+import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider from "./context/ThemeProvider";
 import AuthProvider from "./context/AuthProvider";
 import ToastProvider from "./context/ToastProvider";
@@ -58,13 +59,15 @@ export default function App() {
   return (
     <FontLoader>
       <SafeAreaProvider>
-        <ThemeProvider>
-          <ToastProvider>
-            <AuthProvider>
-              <AppNaviContainer />
-            </AuthProvider>
-          </ToastProvider>
-        </ThemeProvider>
+        <LocalizationProvider>
+          <ThemeProvider>
+            <ToastProvider>
+              <AuthProvider>
+                <AppNaviContainer />
+              </AuthProvider>
+            </ToastProvider>
+          </ThemeProvider>
+        </LocalizationProvider>
       </SafeAreaProvider>
     </FontLoader>
   );

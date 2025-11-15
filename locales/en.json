@@ -44,7 +44,51 @@
     "amount": "Amount",
     "billingCycle": "Billing Cycle",
     "billingDate": "Billing Date",
-    "notes": "Notes"
+    "notes": "Notes",
+    "basicInfo": "Basic Information",
+    "subscriptionImage": "Subscription Image (Optional)",
+    "gallery": "Gallery",
+    "remove": "Remove",
+    "category": "Category",
+    "selectCategory": "Select Category",
+    "categoryName": "Category Name",
+    "categoryPlaceholder": "Education, Health, Gaming, etc.",
+    "pricingInfo": "Pricing Information",
+    "price": "Price",
+    "currency": "Currency",
+    "selectCurrency": "Select Currency",
+    "paymentInfo": "Payment Information",
+    "paymentCycle": "Payment Cycle",
+    "monthlyPaymentDate": "Monthly Payment Date",
+    "paymentMethod": "Payment Method",
+    "selectPaymentMethod": "Select Payment Method",
+    "saveButton": "Add Subscription",
+    "categories": {
+      "streaming": "Streaming",
+      "music": "Music",
+      "cloud": "Cloud",
+      "productivity": "Productivity",
+      "shopping": "Shopping",
+      "other": "Other"
+    },
+    "currencies": {
+      "KRW": "Won (KRW)",
+      "USD": "Dollar (USD)",
+      "EUR": "Euro (EUR)",
+      "JPY": "Yen (JPY)"
+    },
+    "cycles": {
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "weekly": "Weekly"
+    },
+    "paymentMethods": {
+      "credit_card": "Credit Card",
+      "debit_card": "Debit Card",
+      "bank_transfer": "Bank Transfer",
+      "mobile": "Mobile Payment",
+      "other": "Other"
+    }
   },
   "permissions": {
     "cameraTitle": "Camera Permission Required",

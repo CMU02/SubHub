@@ -63,69 +63,69 @@
   - 개발 모드에서 누락된 키 경고 출력
   - _요구사항: 2.3, 2.4, 2.5_
 
-- [ ] 3. useTranslation 커스텀 훅 구현
+- [x] 3. useTranslation 커스텀 훅 구현
 
   - LocalizationContext 접근을 위한 편의 훅 생성
   - _요구사항: 2.3_
 
-- [ ] 3.1 useTranslation 훅 파일 생성
+- [x] 3.1 useTranslation 훅 파일 생성
 
   - `hooks/useTranslation.ts` 파일 생성
   - LocalizationContext를 사용하는 커스텀 훅 구현
   - t, locale, changeLanguage 반환
   - _요구사항: 2.3_
 
-- [ ] 4. App.tsx에 LocalizationProvider 통합
+- [x] 4. App.tsx에 LocalizationProvider 통합
 
   - 기존 Provider 계층 구조에 LocalizationProvider 추가
   - ThemeProvider 상위에 배치
   - _요구사항: 1.1, 1.4_
 
-- [ ] 4.1 App.tsx 수정
+- [x] 4.1 App.tsx 수정
 
   - LocalizationProvider를 Provider 체인에 추가
   - SafeAreaProvider와 ThemeProvider 사이에 배치
   - _요구사항: 1.1, 1.4_
 
-- [ ] 5. 기존 화면에 번역 적용
+- [x] 5. 기존 화면에 번역 적용
 
   - 하드코딩된 텍스트를 번역 키로 교체
   - useTranslation 훅 사용
   - _요구사항: 2.3, 5.4_
 
-- [ ] 5.1 LoginScreen에 번역 적용
+- [x] 5.1 LoginScreen에 번역 적용
 
   - `screens/LoginScreen.tsx` 수정
   - 환영 메시지, 로그인 버튼, 약관 링크 등 번역 적용
   - _요구사항: 2.3_
 
-- [ ] 5.2 Home 화면에 번역 적용
+- [x] 5.2 Home 화면에 번역 적용
 
   - `screens/Home.tsx` 수정
   - 대시보드 제목, 총 비용, 다음 결제일, 빈 상태 메시지 등 번역 적용
   - 동적 값(금액, 날짜)은 플레이스홀더 사용
   - _요구사항: 2.3, 2.4, 5.1, 5.2, 5.3_
 
-- [ ] 5.3 AddSubscription 화면에 번역 적용
+- [x] 5.3 AddSubscription 화면에 번역 적용
 
   - `screens/AddSubscription.tsx` 수정
   - 제목, 버튼 텍스트, OCR 상태 메시지 등 번역 적용
   - _요구사항: 2.3, 2.4_
 
-- [ ] 5.4 ChooseSubscriptionSource 화면에 번역 적용
+- [x] 5.4 ChooseSubscriptionSource 화면에 번역 적용
 
   - `screens/ChooseSubscriptionSource.tsx` 수정
   - 옵션 카드 텍스트 번역 적용
   - _요구사항: 2.3_
 
-- [ ] 5.5 CameraCapture 화면에 번역 적용
+- [x] 5.5 CameraCapture 화면에 번역 적용
 
   - `screens/CameraCapture.tsx` 수정
   - 권한 요청 메시지, 버튼 텍스트 등 번역 적용
   - 앱 이름 플레이스홀더 사용
   - _요구사항: 2.3, 2.4_
 
-- [ ] 5.6 Settings 화면에 번역 적용
+- [x] 5.6 Settings 화면에 번역 적용
 
   - `screens/Settings.tsx` 수정
   - 설정 항목 레이블 번역 적용

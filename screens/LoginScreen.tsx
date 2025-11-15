@@ -8,6 +8,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../navigations/MainStack";
 import SubHubLogo from "../components/SubHubLogo";
 import GoogleLogo from "../components/GoogleLogo";
+import { useTranslation } from "../hooks/useTranslation";
 
 const Container = styled(View)`
   flex: 1;
@@ -94,6 +95,7 @@ export default function LoginScreen() {
   const { isDark } = useTheme();
   const { signInWithGoogle } = useAuth();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  const { t } = useTranslation();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -107,11 +109,11 @@ export default function LoginScreen() {
       const response = await signInWithGoogle();
 
       if (!response.success) {
-        setError(response.error || "Google 로그인에 실패했습니다");
+        setError(response.error || t("errors.auth"));
       }
     } catch (err) {
       console.error("Google SSO 오류:", err);
-      setError("Google 로그인 중 오류가 발생했습니다");
+      setError(t("errors.auth"));
     } finally {
       setLoading(false);
     }
@@ -122,9 +124,9 @@ export default function LoginScreen() {
       <ContentWrapper>
         <LogoContainer>
           <SubHubLogo size={120} />
-          <Title style={{ color: theme.text }}>SubHub</Title>
+          <Title style={{ color: theme.text }}>{t("common.appName")}</Title>
           <Subtitle style={{ color: theme.textSecondary }}>
-            구독 서비스를 한눈에 관리하세요
+            {t("auth.loginScreen.subtitle")}
           </Subtitle>
         </LogoContainer>
 
@@ -151,7 +153,7 @@ export default function LoginScreen() {
                 <GoogleButtonText
                   style={{ color: isDark ? "#FFFFFF" : "#000000" }}
                 >
-                  Google로 로그인
+                  {t("auth.loginScreen.googleSignIn")}
                 </GoogleButtonText>
               </>
             )}
@@ -159,21 +161,22 @@ export default function LoginScreen() {
 
           <PolicyContainer>
             <PolicyText style={{ color: theme.textSecondary }}>
-              로그인 시{" "}
+              {t("auth.loginScreen.agreementText", {
+                tos: t("auth.loginScreen.tos"),
+                privacyPolicy: t("auth.loginScreen.privacyPolicy"),
+              })}{" "}
               <PolicyLink
                 style={{ color: theme.primary }}
                 onPress={() => navigation.navigate("TermsOfService")}
               >
-                이용약관
-              </PolicyLink>
-              {" 및 "}
+                {t("auth.loginScreen.tos")}
+              </PolicyLink>{" "}
               <PolicyLink
                 style={{ color: theme.primary }}
                 onPress={() => navigation.navigate("PrivacyPolicy")}
               >
-                개인정보 처리방침
+                {t("auth.loginScreen.privacyPolicy")}
               </PolicyLink>
-              에{"\n"}동의하는 것으로 간주됩니다.
             </PolicyText>
           </PolicyContainer>
         </BottomContainer>

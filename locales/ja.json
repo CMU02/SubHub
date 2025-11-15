@@ -44,7 +44,51 @@
     "amount": "金額",
     "billingCycle": "請求サイクル",
     "billingDate": "請求日",
-    "notes": "メモ"
+    "notes": "メモ",
+    "basicInfo": "基本情報",
+    "subscriptionImage": "サブスクリプション画像（オプション）",
+    "gallery": "ギャラリー",
+    "remove": "削除",
+    "category": "カテゴリー",
+    "selectCategory": "カテゴリーを選択",
+    "categoryName": "カテゴリー名",
+    "categoryPlaceholder": "教育、健康、ゲームなど",
+    "pricingInfo": "料金情報",
+    "price": "料金",
+    "currency": "通貨",
+    "selectCurrency": "通貨を選択",
+    "paymentInfo": "支払情報",
+    "paymentCycle": "支払サイクル",
+    "monthlyPaymentDate": "毎月の支払日",
+    "paymentMethod": "支払方法",
+    "selectPaymentMethod": "支払方法を選択",
+    "saveButton": "サブスクリプションを追加",
+    "categories": {
+      "streaming": "ストリーミング",
+      "music": "音楽",
+      "cloud": "クラウド",
+      "productivity": "生産性",
+      "shopping": "ショッピング",
+      "other": "その他"
+    },
+    "currencies": {
+      "KRW": "ウォン (KRW)",
+      "USD": "ドル (USD)",
+      "EUR": "ユーロ (EUR)",
+      "JPY": "円 (JPY)"
+    },
+    "cycles": {
+      "monthly": "毎月",
+      "yearly": "毎年",
+      "weekly": "毎週"
+    },
+    "paymentMethods": {
+      "credit_card": "クレジットカード",
+      "debit_card": "デビットカード",
+      "bank_transfer": "銀行振込",
+      "mobile": "モバイル決済",
+      "other": "その他"
+    }
   },
   "permissions": {
     "cameraTitle": "カメラの許可が必要です",

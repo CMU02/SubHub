@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../navigations/MainStack";
+import { useTranslation } from "../hooks/useTranslation";
 
 const Container = styled(ScrollView)`
   flex: 1;
@@ -60,19 +61,20 @@ export default function Settings() {
   const { signOut } = useAuth();
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  const { t } = useTranslation();
 
   // 로그아웃 확인 다이얼로그 표시 (Requirement 5.4)
   const handleLogout = () => {
     Alert.alert(
-      "로그아웃",
-      "정말 로그아웃 하시겠습니까?",
+      t("settings.logout"),
+      t("common.confirm"),
       [
         {
-          text: "취소",
+          text: t("common.cancel"),
           style: "cancel",
         },
         {
-          text: "로그아웃",
+          text: t("settings.logout"),
           style: "destructive",
           onPress: async () => {
             try {
@@ -81,10 +83,7 @@ export default function Settings() {
               // 로그아웃 성공 시 LoginScreen으로 이동은 AppNaviContainer에서 자동 처리됨
             } catch (error) {
               console.error("로그아웃 오류:", error);
-              Alert.alert(
-                "오류",
-                "로그아웃에 실패했습니다. 다시 시도해주세요."
-              );
+              Alert.alert(t("common.error"), t("errors.generic"));
             }
           },
         },
@@ -98,7 +97,7 @@ export default function Settings() {
       {/* 정책 및 약관 섹션 */}
       <Section>
         <SectionTitle style={{ color: theme.textSecondary }}>
-          정책 및 약관
+          {t("settings.about")}
         </SectionTitle>
         <MenuButton
           style={{ backgroundColor: theme.surface }}
@@ -110,7 +109,9 @@ export default function Settings() {
               size={24}
               color={theme.text}
             />
-            <MenuText style={{ color: theme.text }}>개인정보 처리방침</MenuText>
+            <MenuText style={{ color: theme.text }}>
+              {t("auth.loginScreen.privacyPolicy")}
+            </MenuText>
           </MenuButtonContent>
           <Ionicons name="chevron-forward" size={20} color={theme.muted} />
         </MenuButton>
@@ -124,7 +125,9 @@ export default function Settings() {
               size={24}
               color={theme.text}
             />
-            <MenuText style={{ color: theme.text }}>이용약관</MenuText>
+            <MenuText style={{ color: theme.text }}>
+              {t("auth.loginScreen.tos")}
+            </MenuText>
           </MenuButtonContent>
           <Ionicons name="chevron-forward" size={20} color={theme.muted} />
         </MenuButton>
@@ -132,13 +135,17 @@ export default function Settings() {
 
       {/* 계정 섹션 */}
       <Section>
-        <SectionTitle style={{ color: theme.textSecondary }}>계정</SectionTitle>
+        <SectionTitle style={{ color: theme.textSecondary }}>
+          {t("settings.title")}
+        </SectionTitle>
         <LogoutButton
           style={{ backgroundColor: theme.surface }}
           onPress={handleLogout}
         >
           <Ionicons name="log-out-outline" size={24} color={theme.error} />
-          <LogoutText style={{ color: theme.error }}>로그아웃</LogoutText>
+          <LogoutText style={{ color: theme.error }}>
+            {t("settings.logout")}
+          </LogoutText>
         </LogoutButton>
       </Section>
     </Container>

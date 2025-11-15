@@ -22,6 +22,7 @@ import { useColors } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
 import { createSubscription } from "../services/subscriptionService";
 import { uploadImage, FileInfo } from "../services/storageService";
+import { useTranslation } from "../hooks/useTranslation";
 
 // Styled Components
 const Container = styled(View)`
@@ -239,6 +240,7 @@ export default function AddSubscription() {
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const route = useRoute<RouteProp<MainStackList, "AddSubscription">>();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   // State - route params에서 초기값 설정
   const [serviceName, setServiceName] = useState<string>(
@@ -269,51 +271,66 @@ export default function AddSubscription() {
 
   // 선택 옵션들
   const currencies = [
-    { value: "KRW", label: "원 (KRW)" },
-    { value: "USD", label: "달러 (USD)" },
-    { value: "EUR", label: "유로 (EUR)" },
-    { value: "JPY", label: "엔 (JPY)" },
+    { value: "KRW", label: t("addSubscription.currencies.KRW") },
+    { value: "USD", label: t("addSubscription.currencies.USD") },
+    { value: "EUR", label: t("addSubscription.currencies.EUR") },
+    { value: "JPY", label: t("addSubscription.currencies.JPY") },
   ];
 
   const categories = [
-    { value: "streaming", label: "스트리밍" },
-    { value: "music", label: "음악" },
-    { value: "cloud", label: "클라우드" },
-    { value: "productivity", label: "생산성" },
-    { value: "shopping", label: "쇼핑" },
-    { value: "other", label: "기타" },
+    { value: "streaming", label: t("addSubscription.categories.streaming") },
+    { value: "music", label: t("addSubscription.categories.music") },
+    { value: "cloud", label: t("addSubscription.categories.cloud") },
+    {
+      value: "productivity",
+      label: t("addSubscription.categories.productivity"),
+    },
+    { value: "shopping", label: t("addSubscription.categories.shopping") },
+    { value: "other", label: t("addSubscription.categories.other") },
   ];
 
   const billingCycles = [
-    { value: "monthly", label: "매월" },
-    { value: "yearly", label: "매년" },
-    { value: "weekly", label: "매주" },
+    { value: "monthly", label: t("addSubscription.cycles.monthly") },
+    { value: "yearly", label: t("addSubscription.cycles.yearly") },
+    { value: "weekly", label: t("addSubscription.cycles.weekly") },
   ];
 
   const paymentMethods = [
-    { value: "credit_card", label: "신용카드" },
-    { value: "debit_card", label: "체크카드" },
-    { value: "bank_transfer", label: "계좌이체" },
-    { value: "mobile", label: "휴대폰 결제" },
-    { value: "other", label: "기타" },
+    {
+      value: "credit_card",
+      label: t("addSubscription.paymentMethods.credit_card"),
+    },
+    {
+      value: "debit_card",
+      label: t("addSubscription.paymentMethods.debit_card"),
+    },
+    {
+      value: "bank_transfer",
+      label: t("addSubscription.paymentMethods.bank_transfer"),
+    },
+    { value: "mobile", label: t("addSubscription.paymentMethods.mobile") },
+    { value: "other", label: t("addSubscription.paymentMethods.other") },
   ];
 
   // 라벨 가져오기 헬퍼 함수
   const getCurrencyLabel = () =>
-    currencies.find((c) => c.value === currency)?.label || "통화 선택";
+    currencies.find((c) => c.value === currency)?.label ||
+    t("addSubscription.selectCurrency");
   const getCategoryLabel = () => {
     if (category === "other" && customCategory) {
       return customCategory;
     }
     return (
-      categories.find((c) => c.value === category)?.label || "카테고리 선택"
+      categories.find((c) => c.value === category)?.label ||
+      t("addSubscription.selectCategory")
     );
   };
   const getBillingCycleLabel = () =>
-    billingCycles.find((c) => c.value === billingCycle)?.label || "결제 주기";
+    billingCycles.find((c) => c.value === billingCycle)?.label ||
+    t("addSubscription.paymentCycle");
   const getPaymentMethodLabel = () =>
     paymentMethods.find((p) => p.value === paymentMethod)?.label ||
-    "결제 수단 선택";
+    t("addSubscription.selectPaymentMethod");
 
   // 이미지 선택 함수 (갤러리)
   const pickImage = async () => {
@@ -323,7 +340,10 @@ export default function AddSubscription() {
         await ImagePicker.requestMediaLibraryPermissionsAsync();
 
       if (status !== "granted") {
-        Alert.alert("권한 필요", "갤러리 접근 권한이 필요합니다");
+        Alert.alert(
+          t("permissions.galleryTitle"),
+          t("permissions.galleryBody", { appName: t("common.appName") })
+        );
         return;
       }
 
@@ -352,7 +372,7 @@ export default function AddSubscription() {
       }
     } catch (error) {
       console.error("이미지 선택 오류:", error);
-      Alert.alert("오류", "이미지 선택에 실패했습니다");
+      Alert.alert(t("common.error"), t("errors.generic"));
     }
   };
 
@@ -366,7 +386,7 @@ export default function AddSubscription() {
   const validateForm = (): boolean => {
     // 서비스 이름 검증
     if (!serviceName || serviceName.trim() === "") {
-      Alert.alert("입력 오류", "서비스 이름을 입력해주세요");
+      Alert.alert(t("common.error"), t("errors.generic"));
       return false;
     }
 
@@ -374,7 +394,7 @@ export default function AddSubscription() {
     const cleanedPrice = price.replace(/[,]/g, "");
     const priceNumber = parseFloat(cleanedPrice);
     if (!price || isNaN(priceNumber) || priceNumber <= 0) {
-      Alert.alert("입력 오류", "유효한 요금을 입력해주세요");
+      Alert.alert(t("common.error"), t("errors.generic"));
       return false;
     }
 
@@ -386,7 +406,7 @@ export default function AddSubscription() {
       billingDateNum < 1 ||
       billingDateNum > 31
     ) {
-      Alert.alert("입력 오류", "유효한 결제일을 입력해주세요 (1-31)");
+      Alert.alert(t("common.error"), t("errors.generic"));
       return false;
     }
 
@@ -411,8 +431,8 @@ export default function AddSubscription() {
         if (!uploadResult.success) {
           // 이미지 업로드 실패 시 오류 표시 (Requirement 9.5)
           Alert.alert(
-            "이미지 업로드 실패",
-            uploadResult.error || "이미지 업로드에 실패했습니다"
+            t("common.error"),
+            uploadResult.error || t("errors.generic")
           );
           setIsLoading(false);
           return;
@@ -445,15 +465,15 @@ export default function AddSubscription() {
 
       if (!response.success) {
         // 오류 상태 처리
-        Alert.alert("오류", response.error || "구독 추가에 실패했습니다");
+        Alert.alert(t("common.error"), response.error || t("errors.generic"));
         setIsLoading(false);
         return;
       }
 
       // 성공 시 Home 화면으로 네비게이션
-      Alert.alert("성공", "구독이 추가되었습니다", [
+      Alert.alert(t("common.success"), t("toast.subscriptionAdded"), [
         {
-          text: "확인",
+          text: t("common.ok"),
           onPress: () => {
             navigation.navigate("Home");
           },
@@ -461,7 +481,7 @@ export default function AddSubscription() {
       ]);
     } catch (error: any) {
       console.error("구독 저장 오류:", error);
-      Alert.alert("오류", "구독 추가에 실패했습니다. 다시 시도해주세요");
+      Alert.alert(t("common.error"), t("errors.generic"));
     } finally {
       setIsLoading(false);
     }
@@ -481,12 +501,14 @@ export default function AddSubscription() {
             {/* 기본 정보 섹션 */}
             <SectionCard style={{ backgroundColor: theme.bg }}>
               <SectionTitle style={{ color: theme.text }}>
-                기본 정보
+                {t("addSubscription.basicInfo")}
               </SectionTitle>
 
               {/* 이미지 선택 섹션 */}
               <ImageSection>
-                <Label style={{ color: theme.text }}>구독 이미지 (선택)</Label>
+                <Label style={{ color: theme.text }}>
+                  {t("addSubscription.subscriptionImage")}
+                </Label>
                 {selectedImage && (
                   <ImagePreviewContainer
                     $bgColor={theme.bg === "#FFFFFF" ? "#F5F5F5" : "#2C2C2E"}
@@ -507,7 +529,7 @@ export default function AddSubscription() {
                   >
                     <Ionicons name="images-outline" size={18} color="#007AFF" />
                     <ImageButtonText style={{ color: "#007AFF" }}>
-                      갤러리
+                      {t("addSubscription.gallery")}
                     </ImageButtonText>
                   </ImageButton>
                   {selectedImage && (
@@ -524,7 +546,7 @@ export default function AddSubscription() {
                         color="#FF3B30"
                       />
                       <ImageButtonText style={{ color: "#FF3B30" }}>
-                        제거
+                        {t("addSubscription.remove")}
                       </ImageButtonText>
                     </ImageButton>
                   )}
@@ -533,7 +555,9 @@ export default function AddSubscription() {
 
               {/* 서비스 이름 입력 */}
               <InputGroup>
-                <Label style={{ color: theme.text }}>서비스 이름</Label>
+                <Label style={{ color: theme.text }}>
+                  {t("addSubscription.serviceName")}
+                </Label>
                 <InputContainer
                   style={{
                     backgroundColor: theme.bg,
@@ -559,7 +583,9 @@ export default function AddSubscription() {
 
               {/* 카테고리 선택 */}
               <InputGroup>
-                <Label style={{ color: theme.text }}>카테고리</Label>
+                <Label style={{ color: theme.text }}>
+                  {t("addSubscription.category")}
+                </Label>
                 <PickerButton
                   onPress={() => setShowCategoryModal(true)}
                   style={{
@@ -592,7 +618,9 @@ export default function AddSubscription() {
               {/* 기타 카테고리 입력 */}
               {category === "other" && (
                 <InputGroup>
-                  <Label style={{ color: theme.text }}>카테고리 이름</Label>
+                  <Label style={{ color: theme.text }}>
+                    {t("addSubscription.categoryName")}
+                  </Label>
                   <InputContainer
                     style={{
                       backgroundColor: theme.bg,
@@ -609,7 +637,7 @@ export default function AddSubscription() {
                     <StyledTextInput
                       value={customCategory}
                       onChangeText={setCustomCategory}
-                      placeholder="교육, 건강, 게임 등"
+                      placeholder={t("addSubscription.categoryPlaceholder")}
                       placeholderTextColor={theme.text + "50"}
                       style={{ color: theme.text }}
                     />
@@ -621,12 +649,14 @@ export default function AddSubscription() {
             {/* 요금 정보 섹션 */}
             <SectionCard style={{ backgroundColor: theme.bg }}>
               <SectionTitle style={{ color: theme.text }}>
-                요금 정보
+                {t("addSubscription.pricingInfo")}
               </SectionTitle>
 
               {/* 요금 입력 */}
               <InputGroup>
-                <Label style={{ color: theme.text }}>요금</Label>
+                <Label style={{ color: theme.text }}>
+                  {t("addSubscription.price")}
+                </Label>
                 <InputContainer
                   style={{
                     backgroundColor: theme.bg,
@@ -652,7 +682,9 @@ export default function AddSubscription() {
 
               {/* 통화 선택 */}
               <InputGroup>
-                <Label style={{ color: theme.text }}>통화</Label>
+                <Label style={{ color: theme.text }}>
+                  {t("addSubscription.currency")}
+                </Label>
                 <PickerButton
                   onPress={() => setShowCurrencyModal(true)}
                   style={{
@@ -682,12 +714,14 @@ export default function AddSubscription() {
             {/* 결제 정보 섹션 */}
             <SectionCard style={{ backgroundColor: theme.bg }}>
               <SectionTitle style={{ color: theme.text }}>
-                결제 정보
+                {t("addSubscription.paymentInfo")}
               </SectionTitle>
 
               {/* 결제 주기 선택 */}
               <InputGroup>
-                <Label style={{ color: theme.text }}>결제 주기</Label>
+                <Label style={{ color: theme.text }}>
+                  {t("addSubscription.paymentCycle")}
+                </Label>
                 <PickerButton
                   onPress={() => setShowBillingCycleModal(true)}
                   style={{
@@ -715,7 +749,9 @@ export default function AddSubscription() {
 
               {/* 결제일 입력 */}
               <InputGroup>
-                <Label style={{ color: theme.text }}>매월 결제일</Label>
+                <Label style={{ color: theme.text }}>
+                  {t("addSubscription.monthlyPaymentDate")}
+                </Label>
                 <InputContainer
                   style={{
                     backgroundColor: theme.bg,
@@ -742,7 +778,9 @@ export default function AddSubscription() {
 
               {/* 결제 수단 선택 */}
               <InputGroup>
-                <Label style={{ color: theme.text }}>결제 수단</Label>
+                <Label style={{ color: theme.text }}>
+                  {t("addSubscription.paymentMethod")}
+                </Label>
                 <PickerButton
                   onPress={() => setShowPaymentMethodModal(true)}
                   style={{
@@ -790,7 +828,7 @@ export default function AddSubscription() {
             ) : (
               <>
                 <Ionicons name="checkmark-circle" size={24} color="white" />
-                <ButtonText>구독 추가하기</ButtonText>
+                <ButtonText>{t("addSubscription.saveButton")}</ButtonText>
               </>
             )}
           </SaveButton>
@@ -819,9 +857,11 @@ export default function AddSubscription() {
           />
           <ModalContent style={{ backgroundColor: theme.bg }}>
             <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
-              <ModalTitle style={{ color: theme.text }}>통화 선택</ModalTitle>
+              <ModalTitle style={{ color: theme.text }}>
+                {t("addSubscription.selectCurrency")}
+              </ModalTitle>
               <ModalCloseButton onPress={() => setShowCurrencyModal(false)}>
-                <ModalCloseText>닫기</ModalCloseText>
+                <ModalCloseText>{t("common.close")}</ModalCloseText>
               </ModalCloseButton>
             </ModalHeader>
             <ScrollView>
@@ -878,10 +918,10 @@ export default function AddSubscription() {
           <ModalContent style={{ backgroundColor: theme.bg }}>
             <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
               <ModalTitle style={{ color: theme.text }}>
-                카테고리 선택
+                {t("addSubscription.selectCategory")}
               </ModalTitle>
               <ModalCloseButton onPress={() => setShowCategoryModal(false)}>
-                <ModalCloseText>닫기</ModalCloseText>
+                <ModalCloseText>{t("common.close")}</ModalCloseText>
               </ModalCloseButton>
             </ModalHeader>
             <ScrollView>
@@ -938,10 +978,10 @@ export default function AddSubscription() {
           <ModalContent style={{ backgroundColor: theme.bg }}>
             <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
               <ModalTitle style={{ color: theme.text }}>
-                결제 주기 선택
+                {t("addSubscription.paymentCycle")}
               </ModalTitle>
               <ModalCloseButton onPress={() => setShowBillingCycleModal(false)}>
-                <ModalCloseText>닫기</ModalCloseText>
+                <ModalCloseText>{t("common.close")}</ModalCloseText>
               </ModalCloseButton>
             </ModalHeader>
             <ScrollView>
@@ -998,12 +1038,12 @@ export default function AddSubscription() {
           <ModalContent style={{ backgroundColor: theme.bg }}>
             <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
               <ModalTitle style={{ color: theme.text }}>
-                결제 수단 선택
+                {t("addSubscription.selectPaymentMethod")}
               </ModalTitle>
               <ModalCloseButton
                 onPress={() => setShowPaymentMethodModal(false)}
               >
-                <ModalCloseText>닫기</ModalCloseText>
+                <ModalCloseText>{t("common.close")}</ModalCloseText>
               </ModalCloseButton>
             </ModalHeader>
             <ScrollView>

@@ -21,6 +21,7 @@ import {
   checkUserAgreement,
   recordUserAgreement,
 } from "../services/agreementService";
+import { useTranslation } from "../hooks/useTranslation";
 
 const Container = styled(View)`
   flex: 1;
@@ -46,6 +47,7 @@ export default function Home() {
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const {
     subscriptions,
@@ -95,13 +97,13 @@ export default function Home() {
       const result = await recordUserAgreement(user.id);
       if (result.success) {
         setShowAgreementModal(false);
-        Alert.alert("환영합니다!", "SubHub 서비스를 이용하실 수 있습니다.");
+        Alert.alert(t("common.success"), t("auth.loginScreen.welcome"));
       } else {
-        Alert.alert("오류", result.error || "약관 동의 처리에 실패했습니다.");
+        Alert.alert(t("common.error"), result.error || t("errors.generic"));
       }
     } catch (error) {
       console.error("[Home] 약관 동의 처리 오류:", error);
-      Alert.alert("오류", "약관 동의 처리 중 오류가 발생했습니다.");
+      Alert.alert(t("common.error"), t("errors.generic"));
     } finally {
       setAgreementLoading(false);
     }

@@ -11,6 +11,7 @@ import * as ImagePicker from "expo-image-picker";
 import ocrService from "../services/ocrService";
 import subscriptionParser from "../services/subscriptionParser";
 import { useColors } from "../context/ThemeProvider";
+import { useTranslation } from "../hooks/useTranslation";
 
 const Container = styled(View)`
   flex: 1;
@@ -98,6 +99,7 @@ export default function CameraCapture() {
   const cameraRef = useRef<CameraView>(null);
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const theme = useColors();
+  const { t } = useTranslation();
   const [facing, setFacing] = useState<CameraType>("back");
   const [permission, requestPermission] = useCameraPermissions();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -182,11 +184,11 @@ export default function CameraCapture() {
     // 연속 3회 실패 시 확인 다이얼로그 표시
     if (newFailureCount >= 3) {
       Alert.alert(
-        "자동 인식 실패",
-        "자동 인식이 어려운 이미지입니다. 직접 입력하시겠어요?",
+        t("addSubscription.ocrFailure"),
+        t("addSubscription.manualButton"),
         [
           {
-            text: "취소",
+            text: t("common.cancel"),
             style: "cancel",
             onPress: () => {
               // 실패 카운트 초기화
@@ -194,7 +196,7 @@ export default function CameraCapture() {
             },
           },
           {
-            text: "직접 입력",
+            text: t("common.ok"),
             onPress: () => {
               // 빈 폼으로 이동
               navigation.navigate("AddSubscription", {});
@@ -206,11 +208,11 @@ export default function CameraCapture() {
     } else {
       // 토스트 메시지 표시 (Alert로 대체)
       Alert.alert(
-        "알림",
-        errorMessage || "텍스트를 인식할 수 없습니다. 수동으로 입력해주세요",
+        t("common.error"),
+        errorMessage || t("addSubscription.ocrFailure"),
         [
           {
-            text: "확인",
+            text: t("common.ok"),
             onPress: () => {
               // 빈 폼으로 이동
               navigation.navigate("AddSubscription", {});
@@ -248,7 +250,7 @@ export default function CameraCapture() {
       }
     } catch (error) {
       console.error("[CameraCapture] 사진 촬영 실패:", error);
-      Alert.alert("오류", "사진 촬영에 실패했습니다. 다시 시도해주세요");
+      Alert.alert(t("common.error"), t("errors.generic"));
     }
   };
 
@@ -272,7 +274,7 @@ export default function CameraCapture() {
       }
     } catch (error) {
       console.error("[CameraCapture] 이미지 선택 실패:", error);
-      Alert.alert("오류", "이미지 선택에 실패했습니다. 다시 시도해주세요");
+      Alert.alert(t("common.error"), t("errors.generic"));
     }
   };
 
@@ -294,10 +296,8 @@ export default function CameraCapture() {
         <Camera ref={cameraRef} facing={facing} />
         <Overlay>
           <GuideContainer>
-            <GuideTitle>영수증을 선명하게 촬영해 주세요</GuideTitle>
-            <GuideSubtitle>
-              밝은 곳에서, 글자가 흔들리지 않게 초점을 맞춰주세요.
-            </GuideSubtitle>
+            <GuideTitle>{t("addSubscription.scanButton")}</GuideTitle>
+            <GuideSubtitle>{t("addSubscription.ocrScanning")}</GuideSubtitle>
           </GuideContainer>
           <CameraControl
             onToggleCamera={toggleCameraFacing}
@@ -313,10 +313,12 @@ export default function CameraCapture() {
         <LoadingOverlay bgColor={`${theme.bg}E6`}>
           <LoadingContent>
             <ActivityIndicator size="large" color={theme.primary} />
-            <LoadingText color={theme.text}>이미지 분석 중...</LoadingText>
+            <LoadingText color={theme.text}>
+              {t("addSubscription.ocrScanning")}
+            </LoadingText>
             {showSlowMessage && (
               <LoadingSubText color={theme.text}>
-                조금만 기다려주세요...
+                {t("common.loading")}
               </LoadingSubText>
             )}
           </LoadingContent>
