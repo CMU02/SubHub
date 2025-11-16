@@ -165,6 +165,8 @@
     "removeImageMessage": "이미지를 제거하시겠습니까?",
     "galleryPermissionError": "갤러리 접근 권한이 필요합니다.",
     "imagePickError": "이미지를 선택하는 중 오류가 발생했습니다.",
+    "imageUploadError": "이미지 업로드에 실패했습니다. 이미지 없이 저장하시겠습니까?",
+    "saveWithoutImage": "이미지 없이 저장",
     "validation": {
       "serviceNameRequired": "서비스 이름을 입력해주세요.",
       "serviceNameTooLong": "서비스 이름은 50자 이하여야 합니다.",

@@ -20,7 +20,11 @@ import { useColors, useTheme } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
 import { Subscription } from "../types/Subscription";
 import { useTranslation } from "../hooks/useTranslation";
-import { getSubscriptionById } from "../services/subscriptionService";
+import {
+  getSubscriptionById,
+  updateSubscription,
+} from "../services/subscriptionService";
+import { uploadImage } from "../services/storageService";
 import ErrorView from "../components/home/ErrorView";
 
 // Styled Components
@@ -123,12 +127,16 @@ const ActionButtonsContainer = styled(View)`
   gap: 12px;
 `;
 
-const ActionButton = styled(TouchableOpacity)<{ $bgColor: string }>`
+const ActionButton = styled(TouchableOpacity)<{
+  $bgColor: string;
+  disabled?: boolean;
+}>`
   background-color: ${(props) => props.$bgColor};
   padding: 16px;
   border-radius: 12px;
   align-items: center;
   justify-content: center;
+  opacity: ${(props) => (props.disabled ? 0.5 : 1)};
 `;
 
 const ActionButtonText = styled(Text)<{ $color: string }>`
@@ -515,6 +523,125 @@ export default function SubscriptionDetail() {
     return true;
   };
 
+  // 저장 함수
+  const handleSave = async () => {
+    // 유효성 검증
+    if (!validateForm()) {
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      let imageUrl = selectedImage;
+
+      // 새 이미지가 선택된 경우 Supabase Storage에 업로드
+      if (imageFile && imageFile.uri !== originalSubscription?.imageUrl) {
+        const uploadResult = await uploadImage({
+          uri: imageFile.uri,
+          name: imageFile.fileName || `subscription_${Date.now()}.jpg`,
+          type: imageFile.mimeType || "image/jpeg",
+        });
+
+        // 이미지 업로드 실패 시 에러 처리
+        if (!uploadResult.success) {
+          Alert.alert(
+            t("common.error"),
+            t("subscriptionDetail.imageUploadError"),
+            [
+              {
+                text: t("common.cancel"),
+                style: "cancel",
+                onPress: () => setIsSaving(false),
+              },
+              {
+                text: t("subscriptionDetail.saveWithoutImage"),
+                onPress: () => {
+                  // 이미지 없이 저장 진행
+                  imageUrl = null;
+                  proceedWithSave(imageUrl);
+                },
+              },
+            ]
+          );
+          return;
+        }
+
+        imageUrl = uploadResult.publicUrl || null;
+      }
+
+      // 저장 진행
+      await proceedWithSave(imageUrl);
+    } catch (error) {
+      console.error("저장 중 예외 발생:", error);
+      Alert.alert(t("common.error"), t("subscriptionDetail.saveError"));
+      setIsSaving(false);
+    }
+  };
+
+  // 실제 저장 로직
+  const proceedWithSave = async (imageUrl: string | null | undefined) => {
+    try {
+      // updateSubscription 서비스 함수 호출
+      const result = await updateSubscription(subscriptionId, {
+        serviceName: serviceName.trim(),
+        category: category || undefined,
+        price: parseFloat(price.replace(/[,]/g, "")),
+        currency,
+        billingCycle,
+        paymentDate: paymentDate ? parseInt(paymentDate) : undefined,
+        paymentMethod: paymentMethod || undefined,
+        imageUrl: imageUrl || undefined,
+      });
+
+      if (!result.success) {
+        // 저장 실패 시 에러 메시지 표시
+        Alert.alert(
+          t("common.error"),
+          result.error || t("subscriptionDetail.saveError")
+        );
+        setIsSaving(false);
+        return;
+      }
+
+      // 저장 성공 시
+      setOriginalSubscription(result.data!);
+      setIsEditMode(false);
+      setIsSaving(false);
+
+      // 성공 메시지 표시
+      Alert.alert(t("common.success"), t("subscriptionDetail.saveSuccess"));
+    } catch (error) {
+      console.error("저장 실패:", error);
+      Alert.alert(t("common.error"), t("subscriptionDetail.saveError"));
+      setIsSaving(false);
+    }
+  };
+
+  // 취소 함수
+  const handleCancel = () => {
+    if (!originalSubscription) return;
+
+    // 변경사항을 버리고 원본 데이터로 복원
+    setServiceName(originalSubscription.serviceName);
+    setCategory(originalSubscription.category || "");
+    setCustomCategory("");
+    setPrice(originalSubscription.price.toString());
+    setCurrency(originalSubscription.currency);
+    setBillingCycle(originalSubscription.billingCycle);
+    setPaymentDate(
+      originalSubscription.paymentDate !== undefined
+        ? originalSubscription.paymentDate.toString()
+        : "1"
+    );
+    setPaymentMethod(originalSubscription.paymentMethod || "");
+    setSelectedImage(originalSubscription.imageUrl || null);
+    setImageFile(null);
+
+    // 읽기 모드로 전환
+    setIsEditMode(false);
+  };
+
   // 로딩 상태
   if (isLoading) {
     return (
@@ -863,8 +990,33 @@ export default function SubscriptionDetail() {
             </ActionButtonText>
           </ActionButton>
         ) : (
-          // 편집 모드: 취소 및 저장 버튼 (다음 태스크에서 구현)
-          <></>
+          // 편집 모드: 취소 및 저장 버튼
+          <>
+            <ActionButton
+              $bgColor={isDark ? "#2C2C2E" : "#F2F2F7"}
+              onPress={handleCancel}
+              activeOpacity={0.8}
+              disabled={isSaving}
+            >
+              <ActionButtonText $color={isDark ? "#FFFFFF" : "#000000"}>
+                {t("subscriptionDetail.cancelButton")}
+              </ActionButtonText>
+            </ActionButton>
+            <ActionButton
+              $bgColor="#007AFF"
+              onPress={handleSave}
+              activeOpacity={0.8}
+              disabled={isSaving}
+            >
+              {isSaving ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <ActionButtonText $color="#FFFFFF">
+                  {t("subscriptionDetail.saveButton")}
+                </ActionButtonText>
+              )}
+            </ActionButton>
+          </>
         )}
       </ActionButtonsContainer>
 

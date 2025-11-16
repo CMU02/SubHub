@@ -165,6 +165,8 @@
     "removeImageMessage": "画像を削除してもよろしいですか？",
     "galleryPermissionError": "ギャラリーへのアクセス許可が必要です。",
     "imagePickError": "画像の選択中にエラーが発生しました。",
+    "imageUploadError": "画像のアップロードに失敗しました。画像なしで保存しますか？",
+    "saveWithoutImage": "画像なしで保存",
     "validation": {
       "serviceNameRequired": "サービス名を入力してください。",
       "serviceNameTooLong": "サービス名は50文字以内にしてください。",
