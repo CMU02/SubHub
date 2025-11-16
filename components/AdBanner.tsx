@@ -22,12 +22,12 @@ interface AdBannerProps {
 const adUnitId = __DEV__
   ? TestIds.BANNER
   : Platform.select({
-      ios: "ca-app-pub-8997458763895605/XXXXXXXX", // iOS 배너 광고 단위 ID로 교체
+      ios: "ca-app-pub-8997458763895605/3287316968", // iOS 배너 광고 단위 ID로 교체
       android: "ca-app-pub-8997458763895605~2559832302",
     }) || TestIds.BANNER;
 
 export default function AdBanner({
-  size = BannerAdSize.BANNER,
+  size = BannerAdSize.ANCHORED_ADAPTIVE_BANNER,
 }: AdBannerProps) {
   const [adLoaded, setAdLoaded] = useState(false);
 
