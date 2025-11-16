@@ -23,7 +23,7 @@
   - 기본 state 정의 (originalSubscription, isEditMode, isLoading 등)
   - _Requirements: 1.1, 1.2_
 
-- [ ] 4. 구독 정보 로드 및 읽기 모드 UI 구현
+- [x] 4. 구독 정보 로드 및 읽기 모드 UI 구현
 
   - `loadSubscription()` 함수 구현하여 구독 정보 가져오기
   - 로딩 상태 처리 (ActivityIndicator 표시)
@@ -34,7 +34,7 @@
   - 결제 정보 섹션 구현 (결제 주기, 결제일, 결제 수단)
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 6.1, 6.2, 6.3_
 
-- [ ] 5. 편집 모드 전환 기능 구현
+- [x] 5. 편집 모드 전환 기능 구현
 
   - "구독 수정" 버튼 추가 (읽기 모드 하단)
   - `enterEditMode()` 함수 구현

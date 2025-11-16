@@ -147,6 +147,19 @@
       "daily": "Daily"
     }
   },
+  "subscriptionDetail": {
+    "title": "Subscription Detail",
+    "editTitle": "Edit Subscription",
+    "editButton": "Edit Subscription",
+    "saveButton": "Save",
+    "cancelButton": "Cancel",
+    "loadingError": "Failed to load subscription information",
+    "saveSuccess": "Subscription information has been updated",
+    "saveError": "Failed to update subscription information",
+    "confirmCancel": "Do you want to cancel the changes?",
+    "unsavedChanges": "You have unsaved changes",
+    "retry": "Retry"
+  },
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "network": "Network error. Please check your connection.",

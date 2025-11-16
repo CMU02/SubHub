@@ -147,6 +147,19 @@
       "daily": "일간"
     }
   },
+  "subscriptionDetail": {
+    "title": "구독 상세",
+    "editTitle": "구독 수정",
+    "editButton": "구독 수정",
+    "saveButton": "저장",
+    "cancelButton": "취소",
+    "loadingError": "구독 정보를 불러올 수 없습니다",
+    "saveSuccess": "구독 정보가 수정되었습니다",
+    "saveError": "구독 정보 수정에 실패했습니다",
+    "confirmCancel": "변경사항을 취소하시겠습니까?",
+    "unsavedChanges": "저장하지 않은 변경사항이 있습니다",
+    "retry": "다시 시도"
+  },
   "errors": {
     "generic": "문제가 발생했습니다. 다시 시도해주세요.",
     "network": "네트워크 오류. 연결을 확인해주세요.",

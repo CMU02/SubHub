@@ -147,6 +147,19 @@
       "daily": "日次"
     }
   },
+  "subscriptionDetail": {
+    "title": "サブスクリプション詳細",
+    "editTitle": "サブスクリプションを編集",
+    "editButton": "サブスクリプションを編集",
+    "saveButton": "保存",
+    "cancelButton": "キャンセル",
+    "loadingError": "サブスクリプション情報を読み込めませんでした",
+    "saveSuccess": "サブスクリプション情報が更新されました",
+    "saveError": "サブスクリプション情報の更新に失敗しました",
+    "confirmCancel": "変更をキャンセルしますか？",
+    "unsavedChanges": "保存されていない変更があります",
+    "retry": "再試行"
+  },
   "errors": {
     "generic": "問題が発生しました。もう一度お試しください。",
     "network": "ネットワークエラー。接続を確認してください。",
