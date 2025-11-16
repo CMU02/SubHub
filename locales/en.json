@@ -158,7 +158,19 @@
     "saveError": "Failed to update subscription information",
     "confirmCancel": "Do you want to cancel the changes?",
     "unsavedChanges": "You have unsaved changes",
-    "retry": "Retry"
+    "retry": "Retry",
+    "gallery": "Gallery",
+    "removeImage": "Remove",
+    "removeImageConfirm": "Remove Image",
+    "removeImageMessage": "Do you want to remove this image?",
+    "galleryPermissionError": "Gallery access permission is required.",
+    "imagePickError": "An error occurred while selecting the image.",
+    "validation": {
+      "serviceNameRequired": "Please enter a service name.",
+      "serviceNameTooLong": "Service name must be 50 characters or less.",
+      "invalidPrice": "Please enter a valid amount. (Greater than 0)",
+      "invalidPaymentDate": "Payment date must be a number between 1-31."
+    }
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",

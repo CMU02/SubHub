@@ -10,10 +10,12 @@ import {
   Image,
   TouchableOpacity,
   TextInput,
+  Modal,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 import { useColors, useTheme } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
 import { Subscription } from "../types/Subscription";
@@ -71,7 +73,7 @@ const ImageSection = styled(View)`
   margin-bottom: 16px;
 `;
 
-const ImagePreviewContainer = styled(View)<{ $bgColor: string }>`
+const ImagePreviewContainer = styled(TouchableOpacity)<{ $bgColor: string }>`
   width: 100%;
   height: 200px;
   border-radius: 12px;
@@ -84,6 +86,29 @@ const ImagePreviewContainer = styled(View)<{ $bgColor: string }>`
 const SubscriptionImage = styled(Image)`
   width: 100%;
   height: 100%;
+`;
+
+const ImageButtonsContainer = styled(View)`
+  flex-direction: row;
+  gap: 12px;
+  margin-top: 12px;
+`;
+
+const ImageButton = styled(TouchableOpacity)<{ $bgColor: string }>`
+  flex: 1;
+  background-color: ${(props) => props.$bgColor};
+  padding: 12px;
+  border-radius: 8px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+`;
+
+const ImageButtonText = styled(Text)<{ $color: string }>`
+  font-family: Paperlogy-Medium;
+  font-size: 14px;
+  color: ${(props) => props.$color};
 `;
 
 const LoadingContainer = styled(View)`
@@ -123,8 +148,82 @@ const InputField = styled(TextInput)<{ $bgColor: string; $textColor: string }>`
   border-color: ${(props) => props.$bgColor};
 `;
 
+const PickerButton = styled(TouchableOpacity)`
+  flex-direction: row;
+  align-items: center;
+  border-radius: 8px;
+  padding: 12px 16px;
+  border-width: 1px;
+`;
+
+const PickerButtonContent = styled(View)`
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+`;
+
+const PickerButtonText = styled(Text)`
+  font-family: Paperlogy-Regular;
+  font-size: 16px;
+  flex: 1;
+`;
+
+const ModalOverlay = styled(View)`
+  flex: 1;
+  background-color: rgba(0, 0, 0, 0.6);
+  justify-content: flex-end;
+`;
+
+const ModalContent = styled(View)`
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  padding-bottom: 34px;
+  max-height: 500px;
+`;
+
+const ModalHeader = styled(View)`
+  padding: 24px 20px 16px;
+  border-bottom-width: 1px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+`;
+
+const ModalTitle = styled(Text)`
+  font-family: Paperlogy-Bold;
+  font-size: 20px;
+`;
+
+const ModalCloseButton = styled(TouchableOpacity)`
+  padding: 8px;
+  border-radius: 20px;
+`;
+
+const ModalCloseText = styled(Text)`
+  font-family: Paperlogy-SemiBold;
+  font-size: 16px;
+  color: #007aff;
+`;
+
+const OptionButton = styled(TouchableOpacity)`
+  padding: 18px 20px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+`;
+
+const OptionText = styled(Text)`
+  font-family: Paperlogy-Regular;
+  font-size: 16px;
+  flex: 1;
+`;
+
+const Divider = styled(View)`
+  height: 1px;
+  opacity: 0.1;
+`;
+
 export default function SubscriptionDetail() {
-  // const theme = useColors();
   const { isDark, theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const route = useRoute<RouteProp<MainStackList, "SubscriptionDetail">>();
@@ -133,6 +232,49 @@ export default function SubscriptionDetail() {
 
   // Route params에서 subscriptionId 추출
   const { subscriptionId } = route.params;
+
+  // 선택 옵션들
+  const categories = [
+    { value: "streaming", label: t("addSubscription.categories.streaming") },
+    { value: "music", label: t("addSubscription.categories.music") },
+    { value: "cloud", label: t("addSubscription.categories.cloud") },
+    {
+      value: "productivity",
+      label: t("addSubscription.categories.productivity"),
+    },
+    { value: "shopping", label: t("addSubscription.categories.shopping") },
+    { value: "other", label: t("addSubscription.categories.other") },
+  ];
+
+  const currencies = [
+    { value: "KRW", label: t("addSubscription.currencies.KRW") },
+    { value: "USD", label: t("addSubscription.currencies.USD") },
+    { value: "EUR", label: t("addSubscription.currencies.EUR") },
+    { value: "JPY", label: t("addSubscription.currencies.JPY") },
+  ];
+
+  const billingCycles = [
+    { value: "monthly", label: t("addSubscription.cycles.monthly") },
+    { value: "yearly", label: t("addSubscription.cycles.yearly") },
+    { value: "weekly", label: t("addSubscription.cycles.weekly") },
+  ];
+
+  const paymentMethods = [
+    {
+      value: "credit_card",
+      label: t("addSubscription.paymentMethods.credit_card"),
+    },
+    {
+      value: "debit_card",
+      label: t("addSubscription.paymentMethods.debit_card"),
+    },
+    {
+      value: "bank_transfer",
+      label: t("addSubscription.paymentMethods.bank_transfer"),
+    },
+    { value: "mobile", label: t("addSubscription.paymentMethods.mobile") },
+    { value: "other", label: t("addSubscription.paymentMethods.other") },
+  ];
 
   // 기본 state 정의
   const [originalSubscription, setOriginalSubscription] =
@@ -151,6 +293,8 @@ export default function SubscriptionDetail() {
   const [paymentDate, setPaymentDate] = useState<string>("1");
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [imageFile, setImageFile] =
+    useState<ImagePicker.ImagePickerAsset | null>(null);
 
   // 모달 상태
   const [showCategoryModal, setShowCategoryModal] = useState<boolean>(false);
@@ -240,6 +384,13 @@ export default function SubscriptionDetail() {
     return priceValue.toLocaleString();
   };
 
+  // 가격 입력 핸들러 (숫자만 입력, 쉼표 포맷팅)
+  const handlePriceChange = (text: string) => {
+    // 숫자만 추출
+    const numericValue = text.replace(/[^0-9]/g, "");
+    setPrice(numericValue);
+  };
+
   // 편집 모드 진입
   const enterEditMode = () => {
     if (!originalSubscription) return;
@@ -258,9 +409,110 @@ export default function SubscriptionDetail() {
     );
     setPaymentMethod(originalSubscription.paymentMethod || "");
     setSelectedImage(originalSubscription.imageUrl || null);
+    setImageFile(null);
 
     // 편집 모드로 전환
     setIsEditMode(true);
+  };
+
+  // 이미지 선택 함수
+  const pickImage = async () => {
+    try {
+      // 권한 요청
+      const permissionResult =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permissionResult.granted) {
+        Alert.alert(
+          t("common.error"),
+          t("subscriptionDetail.galleryPermissionError")
+        );
+        return;
+      }
+
+      // 이미지 선택
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: "images",
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const asset = result.assets[0];
+        setSelectedImage(asset.uri);
+        setImageFile(asset);
+      }
+    } catch (error) {
+      console.error("이미지 선택 오류:", error);
+      Alert.alert(t("common.error"), t("subscriptionDetail.imagePickError"));
+    }
+  };
+
+  // 이미지 제거 함수
+  const removeImage = () => {
+    Alert.alert(
+      t("subscriptionDetail.removeImageConfirm"),
+      t("subscriptionDetail.removeImageMessage"),
+      [
+        {
+          text: t("common.cancel"),
+          style: "cancel",
+        },
+        {
+          text: t("subscriptionDetail.removeImage"),
+          style: "destructive",
+          onPress: () => {
+            setSelectedImage(null);
+            setImageFile(null);
+          },
+        },
+      ]
+    );
+  };
+
+  // 유효성 검증 함수
+  const validateForm = (): boolean => {
+    // 서비스 이름 검증 (1-50자)
+    if (!serviceName || serviceName.trim().length === 0) {
+      Alert.alert(
+        t("common.error"),
+        t("subscriptionDetail.validation.serviceNameRequired")
+      );
+      return false;
+    }
+
+    if (serviceName.trim().length > 50) {
+      Alert.alert(
+        t("common.error"),
+        t("subscriptionDetail.validation.serviceNameTooLong")
+      );
+      return false;
+    }
+
+    // 가격 검증 (0보다 큰 숫자)
+    const priceNumber = parseFloat(price.replace(/[,]/g, ""));
+    if (isNaN(priceNumber) || priceNumber <= 0) {
+      Alert.alert(
+        t("common.error"),
+        t("subscriptionDetail.validation.invalidPrice")
+      );
+      return false;
+    }
+
+    // 결제일 검증 (1-31 범위)
+    if (paymentDate) {
+      const dateNumber = parseInt(paymentDate);
+      if (isNaN(dateNumber) || dateNumber < 1 || dateNumber > 31) {
+        Alert.alert(
+          t("common.error"),
+          t("subscriptionDetail.validation.invalidPaymentDate")
+        );
+        return false;
+      }
+    }
+
+    return true;
   };
 
   // 로딩 상태
@@ -295,7 +547,12 @@ export default function SubscriptionDetail() {
         <FormContainer>
           {/* 이미지 섹션 */}
           <ImageSection>
-            <ImagePreviewContainer $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}>
+            <ImagePreviewContainer
+              $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
+              onPress={isEditMode ? pickImage : undefined}
+              disabled={!isEditMode}
+              activeOpacity={isEditMode ? 0.7 : 1}
+            >
               {selectedImage ? (
                 <SubscriptionImage
                   source={{ uri: selectedImage }}
@@ -309,6 +566,39 @@ export default function SubscriptionDetail() {
                 />
               )}
             </ImagePreviewContainer>
+
+            {/* 편집 모드에서만 이미지 버튼 표시 */}
+            {isEditMode && (
+              <ImageButtonsContainer>
+                <ImageButton
+                  $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
+                  onPress={pickImage}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name="images-outline"
+                    size={20}
+                    color={theme.text}
+                  />
+                  <ImageButtonText $color={theme.text}>
+                    {t("subscriptionDetail.gallery")}
+                  </ImageButtonText>
+                </ImageButton>
+
+                {selectedImage && (
+                  <ImageButton
+                    $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
+                    onPress={removeImage}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="trash-outline" size={20} color="#FF3B30" />
+                    <ImageButtonText $color="#FF3B30">
+                      {t("subscriptionDetail.removeImage")}
+                    </ImageButtonText>
+                  </ImageButton>
+                )}
+              </ImageButtonsContainer>
+            )}
           </ImageSection>
 
           {/* 기본 정보 섹션 */}
@@ -343,15 +633,52 @@ export default function SubscriptionDetail() {
                 {t("addSubscription.category")}
               </Label>
               {isEditMode ? (
-                <ValueText style={{ color: theme.text }}>
-                  {getCategoryLabel(category)}
-                </ValueText>
+                <PickerButton
+                  onPress={() => setShowCategoryModal(true)}
+                  style={{
+                    backgroundColor: isDark ? "#2C2C2E" : "#F5F5F5",
+                    borderColor: isDark ? "#2C2C2E" : "#F5F5F5",
+                  }}
+                >
+                  <PickerButtonContent>
+                    <PickerButtonText
+                      style={{
+                        color: category ? theme.text : theme.text + "60",
+                      }}
+                    >
+                      {getCategoryLabel(category)}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
               ) : (
                 <ValueText style={{ color: theme.text }}>
                   {getCategoryLabel(originalSubscription.category || "")}
                 </ValueText>
               )}
             </InfoGroup>
+
+            {/* 커스텀 카테고리 입력 (카테고리가 "other"일 때) */}
+            {isEditMode && category === "other" && (
+              <InfoGroup style={{ marginTop: 16, marginBottom: 0 }}>
+                <Label style={{ color: theme.text }}>
+                  {t("addSubscription.categoryName")}
+                </Label>
+                <InputField
+                  value={customCategory}
+                  onChangeText={setCustomCategory}
+                  placeholder={t("addSubscription.categoryPlaceholder")}
+                  placeholderTextColor={theme.text + "60"}
+                  $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
+                  $textColor={theme.text}
+                  maxLength={50}
+                />
+              </InfoGroup>
+            )}
           </SectionCard>
 
           {/* 요금 정보 섹션 */}
@@ -366,12 +693,8 @@ export default function SubscriptionDetail() {
               </Label>
               {isEditMode ? (
                 <InputField
-                  value={price}
-                  onChangeText={(text) => {
-                    // 숫자와 쉼표만 허용
-                    const numericValue = text.replace(/[^0-9]/g, "");
-                    setPrice(numericValue);
-                  }}
+                  value={price ? formatPrice(parseInt(price)) : ""}
+                  onChangeText={handlePriceChange}
                   placeholder={t("addSubscription.price")}
                   placeholderTextColor={theme.text + "60"}
                   $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
@@ -390,9 +713,24 @@ export default function SubscriptionDetail() {
                 {t("addSubscription.currency")}
               </Label>
               {isEditMode ? (
-                <ValueText style={{ color: theme.text }}>
-                  {getCurrencyLabel(currency)}
-                </ValueText>
+                <PickerButton
+                  onPress={() => setShowCurrencyModal(true)}
+                  style={{
+                    backgroundColor: isDark ? "#2C2C2E" : "#F5F5F5",
+                    borderColor: isDark ? "#2C2C2E" : "#F5F5F5",
+                  }}
+                >
+                  <PickerButtonContent>
+                    <PickerButtonText style={{ color: theme.text }}>
+                      {getCurrencyLabel(currency)}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
               ) : (
                 <ValueText style={{ color: theme.text }}>
                   {getCurrencyLabel(originalSubscription.currency)}
@@ -412,9 +750,24 @@ export default function SubscriptionDetail() {
                 {t("addSubscription.paymentCycle")}
               </Label>
               {isEditMode ? (
-                <ValueText style={{ color: theme.text }}>
-                  {getCycleLabel(billingCycle)}
-                </ValueText>
+                <PickerButton
+                  onPress={() => setShowBillingCycleModal(true)}
+                  style={{
+                    backgroundColor: isDark ? "#2C2C2E" : "#F5F5F5",
+                    borderColor: isDark ? "#2C2C2E" : "#F5F5F5",
+                  }}
+                >
+                  <PickerButtonContent>
+                    <PickerButtonText style={{ color: theme.text }}>
+                      {getCycleLabel(billingCycle)}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
               ) : (
                 <ValueText style={{ color: theme.text }}>
                   {getCycleLabel(originalSubscription.billingCycle)}
@@ -457,9 +810,28 @@ export default function SubscriptionDetail() {
                 {t("addSubscription.paymentMethod")}
               </Label>
               {isEditMode ? (
-                <ValueText style={{ color: theme.text }}>
-                  {getPaymentMethodLabel(paymentMethod)}
-                </ValueText>
+                <PickerButton
+                  onPress={() => setShowPaymentMethodModal(true)}
+                  style={{
+                    backgroundColor: isDark ? "#2C2C2E" : "#F5F5F5",
+                    borderColor: isDark ? "#2C2C2E" : "#F5F5F5",
+                  }}
+                >
+                  <PickerButtonContent>
+                    <PickerButtonText
+                      style={{
+                        color: paymentMethod ? theme.text : theme.text + "60",
+                      }}
+                    >
+                      {getPaymentMethodLabel(paymentMethod)}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
               ) : (
                 <ValueText style={{ color: theme.text }}>
                   {getPaymentMethodLabel(
@@ -495,6 +867,248 @@ export default function SubscriptionDetail() {
           <></>
         )}
       </ActionButtonsContainer>
+
+      {/* 카테고리 선택 모달 */}
+      <Modal
+        visible={showCategoryModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowCategoryModal(false)}
+      >
+        <ModalOverlay>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setShowCategoryModal(false)}
+          />
+          <ModalContent style={{ backgroundColor: theme.bg }}>
+            <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
+              <ModalTitle style={{ color: theme.text }}>
+                {t("addSubscription.selectCategory")}
+              </ModalTitle>
+              <ModalCloseButton onPress={() => setShowCategoryModal(false)}>
+                <ModalCloseText>{t("common.close")}</ModalCloseText>
+              </ModalCloseButton>
+            </ModalHeader>
+            <ScrollView>
+              {categories.map((item, index) => (
+                <View key={item.value}>
+                  <OptionButton
+                    onPress={() => {
+                      setCategory(item.value);
+                      setShowCategoryModal(false);
+                    }}
+                  >
+                    <OptionText
+                      style={{
+                        color: theme.text,
+                        fontFamily:
+                          category === item.value
+                            ? "Paperlogy-SemiBold"
+                            : "Paperlogy-Regular",
+                      }}
+                    >
+                      {item.label}
+                    </OptionText>
+                    {category === item.value && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={24}
+                        color="#007AFF"
+                      />
+                    )}
+                  </OptionButton>
+                  {index < categories.length - 1 && (
+                    <Divider style={{ backgroundColor: theme.text }} />
+                  )}
+                </View>
+              ))}
+            </ScrollView>
+          </ModalContent>
+        </ModalOverlay>
+      </Modal>
+
+      {/* 통화 선택 모달 */}
+      <Modal
+        visible={showCurrencyModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowCurrencyModal(false)}
+      >
+        <ModalOverlay>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setShowCurrencyModal(false)}
+          />
+          <ModalContent style={{ backgroundColor: theme.bg }}>
+            <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
+              <ModalTitle style={{ color: theme.text }}>
+                {t("addSubscription.selectCurrency")}
+              </ModalTitle>
+              <ModalCloseButton onPress={() => setShowCurrencyModal(false)}>
+                <ModalCloseText>{t("common.close")}</ModalCloseText>
+              </ModalCloseButton>
+            </ModalHeader>
+            <ScrollView>
+              {currencies.map((item, index) => (
+                <View key={item.value}>
+                  <OptionButton
+                    onPress={() => {
+                      setCurrency(item.value);
+                      setShowCurrencyModal(false);
+                    }}
+                  >
+                    <OptionText
+                      style={{
+                        color: theme.text,
+                        fontFamily:
+                          currency === item.value
+                            ? "Paperlogy-SemiBold"
+                            : "Paperlogy-Regular",
+                      }}
+                    >
+                      {item.label}
+                    </OptionText>
+                    {currency === item.value && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={24}
+                        color="#007AFF"
+                      />
+                    )}
+                  </OptionButton>
+                  {index < currencies.length - 1 && (
+                    <Divider style={{ backgroundColor: theme.text }} />
+                  )}
+                </View>
+              ))}
+            </ScrollView>
+          </ModalContent>
+        </ModalOverlay>
+      </Modal>
+
+      {/* 결제 주기 선택 모달 */}
+      <Modal
+        visible={showBillingCycleModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowBillingCycleModal(false)}
+      >
+        <ModalOverlay>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setShowBillingCycleModal(false)}
+          />
+          <ModalContent style={{ backgroundColor: theme.bg }}>
+            <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
+              <ModalTitle style={{ color: theme.text }}>
+                {t("addSubscription.paymentCycle")}
+              </ModalTitle>
+              <ModalCloseButton onPress={() => setShowBillingCycleModal(false)}>
+                <ModalCloseText>{t("common.close")}</ModalCloseText>
+              </ModalCloseButton>
+            </ModalHeader>
+            <ScrollView>
+              {billingCycles.map((item, index) => (
+                <View key={item.value}>
+                  <OptionButton
+                    onPress={() => {
+                      setBillingCycle(item.value);
+                      setShowBillingCycleModal(false);
+                    }}
+                  >
+                    <OptionText
+                      style={{
+                        color: theme.text,
+                        fontFamily:
+                          billingCycle === item.value
+                            ? "Paperlogy-SemiBold"
+                            : "Paperlogy-Regular",
+                      }}
+                    >
+                      {item.label}
+                    </OptionText>
+                    {billingCycle === item.value && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={24}
+                        color="#007AFF"
+                      />
+                    )}
+                  </OptionButton>
+                  {index < billingCycles.length - 1 && (
+                    <Divider style={{ backgroundColor: theme.text }} />
+                  )}
+                </View>
+              ))}
+            </ScrollView>
+          </ModalContent>
+        </ModalOverlay>
+      </Modal>
+
+      {/* 결제 수단 선택 모달 */}
+      <Modal
+        visible={showPaymentMethodModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowPaymentMethodModal(false)}
+      >
+        <ModalOverlay>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setShowPaymentMethodModal(false)}
+          />
+          <ModalContent style={{ backgroundColor: theme.bg }}>
+            <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
+              <ModalTitle style={{ color: theme.text }}>
+                {t("addSubscription.selectPaymentMethod")}
+              </ModalTitle>
+              <ModalCloseButton
+                onPress={() => setShowPaymentMethodModal(false)}
+              >
+                <ModalCloseText>{t("common.close")}</ModalCloseText>
+              </ModalCloseButton>
+            </ModalHeader>
+            <ScrollView>
+              {paymentMethods.map((item, index) => (
+                <View key={item.value}>
+                  <OptionButton
+                    onPress={() => {
+                      setPaymentMethod(item.value);
+                      setShowPaymentMethodModal(false);
+                    }}
+                  >
+                    <OptionText
+                      style={{
+                        color: theme.text,
+                        fontFamily:
+                          paymentMethod === item.value
+                            ? "Paperlogy-SemiBold"
+                            : "Paperlogy-Regular",
+                      }}
+                    >
+                      {item.label}
+                    </OptionText>
+                    {paymentMethod === item.value && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={24}
+                        color="#007AFF"
+                      />
+                    )}
+                  </OptionButton>
+                  {index < paymentMethods.length - 1 && (
+                    <Divider style={{ backgroundColor: theme.text }} />
+                  )}
+                </View>
+              ))}
+            </ScrollView>
+          </ModalContent>
+        </ModalOverlay>
+      </Modal>
     </Container>
   );
 }

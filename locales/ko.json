@@ -158,7 +158,19 @@
     "saveError": "구독 정보 수정에 실패했습니다",
     "confirmCancel": "변경사항을 취소하시겠습니까?",
     "unsavedChanges": "저장하지 않은 변경사항이 있습니다",
-    "retry": "다시 시도"
+    "retry": "다시 시도",
+    "gallery": "갤러리",
+    "removeImage": "제거",
+    "removeImageConfirm": "이미지 제거",
+    "removeImageMessage": "이미지를 제거하시겠습니까?",
+    "galleryPermissionError": "갤러리 접근 권한이 필요합니다.",
+    "imagePickError": "이미지를 선택하는 중 오류가 발생했습니다.",
+    "validation": {
+      "serviceNameRequired": "서비스 이름을 입력해주세요.",
+      "serviceNameTooLong": "서비스 이름은 50자 이하여야 합니다.",
+      "invalidPrice": "유효한 금액을 입력해주세요. (0보다 큰 숫자)",
+      "invalidPaymentDate": "결제일은 1-31 사이의 숫자여야 합니다."
+    }
   },
   "errors": {
     "generic": "문제가 발생했습니다. 다시 시도해주세요.",

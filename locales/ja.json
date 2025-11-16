@@ -158,7 +158,19 @@
     "saveError": "サブスクリプション情報の更新に失敗しました",
     "confirmCancel": "変更をキャンセルしますか？",
     "unsavedChanges": "保存されていない変更があります",
-    "retry": "再試行"
+    "retry": "再試行",
+    "gallery": "ギャラリー",
+    "removeImage": "削除",
+    "removeImageConfirm": "画像を削除",
+    "removeImageMessage": "画像を削除してもよろしいですか？",
+    "galleryPermissionError": "ギャラリーへのアクセス許可が必要です。",
+    "imagePickError": "画像の選択中にエラーが発生しました。",
+    "validation": {
+      "serviceNameRequired": "サービス名を入力してください。",
+      "serviceNameTooLong": "サービス名は50文字以内にしてください。",
+      "invalidPrice": "有効な金額を入力してください。（0より大きい数値）",
+      "invalidPaymentDate": "支払日は1-31の範囲の数値である必要があります。"
+    }
   },
   "errors": {
     "generic": "問題が発生しました。もう一度お試しください。",
