@@ -47,6 +47,8 @@
     "ocrScanning": "スキャン中...",
     "ocrSuccess": "テキスト認識完了",
     "ocrFailure": "テキスト認識に失敗しました。もう一度お試しください。",
+    "cameraGuideTitle": "レシートを鮮明に撮影してください",
+    "cameraGuideSubtitle": "明るい場所で、文字がぶれないようにピントを合わせてください。",
     "serviceName": "サービス名",
     "amount": "金額",
     "billingCycle": "請求サイクル",

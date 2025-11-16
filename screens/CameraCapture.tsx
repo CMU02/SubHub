@@ -296,8 +296,10 @@ export default function CameraCapture() {
         <Camera ref={cameraRef} facing={facing} />
         <Overlay>
           <GuideContainer>
-            <GuideTitle>{t("addSubscription.scanButton")}</GuideTitle>
-            <GuideSubtitle>{t("addSubscription.ocrScanning")}</GuideSubtitle>
+            <GuideTitle>{t("addSubscription.cameraGuideTitle")}</GuideTitle>
+            <GuideSubtitle>
+              {t("addSubscription.cameraGuideSubtitle")}
+            </GuideSubtitle>
           </GuideContainer>
           <CameraControl
             onToggleCamera={toggleCameraFacing}

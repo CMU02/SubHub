@@ -141,6 +141,26 @@ export default function SubscriptionCard({
   const { theme, isDark } = useTheme();
   const { t } = useTranslation();
 
+  // 카테고리 번역 가져오기
+  const getCategoryText = (category: string) => {
+    const categoryKey = category.toLowerCase();
+    const validCategories = [
+      "streaming",
+      "music",
+      "cloud",
+      "productivity",
+      "shopping",
+      "other",
+    ];
+
+    if (validCategories.includes(categoryKey)) {
+      return t(`addSubscription.categories.${categoryKey}`);
+    }
+
+    // 유효하지 않은 카테고리는 원본 반환
+    return category;
+  };
+
   // 카드 배경색 (다크모드에서 약간 더 밝게)
   const cardBgColor = isDark ? "#1C1C1E" : "#FFFFFF";
 
@@ -190,7 +210,7 @@ export default function SubscriptionCard({
               }}
             >
               <CategoryText numberOfLines={1} ellipsizeMode="tail">
-                {subscription.category}
+                {getCategoryText(subscription.category)}
               </CategoryText>
             </CategoryBadge>
           )}

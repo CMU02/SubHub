@@ -47,6 +47,8 @@
     "ocrScanning": "Scanning...",
     "ocrSuccess": "Text recognized successfully",
     "ocrFailure": "Failed to recognize text. Please try again.",
+    "cameraGuideTitle": "Please take a clear photo of the receipt",
+    "cameraGuideSubtitle": "In a bright place, focus so that the text does not shake.",
     "serviceName": "Service Name",
     "amount": "Amount",
     "billingCycle": "Billing Cycle",
