@@ -10,6 +10,7 @@ import {
 import styled from "styled-components";
 import { useColors } from "../context/ThemeProvider";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "../hooks/useTranslation";
 
 const ModalOverlay = styled(View)`
   flex: 1;
@@ -121,6 +122,7 @@ export default function AgreementModal({
   loading = false,
 }: AgreementModalProps) {
   const theme = useColors();
+  const { t } = useTranslation();
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
 
@@ -150,16 +152,18 @@ export default function AgreementModal({
       >
         <ModalContent style={{ backgroundColor: theme.bg }}>
           <Header>
-            <Title style={{ color: theme.text }}>약관 동의</Title>
+            <Title style={{ color: theme.text }}>{t("agreement.title")}</Title>
             <Subtitle style={{ color: theme.textSecondary }}>
-              SubHub 서비스 이용을 위해{"\n"}아래 약관에 동의해주세요.
+              {t("agreement.subtitle")}
             </Subtitle>
           </Header>
 
           <ContentScroll showsVerticalScrollIndicator={false}>
-            <SectionTitle style={{ color: theme.text }}>필수 동의</SectionTitle>
+            <SectionTitle style={{ color: theme.text }}>
+              {t("agreement.requiredSection")}
+            </SectionTitle>
             <Paragraph style={{ color: theme.textSecondary }}>
-              서비스 이용을 위해 다음 약관에 모두 동의해야 합니다.
+              {t("agreement.requiredDescription")}
             </Paragraph>
           </ContentScroll>
 
@@ -179,6 +183,11 @@ export default function AgreementModal({
               )}
             </CheckboxBox>
             <CheckboxText style={{ color: theme.text }}>
+              {
+                t("agreement.agreeToTerms", {
+                  link: "",
+                }).split("{{link}}")[0]
+              }
               <LinkText
                 style={{ color: theme.primary }}
                 onPress={(e) => {
@@ -186,9 +195,13 @@ export default function AgreementModal({
                   onViewTerms();
                 }}
               >
-                이용약관
+                {t("agreement.termsLink")}
               </LinkText>
-              에 동의합니다
+              {
+                t("agreement.agreeToTerms", {
+                  link: "",
+                }).split("{{link}}")[1]
+              }
             </CheckboxText>
           </CheckboxContainer>
 
@@ -210,6 +223,11 @@ export default function AgreementModal({
               )}
             </CheckboxBox>
             <CheckboxText style={{ color: theme.text }}>
+              {
+                t("agreement.agreeToPrivacy", {
+                  link: "",
+                }).split("{{link}}")[0]
+              }
               <LinkText
                 style={{ color: theme.primary }}
                 onPress={(e) => {
@@ -217,9 +235,13 @@ export default function AgreementModal({
                   onViewPrivacy();
                 }}
               >
-                개인정보 처리방침
+                {t("agreement.privacyLink")}
               </LinkText>
-              에 동의합니다
+              {
+                t("agreement.agreeToPrivacy", {
+                  link: "",
+                }).split("{{link}}")[1]
+              }
             </CheckboxText>
           </CheckboxContainer>
 
@@ -239,7 +261,7 @@ export default function AgreementModal({
                     color: allAgreed ? theme.primaryFg : theme.textSecondary,
                   }}
                 >
-                  동의하고 시작하기
+                  {t("agreement.agreeButton")}
                 </ButtonText>
               )}
             </Button>

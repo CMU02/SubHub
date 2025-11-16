@@ -30,7 +30,14 @@
     "addSubscriptionButton": "サブスクリプションを追加",
     "emptyState": "サブスクリプションがありません",
     "emptyStateDescription": "サブスクリプションを追加して管理を始めましょう",
-    "subscriptionCount": "{{count}}件のサブスクリプション"
+    "subscriptionCount": "{{count}}件のサブスクリプション",
+    "greeting": {
+      "morning": "おはようございます。",
+      "afternoon": "こんにちは。",
+      "evening": "こんばんは。"
+    },
+    "defaultUser": "ユーザー",
+    "monthlyPaymentDay": "毎月{{day}}日"
   },
   "addSubscription": {
     "title": "サブスクリプションを追加",
@@ -98,6 +105,14 @@
     "goToSettings": "設定へ移動",
     "permissionDenied": "許可が拒否されました"
   },
+  "navigation": {
+    "home": "ホーム",
+    "settings": "設定",
+    "chooseSubscriptionSource": "サブスクリプション追加方法",
+    "addSubscription": "サブスクリプションを追加",
+    "privacyPolicy": "プライバシーポリシー",
+    "termsOfService": "利用規約"
+  },
   "settings": {
     "title": "設定",
     "language": "言語",
@@ -141,5 +156,23 @@
     "subscriptionUpdated": "サブスクリプションが更新されました",
     "subscriptionDeleted": "サブスクリプションが削除されました",
     "changesSaved": "変更が保存されました"
+  },
+  "emptyState": {
+    "noSubscriptions": {
+      "title": "サブスクリプションがありません",
+      "subtitle": "最初のサブスクリプションを追加しましょう",
+      "action": "サブスクリプションを追加"
+    }
+  },
+  "agreement": {
+    "title": "利用規約への同意",
+    "subtitle": "SubHubサービスをご利用いただくには\n以下の規約に同意してください。",
+    "requiredSection": "必須同意",
+    "requiredDescription": "サービスをご利用いただくには、以下のすべての規約に同意する必要があります。",
+    "agreeToTerms": "{{link}}に同意します",
+    "agreeToPrivacy": "{{link}}に同意します",
+    "termsLink": "利用規約",
+    "privacyLink": "プライバシーポリシー",
+    "agreeButton": "同意して開始"
   }
 }

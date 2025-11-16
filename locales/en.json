@@ -30,7 +30,14 @@
     "addSubscriptionButton": "Add Subscription",
     "emptyState": "No subscriptions yet",
     "emptyStateDescription": "Start tracking your subscriptions by adding one",
-    "subscriptionCount": "{{count}} subscriptions"
+    "subscriptionCount": "{{count}} subscriptions",
+    "greeting": {
+      "morning": "Good morning.",
+      "afternoon": "Good afternoon.",
+      "evening": "Good evening."
+    },
+    "defaultUser": "User",
+    "monthlyPaymentDay": "{{day}}th of each month"
   },
   "addSubscription": {
     "title": "Add Subscription",
@@ -98,6 +105,14 @@
     "goToSettings": "Go to Settings",
     "permissionDenied": "Permission Denied"
   },
+  "navigation": {
+    "home": "Home",
+    "settings": "Settings",
+    "chooseSubscriptionSource": "Add Subscription Method",
+    "addSubscription": "Add Subscription",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service"
+  },
   "settings": {
     "title": "Settings",
     "language": "Language",
@@ -141,5 +156,23 @@
     "subscriptionUpdated": "Subscription updated successfully",
     "subscriptionDeleted": "Subscription deleted successfully",
     "changesSaved": "Changes saved"
+  },
+  "emptyState": {
+    "noSubscriptions": {
+      "title": "No subscriptions",
+      "subtitle": "Add your first subscription to get started",
+      "action": "Add Subscription"
+    }
+  },
+  "agreement": {
+    "title": "Terms Agreement",
+    "subtitle": "Please agree to the following terms\nto use SubHub service.",
+    "requiredSection": "Required Agreement",
+    "requiredDescription": "You must agree to all of the following terms to use the service.",
+    "agreeToTerms": "I agree to the {{link}}",
+    "agreeToPrivacy": "I agree to the {{link}}",
+    "termsLink": "Terms of Service",
+    "privacyLink": "Privacy Policy",
+    "agreeButton": "Agree and Start"
   }
 }

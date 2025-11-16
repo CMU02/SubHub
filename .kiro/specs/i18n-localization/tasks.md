@@ -131,12 +131,12 @@
   - 설정 항목 레이블 번역 적용
   - _요구사항: 2.3_
 
-- [ ] 6. LanguageSelector 컴포넌트 구현
+- [x] 6. LanguageSelector 컴포넌트 구현
 
   - 언어 선택 UI 컴포넌트 생성
   - _요구사항: 3.1, 3.2, 3.3_
 
-- [ ] 6.1 LanguageSelector 컴포넌트 생성
+- [x] 6.1 LanguageSelector 컴포넌트 생성
 
   - `components/LanguageSelector.tsx` 파일 생성
   - 영어, 한국어, 일본어 선택 옵션 표시
@@ -144,35 +144,35 @@
   - 언어 변경 시 changeLanguage 호출
   - _요구사항: 3.1, 3.2, 3.3_
 
-- [ ] 7. Settings 화면에 언어 선택 기능 추가
+- [x] 7. Settings 화면에 언어 선택 기능 추가
 
   - LanguageSelector 컴포넌트를 Settings 화면에 통합
   - _요구사항: 3.1_
 
-- [ ] 7.1 Settings 화면에 LanguageSelector 추가
+- [x] 7.1 Settings 화면에 LanguageSelector 추가
 
   - `screens/Settings.tsx` 수정
   - 언어 설정 섹션에 LanguageSelector 컴포넌트 배치
   - _요구사항: 3.1_
 
-- [ ] 8. 공통 컴포넌트에 번역 적용
+- [x] 8. 공통 컴포넌트에 번역 적용
 
   - 재사용 가능한 컴포넌트의 텍스트 번역
   - _요구사항: 2.3_
 
-- [ ] 8.1 EmptyState 컴포넌트에 번역 적용
+- [x] 8.1 EmptyState 컴포넌트에 번역 적용
 
   - `components/EmptyState.tsx` 수정
   - 빈 상태 메시지를 props로 받거나 기본 번역 사용
   - _요구사항: 2.3_
 
-- [ ] 8.2 Toast 컴포넌트에 번역 적용
+- [x] 8.2 Toast 컴포넌트에 번역 적용
 
   - `components/Toast.tsx` 수정
   - 성공/오류 메시지 번역 지원
   - _요구사항: 2.3_
 
-- [ ] 8.3 AgreementModal 컴포넌트에 번역 적용
+- [x] 8.3 AgreementModal 컴포넌트에 번역 적용
 
   - `components/AgreementModal.tsx` 수정
   - 약관 동의 관련 텍스트 번역 적용

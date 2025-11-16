@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import styled from "styled-components";
 import { useColors } from "../context/ThemeProvider";
 import { Text, TouchableOpacity, View } from "react-native";
+import { useTranslation } from "../hooks/useTranslation";
 
 const Container = styled(View)`
   flex: 1;
@@ -61,14 +62,16 @@ export default function EmptyState({
   onRetry,
 }: EmptyStateProps) {
   const theme = useColors();
+  const { t } = useTranslation();
+
   const getEmptyStateContent = () => {
     switch (type) {
       case "no-subscriptions":
         return {
           icon: "list-outline",
-          title: "구독 서비스가 없습니다",
-          subTitle: "첫 번째 구독 서비스를 추가해보세요",
-          actionText: "구독 추가하기",
+          title: t("emptyState.noSubscriptions.title"),
+          subTitle: t("emptyState.noSubscriptions.subtitle"),
+          actionText: t("emptyState.noSubscriptions.action"),
           onAction: onChooseAddSubscription,
         } as IEmptyStateContent;
     }

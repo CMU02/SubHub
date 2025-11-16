@@ -7,6 +7,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../navigations/MainStack";
 import { useTranslation } from "../hooks/useTranslation";
+import LanguageSelector from "../components/LanguageSelector";
 
 const Container = styled(ScrollView)`
   flex: 1;
@@ -94,6 +95,14 @@ export default function Settings() {
 
   return (
     <Container style={{ backgroundColor: theme.bg }}>
+      {/* 언어 설정 섹션 (Requirement 3.1) */}
+      <Section>
+        <SectionTitle style={{ color: theme.textSecondary }}>
+          {t("settings.language")}
+        </SectionTitle>
+        <LanguageSelector />
+      </Section>
+
       {/* 정책 및 약관 섹션 */}
       <Section>
         <SectionTitle style={{ color: theme.textSecondary }}>

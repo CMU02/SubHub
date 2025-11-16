@@ -9,6 +9,7 @@ import CameraCapture from "../screens/CameraCapture";
 import AddSubscription from "../screens/AddSubscription";
 import PrivacyPolicy from "../screens/PrivacyPolicy";
 import TermsOfService from "../screens/TermsOfService";
+import { useTranslation } from "../hooks/useTranslation";
 
 export type MainStackList = {
   Home: undefined;
@@ -27,25 +28,26 @@ export type MainStackList = {
 
 const Stack = createNativeStackNavigator<MainStackList>();
 
-const getHeader = (screenName: keyof MainStackList) => {
-  switch (screenName) {
-    case "Home":
-      return "메인";
-    case "ChooseSubscriptionSource":
-      return "구독 추가 방식";
-    case "Settings":
-      return "설정";
-    case "AddSubscription":
-      return "구독 추가";
-    case "PrivacyPolicy":
-      return "개인정보 처리방침";
-    case "TermsOfService":
-      return "이용약관";
-  }
-};
-
 export default function MainStack() {
   const theme = useColors();
+  const { t } = useTranslation();
+
+  const getHeader = (screenName: keyof MainStackList) => {
+    switch (screenName) {
+      case "Home":
+        return t("navigation.home");
+      case "ChooseSubscriptionSource":
+        return t("navigation.chooseSubscriptionSource");
+      case "Settings":
+        return t("navigation.settings");
+      case "AddSubscription":
+        return t("navigation.addSubscription");
+      case "PrivacyPolicy":
+        return t("navigation.privacyPolicy");
+      case "TermsOfService":
+        return t("navigation.termsOfService");
+    }
+  };
 
   return (
     <Stack.Navigator

@@ -30,7 +30,14 @@
     "addSubscriptionButton": "구독 추가",
     "emptyState": "아직 구독이 없습니다",
     "emptyStateDescription": "구독을 추가하여 관리를 시작하세요",
-    "subscriptionCount": "{{count}}개의 구독"
+    "subscriptionCount": "{{count}}개의 구독",
+    "greeting": {
+      "morning": "좋은 아침이에요.",
+      "afternoon": "좋은 오후에요.",
+      "evening": "좋은 저녁이에요."
+    },
+    "defaultUser": "사용자",
+    "monthlyPaymentDay": "매월 {{day}}일"
   },
   "addSubscription": {
     "title": "구독 추가",
@@ -98,6 +105,14 @@
     "goToSettings": "설정으로 이동",
     "permissionDenied": "권한이 거부되었습니다"
   },
+  "navigation": {
+    "home": "메인",
+    "settings": "설정",
+    "chooseSubscriptionSource": "구독 추가 방식",
+    "addSubscription": "구독 추가",
+    "privacyPolicy": "개인정보 처리방침",
+    "termsOfService": "이용약관"
+  },
   "settings": {
     "title": "설정",
     "language": "언어",
@@ -141,5 +156,23 @@
     "subscriptionUpdated": "구독이 수정되었습니다",
     "subscriptionDeleted": "구독이 삭제되었습니다",
     "changesSaved": "변경사항이 저장되었습니다"
+  },
+  "emptyState": {
+    "noSubscriptions": {
+      "title": "구독 서비스가 없습니다",
+      "subtitle": "첫 번째 구독 서비스를 추가해보세요",
+      "action": "구독 추가하기"
+    }
+  },
+  "agreement": {
+    "title": "약관 동의",
+    "subtitle": "SubHub 서비스 이용을 위해\n아래 약관에 동의해주세요.",
+    "requiredSection": "필수 동의",
+    "requiredDescription": "서비스 이용을 위해 다음 약관에 모두 동의해야 합니다.",
+    "agreeToTerms": "{{link}}에 동의합니다",
+    "agreeToPrivacy": "{{link}}에 동의합니다",
+    "termsLink": "이용약관",
+    "privacyLink": "개인정보 처리방침",
+    "agreeButton": "동의하고 시작하기"
   }
 }

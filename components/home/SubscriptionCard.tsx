@@ -2,8 +2,9 @@ import { Image, Text, TouchableOpacity, View } from "react-native";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
 import { Subscription } from "../../types/Subscription";
-import { getBillingCycleText } from "../../utils/subscriptionHelpers";
+import { getBillingCycleKey } from "../../utils/subscriptionHelpers";
 import { useTheme } from "../../context/ThemeProvider";
+import { useTranslation } from "../../hooks/useTranslation";
 
 // Styled Components
 const Card = styled(TouchableOpacity)<{ $bgColor: string; $isDark: boolean }>`
@@ -138,6 +139,7 @@ export default function SubscriptionCard({
   onDelete,
 }: SubscriptionCardProps) {
   const { theme, isDark } = useTheme();
+  const { t } = useTranslation();
 
   // 카드 배경색 (다크모드에서 약간 더 밝게)
   const cardBgColor = isDark ? "#1C1C1E" : "#FFFFFF";
@@ -224,7 +226,7 @@ export default function SubscriptionCard({
                 style={{ opacity: 0.6 }}
               />
               <InfoChipText $color={theme.text}>
-                {getBillingCycleText(subscription.billingCycle)}
+                {t(getBillingCycleKey(subscription.billingCycle))}
               </InfoChipText>
             </InfoChip>
 
@@ -237,7 +239,9 @@ export default function SubscriptionCard({
                   style={{ opacity: 0.6 }}
                 />
                 <InfoChipText $color={theme.text}>
-                  매월 {subscription.paymentDate}일
+                  {t("dashboard.monthlyPaymentDay", {
+                    day: subscription.paymentDate.toString(),
+                  })}
                 </InfoChipText>
               </InfoChip>
             )}

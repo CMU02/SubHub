@@ -4,10 +4,12 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../navigations/MainStack";
 import { Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "../hooks/useTranslation";
 
 export default function LeftButton() {
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  const { t } = useTranslation();
 
   return (
     <TouchableOpacity
@@ -27,7 +29,7 @@ export default function LeftButton() {
           color: theme.text,
         }}
       >
-        뒤로
+        {t("common.back")}
       </Text>
     </TouchableOpacity>
   );

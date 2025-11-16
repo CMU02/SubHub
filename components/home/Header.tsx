@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthProvider";
 import { MainStackList } from "../../navigations/MainStack";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, TouchableOpacity, View } from "react-native";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const Container = styled(View)`
   padding-left: 16px;
@@ -43,19 +44,20 @@ export default function Header() {
   const { top } = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const getGreeting = () => {
     const hour = new Date().getHours();
 
-    if (hour < 12) return "좋은 아침이에요.";
-    if (hour < 18) return "좋은 오후에요.";
+    if (hour < 12) return t("dashboard.greeting.morning");
+    if (hour < 18) return t("dashboard.greeting.afternoon");
 
-    return "좋은 저녁이에요.";
+    return t("dashboard.greeting.evening");
   };
 
   // 사용자 이름 추출 (이메일에서 @ 앞부분 또는 user_metadata의 name 사용)
   const getUserDisplayName = () => {
-    if (!user) return "사용자";
+    if (!user) return t("dashboard.defaultUser");
 
     // Google 로그인의 경우 user_metadata에 full_name이 있을 수 있음
     if (user.user_metadata?.full_name) {
@@ -68,7 +70,7 @@ export default function Header() {
       return emailName;
     }
 
-    return "사용자";
+    return t("dashboard.defaultUser");
   };
 
   const goToSettingScreen = () => {
@@ -88,7 +90,7 @@ export default function Header() {
             {getGreeting()}
           </Greeting>
           <Username style={{ color: theme.text }}>
-            {getUserDisplayName()}님!
+            {getUserDisplayName()}
           </Username>
         </GreetingSection>
         <Button onPress={goToSettingScreen}>
