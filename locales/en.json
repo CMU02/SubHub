@@ -112,6 +112,7 @@
     "settings": "Settings",
     "chooseSubscriptionSource": "Add Subscription Method",
     "addSubscription": "Add Subscription",
+    "subscriptionDetail": "Subscription Detail",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service"
   },

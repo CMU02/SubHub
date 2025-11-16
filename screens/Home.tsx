@@ -122,8 +122,9 @@ export default function Home() {
       <SubscriptionCard
         subscription={item}
         onPress={() => {
-          // 향후 구독 상세 화면으로 이동
-          console.log("구독 선택:", item.serviceName);
+          navigation.navigate("SubscriptionDetail", {
+            subscriptionId: item.id,
+          });
         }}
         onDelete={() => handleDeleteSubscription(item)}
       />

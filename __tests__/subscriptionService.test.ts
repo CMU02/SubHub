@@ -1,6 +1,7 @@
 import {
   createSubscription,
   getSubscriptions,
+  getSubscriptionById,
   updateSubscription,
   deleteSubscription,
 } from "../services/subscriptionService";
@@ -168,6 +169,78 @@ describe("SubscriptionService", () => {
       expect(result.success).toBe(true);
       expect(result.data).toBeDefined();
       expect(supabase.from).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("getSubscriptionById", () => {
+    it("특정 구독 정보 조회 성공", async () => {
+      const mockSingle = jest.fn().mockResolvedValue({
+        data: mockSubscription,
+        error: null,
+      });
+
+      const mockEq2 = jest.fn().mockReturnValue({
+        single: mockSingle,
+      });
+
+      const mockEq1 = jest.fn().mockReturnValue({
+        eq: mockEq2,
+      });
+
+      const mockSelect = jest.fn().mockReturnValue({
+        eq: mockEq1,
+      });
+
+      (supabase.from as jest.Mock).mockReturnValue({
+        select: mockSelect,
+      });
+
+      const result = await getSubscriptionById("sub-1");
+
+      expect(result.success).toBe(true);
+      expect(result.data).toBeDefined();
+      expect(result.data?.id).toBe("sub-1");
+      expect(result.data?.serviceName).toBe("Netflix");
+      expect(supabase.from).toHaveBeenCalledWith("subscriptions");
+    });
+
+    it("존재하지 않는 구독 조회 시 실패", async () => {
+      const mockSingle = jest.fn().mockResolvedValue({
+        data: null,
+        error: { code: "PGRST116", message: "Row not found" },
+      });
+
+      const mockEq2 = jest.fn().mockReturnValue({
+        single: mockSingle,
+      });
+
+      const mockEq1 = jest.fn().mockReturnValue({
+        eq: mockEq2,
+      });
+
+      const mockSelect = jest.fn().mockReturnValue({
+        eq: mockEq1,
+      });
+
+      (supabase.from as jest.Mock).mockReturnValue({
+        select: mockSelect,
+      });
+
+      const result = await getSubscriptionById("non-existent-id");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("찾을 수 없거나 접근 권한이 없습니다");
+    });
+
+    it("로그인하지 않은 경우 실패", async () => {
+      (supabase.auth.getUser as jest.Mock).mockResolvedValue({
+        data: { user: null },
+      });
+
+      const result = await getSubscriptionById("sub-1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("로그인이 필요합니다");
     });
   });
 

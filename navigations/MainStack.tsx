@@ -9,6 +9,7 @@ import CameraCapture from "../screens/CameraCapture";
 import AddSubscription from "../screens/AddSubscription";
 import PrivacyPolicy from "../screens/PrivacyPolicy";
 import TermsOfService from "../screens/TermsOfService";
+import SubscriptionDetail from "../screens/SubscriptionDetail";
 import { useTranslation } from "../hooks/useTranslation";
 
 export type MainStackList = {
@@ -21,6 +22,9 @@ export type MainStackList = {
     price?: number | string;
     currency?: string;
     parsedTexts?: string[];
+  };
+  SubscriptionDetail: {
+    subscriptionId: string;
   };
   PrivacyPolicy: undefined;
   TermsOfService: undefined;
@@ -42,6 +46,8 @@ export default function MainStack() {
         return t("navigation.settings");
       case "AddSubscription":
         return t("navigation.addSubscription");
+      case "SubscriptionDetail":
+        return t("navigation.subscriptionDetail");
       case "PrivacyPolicy":
         return t("navigation.privacyPolicy");
       case "TermsOfService":
@@ -97,6 +103,13 @@ export default function MainStack() {
       <Stack.Screen
         name="TermsOfService"
         component={TermsOfService}
+        options={{
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="SubscriptionDetail"
+        component={SubscriptionDetail}
         options={{
           headerShown: true,
         }}

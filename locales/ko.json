@@ -112,6 +112,7 @@
     "settings": "설정",
     "chooseSubscriptionSource": "구독 추가 방식",
     "addSubscription": "구독 추가",
+    "subscriptionDetail": "구독 상세",
     "privacyPolicy": "개인정보 처리방침",
     "termsOfService": "이용약관"
   },

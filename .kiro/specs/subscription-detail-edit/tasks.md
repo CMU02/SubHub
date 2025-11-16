@@ -1,13 +1,13 @@
 # Implementation Plan
 
-- [-] 1. Navigation 및 타입 설정
+- [x] 1. Navigation 및 타입 설정
 
   - MainStack에 SubscriptionDetail 라우트 추가
   - MainStackList 타입에 SubscriptionDetail 파라미터 정의
   - Home 화면의 SubscriptionCard onPress 핸들러 수정하여 상세 화면으로 네비게이션
   - _Requirements: 1.1, 1.5_
 
-- [ ] 2. Subscription Service 확장
+- [x] 2. Subscription Service 확장
 
   - `getSubscriptionById()` 함수 구현
   - ID로 특정 구독 조회 기능 추가
@@ -15,7 +15,7 @@
   - 에러 처리 및 ServiceResponse 타입 반환
   - _Requirements: 1.1, 3.4_
 
-- [ ] 3. SubscriptionDetail 화면 기본 구조 생성
+- [x] 3. SubscriptionDetail 화면 기본 구조 생성
 
   - `screens/SubscriptionDetail.tsx` 파일 생성
   - Styled Components 정의 (Container, ScrollView, Section 등)

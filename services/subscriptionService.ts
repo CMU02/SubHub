@@ -264,6 +264,91 @@ export const getSubscriptions = async (
 };
 
 /**
+ * 특정 구독 정보 조회 (Requirement 1.1, 3.4)
+ * @param id 조회할 구독 ID
+ * @returns 구독 정보
+ */
+export const getSubscriptionById = async (
+  id: string
+): Promise<ServiceResponse<Subscription>> => {
+  try {
+    // 현재 사용자 확인
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return {
+        success: false,
+        error: "로그인이 필요합니다",
+      };
+    }
+
+    // user_id와 id로 필터링하여 구독 정보 조회 (RLS 정책에 의해 본인 구독만 조회 가능)
+    const { data: subscription, error } = await supabase
+      .from("subscriptions")
+      .select("*")
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .single();
+
+    if (error) {
+      console.error("구독 조회 에러:", error);
+
+      // 권한 오류 처리
+      if (
+        error.code === "PGRST116" ||
+        error.message?.includes("Row not found")
+      ) {
+        return {
+          success: false,
+          error: "요청한 구독을 찾을 수 없거나 접근 권한이 없습니다",
+        };
+      }
+
+      return {
+        success: false,
+        error: handleError(error),
+      };
+    }
+
+    if (!subscription) {
+      return {
+        success: false,
+        error: "요청한 구독을 찾을 수 없습니다",
+      };
+    }
+
+    // 데이터베이스 컬럼명을 camelCase로 변환
+    const formattedSubscription: Subscription = {
+      id: subscription.id,
+      userId: subscription.user_id,
+      serviceName: subscription.service_name,
+      category: subscription.category,
+      price: subscription.price,
+      currency: subscription.currency,
+      billingCycle: subscription.billing_cycle,
+      paymentDate: subscription.payment_date,
+      paymentMethod: subscription.payment_method,
+      imageUrl: subscription.image_url,
+      createdAt: subscription.created_at,
+      updatedAt: subscription.updated_at,
+    };
+
+    return {
+      success: true,
+      data: formattedSubscription,
+    };
+  } catch (error) {
+    console.error("구독 조회 예외:", error);
+    return {
+      success: false,
+      error: handleError(error),
+    };
+  }
+};
+
+/**
  * 구독 정보 수정 (Requirement 10.3)
  * @param id 수정할 구독 ID
  * @param data 수정할 데이터
