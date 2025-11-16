@@ -93,7 +93,7 @@
   - 읽기 모드로 전환
   - _Requirements: 2.6_
 
-- [ ] 11. 다국어 지원 추가
+- [x] 11. 다국어 지원 추가
 
   - `locales/ko.json`에 subscriptionDetail 섹션 추가
   - `locales/en.json`에 영어 번역 추가
