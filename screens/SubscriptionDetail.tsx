@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import { useColors, useTheme } from "../context/ThemeProvider";
+import { useTheme } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
 import { Subscription } from "../types/Subscription";
 import { useTranslation } from "../hooks/useTranslation";
@@ -44,11 +44,6 @@ const SectionCard = styled(View)`
   border-radius: 16px;
   padding: 20px;
   margin-bottom: 16px;
-  shadow-color: #000;
-  shadow-offset: 0px 2px;
-  shadow-opacity: 0.1;
-  shadow-radius: 8px;
-  elevation: 3;
 `;
 
 const SectionTitle = styled(Text)`
@@ -145,23 +140,28 @@ const ActionButtonText = styled(Text)<{ $color: string }>`
   color: ${(props) => props.$color};
 `;
 
-const InputField = styled(TextInput)<{ $bgColor: string; $textColor: string }>`
+const InputField = styled(TextInput)<{
+  $bgColor: string;
+  $textColor: string;
+  $borderColor?: string;
+}>`
   background-color: ${(props) => props.$bgColor};
   color: ${(props) => props.$textColor};
   font-family: Paperlogy-Regular;
   font-size: 16px;
   padding: 12px 16px;
   border-radius: 8px;
-  border-width: 1px;
-  border-color: ${(props) => props.$bgColor};
+  border-width: 2px;
+  border-color: ${(props) => props.$borderColor || props.$bgColor};
 `;
 
-const PickerButton = styled(TouchableOpacity)`
+const PickerButton = styled(TouchableOpacity)<{ $borderColor?: string }>`
   flex-direction: row;
   align-items: center;
   border-radius: 8px;
   padding: 12px 16px;
-  border-width: 1px;
+  border-width: 2px;
+  border-color: ${(props) => props.$borderColor || "transparent"};
 `;
 
 const PickerButtonContent = styled(View)`
@@ -315,6 +315,37 @@ export default function SubscriptionDetail() {
   // 에러 상태
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // 포커스 상태 관리
+  const [focusedField, setFocusedField] = useState<string | null>(null);
+
+  // 그림자 스타일 헬퍼 함수
+  const getShadowStyle = () => {
+    if (isDark) {
+      return {
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+        elevation: 5,
+      };
+    }
+    return {
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+      elevation: 3,
+    };
+  };
+
+  // 입력 필드 border 색상 헬퍼 함수
+  const getInputBorderColor = (fieldName: string) => {
+    if (focusedField === fieldName) {
+      return "#007AFF";
+    }
+    return isDark ? "#2C2C2E" : "#F5F5F5";
+  };
+
   // 구독 정보 로드
   useEffect(() => {
     loadSubscription();
@@ -337,6 +368,48 @@ export default function SubscriptionDetail() {
       const result = await getSubscriptionById(subscriptionId);
 
       if (!result.success || !result.data) {
+        // 에러 타입에 따라 다른 메시지 표시
+        const errorMessage = result.error || "";
+
+        // 권한 오류 처리
+        if (
+          errorMessage.includes("unauthorized") ||
+          errorMessage.includes("permission")
+        ) {
+          setLoadError(t("errors.unauthorized"));
+          // 권한 오류 시 홈으로 돌아가기 옵션 제공
+          Alert.alert(
+            t("common.error"),
+            t("subscriptionDetail.unauthorizedAccess"),
+            [
+              {
+                text: t("common.ok"),
+                onPress: () => navigation.goBack(),
+              },
+            ]
+          );
+          return;
+        }
+
+        // 네트워크 오류 처리
+        if (
+          errorMessage.includes("network") ||
+          errorMessage.includes("fetch")
+        ) {
+          setLoadError(t("errors.network"));
+          return;
+        }
+
+        // 구독을 찾을 수 없는 경우
+        if (
+          errorMessage.includes("not found") ||
+          errorMessage.includes("404")
+        ) {
+          setLoadError(t("errors.notFound"));
+          return;
+        }
+
+        // 기타 오류
         setLoadError(result.error || t("subscriptionDetail.loadingError"));
         return;
       }
@@ -357,9 +430,19 @@ export default function SubscriptionDetail() {
       );
       setPaymentMethod(result.data.paymentMethod || "");
       setSelectedImage(result.data.imageUrl || null);
-    } catch (error) {
+    } catch (error: any) {
       console.error("구독 정보 로드 오류:", error);
-      setLoadError(t("subscriptionDetail.loadingError"));
+
+      // 네트워크 오류 감지
+      if (
+        error.message?.includes("network") ||
+        error.message?.includes("fetch") ||
+        !navigator.onLine
+      ) {
+        setLoadError(t("errors.network"));
+      } else {
+        setLoadError(t("subscriptionDetail.loadingError"));
+      }
     } finally {
       setIsLoading(false);
     }
@@ -545,6 +628,44 @@ export default function SubscriptionDetail() {
 
         // 이미지 업로드 실패 시 에러 처리
         if (!uploadResult.success) {
+          const uploadError = uploadResult.error || "";
+
+          // 네트워크 오류인 경우 재시도 옵션 제공
+          if (
+            uploadError.includes("network") ||
+            uploadError.includes("fetch")
+          ) {
+            Alert.alert(
+              t("common.error"),
+              t("subscriptionDetail.imageUploadNetworkError"),
+              [
+                {
+                  text: t("common.cancel"),
+                  style: "cancel",
+                  onPress: () => setIsSaving(false),
+                },
+                {
+                  text: t("subscriptionDetail.retry"),
+                  onPress: () => {
+                    // 재시도
+                    setIsSaving(false);
+                    handleSave();
+                  },
+                },
+                {
+                  text: t("subscriptionDetail.saveWithoutImage"),
+                  onPress: () => {
+                    // 이미지 없이 저장 진행
+                    imageUrl = originalSubscription?.imageUrl || null;
+                    proceedWithSave(imageUrl);
+                  },
+                },
+              ]
+            );
+            return;
+          }
+
+          // 기타 업로드 오류 - 이미지 없이 저장 옵션 제공
           Alert.alert(
             t("common.error"),
             t("subscriptionDetail.imageUploadError"),
@@ -557,8 +678,8 @@ export default function SubscriptionDetail() {
               {
                 text: t("subscriptionDetail.saveWithoutImage"),
                 onPress: () => {
-                  // 이미지 없이 저장 진행
-                  imageUrl = null;
+                  // 이미지 없이 저장 진행 (기존 이미지 유지)
+                  imageUrl = originalSubscription?.imageUrl || null;
                   proceedWithSave(imageUrl);
                 },
               },
@@ -572,10 +693,37 @@ export default function SubscriptionDetail() {
 
       // 저장 진행
       await proceedWithSave(imageUrl);
-    } catch (error) {
+    } catch (error: any) {
       console.error("저장 중 예외 발생:", error);
-      Alert.alert(t("common.error"), t("subscriptionDetail.saveError"));
-      setIsSaving(false);
+
+      // 네트워크 오류 감지
+      if (
+        error.message?.includes("network") ||
+        error.message?.includes("fetch") ||
+        !navigator.onLine
+      ) {
+        Alert.alert(t("common.error"), t("subscriptionDetail.networkError"), [
+          {
+            text: t("common.cancel"),
+            style: "cancel",
+            onPress: () => setIsSaving(false),
+          },
+          {
+            text: t("subscriptionDetail.retry"),
+            onPress: () => {
+              setIsSaving(false);
+              handleSave();
+            },
+          },
+        ]);
+      } else {
+        Alert.alert(t("common.error"), t("subscriptionDetail.saveError"), [
+          {
+            text: t("common.ok"),
+            onPress: () => setIsSaving(false),
+          },
+        ]);
+      }
     }
   };
 
@@ -595,12 +743,62 @@ export default function SubscriptionDetail() {
       });
 
       if (!result.success) {
-        // 저장 실패 시 에러 메시지 표시
+        const errorMessage = result.error || "";
+
+        // 권한 오류 처리
+        if (
+          errorMessage.includes("unauthorized") ||
+          errorMessage.includes("permission")
+        ) {
+          Alert.alert(
+            t("common.error"),
+            t("subscriptionDetail.unauthorizedUpdate"),
+            [
+              {
+                text: t("common.ok"),
+                onPress: () => {
+                  setIsSaving(false);
+                  navigation.goBack();
+                },
+              },
+            ]
+          );
+          return;
+        }
+
+        // 네트워크 오류 처리 - 재시도 옵션 제공
+        if (
+          errorMessage.includes("network") ||
+          errorMessage.includes("fetch")
+        ) {
+          Alert.alert(t("common.error"), t("subscriptionDetail.networkError"), [
+            {
+              text: t("common.cancel"),
+              style: "cancel",
+              onPress: () => setIsSaving(false),
+            },
+            {
+              text: t("subscriptionDetail.retry"),
+              onPress: () => {
+                // 재시도
+                proceedWithSave(imageUrl);
+              },
+            },
+          ]);
+          return;
+        }
+
+        // 기타 저장 실패 시 에러 메시지 표시
         Alert.alert(
           t("common.error"),
-          result.error || t("subscriptionDetail.saveError")
+          result.error || t("subscriptionDetail.saveError"),
+          [
+            {
+              text: t("common.ok"),
+              onPress: () => setIsSaving(false),
+            },
+          ]
         );
-        setIsSaving(false);
         return;
       }
 
@@ -611,10 +809,37 @@ export default function SubscriptionDetail() {
 
       // 성공 메시지 표시
       Alert.alert(t("common.success"), t("subscriptionDetail.saveSuccess"));
-    } catch (error) {
+    } catch (error: any) {
       console.error("저장 실패:", error);
-      Alert.alert(t("common.error"), t("subscriptionDetail.saveError"));
-      setIsSaving(false);
+
+      // 네트워크 오류 감지 - 재시도 옵션 제공
+      if (
+        error.message?.includes("network") ||
+        error.message?.includes("fetch") ||
+        !navigator.onLine
+      ) {
+        Alert.alert(t("common.error"), t("subscriptionDetail.networkError"), [
+          {
+            text: t("common.cancel"),
+            style: "cancel",
+            onPress: () => setIsSaving(false),
+          },
+          {
+            text: t("subscriptionDetail.retry"),
+            onPress: () => {
+              // 재시도
+              proceedWithSave(imageUrl);
+            },
+          },
+        ]);
+      } else {
+        Alert.alert(t("common.error"), t("subscriptionDetail.saveError"), [
+          {
+            text: t("common.ok"),
+            onPress: () => setIsSaving(false),
+          },
+        ]);
+      }
     }
   };
 
@@ -729,7 +954,12 @@ export default function SubscriptionDetail() {
           </ImageSection>
 
           {/* 기본 정보 섹션 */}
-          <SectionCard style={{ backgroundColor: theme.bg }}>
+          <SectionCard
+            style={{
+              backgroundColor: isDark ? "#1C1C1E" : "#FFFFFF",
+              ...getShadowStyle(),
+            }}
+          >
             <SectionTitle style={{ color: theme.text }}>
               {t("addSubscription.basicInfo")}
             </SectionTitle>
@@ -746,7 +976,10 @@ export default function SubscriptionDetail() {
                   placeholderTextColor={theme.text + "60"}
                   $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
                   $textColor={theme.text}
+                  $borderColor={getInputBorderColor("serviceName")}
                   maxLength={50}
+                  onFocus={() => setFocusedField("serviceName")}
+                  onBlur={() => setFocusedField(null)}
                 />
               ) : (
                 <ValueText style={{ color: theme.text }}>
@@ -764,8 +997,9 @@ export default function SubscriptionDetail() {
                   onPress={() => setShowCategoryModal(true)}
                   style={{
                     backgroundColor: isDark ? "#2C2C2E" : "#F5F5F5",
-                    borderColor: isDark ? "#2C2C2E" : "#F5F5F5",
                   }}
+                  $borderColor={isDark ? "#2C2C2E" : "#F5F5F5"}
+                  activeOpacity={0.7}
                 >
                   <PickerButtonContent>
                     <PickerButtonText
@@ -802,14 +1036,22 @@ export default function SubscriptionDetail() {
                   placeholderTextColor={theme.text + "60"}
                   $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
                   $textColor={theme.text}
+                  $borderColor={getInputBorderColor("customCategory")}
                   maxLength={50}
+                  onFocus={() => setFocusedField("customCategory")}
+                  onBlur={() => setFocusedField(null)}
                 />
               </InfoGroup>
             )}
           </SectionCard>
 
           {/* 요금 정보 섹션 */}
-          <SectionCard style={{ backgroundColor: theme.bg }}>
+          <SectionCard
+            style={{
+              backgroundColor: isDark ? "#1C1C1E" : "#FFFFFF",
+              ...getShadowStyle(),
+            }}
+          >
             <SectionTitle style={{ color: theme.text }}>
               {t("addSubscription.pricingInfo")}
             </SectionTitle>
@@ -826,7 +1068,10 @@ export default function SubscriptionDetail() {
                   placeholderTextColor={theme.text + "60"}
                   $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
                   $textColor={theme.text}
+                  $borderColor={getInputBorderColor("price")}
                   keyboardType="numeric"
+                  onFocus={() => setFocusedField("price")}
+                  onBlur={() => setFocusedField(null)}
                 />
               ) : (
                 <ValueText style={{ color: theme.text }}>
@@ -844,8 +1089,9 @@ export default function SubscriptionDetail() {
                   onPress={() => setShowCurrencyModal(true)}
                   style={{
                     backgroundColor: isDark ? "#2C2C2E" : "#F5F5F5",
-                    borderColor: isDark ? "#2C2C2E" : "#F5F5F5",
                   }}
+                  $borderColor={isDark ? "#2C2C2E" : "#F5F5F5"}
+                  activeOpacity={0.7}
                 >
                   <PickerButtonContent>
                     <PickerButtonText style={{ color: theme.text }}>
@@ -867,7 +1113,12 @@ export default function SubscriptionDetail() {
           </SectionCard>
 
           {/* 결제 정보 섹션 */}
-          <SectionCard style={{ backgroundColor: theme.bg }}>
+          <SectionCard
+            style={{
+              backgroundColor: isDark ? "#1C1C1E" : "#FFFFFF",
+              ...getShadowStyle(),
+            }}
+          >
             <SectionTitle style={{ color: theme.text }}>
               {t("addSubscription.paymentInfo")}
             </SectionTitle>
@@ -881,8 +1132,9 @@ export default function SubscriptionDetail() {
                   onPress={() => setShowBillingCycleModal(true)}
                   style={{
                     backgroundColor: isDark ? "#2C2C2E" : "#F5F5F5",
-                    borderColor: isDark ? "#2C2C2E" : "#F5F5F5",
                   }}
+                  $borderColor={isDark ? "#2C2C2E" : "#F5F5F5"}
+                  activeOpacity={0.7}
                 >
                   <PickerButtonContent>
                     <PickerButtonText style={{ color: theme.text }}>
@@ -918,8 +1170,11 @@ export default function SubscriptionDetail() {
                   placeholderTextColor={theme.text + "60"}
                   $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
                   $textColor={theme.text}
+                  $borderColor={getInputBorderColor("paymentDate")}
                   keyboardType="numeric"
                   maxLength={2}
+                  onFocus={() => setFocusedField("paymentDate")}
+                  onBlur={() => setFocusedField(null)}
                 />
               ) : (
                 <ValueText style={{ color: theme.text }}>
@@ -941,8 +1196,9 @@ export default function SubscriptionDetail() {
                   onPress={() => setShowPaymentMethodModal(true)}
                   style={{
                     backgroundColor: isDark ? "#2C2C2E" : "#F5F5F5",
-                    borderColor: isDark ? "#2C2C2E" : "#F5F5F5",
                   }}
+                  $borderColor={isDark ? "#2C2C2E" : "#F5F5F5"}
+                  activeOpacity={0.7}
                 >
                   <PickerButtonContent>
                     <PickerButtonText
@@ -1033,7 +1289,9 @@ export default function SubscriptionDetail() {
             activeOpacity={1}
             onPress={() => setShowCategoryModal(false)}
           />
-          <ModalContent style={{ backgroundColor: theme.bg }}>
+          <ModalContent
+            style={{ backgroundColor: isDark ? "#1C1C1E" : "#FFFFFF" }}
+          >
             <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
               <ModalTitle style={{ color: theme.text }}>
                 {t("addSubscription.selectCategory")}
@@ -1050,6 +1308,7 @@ export default function SubscriptionDetail() {
                       setCategory(item.value);
                       setShowCategoryModal(false);
                     }}
+                    activeOpacity={0.7}
                   >
                     <OptionText
                       style={{
@@ -1093,7 +1352,9 @@ export default function SubscriptionDetail() {
             activeOpacity={1}
             onPress={() => setShowCurrencyModal(false)}
           />
-          <ModalContent style={{ backgroundColor: theme.bg }}>
+          <ModalContent
+            style={{ backgroundColor: isDark ? "#1C1C1E" : "#FFFFFF" }}
+          >
             <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
               <ModalTitle style={{ color: theme.text }}>
                 {t("addSubscription.selectCurrency")}
@@ -1110,6 +1371,7 @@ export default function SubscriptionDetail() {
                       setCurrency(item.value);
                       setShowCurrencyModal(false);
                     }}
+                    activeOpacity={0.7}
                   >
                     <OptionText
                       style={{
@@ -1153,7 +1415,9 @@ export default function SubscriptionDetail() {
             activeOpacity={1}
             onPress={() => setShowBillingCycleModal(false)}
           />
-          <ModalContent style={{ backgroundColor: theme.bg }}>
+          <ModalContent
+            style={{ backgroundColor: isDark ? "#1C1C1E" : "#FFFFFF" }}
+          >
             <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
               <ModalTitle style={{ color: theme.text }}>
                 {t("addSubscription.paymentCycle")}
@@ -1170,6 +1434,7 @@ export default function SubscriptionDetail() {
                       setBillingCycle(item.value);
                       setShowBillingCycleModal(false);
                     }}
+                    activeOpacity={0.7}
                   >
                     <OptionText
                       style={{
@@ -1213,7 +1478,9 @@ export default function SubscriptionDetail() {
             activeOpacity={1}
             onPress={() => setShowPaymentMethodModal(false)}
           />
-          <ModalContent style={{ backgroundColor: theme.bg }}>
+          <ModalContent
+            style={{ backgroundColor: isDark ? "#1C1C1E" : "#FFFFFF" }}
+          >
             <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
               <ModalTitle style={{ color: theme.text }}>
                 {t("addSubscription.selectPaymentMethod")}
@@ -1232,6 +1499,7 @@ export default function SubscriptionDetail() {
                       setPaymentMethod(item.value);
                       setShowPaymentMethodModal(false);
                     }}
+                    activeOpacity={0.7}
                   >
                     <OptionText
                       style={{
