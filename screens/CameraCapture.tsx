@@ -12,6 +12,7 @@ import ocrService from "../services/ocrService";
 import subscriptionParser from "../services/subscriptionParser";
 import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
+import OCRFailureModal from "../components/OCRFailureModal";
 
 const Container = styled(View)`
   flex: 1;
@@ -104,7 +105,7 @@ export default function CameraCapture() {
   const [permission, requestPermission] = useCameraPermissions();
   const [isProcessing, setIsProcessing] = useState(false);
   const [showSlowMessage, setShowSlowMessage] = useState(false);
-  const [ocrFailureCount, setOcrFailureCount] = useState(0);
+  const [showOCRFailureModal, setShowOCRFailureModal] = useState(false);
 
   /**
    * 뒤로가기
@@ -154,19 +155,16 @@ export default function CameraCapture() {
           currency: parsed.currency,
           parsedTexts: parsedTexts,
         });
-
-        // 실패 카운트 초기화
-        setOcrFailureCount(0);
       } else {
         // OCR 실패 처리
-        handleOCRFailure(ocrResult.error?.message);
+        handleOCRFailure();
       }
     } catch (error) {
       clearTimeout(slowMessageTimer);
       console.error("[CameraCapture] OCR 처리 중 예외 발생:", error);
 
       // 예외 발생 시 실패 처리
-      handleOCRFailure("오류가 발생했습니다. 다시 시도해주세요");
+      handleOCRFailure();
     } finally {
       setIsProcessing(false);
       setShowSlowMessage(false);
@@ -175,52 +173,27 @@ export default function CameraCapture() {
 
   /**
    * OCR 실패 처리
-   * @param errorMessage 에러 메시지
    */
-  const handleOCRFailure = (errorMessage?: string) => {
-    const newFailureCount = ocrFailureCount + 1;
-    setOcrFailureCount(newFailureCount);
+  const handleOCRFailure = () => {
+    // OCR 실패 모달 표시
+    setShowOCRFailureModal(true);
+  };
 
-    // 연속 3회 실패 시 확인 다이얼로그 표시
-    if (newFailureCount >= 3) {
-      Alert.alert(
-        t("addSubscription.ocrFailure"),
-        t("addSubscription.manualButton"),
-        [
-          {
-            text: t("common.cancel"),
-            style: "cancel",
-            onPress: () => {
-              // 실패 카운트 초기화
-              setOcrFailureCount(0);
-            },
-          },
-          {
-            text: t("common.ok"),
-            onPress: () => {
-              // 빈 폼으로 이동
-              navigation.navigate("AddSubscription", {});
-              setOcrFailureCount(0);
-            },
-          },
-        ]
-      );
-    } else {
-      // 토스트 메시지 표시 (Alert로 대체)
-      Alert.alert(
-        t("common.error"),
-        errorMessage || t("addSubscription.ocrFailure"),
-        [
-          {
-            text: t("common.ok"),
-            onPress: () => {
-              // 빈 폼으로 이동
-              navigation.navigate("AddSubscription", {});
-            },
-          },
-        ]
-      );
-    }
+  /**
+   * 직접 입력 버튼 클릭
+   */
+  const handleManualInput = () => {
+    setShowOCRFailureModal(false);
+    // 빈 폼으로 이동하여 직접 입력
+    navigation.navigate("AddSubscription", {});
+  };
+
+  /**
+   * 다시 시도 버튼 클릭
+   */
+  const handleRetry = () => {
+    setShowOCRFailureModal(false);
+    // 아무것도 하지 않고 카메라 화면 유지
   };
 
   /**
@@ -326,6 +299,17 @@ export default function CameraCapture() {
           </LoadingContent>
         </LoadingOverlay>
       )}
+
+      {/* OCR 실패 모달 */}
+      <OCRFailureModal
+        visible={showOCRFailureModal}
+        title={t("addSubscription.ocrFailure")}
+        message={t("addSubscription.ocrFailureMessage")}
+        primaryButtonText={t("addSubscription.ocrFailureManualInput")}
+        secondaryButtonText={t("addSubscription.ocrFailureRetry")}
+        onPrimaryPress={handleManualInput}
+        onSecondaryPress={handleRetry}
+      />
     </Container>
   );
 }

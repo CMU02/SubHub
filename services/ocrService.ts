@@ -58,9 +58,6 @@ class OCRService {
     if (error instanceof Error) {
       console.error(`[OCR Service] Error name: ${error.name}`);
       console.error(`[OCR Service] Error message: ${error.message}`);
-      if (error.stack) {
-        console.error(`[OCR Service] Stack trace: ${error.stack}`);
-      }
     }
   }
 

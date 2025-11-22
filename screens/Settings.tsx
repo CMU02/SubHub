@@ -59,10 +59,49 @@ const LogoutText = styled(Text)`
 `;
 
 export default function Settings() {
-  const { signOut } = useAuth();
+  const { signOut, deleteAccount } = useAuth();
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const { t } = useTranslation();
+
+  // 계정 삭제 확인 다이얼로그 표시 (스토어 심사 필수 요구사항)
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      t("settings.deleteAccountConfirmTitle"),
+      t("settings.deleteAccountConfirmMessage"),
+      [
+        {
+          text: t("common.cancel"),
+          style: "cancel",
+        },
+        {
+          text: t("settings.deleteAccount"),
+          style: "destructive",
+          onPress: async () => {
+            try {
+              const result = await deleteAccount();
+              if (result.success) {
+                Alert.alert(
+                  t("common.success"),
+                  t("settings.deleteAccountSuccess")
+                );
+                // 계정 삭제 성공 시 LoginScreen으로 이동은 AppNaviContainer에서 자동 처리됨
+              } else {
+                Alert.alert(
+                  t("common.error"),
+                  result.error || t("settings.deleteAccountError")
+                );
+              }
+            } catch (error) {
+              console.error("계정 삭제 오류:", error);
+              Alert.alert(t("common.error"), t("settings.deleteAccountError"));
+            }
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
 
   // 로그아웃 확인 다이얼로그 표시 (Requirement 5.4)
   const handleLogout = () => {
@@ -145,7 +184,7 @@ export default function Settings() {
       {/* 계정 섹션 */}
       <Section>
         <SectionTitle style={{ color: theme.textSecondary }}>
-          {t("settings.title")}
+          {t("settings.account")}
         </SectionTitle>
         <LogoutButton
           style={{ backgroundColor: theme.surface }}
@@ -154,6 +193,15 @@ export default function Settings() {
           <Ionicons name="log-out-outline" size={24} color={theme.error} />
           <LogoutText style={{ color: theme.error }}>
             {t("settings.logout")}
+          </LogoutText>
+        </LogoutButton>
+        <LogoutButton
+          style={{ backgroundColor: theme.surface, marginTop: 8 }}
+          onPress={handleDeleteAccount}
+        >
+          <Ionicons name="trash-outline" size={24} color={theme.error} />
+          <LogoutText style={{ color: theme.error }}>
+            {t("settings.deleteAccount")}
           </LogoutText>
         </LogoutButton>
       </Section>

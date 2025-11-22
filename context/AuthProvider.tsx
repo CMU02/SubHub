@@ -19,6 +19,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<AuthResponse>;
   signInWithGoogle: () => Promise<AuthResponse>;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<AuthResponse>;
 }
 
 // 인증 응답 타입
@@ -243,6 +244,68 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
+  // 계정 삭제 메서드 (스토어 심사 필수 요구사항)
+  const deleteAccount = async (): Promise<AuthResponse> => {
+    try {
+      if (!user) {
+        return {
+          success: false,
+          error: "로그인된 사용자가 없습니다",
+        };
+      }
+
+      // 1. 사용자의 모든 구독 데이터 삭제
+      const { error: subscriptionsError } = await supabase
+        .from("subscriptions")
+        .delete()
+        .eq("user_id", user.id);
+
+      if (subscriptionsError) {
+        console.error("구독 데이터 삭제 오류:", subscriptionsError);
+        return {
+          success: false,
+          error: "데이터 삭제 중 오류가 발생했습니다",
+        };
+      }
+
+      // 2. 사용자 약관 동의 기록 삭제
+      const { error: agreementsError } = await supabase
+        .from("user_agreements")
+        .delete()
+        .eq("user_id", user.id);
+
+      if (agreementsError) {
+        console.error("약관 동의 기록 삭제 오류:", agreementsError);
+        // 약관 동의 기록 삭제 실패는 치명적이지 않으므로 계속 진행
+      }
+
+      // 3. Supabase Auth 계정 삭제
+      const { error: deleteError } = await supabase.rpc("delete_user");
+
+      if (deleteError) {
+        console.error("계정 삭제 오류:", deleteError);
+        return {
+          success: false,
+          error: handleError(deleteError),
+        };
+      }
+
+      // 4. 로컬 상태 초기화
+      setUser(null);
+      setSession(null);
+
+      return {
+        success: true,
+      };
+    } catch (error) {
+      console.error("계정 삭제 처리 오류:", error);
+      return {
+        success: false,
+        error: handleError(error),
+      };
+    }
+  };
+
   const contextValue: AuthContextType = {
     user,
     session,
@@ -251,6 +314,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     signIn,
     signInWithGoogle,
     signOut,
+    deleteAccount,
   };
 
   return (

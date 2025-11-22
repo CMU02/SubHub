@@ -93,6 +93,15 @@ export default function PrivacyPolicy() {
           {t("privacyPolicy.section1ServiceItems")}
         </Paragraph>
 
+        <Paragraph style={{ color: theme.text }}>
+          <Text style={{ fontFamily: "Paperlogy-SemiBold" }}>
+            {t("privacyPolicy.section1Ads")}
+          </Text>
+        </Paragraph>
+        <Paragraph style={{ color: theme.text }}>
+          {t("privacyPolicy.section1AdsItems")}
+        </Paragraph>
+
         <SectionTitle style={{ color: theme.text }}>
           {t("privacyPolicy.section2Title")}
         </SectionTitle>
