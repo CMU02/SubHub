@@ -61,14 +61,12 @@ interface CameraControlsProps {
   onBack: () => void;
   onToggleCamera: () => void;
   onCapture: () => void;
-  onPickImage: () => void;
 }
 
 export default function CameraControl({
   onBack,
   onToggleCamera,
   onCapture,
-  onPickImage,
 }: CameraControlsProps) {
   const { top, bottom } = useSafeAreaInsets();
 
@@ -88,9 +86,6 @@ export default function CameraControl({
           <CaptureButton onPress={onCapture}>
             <CaptureButtonInner />
           </CaptureButton>
-          <GalleryButton onPress={onPickImage}>
-            <Ionicons name="images-outline" size={28} color={"white"} />
-          </GalleryButton>
         </CaptureArea>
       </BottomControl>
     </>
