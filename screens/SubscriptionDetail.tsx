@@ -424,7 +424,8 @@ export default function SubscriptionDetail() {
       setCurrency(result.data.currency);
       setBillingCycle(result.data.billingCycle);
       setPaymentDate(
-        result.data.paymentDate !== undefined
+        result.data.paymentDate !== undefined &&
+          result.data.paymentDate !== null
           ? result.data.paymentDate.toString()
           : "1"
       );
@@ -494,7 +495,8 @@ export default function SubscriptionDetail() {
     setCurrency(originalSubscription.currency);
     setBillingCycle(originalSubscription.billingCycle);
     setPaymentDate(
-      originalSubscription.paymentDate !== undefined
+      originalSubscription.paymentDate !== undefined &&
+        originalSubscription.paymentDate !== null
         ? originalSubscription.paymentDate.toString()
         : "1"
     );
@@ -855,7 +857,8 @@ export default function SubscriptionDetail() {
     setCurrency(originalSubscription.currency);
     setBillingCycle(originalSubscription.billingCycle);
     setPaymentDate(
-      originalSubscription.paymentDate !== undefined
+      originalSubscription.paymentDate !== undefined &&
+        originalSubscription.paymentDate !== null
         ? originalSubscription.paymentDate.toString()
         : "1"
     );

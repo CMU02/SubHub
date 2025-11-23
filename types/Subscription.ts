@@ -52,8 +52,28 @@ export interface OCRResult {
  */
 export interface ParsedSubscription {
   serviceName: string;
-  price: number | string;
+  price: number;
   currency?: string;
+  isFailed?: boolean; // OCR 실패 여부
+}
+
+/**
+ * 리뷰 화면의 구독 항목
+ */
+export interface ReviewItem extends ParsedSubscription {
+  id: string; // 임시 ID (리스트 렌더링용)
+  isEditing: boolean;
+  hasError: boolean;
+}
+
+/**
+ * 배치 저장 결과
+ */
+export interface BulkSaveResult {
+  success: boolean;
+  savedCount: number;
+  failedCount: number;
+  failedItems?: ReviewItem[];
 }
 
 /**

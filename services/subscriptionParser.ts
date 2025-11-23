@@ -138,11 +138,11 @@ class SubscriptionParser {
   /**
    * 텍스트에서 금액을 추출합니다
    * @param text 입력 텍스트
-   * @returns 파싱된 금액 문자열 (찾지 못한 경우 빈 문자열)
+   * @returns 파싱된 금액 (찾지 못한 경우 0)
    */
-  private parsePrice(text: string): string {
+  private parsePrice(text: string): number {
     if (!text || text.trim().length === 0) {
-      return "";
+      return 0;
     }
 
     // 금액 패턴 정규식
@@ -154,13 +154,13 @@ class SubscriptionParser {
       /(\d{1,3}(?:,\d{3})+|\d+)\s*KRW/gi,
       /KRW\s*(\d{1,3}(?:,\d{3})+|\d+)/gi,
 
-      // 달러 패턴
+      // 달러 패턴 (센트 포함)
       /\$\s*(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d{2})?)/g,
       /USD\s*(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d{2})?)/gi,
       /(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d{2})?)\s*USD/gi,
     ];
 
-    const foundPrices: Array<{ value: number; text: string }> = [];
+    const foundPrices: number[] = [];
 
     // 모든 패턴으로 금액 추출 시도
     for (const pattern of pricePatterns) {
@@ -168,28 +168,23 @@ class SubscriptionParser {
       while ((match = pattern.exec(text)) !== null) {
         const priceStr = match[1];
 
-        // 숫자 값 계산 (유효성 검증용)
-        const cleanedPrice = priceStr.replace(/[,\.]/g, "");
-        const priceValue = parseInt(cleanedPrice, 10);
+        // 쉼표 제거 후 숫자로 변환
+        const priceValue = parseFloat(priceStr.replace(/,/g, ""));
 
-        // 유효한 금액인지 확인 (100원 이상, 1,000,000원 이하)
-        if (!isNaN(priceValue) && priceValue >= 100 && priceValue <= 1000000) {
-          foundPrices.push({
-            value: priceValue,
-            text: priceStr, // 원본 텍스트 그대로 저장
-          });
+        // 유효한 금액인지 확인 (1 이상, 1,000,000 이하)
+        if (!isNaN(priceValue) && priceValue >= 1 && priceValue <= 1000000) {
+          foundPrices.push(priceValue);
         }
       }
     }
 
     // 금액을 찾지 못한 경우
     if (foundPrices.length === 0) {
-      return "";
+      return 0;
     }
 
-    // 여러 금액이 발견된 경우 가장 큰 값의 원본 텍스트 반환
-    foundPrices.sort((a, b) => b.value - a.value);
-    return foundPrices[0].text;
+    // 여러 금액이 발견된 경우 가장 큰 값 반환
+    return Math.max(...foundPrices);
   }
 
   /**

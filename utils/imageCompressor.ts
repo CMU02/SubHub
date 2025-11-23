@@ -57,6 +57,24 @@ async function compressImage(imageUri: string): Promise<string> {
 }
 
 /**
+ * 배치 압축 진행 상태 인터페이스
+ */
+export interface BatchCompressionProgress {
+  current: number; // 현재 처리 중인 이미지 인덱스 (1부터 시작)
+  total: number; // 전체 이미지 개수
+  currentImageUri: string; // 현재 처리 중인 이미지 URI
+}
+
+/**
+ * 배치 압축 결과 인터페이스
+ */
+export interface BatchCompressionResult {
+  compressedUris: string[]; // 압축된 이미지 URI 배열
+  originalSizes: number[]; // 원본 이미지 크기 배열 (바이트)
+  compressedSizes: number[]; // 압축된 이미지 크기 배열 (바이트)
+}
+
+/**
  * 필요한 경우 이미지를 압축합니다
  * 5MB 이상의 이미지를 2MB 이하로 압축합니다
  * @param imageUri 원본 이미지 URI
@@ -107,4 +125,62 @@ export async function compressImageIfNeeded(imageUri: string): Promise<string> {
     // 에러 발생 시 원본 URI 반환
     return imageUri;
   }
+}
+
+/**
+ * 여러 이미지를 배치로 압축합니다
+ * 5MB 이상의 이미지를 2MB 이하로 압축합니다
+ * @param imageUris 원본 이미지 URI 배열
+ * @param onProgress 진행 상태 콜백 함수 (선택)
+ * @returns 배치 압축 결과 (압축된 URI 배열 및 크기 정보)
+ */
+export async function compressImagesBatch(
+  imageUris: string[],
+  onProgress?: (progress: BatchCompressionProgress) => void
+): Promise<BatchCompressionResult> {
+  const compressedUris: string[] = [];
+  const originalSizes: number[] = [];
+  const compressedSizes: number[] = [];
+
+  const total = imageUris.length;
+
+  for (let i = 0; i < imageUris.length; i++) {
+    const imageUri = imageUris[i];
+    const current = i + 1;
+
+    // 진행 상태 콜백 호출
+    if (onProgress) {
+      onProgress({
+        current,
+        total,
+        currentImageUri: imageUri,
+      });
+    }
+
+    try {
+      // 원본 이미지 크기 확인
+      const originalSize = await getImageSize(imageUri);
+      originalSizes.push(originalSize);
+
+      // 이미지 압축 (필요한 경우)
+      const compressedUri = await compressImageIfNeeded(imageUri);
+      compressedUris.push(compressedUri);
+
+      // 압축된 이미지 크기 확인
+      const compressedSize = await getImageSize(compressedUri);
+      compressedSizes.push(compressedSize);
+    } catch (error) {
+      console.error(`이미지 ${i + 1} 압축 실패:`, error);
+      // 실패 시 원본 URI 사용
+      compressedUris.push(imageUri);
+      originalSizes.push(0);
+      compressedSizes.push(0);
+    }
+  }
+
+  return {
+    compressedUris,
+    originalSizes,
+    compressedSizes,
+  };
 }

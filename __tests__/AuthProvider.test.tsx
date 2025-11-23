@@ -134,13 +134,13 @@ describe("AuthProvider", () => {
         error: { message: "Invalid credentials" },
       });
 
-      let response;
+      let response: any;
       await act(async () => {
         response = await result.current.signIn("test@example.com", "wrong");
       });
 
-      expect(response.success).toBe(false);
-      expect(response.error).toBeDefined();
+      expect(response?.success).toBe(false);
+      expect(response?.error).toBeDefined();
     });
   });
 

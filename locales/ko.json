@@ -105,9 +105,11 @@
   "permissions": {
     "cameraTitle": "카메라 권한 필요",
     "cameraBody": "{{appName}}에서 구독 정보를 스캔하려면 카메라 접근 권한이 필요합니다",
-    "galleryTitle": "사진 라이브러리 권한 필요",
+    "galleryTitle": "사진 접근 권한이 필요합니다",
+    "galleryMessage": "사진 접근 권한이 필요합니다. 설정에서 권한을 허용해주세요",
     "galleryBody": "{{appName}}에서 이미지를 선택하려면 사진 라이브러리 접근 권한이 필요합니다",
     "goToSettings": "설정으로 이동",
+    "openSettings": "설정 열기",
     "permissionDenied": "권한이 거부되었습니다"
   },
   "navigation": {
@@ -117,7 +119,9 @@
     "addSubscription": "구독 추가",
     "subscriptionDetail": "구독 상세",
     "privacyPolicy": "개인정보 처리방침",
-    "termsOfService": "이용약관"
+    "termsOfService": "이용약관",
+    "privacyIntro": "프라이버시 안내",
+    "bulkReview": "구독 확인"
   },
   "settings": {
     "title": "설정",
@@ -258,6 +262,47 @@
     "section9Content": "본 개인정보 처리방침은 법령, 정책 또는 보안기술의 변경에 따라 내용의 추가, 삭제 및 수정이 있을 시에는 변경사항의 시행 7일 전부터 서비스 내에서 공지할 것입니다.",
     "appendixTitle": "부칙",
     "appendixContent": "본 방침은 2025년 11월 15일부터 시행됩니다."
+  },
+  "bulkImport": {
+    "privacyTitle": "계좌 연동 없이 안전하게",
+    "privacySubtitle": "결제 문자나 내역을 캡처해서 올려주세요.\n금융 정보는 저장되지 않고 오직 구독 정보만 분석합니다.",
+    "selectScreenshots": "스크린샷 불러오기 (여러 장 가능)",
+    "analyzing": "이미지 분석 중...",
+    "analyzingProgress": "{{current}} / {{total}} 분석 중...",
+    "reviewTitle": "구독 확인",
+    "saveButton": "{{count}}개 구독 저장하기",
+    "saveButton_plural": "{{count}}개 구독 저장하기",
+    "emptyState": "인식된 구독이 없습니다",
+    "emptyStateDescription": "인식된 구독 정보가 없습니다.\n직접 입력하여 구독을 추가해보세요.",
+    "manualInput": "직접 입력하기",
+    "editSubscription": "구독 정보 수정",
+    "deleteSubscription": "삭제",
+    "recognitionFailed": "인식 실패",
+    "saveSuccess": "{{count}}개 구독이 추가되었습니다",
+    "saveSuccess_plural": "{{count}}개 구독이 추가되었습니다",
+    "savePartialSuccess": "{{saved}}개 구독이 추가되었습니다 ({{failed}}개 실패)",
+    "savePartialSuccess_plural": "{{saved}}개 구독이 추가되었습니다 ({{failed}}개 실패)",
+    "saveFailed": "저장에 실패했습니다. 다시 시도해주세요",
+    "retryButton": "다시 시도",
+    "maxImagesExceeded": "최대 10장까지 선택 가능합니다",
+    "memoryInsufficient": "메모리 부족으로 일부 이미지를 처리하지 못했습니다",
+    "partialProcessingFailed": "일부 이미지 처리에 실패했습니다",
+    "networkError": "네트워크 연결을 확인해주세요",
+    "processingTakingLong": "처리 시간이 오래 걸리고 있습니다. 잠시만 기다려주세요...",
+    "cancelConfirm": "작업을 취소하시겠습니까?",
+    "saving": "저장 중...",
+    "savingProgress": "{{current}} / {{total}} 저장 중...",
+    "validationError": "일부 항목에 오류가 있습니다",
+    "validationErrorMessage": "서비스 이름과 유효한 금액을 입력해주세요",
+    "serviceNamePlaceholder": "Netflix, 유튜브 프리미엄",
+    "pricePlaceholder": "9,900"
+  },
+  "addMethod": {
+    "title": "구독 추가 방법",
+    "bulkImport": "스크린샷으로 가져오기",
+    "bulkImportBadge": "권장",
+    "camera": "사진 촬영",
+    "manual": "직접 입력"
   },
   "termsOfService": {
     "title": "이용약관",

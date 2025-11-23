@@ -105,9 +105,11 @@
   "permissions": {
     "cameraTitle": "カメラの許可が必要です",
     "cameraBody": "{{appName}}がサブスクリプション情報をスキャンするには、カメラへのアクセスが必要です",
-    "galleryTitle": "フォトライブラリの許可が必要です",
+    "galleryTitle": "写真アクセス許可が必要です",
+    "galleryMessage": "写真アクセス許可が必要です。設定で許可してください",
     "galleryBody": "{{appName}}が画像を選択するには、フォトライブラリへのアクセスが必要です",
     "goToSettings": "設定へ移動",
+    "openSettings": "設定を開く",
     "permissionDenied": "許可が拒否されました"
   },
   "navigation": {
@@ -117,7 +119,9 @@
     "addSubscription": "サブスクリプションを追加",
     "subscriptionDetail": "サブスクリプション詳細",
     "privacyPolicy": "プライバシーポリシー",
-    "termsOfService": "利用規約"
+    "termsOfService": "利用規約",
+    "privacyIntro": "プライバシーのご案内",
+    "bulkReview": "サブスクリプション確認"
   },
   "settings": {
     "title": "設定",
@@ -258,6 +262,47 @@
     "section9Content": "本プライバシーポリシーは、法令、政策または保安技術の変更により内容の追加、削除及び修正がある場合、変更事項の施行7日前からサービス内で告知します。",
     "appendixTitle": "付則",
     "appendixContent": "本方針は2025年11月15日から施行されます。"
+  },
+  "bulkImport": {
+    "privacyTitle": "口座連携なしで安全に",
+    "privacySubtitle": "決済メッセージや履歴のスクリーンショットをアップロードしてください。\n金融情報は保存されず、サブスクリプション情報のみが分析されます。",
+    "selectScreenshots": "スクリーンショットを読み込む（複数可）",
+    "analyzing": "画像を分析中...",
+    "analyzingProgress": "{{current}} / {{total}} 分析中...",
+    "reviewTitle": "サブスクリプション確認",
+    "saveButton": "{{count}}個のサブスクリプションを保存",
+    "saveButton_plural": "{{count}}個のサブスクリプションを保存",
+    "emptyState": "認識されたサブスクリプションがありません",
+    "emptyStateDescription": "認識されたサブスクリプション情報がありません。\n手動で入力してサブスクリプションを追加してください。",
+    "manualInput": "手動で入力",
+    "editSubscription": "サブスクリプション情報を編集",
+    "deleteSubscription": "削除",
+    "recognitionFailed": "認識失敗",
+    "saveSuccess": "{{count}}個のサブスクリプションが追加されました",
+    "saveSuccess_plural": "{{count}}個のサブスクリプションが追加されました",
+    "savePartialSuccess": "{{saved}}個のサブスクリプションが追加されました（{{failed}}個失敗）",
+    "savePartialSuccess_plural": "{{saved}}個のサブスクリプションが追加されました（{{failed}}個失敗）",
+    "saveFailed": "保存に失敗しました。もう一度お試しください",
+    "retryButton": "再試行",
+    "maxImagesExceeded": "最大10枚まで選択できます",
+    "memoryInsufficient": "メモリ不足により一部の画像を処理できませんでした",
+    "partialProcessingFailed": "一部の画像の処理に失敗しました",
+    "networkError": "ネットワーク接続を確認してください",
+    "processingTakingLong": "処理に時間がかかっています。しばらくお待ちください...",
+    "cancelConfirm": "キャンセルしますか？",
+    "saving": "保存中...",
+    "savingProgress": "{{current}} / {{total}} 保存中...",
+    "validationError": "一部の項目にエラーがあります",
+    "validationErrorMessage": "サービス名と有効な金額を入力してください",
+    "serviceNamePlaceholder": "Netflix、YouTube Premium",
+    "pricePlaceholder": "990"
+  },
+  "addMethod": {
+    "title": "サブスクリプション追加方法",
+    "bulkImport": "スクリーンショットから取り込む",
+    "bulkImportBadge": "推奨",
+    "camera": "写真を撮影",
+    "manual": "手動で入力"
   },
   "termsOfService": {
     "title": "利用規約",

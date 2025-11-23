@@ -127,7 +127,10 @@ export const createSubscription = async (
       userId: subscription.user_id,
       serviceName: subscription.service_name,
       category: subscription.category,
-      price: subscription.price,
+      price:
+        typeof subscription.price === "string"
+          ? parseFloat(subscription.price)
+          : subscription.price,
       currency: subscription.currency,
       billingCycle: subscription.billing_cycle,
       paymentDate: subscription.payment_date,
@@ -224,7 +227,8 @@ export const getSubscriptions = async (
         userId: sub.user_id,
         serviceName: sub.service_name,
         category: sub.category,
-        price: sub.price,
+        price:
+          typeof sub.price === "string" ? parseFloat(sub.price) : sub.price,
         currency: sub.currency,
         billingCycle: sub.billing_cycle,
         paymentDate: sub.payment_date,
@@ -325,7 +329,10 @@ export const getSubscriptionById = async (
       userId: subscription.user_id,
       serviceName: subscription.service_name,
       category: subscription.category,
-      price: subscription.price,
+      price:
+        typeof subscription.price === "string"
+          ? parseFloat(subscription.price)
+          : subscription.price,
       currency: subscription.currency,
       billingCycle: subscription.billing_cycle,
       paymentDate: subscription.payment_date,
@@ -419,7 +426,10 @@ export const updateSubscription = async (
       userId: subscription.user_id,
       serviceName: subscription.service_name,
       category: subscription.category,
-      price: subscription.price,
+      price:
+        typeof subscription.price === "string"
+          ? parseFloat(subscription.price)
+          : subscription.price,
       currency: subscription.currency,
       billingCycle: subscription.billing_cycle,
       paymentDate: subscription.payment_date,

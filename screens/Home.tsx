@@ -15,6 +15,7 @@ import LoadingView from "../components/home/LoadingView";
 import ErrorView from "../components/home/ErrorView";
 import SubscriptionCard from "../components/home/SubscriptionCard";
 import FloatingActionButton from "../components/home/FloatingActionButton";
+import AddMethodBottomSheet from "../components/home/AddMethodBottomSheet";
 import AgreementModal from "../components/AgreementModal";
 import AdBanner from "../components/AdBanner";
 import {
@@ -62,8 +63,28 @@ export default function Home() {
   const [showAgreementModal, setShowAgreementModal] = useState(false);
   const [agreementLoading, setAgreementLoading] = useState(false);
   const [checkingAgreement, setCheckingAgreement] = useState(true);
+  const [showAddMethodSheet, setShowAddMethodSheet] = useState(false);
 
-  const goToCameraCapture = () => navigation.navigate("CameraCapture");
+  const handleFABPress = () => {
+    if (!showAgreementModal) {
+      setShowAddMethodSheet(true);
+    }
+  };
+
+  const handleSelectBulkImport = () => {
+    setShowAddMethodSheet(false);
+    navigation.navigate("PrivacyIntro");
+  };
+
+  const handleSelectCamera = () => {
+    setShowAddMethodSheet(false);
+    navigation.navigate("CameraCapture");
+  };
+
+  const handleSelectManual = () => {
+    setShowAddMethodSheet(false);
+    navigation.navigate("AddSubscription", {});
+  };
 
   // 약관 동의 여부 확인
   useEffect(() => {
@@ -162,7 +183,7 @@ export default function Home() {
         <EmptyState
           type="no-subscriptions"
           onChooseAddSubscription={
-            showAgreementModal ? undefined : goToCameraCapture
+            showAgreementModal ? undefined : handleFABPress
           }
         />
 
@@ -176,6 +197,15 @@ export default function Home() {
           onViewTerms={() => navigation.navigate("TermsOfService")}
           onViewPrivacy={() => navigation.navigate("PrivacyPolicy")}
           loading={agreementLoading}
+        />
+
+        {/* 구독 추가 방법 선택 바텀 시트 */}
+        <AddMethodBottomSheet
+          visible={showAddMethodSheet}
+          onClose={() => setShowAddMethodSheet(false)}
+          onSelectBulkImport={handleSelectBulkImport}
+          onSelectCamera={handleSelectCamera}
+          onSelectManual={handleSelectManual}
         />
       </Container>
     );
@@ -197,7 +227,7 @@ export default function Home() {
         scrollEnabled={!showAgreementModal}
       />
       <FloatingActionButton
-        onPress={goToCameraCapture}
+        onPress={handleFABPress}
         bottom={20 + insets.bottom}
       />
 
@@ -211,6 +241,15 @@ export default function Home() {
         onViewTerms={() => navigation.navigate("TermsOfService")}
         onViewPrivacy={() => navigation.navigate("PrivacyPolicy")}
         loading={agreementLoading}
+      />
+
+      {/* 구독 추가 방법 선택 바텀 시트 */}
+      <AddMethodBottomSheet
+        visible={showAddMethodSheet}
+        onClose={() => setShowAddMethodSheet(false)}
+        onSelectBulkImport={handleSelectBulkImport}
+        onSelectCamera={handleSelectCamera}
+        onSelectManual={handleSelectManual}
       />
     </Container>
   );

@@ -4,13 +4,16 @@ import Settings from "../screens/Settings";
 import { useColors } from "../context/ThemeProvider";
 import LeftButton from "../components/LeftButton";
 import ChooseSubscriptionSource from "../screens/ChooseSubscriptionSource";
-import { RouteProp } from "@react-navigation/native";
 import CameraCapture from "../screens/CameraCapture";
 import AddSubscription from "../screens/AddSubscription";
 import PrivacyPolicy from "../screens/PrivacyPolicy";
 import TermsOfService from "../screens/TermsOfService";
 import SubscriptionDetail from "../screens/SubscriptionDetail";
+import PrivacyIntroScreen from "../screens/PrivacyIntroScreen";
+import BulkReviewScreen from "../screens/BulkReviewScreen";
 import { useTranslation } from "../hooks/useTranslation";
+
+import { ParsedSubscription } from "../types/Subscription";
 
 export type MainStackList = {
   Home: undefined;
@@ -28,6 +31,10 @@ export type MainStackList = {
   };
   PrivacyPolicy: undefined;
   TermsOfService: undefined;
+  PrivacyIntro: undefined;
+  BulkReview: {
+    subscriptions: ParsedSubscription[];
+  };
 };
 
 const Stack = createNativeStackNavigator<MainStackList>();
@@ -52,6 +59,10 @@ export default function MainStack() {
         return t("navigation.privacyPolicy");
       case "TermsOfService":
         return t("navigation.termsOfService");
+      case "PrivacyIntro":
+        return t("navigation.privacyIntro");
+      case "BulkReview":
+        return t("navigation.bulkReview");
     }
   };
 
@@ -112,6 +123,20 @@ export default function MainStack() {
         component={SubscriptionDetail}
         options={{
           headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="PrivacyIntro"
+        component={PrivacyIntroScreen}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="BulkReview"
+        component={BulkReviewScreen}
+        options={{
+          headerShown: false,
         }}
       />
     </Stack.Navigator>
