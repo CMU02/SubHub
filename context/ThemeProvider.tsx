@@ -1,0 +1,112 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import ColorTheme, { darkColors, lightColors } from "../utils/ColorTheme";
+import { Colors } from "../types/Theme";
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { useColorScheme } from "react-native";
+
+type ThemePreference = "light" | "dark" | "system";
+interface ThemeContextProps {
+  theme: Colors;
+  isDark: boolean;
+  toggleTheme: () => void;
+  setTheme: (isDark: boolean) => void;
+}
+interface ThemeProviderProps {
+  children: ReactNode;
+  initialTheme?: ThemePreference;
+}
+
+const ThemeContext = createContext<ThemeContextProps | undefined>(undefined);
+const THEME_STORAGE_KEY = "@subhub_theme_preference";
+
+export default function ThemeProvider({
+  children,
+  initialTheme = "system",
+}: ThemeProviderProps) {
+  const systemColorSchema = useColorScheme();
+  const [themePreference, setThemePreference] =
+    useState<ThemePreference>(initialTheme);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  const isDark =
+    themePreference === "system"
+      ? systemColorSchema === "dark"
+      : themePreference === "dark";
+
+  const theme = ColorTheme(isDark);
+
+  useEffect(() => {
+    const loadThemePreference = async () => {
+      try {
+        const saveTheme = await AsyncStorage.getItem(THEME_STORAGE_KEY);
+        if (saveTheme && ["light", "dark", "system"].includes(saveTheme)) {
+          setThemePreference(saveTheme as ThemePreference);
+        }
+      } catch (error) {
+        console.error("Error loading Theme preference : ", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadThemePreference();
+  });
+
+  // Save Theme Preference to storage
+  const saveThemePreference = async (preference: ThemePreference) => {
+    try {
+      await AsyncStorage.setItem(THEME_STORAGE_KEY, preference);
+    } catch (error) {
+      console.error("Error saving theme preference: ", error);
+    }
+  };
+
+  // Toggle between light and dark (ignores system preference)
+  const toggleTheme = () => {
+    const newTheme = isDark ? "dark" : "light";
+    setThemePreference(newTheme);
+    saveThemePreference(newTheme);
+  };
+
+  // Set specific theme
+  const setTheme = (shouldBeDark: boolean) => {
+    const newTheme = isDark ? "dark" : "light";
+    setThemePreference(newTheme);
+    saveThemePreference(newTheme);
+  };
+
+  const contextValue: ThemeContextProps = {
+    theme,
+    isDark,
+    toggleTheme,
+    setTheme,
+  };
+
+  // Don't render children until theme is load
+  if (isLoading) return null; // or a loading spinner
+
+  return (
+    <ThemeContext.Provider value={contextValue}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+export const useTheme = (): ThemeContextProps => {
+  const context = useContext(ThemeContext);
+  if (context === undefined) {
+    throw new Error("useTheme must be used within a ThemeProvider");
+  }
+  return context;
+};
+
+export const useColors = () => {
+  const { theme } = useTheme();
+  return theme;
+};
