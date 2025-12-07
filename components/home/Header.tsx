@@ -1,13 +1,16 @@
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useState, useCallback } from "react";
 import styled from "styled-components";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useColors } from "../../context/ThemeProvider";
-import { useAuth } from "../../context/AuthProvider";
 import { MainStackList } from "../../navigations/MainStack";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "../../hooks/useTranslation";
+
+const NICKNAME_KEY = "@subhub_nickname";
 
 const Container = styled(View)`
   padding-left: 16px;
@@ -43,8 +46,29 @@ export default function Header() {
   const theme = useColors();
   const { top } = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
-  const { user } = useAuth();
   const { t } = useTranslation();
+  const [nickname, setNickname] = useState("");
+
+  // 화면이 포커스될 때마다 닉네임 불러오기
+  useFocusEffect(
+    useCallback(() => {
+      const loadNickname = async () => {
+        try {
+          const savedNickname = await AsyncStorage.getItem(NICKNAME_KEY);
+          if (savedNickname) {
+            setNickname(savedNickname);
+          } else {
+            setNickname(t("dashboard.defaultUser"));
+          }
+        } catch (error) {
+          console.error("닉네임 불러오기 오류:", error);
+          setNickname(t("dashboard.defaultUser"));
+        }
+      };
+
+      loadNickname();
+    }, [t])
+  );
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -53,24 +77,6 @@ export default function Header() {
     if (hour < 18) return t("dashboard.greeting.afternoon");
 
     return t("dashboard.greeting.evening");
-  };
-
-  // 사용자 이름 추출 (이메일에서 @ 앞부분 또는 user_metadata의 name 사용)
-  const getUserDisplayName = () => {
-    if (!user) return t("dashboard.defaultUser");
-
-    // Google 로그인의 경우 user_metadata에 full_name이 있을 수 있음
-    if (user.user_metadata?.full_name) {
-      return user.user_metadata.full_name;
-    }
-
-    // 이메일에서 @ 앞부분 추출
-    if (user.email) {
-      const emailName = user.email.split("@")[0];
-      return emailName;
-    }
-
-    return t("dashboard.defaultUser");
   };
 
   const goToSettingScreen = () => {
@@ -89,9 +95,7 @@ export default function Header() {
           <Greeting style={{ color: theme.textSecondary }}>
             {getGreeting()}
           </Greeting>
-          <Username style={{ color: theme.text }}>
-            {getUserDisplayName()}
-          </Username>
+          <Username style={{ color: theme.text }}>{nickname}</Username>
         </GreetingSection>
         <Button onPress={goToSettingScreen}>
           <Ionicons name="settings-outline" size={24} color={theme.text} />

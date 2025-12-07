@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import StartScreen from "../screens/StartScreen";
 import Home from "../screens/Home";
 import Settings from "../screens/Settings";
 import { useColors } from "../context/ThemeProvider";
@@ -6,8 +7,6 @@ import LeftButton from "../components/LeftButton";
 import ChooseSubscriptionSource from "../screens/ChooseSubscriptionSource";
 import CameraCapture from "../screens/CameraCapture";
 import AddSubscription from "../screens/AddSubscription";
-import PrivacyPolicy from "../screens/PrivacyPolicy";
-import TermsOfService from "../screens/TermsOfService";
 import SubscriptionDetail from "../screens/SubscriptionDetail";
 import PrivacyIntroScreen from "../screens/PrivacyIntroScreen";
 import BulkReviewScreen from "../screens/BulkReviewScreen";
@@ -16,6 +15,7 @@ import { useTranslation } from "../hooks/useTranslation";
 import { ParsedSubscription } from "../types/Subscription";
 
 export type MainStackList = {
+  Start: undefined;
   Home: undefined;
   Settings: undefined;
   ChooseSubscriptionSource: undefined;
@@ -29,8 +29,6 @@ export type MainStackList = {
   SubscriptionDetail: {
     subscriptionId: string;
   };
-  PrivacyPolicy: undefined;
-  TermsOfService: undefined;
   PrivacyIntro: undefined;
   BulkReview: {
     subscriptions: ParsedSubscription[];
@@ -45,6 +43,8 @@ export default function MainStack() {
 
   const getHeader = (screenName: keyof MainStackList) => {
     switch (screenName) {
+      case "Start":
+        return "";
       case "Home":
         return t("navigation.home");
       case "ChooseSubscriptionSource":
@@ -55,10 +55,6 @@ export default function MainStack() {
         return t("navigation.addSubscription");
       case "SubscriptionDetail":
         return t("navigation.subscriptionDetail");
-      case "PrivacyPolicy":
-        return t("navigation.privacyPolicy");
-      case "TermsOfService":
-        return t("navigation.termsOfService");
       case "PrivacyIntro":
         return t("navigation.privacyIntro");
       case "BulkReview":
@@ -68,6 +64,7 @@ export default function MainStack() {
 
   return (
     <Stack.Navigator
+      initialRouteName="Start"
       screenOptions={({ route }) => ({
         headerShown: false,
         headerTitle: getHeader(route.name),
@@ -81,6 +78,7 @@ export default function MainStack() {
         headerLeft: () => <LeftButton />,
       })}
     >
+      <Stack.Screen name="Start" component={StartScreen} />
       <Stack.Screen name="Home" component={Home} />
       <Stack.Screen
         name="Settings"
@@ -100,20 +98,6 @@ export default function MainStack() {
       <Stack.Screen
         name="AddSubscription"
         component={AddSubscription}
-        options={{
-          headerShown: true,
-        }}
-      />
-      <Stack.Screen
-        name="PrivacyPolicy"
-        component={PrivacyPolicy}
-        options={{
-          headerShown: true,
-        }}
-      />
-      <Stack.Screen
-        name="TermsOfService"
-        component={TermsOfService}
         options={{
           headerShown: true,
         }}

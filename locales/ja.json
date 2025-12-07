@@ -13,14 +13,18 @@
     "confirm": "確認",
     "close": "閉じる"
   },
+  "start": {
+    "subtitle": "すべてのサブスクリプションを一箇所で管理",
+    "startButton": "始める"
+  },
   "auth": {
     "loginScreen": {
       "welcome": "SubHubへようこそ",
       "subtitle": "すべてのサブスクリプションを一箇所で管理",
-      "googleSignIn": "Googleでサインイン",
+      "startButton": "始める",
       "tos": "利用規約",
       "privacyPolicy": "プライバシーポリシー",
-      "agreementText": "サインインすることで、{{tos}}と{{privacyPolicy}}に同意したものとみなされます"
+      "agreementText": "開始することで、{{tos}}と{{privacyPolicy}}に同意したものとみなされます"
     }
   },
   "dashboard": {
@@ -140,7 +144,11 @@
     "deleteAccountError": "アカウントの削除に失敗しました",
     "about": "について",
     "version": "バージョン {{version}}",
-    "account": "アカウント"
+    "account": "アカウント",
+    "profile": "プロフィール",
+    "nickname": "ニックネーム",
+    "nicknamePlaceholder": "ニックネームを入力",
+    "nicknameUpdated": "ニックネームが更新されました"
   },
   "subscriptionDetails": {
     "serviceName": "サービス名",

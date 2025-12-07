@@ -13,14 +13,18 @@
     "confirm": "확인",
     "close": "닫기"
   },
+  "start": {
+    "subtitle": "모든 구독을 한 곳에서 관리하세요",
+    "startButton": "시작하기"
+  },
   "auth": {
     "loginScreen": {
       "welcome": "SubHub에 오신 것을 환영합니다",
       "subtitle": "모든 구독을 한 곳에서 관리하세요",
-      "googleSignIn": "Google로 로그인",
+      "startButton": "시작하기",
       "tos": "이용약관",
       "privacyPolicy": "개인정보 처리방침",
-      "agreementText": "로그인하시면 {{tos}} 및 {{privacyPolicy}}에 동의하는 것으로 간주됩니다"
+      "agreementText": "시작하시면 {{tos}} 및 {{privacyPolicy}}에 동의하는 것으로 간주됩니다"
     }
   },
   "dashboard": {
@@ -140,7 +144,11 @@
     "deleteAccountError": "계정 삭제에 실패했습니다",
     "about": "정보",
     "version": "버전 {{version}}",
-    "account": "계정"
+    "account": "계정",
+    "profile": "프로필",
+    "nickname": "닉네임",
+    "nicknamePlaceholder": "닉네임을 입력하세요",
+    "nicknameUpdated": "닉네임이 변경되었습니다"
   },
   "subscriptionDetails": {
     "serviceName": "서비스 이름",

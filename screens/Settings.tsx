@@ -1,13 +1,22 @@
-import { Alert, Text, TouchableOpacity, View, ScrollView } from "react-native";
+import {
+  Text,
+  View,
+  ScrollView,
+  TextInput,
+  Alert,
+  Modal,
+  TouchableOpacity,
+  Pressable,
+} from "react-native";
+import { useState, useEffect } from "react";
 import styled from "styled-components";
-import { useAuth } from "../context/AuthProvider";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useColors } from "../context/ThemeProvider";
-import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { MainStackList } from "../navigations/MainStack";
 import { useTranslation } from "../hooks/useTranslation";
 import LanguageSelector from "../components/LanguageSelector";
+import { Ionicons } from "@expo/vector-icons";
+
+const NICKNAME_KEY = "@subhub_nickname";
 
 const Container = styled(ScrollView)`
   flex: 1;
@@ -25,13 +34,12 @@ const SectionTitle = styled(Text)`
   opacity: 0.6;
 `;
 
-const MenuButton = styled(TouchableOpacity)`
+const MenuButton = styled(TouchableOpacity)<{ theme: any }>`
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
   padding: 16px;
   border-radius: 12px;
-  margin-bottom: 8px;
 `;
 
 const MenuButtonContent = styled(View)`
@@ -42,99 +50,135 @@ const MenuButtonContent = styled(View)`
 
 const MenuText = styled(Text)`
   font-size: 16px;
-  font-family: "Paperlogy-Medium";
+  font-family: "Paperlogy-Regular";
 `;
 
-const LogoutButton = styled(TouchableOpacity)`
-  flex-direction: row;
-  align-items: center;
-  padding: 16px;
-  border-radius: 12px;
-  gap: 12px;
-`;
-
-const LogoutText = styled(Text)`
+const NicknameText = styled(Text)`
   font-size: 16px;
   font-family: "Paperlogy-Medium";
 `;
 
-export default function Settings() {
-  const { signOut, deleteAccount } = useAuth();
-  const theme = useColors();
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
-  const { t } = useTranslation();
+// 모달 스타일
+const ModalOverlay = styled(Pressable)`
+  flex: 1;
+  background-color: rgba(0, 0, 0, 0.5);
+  justify-content: center;
+  align-items: center;
+`;
 
-  // 계정 삭제 확인 다이얼로그 표시 (스토어 심사 필수 요구사항)
-  const handleDeleteAccount = () => {
-    Alert.alert(
-      t("settings.deleteAccountConfirmTitle"),
-      t("settings.deleteAccountConfirmMessage"),
-      [
-        {
-          text: t("common.cancel"),
-          style: "cancel",
-        },
-        {
-          text: t("settings.deleteAccount"),
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const result = await deleteAccount();
-              if (result.success) {
-                Alert.alert(
-                  t("common.success"),
-                  t("settings.deleteAccountSuccess")
-                );
-                // 계정 삭제 성공 시 LoginScreen으로 이동은 AppNaviContainer에서 자동 처리됨
-              } else {
-                Alert.alert(
-                  t("common.error"),
-                  result.error || t("settings.deleteAccountError")
-                );
-              }
-            } catch (error) {
-              console.error("계정 삭제 오류:", error);
-              Alert.alert(t("common.error"), t("settings.deleteAccountError"));
-            }
-          },
-        },
-      ],
-      { cancelable: true }
-    );
+const ModalContainer = styled(View)<{ theme: any }>`
+  width: 85%;
+  border-radius: 16px;
+  padding: 24px;
+`;
+
+const ModalTitle = styled(Text)`
+  font-size: 20px;
+  font-family: "Paperlogy-Bold";
+  margin-bottom: 16px;
+  text-align: center;
+`;
+
+const ModalInput = styled(TextInput)<{ theme: any }>`
+  font-size: 16px;
+  font-family: "Paperlogy-Regular";
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+`;
+
+const ModalButtonContainer = styled(View)`
+  flex-direction: row;
+  gap: 12px;
+`;
+
+const ModalButton = styled(TouchableOpacity)`
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  align-items: center;
+`;
+
+const ModalButtonText = styled(Text)`
+  font-size: 16px;
+  font-family: "Paperlogy-SemiBold";
+`;
+
+export default function Settings() {
+  const theme = useColors();
+  const { t } = useTranslation();
+  const [nickname, setNickname] = useState("");
+  const [tempNickname, setTempNickname] = useState("");
+  const [modalVisible, setModalVisible] = useState(false);
+
+  // 닉네임 불러오기
+  useEffect(() => {
+    const loadNickname = async () => {
+      try {
+        const savedNickname = await AsyncStorage.getItem(NICKNAME_KEY);
+        if (savedNickname) {
+          setNickname(savedNickname);
+        }
+      } catch (error) {
+        console.error("닉네임 불러오기 오류:", error);
+      }
+    };
+
+    loadNickname();
+  }, []);
+
+  // 모달 열기
+  const handleOpenModal = () => {
+    setTempNickname(nickname);
+    setModalVisible(true);
   };
 
-  // 로그아웃 확인 다이얼로그 표시 (Requirement 5.4)
-  const handleLogout = () => {
-    Alert.alert(
-      t("settings.logout"),
-      t("common.confirm"),
-      [
-        {
-          text: t("common.cancel"),
-          style: "cancel",
-        },
-        {
-          text: t("settings.logout"),
-          style: "destructive",
-          onPress: async () => {
-            try {
-              // AuthContext.signOut() 호출 (Requirement 5.4)
-              await signOut();
-              // 로그아웃 성공 시 LoginScreen으로 이동은 AppNaviContainer에서 자동 처리됨
-            } catch (error) {
-              console.error("로그아웃 오류:", error);
-              Alert.alert(t("common.error"), t("errors.generic"));
-            }
-          },
-        },
-      ],
-      { cancelable: true }
-    );
+  // 닉네임 저장
+  const handleSaveNickname = async () => {
+    try {
+      await AsyncStorage.setItem(NICKNAME_KEY, tempNickname);
+      setNickname(tempNickname);
+      setModalVisible(false);
+      Alert.alert(t("common.success"), t("settings.nicknameUpdated"));
+    } catch (error) {
+      console.error("닉네임 저장 오류:", error);
+      Alert.alert(t("common.error"), t("errors.generic"));
+    }
+  };
+
+  // 모달 닫기
+  const handleCloseModal = () => {
+    setModalVisible(false);
   };
 
   return (
     <Container style={{ backgroundColor: theme.bg }}>
-      {/* 언어 설정 섹션 (Requirement 3.1) */}
+      {/* 프로필 섹션 */}
+      <Section>
+        <SectionTitle style={{ color: theme.textSecondary }}>
+          {t("settings.profile")}
+        </SectionTitle>
+        <MenuButton
+          theme={theme}
+          style={{ backgroundColor: theme.surface }}
+          onPress={handleOpenModal}
+        >
+          <MenuButtonContent>
+            <Ionicons name="person-outline" size={24} color={theme.text} />
+            <View>
+              <MenuText style={{ color: theme.textSecondary }}>
+                {t("settings.nickname")}
+              </MenuText>
+              <NicknameText style={{ color: theme.text }}>
+                {nickname || t("settings.nicknamePlaceholder")}
+              </NicknameText>
+            </View>
+          </MenuButtonContent>
+          <Ionicons name="chevron-forward" size={20} color={theme.muted} />
+        </MenuButton>
+      </Section>
+
+      {/* 언어 설정 섹션 */}
       <Section>
         <SectionTitle style={{ color: theme.textSecondary }}>
           {t("settings.language")}
@@ -142,69 +186,54 @@ export default function Settings() {
         <LanguageSelector />
       </Section>
 
-      {/* 정책 및 약관 섹션 */}
-      <Section>
-        <SectionTitle style={{ color: theme.textSecondary }}>
-          {t("settings.about")}
-        </SectionTitle>
-        <MenuButton
-          style={{ backgroundColor: theme.surface }}
-          onPress={() => navigation.navigate("PrivacyPolicy")}
-        >
-          <MenuButtonContent>
-            <Ionicons
-              name="shield-checkmark-outline"
-              size={24}
-              color={theme.text}
-            />
-            <MenuText style={{ color: theme.text }}>
-              {t("auth.loginScreen.privacyPolicy")}
-            </MenuText>
-          </MenuButtonContent>
-          <Ionicons name="chevron-forward" size={20} color={theme.muted} />
-        </MenuButton>
-        <MenuButton
-          style={{ backgroundColor: theme.surface }}
-          onPress={() => navigation.navigate("TermsOfService")}
-        >
-          <MenuButtonContent>
-            <Ionicons
-              name="document-text-outline"
-              size={24}
-              color={theme.text}
-            />
-            <MenuText style={{ color: theme.text }}>
-              {t("auth.loginScreen.tos")}
-            </MenuText>
-          </MenuButtonContent>
-          <Ionicons name="chevron-forward" size={20} color={theme.muted} />
-        </MenuButton>
-      </Section>
-
-      {/* 계정 섹션 */}
-      <Section>
-        <SectionTitle style={{ color: theme.textSecondary }}>
-          {t("settings.account")}
-        </SectionTitle>
-        <LogoutButton
-          style={{ backgroundColor: theme.surface }}
-          onPress={handleLogout}
-        >
-          <Ionicons name="log-out-outline" size={24} color={theme.error} />
-          <LogoutText style={{ color: theme.error }}>
-            {t("settings.logout")}
-          </LogoutText>
-        </LogoutButton>
-        <LogoutButton
-          style={{ backgroundColor: theme.surface, marginTop: 8 }}
-          onPress={handleDeleteAccount}
-        >
-          <Ionicons name="trash-outline" size={24} color={theme.error} />
-          <LogoutText style={{ color: theme.error }}>
-            {t("settings.deleteAccount")}
-          </LogoutText>
-        </LogoutButton>
-      </Section>
+      {/* 닉네임 변경 모달 */}
+      <Modal
+        visible={modalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={handleCloseModal}
+      >
+        <ModalOverlay onPress={handleCloseModal}>
+          <Pressable onPress={(e) => e.stopPropagation()}>
+            <ModalContainer theme={theme} style={{ backgroundColor: theme.bg }}>
+              <ModalTitle style={{ color: theme.text }}>
+                {t("settings.nickname")}
+              </ModalTitle>
+              <ModalInput
+                theme={theme}
+                style={{
+                  backgroundColor: theme.surface,
+                  color: theme.text,
+                }}
+                value={tempNickname}
+                onChangeText={setTempNickname}
+                placeholder={t("settings.nicknamePlaceholder")}
+                placeholderTextColor={theme.muted}
+                maxLength={20}
+                autoFocus
+              />
+              <ModalButtonContainer>
+                <ModalButton
+                  style={{ backgroundColor: theme.surface }}
+                  onPress={handleCloseModal}
+                >
+                  <ModalButtonText style={{ color: theme.text }}>
+                    {t("common.cancel")}
+                  </ModalButtonText>
+                </ModalButton>
+                <ModalButton
+                  style={{ backgroundColor: theme.primary }}
+                  onPress={handleSaveNickname}
+                >
+                  <ModalButtonText style={{ color: "#FFFFFF" }}>
+                    {t("common.save")}
+                  </ModalButtonText>
+                </ModalButton>
+              </ModalButtonContainer>
+            </ModalContainer>
+          </Pressable>
+        </ModalOverlay>
+      </Modal>
     </Container>
   );
 }

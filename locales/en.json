@@ -13,14 +13,18 @@
     "confirm": "Confirm",
     "close": "Close"
   },
+  "start": {
+    "subtitle": "Manage all your subscriptions in one place",
+    "startButton": "Get Started"
+  },
   "auth": {
     "loginScreen": {
       "welcome": "Welcome to SubHub",
       "subtitle": "Manage all your subscriptions in one place",
-      "googleSignIn": "Sign in with Google",
+      "startButton": "Get Started",
       "tos": "Terms of Service",
       "privacyPolicy": "Privacy Policy",
-      "agreementText": "By signing in, you agree to our {{tos}} and {{privacyPolicy}}"
+      "agreementText": "By getting started, you agree to our {{tos}} and {{privacyPolicy}}"
     }
   },
   "dashboard": {
@@ -140,7 +144,11 @@
     "deleteAccountError": "Failed to delete account",
     "about": "About",
     "version": "Version {{version}}",
-    "account": "Account"
+    "account": "Account",
+    "profile": "Profile",
+    "nickname": "Nickname",
+    "nicknamePlaceholder": "Enter your nickname",
+    "nicknameUpdated": "Nickname updated"
   },
   "subscriptionDetails": {
     "serviceName": "Service Name",
