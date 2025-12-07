@@ -56,12 +56,6 @@
         }
       ],
       [
-        "@react-native-google-signin/google-signin",
-        {
-          "iosUrlScheme": "com.googleusercontent.apps.941916982417-9gtdirhmdmojlepspldlp6s7k0g0rbpv"
-        }
-      ],
-      [
         "expo-splash-screen",
         {
           "backgroundColor": "#ffffff",
