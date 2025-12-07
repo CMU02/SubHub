@@ -20,6 +20,5 @@ SubHub is a mobile subscription management application built with React Native a
 ## Key Technologies
 
 - ML Kit for text recognition from images
-- Supabase for backend services
 - AsyncStorage for local data persistence
 - React Navigation for screen management

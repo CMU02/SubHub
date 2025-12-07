@@ -34,18 +34,6 @@ describe("에러 시나리오 테스트", () => {
       expect(result.error).toBeDefined();
       expect(result.error?.message).toContain("오류가 발생했습니다");
     });
-
-    it("Supabase 저장 실패 시 적절한 에러 처리가 되어야 함", () => {
-      // Supabase 에러 시뮬레이션
-      const mockError = {
-        message: "Failed to insert row",
-        code: "PGRST116",
-      };
-
-      // 에러 메시지 확인
-      expect(mockError.message).toBeTruthy();
-      expect(mockError.code).toBeTruthy();
-    });
   });
 
   describe("타임아웃 시나리오 테스트", () => {
