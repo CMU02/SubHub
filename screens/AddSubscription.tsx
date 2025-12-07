@@ -17,11 +17,10 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
+
 import { useColors } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
 import { createSubscription } from "../services/subscriptionService";
-import { uploadImage, FileInfo } from "../services/storageService";
 import { useTranslation } from "../hooks/useTranslation";
 
 // Styled Components
@@ -41,11 +40,6 @@ const SectionCard = styled(View)`
   border-radius: 16px;
   padding: 20px;
   margin-bottom: 16px;
-  shadow-color: #000;
-  shadow-offset: 0px 2px;
-  shadow-opacity: 0.1;
-  shadow-radius: 8px;
-  elevation: 3;
 `;
 
 const SectionTitle = styled(Text)`
@@ -93,11 +87,6 @@ const SaveButton = styled(TouchableOpacity)`
   align-items: center;
   justify-content: center;
   flex-direction: row;
-  shadow-color: #007aff;
-  shadow-offset: 0px 4px;
-  shadow-opacity: 0.3;
-  shadow-radius: 8px;
-  elevation: 5;
 `;
 
 const ButtonText = styled(Text)`
@@ -194,47 +183,6 @@ const Divider = styled(View)`
   opacity: 0.1;
 `;
 
-const ImageSection = styled(View)`
-  margin-bottom: 16px;
-`;
-
-const ImagePreviewContainer = styled(View)<{ $bgColor: string }>`
-  width: 100%;
-  height: 200px;
-  border-radius: 12px;
-  overflow: hidden;
-  margin-bottom: 12px;
-  background-color: ${(props) => props.$bgColor};
-  justify-content: center;
-  align-items: center;
-`;
-
-const PreviewImage = styled(Image)`
-  width: 100%;
-  height: 100%;
-`;
-
-const ImageButtonRow = styled(View)`
-  flex-direction: row;
-  gap: 8px;
-`;
-
-const ImageButton = styled(TouchableOpacity)`
-  flex: 1;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  border-radius: 8px;
-  border-width: 1.5px;
-`;
-
-const ImageButtonText = styled(Text)`
-  font-family: Paperlogy-Medium;
-  font-size: 14px;
-  margin-left: 6px;
-`;
-
 export default function AddSubscription() {
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
@@ -258,8 +206,6 @@ export default function AddSubscription() {
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const [billingDate, setBillingDate] = useState<string>("1");
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [imageFile, setImageFile] = useState<FileInfo | null>(null);
 
   // 모달 상태
   const [showCurrencyModal, setShowCurrencyModal] = useState<boolean>(false);
@@ -332,56 +278,6 @@ export default function AddSubscription() {
     paymentMethods.find((p) => p.value === paymentMethod)?.label ||
     t("addSubscription.selectPaymentMethod");
 
-  // 이미지 선택 함수 (갤러리)
-  const pickImage = async () => {
-    try {
-      // 권한 요청
-      const { status } =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-      if (status !== "granted") {
-        Alert.alert(
-          t("permissions.galleryTitle"),
-          t("permissions.galleryBody", { appName: t("common.appName") })
-        );
-        return;
-      }
-
-      // 이미지 선택
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: "images" as any,
-        allowsEditing: true,
-        aspect: [4, 3],
-        quality: 0.8,
-      });
-
-      if (!result.canceled && result.assets[0]) {
-        const asset = result.assets[0];
-        setSelectedImage(asset.uri);
-
-        // FileInfo 객체 생성
-        const fileName = asset.uri.split("/").pop() || "image.jpg";
-        const fileType =
-          asset.type === "image" ? "image/jpeg" : asset.type || "image/jpeg";
-
-        setImageFile({
-          uri: asset.uri,
-          name: fileName,
-          type: fileType,
-        });
-      }
-    } catch (error) {
-      console.error("이미지 선택 오류:", error);
-      Alert.alert(t("common.error"), t("errors.generic"));
-    }
-  };
-
-  // 이미지 제거 함수
-  const removeImage = () => {
-    setSelectedImage(null);
-    setImageFile(null);
-  };
-
   // 유효성 검증 함수
   const validateForm = (): boolean => {
     // 서비스 이름 검증
@@ -422,26 +318,6 @@ export default function AddSubscription() {
     setIsLoading(true);
 
     try {
-      let imageUrl: string | undefined = undefined;
-
-      // 이미지가 선택된 경우 업로드 (Requirement 9.3, 9.4)
-      if (imageFile) {
-        const uploadResult = await uploadImage(imageFile);
-
-        if (!uploadResult.success) {
-          // 이미지 업로드 실패 시 오류 표시 (Requirement 9.5)
-          Alert.alert(
-            t("common.error"),
-            uploadResult.error || t("errors.generic")
-          );
-          setIsLoading(false);
-          return;
-        }
-
-        // Public URL 받기 (Requirement 9.4)
-        imageUrl = uploadResult.publicUrl;
-      }
-
       // 쉼표 제거 후 숫자로 변환
       const cleanedPrice = price.replace(/[,]/g, "");
 
@@ -451,7 +327,7 @@ export default function AddSubscription() {
           ? customCategory
           : category || undefined;
 
-      // SubscriptionService.createSubscription() 호출 (Requirement 10.1)
+      // SubscriptionService.createSubscription() 호출
       const response = await createSubscription({
         serviceName: serviceName.trim(),
         price: parseFloat(cleanedPrice),
@@ -460,7 +336,6 @@ export default function AddSubscription() {
         billingCycle: billingCycle,
         paymentMethod: paymentMethod || undefined,
         paymentDate: parseInt(billingDate),
-        imageUrl: imageUrl, // 이미지 URL 포함 (Requirement 9.6)
       });
 
       if (!response.success) {
@@ -499,59 +374,19 @@ export default function AddSubscription() {
         >
           <FormContainer>
             {/* 기본 정보 섹션 */}
-            <SectionCard style={{ backgroundColor: theme.bg }}>
+            <SectionCard
+              style={{
+                backgroundColor: theme.bg,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 8,
+                elevation: 3,
+              }}
+            >
               <SectionTitle style={{ color: theme.text }}>
                 {t("addSubscription.basicInfo")}
               </SectionTitle>
-
-              {/* 이미지 선택 섹션 */}
-              <ImageSection>
-                <Label style={{ color: theme.text }}>
-                  {t("addSubscription.subscriptionImage")}
-                </Label>
-                {selectedImage && (
-                  <ImagePreviewContainer
-                    $bgColor={theme.bg === "#FFFFFF" ? "#F5F5F5" : "#2C2C2E"}
-                  >
-                    <PreviewImage
-                      source={{ uri: selectedImage }}
-                      resizeMode="cover"
-                    />
-                  </ImagePreviewContainer>
-                )}
-                <ImageButtonRow>
-                  <ImageButton
-                    onPress={pickImage}
-                    style={{
-                      backgroundColor: theme.bg,
-                      borderColor: "#007AFF",
-                    }}
-                  >
-                    <Ionicons name="images-outline" size={18} color="#007AFF" />
-                    <ImageButtonText style={{ color: "#007AFF" }}>
-                      {t("addSubscription.gallery")}
-                    </ImageButtonText>
-                  </ImageButton>
-                  {selectedImage && (
-                    <ImageButton
-                      onPress={removeImage}
-                      style={{
-                        backgroundColor: theme.bg,
-                        borderColor: "#FF3B30",
-                      }}
-                    >
-                      <Ionicons
-                        name="trash-outline"
-                        size={18}
-                        color="#FF3B30"
-                      />
-                      <ImageButtonText style={{ color: "#FF3B30" }}>
-                        {t("addSubscription.remove")}
-                      </ImageButtonText>
-                    </ImageButton>
-                  )}
-                </ImageButtonRow>
-              </ImageSection>
 
               {/* 서비스 이름 입력 */}
               <InputGroup>
@@ -647,7 +482,16 @@ export default function AddSubscription() {
             </SectionCard>
 
             {/* 요금 정보 섹션 */}
-            <SectionCard style={{ backgroundColor: theme.bg }}>
+            <SectionCard
+              style={{
+                backgroundColor: theme.bg,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 8,
+                elevation: 3,
+              }}
+            >
               <SectionTitle style={{ color: theme.text }}>
                 {t("addSubscription.pricingInfo")}
               </SectionTitle>
@@ -712,7 +556,16 @@ export default function AddSubscription() {
             </SectionCard>
 
             {/* 결제 정보 섹션 */}
-            <SectionCard style={{ backgroundColor: theme.bg }}>
+            <SectionCard
+              style={{
+                backgroundColor: theme.bg,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 8,
+                elevation: 3,
+              }}
+            >
               <SectionTitle style={{ color: theme.text }}>
                 {t("addSubscription.paymentInfo")}
               </SectionTitle>
@@ -821,6 +674,11 @@ export default function AddSubscription() {
             style={{
               backgroundColor: isLoading ? theme.text + "50" : "#007AFF",
               opacity: isLoading ? 0.6 : 1,
+              shadowColor: "#007AFF",
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 8,
+              elevation: 5,
             }}
           >
             {isLoading ? (

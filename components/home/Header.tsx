@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState, useCallback } from "react";
 import styled from "styled-components";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import { useColors } from "../../context/ThemeProvider";
 import { MainStackList } from "../../navigations/MainStack";
 import { Ionicons } from "@expo/vector-icons";
@@ -17,23 +18,28 @@ const Container = styled(View)`
   padding-right: 16px;
   padding-bottom: 16px;
 `;
+
 const Content = styled(View)`
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
 `;
+
 const GreetingSection = styled(View)`
   flex: 1;
 `;
+
 const Greeting = styled(Text)`
   font-size: 14px;
   margin-bottom: 4px;
   font-family: "Paperlogy-Regular";
 `;
+
 const Username = styled(Text)`
   font-size: 24px;
   font-family: "Paperlogy-Bold";
 `;
+
 const Button = styled(TouchableOpacity)`
   width: 44px;
   height: 44px;

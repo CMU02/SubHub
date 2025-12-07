@@ -70,10 +70,17 @@ export default function Home() {
   );
 
   // 구독 카드 렌더링
-  const renderSubscriptionItem = ({ item }: { item: Subscription }) => {
+  const renderSubscriptionItem = ({
+    item,
+    index,
+  }: {
+    item: Subscription;
+    index: number;
+  }) => {
     return (
       <SubscriptionCard
         subscription={item}
+        index={index}
         onPress={() => {
           navigation.navigate("SubscriptionDetail", {
             subscriptionId: item.id,
@@ -137,6 +144,8 @@ export default function Home() {
         refreshing={refreshing}
         onRefresh={handleRefresh}
         showsVerticalScrollIndicator={false}
+        bounces={false}
+        alwaysBounceVertical={false}
       />
       <FloatingActionButton
         onPress={handleFABPress}

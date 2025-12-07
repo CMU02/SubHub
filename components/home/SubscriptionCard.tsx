@@ -131,12 +131,14 @@ interface SubscriptionCardProps {
   subscription: Subscription;
   onPress: () => void;
   onDelete: () => void;
+  index?: number;
 }
 
 export default function SubscriptionCard({
   subscription,
   onPress,
   onDelete,
+  index = 0,
 }: SubscriptionCardProps) {
   const { theme, isDark } = useTheme();
   const { t } = useTranslation();

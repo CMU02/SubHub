@@ -4,10 +4,8 @@ import { View, Text, StyleSheet } from "react-native";
 import FontLoader from "./components/FontLoader";
 import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider from "./context/ThemeProvider";
-import AuthProvider from "./context/AuthProvider";
 import ToastProvider from "./context/ToastProvider";
 import AppNaviContainer from "./navigations/AppNaviContainer";
-import { configureGoogleSignIn } from "./utils/googleSignIn";
 import { validateEnvironmentVariables } from "./utils/validateEnv";
 import mobileAds from "react-native-google-mobile-ads";
 
@@ -23,9 +21,6 @@ export default function App() {
     setEnvValidation(validation);
 
     if (validation.isValid) {
-      // Google Sign-In 초기화 (앱 시작 시 한 번만 실행)
-      configureGoogleSignIn();
-
       // Google Mobile Ads 초기화
       mobileAds()
         .initialize()
@@ -62,9 +57,7 @@ export default function App() {
         <LocalizationProvider>
           <ThemeProvider>
             <ToastProvider>
-              <AuthProvider>
-                <AppNaviContainer />
-              </AuthProvider>
+              <AppNaviContainer />
             </ToastProvider>
           </ThemeProvider>
         </LocalizationProvider>

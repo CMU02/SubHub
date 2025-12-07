@@ -5,8 +5,6 @@ import {
   getSubscriptions,
   deleteSubscription,
 } from "../services/subscriptionService";
-import { deleteImage } from "../services/storageService";
-import { extractImagePath } from "../utils/subscriptionHelpers";
 
 export const useSubscriptions = () => {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
@@ -70,14 +68,6 @@ export const useSubscriptions = () => {
             onPress: async () => {
               try {
                 setLoading(true);
-
-                // 이미지가 있는 경우 먼저 삭제
-                if (subscription.imageUrl) {
-                  const imagePath = extractImagePath(subscription.imageUrl);
-                  if (imagePath) {
-                    await deleteImage(imagePath);
-                  }
-                }
 
                 // 구독 정보 삭제
                 const response = await deleteSubscription(subscription.id);

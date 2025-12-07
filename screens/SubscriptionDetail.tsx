@@ -15,7 +15,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
+
 import { useTheme } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
 import { Subscription } from "../types/Subscription";
@@ -24,7 +24,6 @@ import {
   getSubscriptionById,
   updateSubscription,
 } from "../services/subscriptionService";
-import { uploadImage } from "../services/storageService";
 import ErrorView from "../components/home/ErrorView";
 
 // Styled Components
@@ -66,48 +65,6 @@ const Label = styled(Text)`
 const ValueText = styled(Text)`
   font-family: Paperlogy-Regular;
   font-size: 16px;
-`;
-
-const ImageSection = styled(View)`
-  margin-bottom: 16px;
-`;
-
-const ImagePreviewContainer = styled(TouchableOpacity)<{ $bgColor: string }>`
-  width: 100%;
-  height: 200px;
-  border-radius: 12px;
-  overflow: hidden;
-  background-color: ${(props) => props.$bgColor};
-  justify-content: center;
-  align-items: center;
-`;
-
-const SubscriptionImage = styled(Image)`
-  width: 100%;
-  height: 100%;
-`;
-
-const ImageButtonsContainer = styled(View)`
-  flex-direction: row;
-  gap: 12px;
-  margin-top: 12px;
-`;
-
-const ImageButton = styled(TouchableOpacity)<{ $bgColor: string }>`
-  flex: 1;
-  background-color: ${(props) => props.$bgColor};
-  padding: 12px;
-  border-radius: 8px;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-`;
-
-const ImageButtonText = styled(Text)<{ $color: string }>`
-  font-family: Paperlogy-Medium;
-  font-size: 14px;
-  color: ${(props) => props.$color};
 `;
 
 const LoadingContainer = styled(View)`
@@ -300,9 +257,6 @@ export default function SubscriptionDetail() {
   const [billingCycle, setBillingCycle] = useState<string>("monthly");
   const [paymentDate, setPaymentDate] = useState<string>("1");
   const [paymentMethod, setPaymentMethod] = useState<string>("");
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [imageFile, setImageFile] =
-    useState<ImagePicker.ImagePickerAsset | null>(null);
 
   // 모달 상태
   const [showCategoryModal, setShowCategoryModal] = useState<boolean>(false);
@@ -430,7 +384,6 @@ export default function SubscriptionDetail() {
           : "1"
       );
       setPaymentMethod(result.data.paymentMethod || "");
-      setSelectedImage(result.data.imageUrl || null);
     } catch (error: any) {
       console.error("구독 정보 로드 오류:", error);
 
@@ -501,67 +454,9 @@ export default function SubscriptionDetail() {
         : "1"
     );
     setPaymentMethod(originalSubscription.paymentMethod || "");
-    setSelectedImage(originalSubscription.imageUrl || null);
-    setImageFile(null);
 
     // 편집 모드로 전환
     setIsEditMode(true);
-  };
-
-  // 이미지 선택 함수
-  const pickImage = async () => {
-    try {
-      // 권한 요청
-      const permissionResult =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-      if (!permissionResult.granted) {
-        Alert.alert(
-          t("common.error"),
-          t("subscriptionDetail.galleryPermissionError")
-        );
-        return;
-      }
-
-      // 이미지 선택
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: "images",
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.8,
-      });
-
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        const asset = result.assets[0];
-        setSelectedImage(asset.uri);
-        setImageFile(asset);
-      }
-    } catch (error) {
-      console.error("이미지 선택 오류:", error);
-      Alert.alert(t("common.error"), t("subscriptionDetail.imagePickError"));
-    }
-  };
-
-  // 이미지 제거 함수
-  const removeImage = () => {
-    Alert.alert(
-      t("subscriptionDetail.removeImageConfirm"),
-      t("subscriptionDetail.removeImageMessage"),
-      [
-        {
-          text: t("common.cancel"),
-          style: "cancel",
-        },
-        {
-          text: t("subscriptionDetail.removeImage"),
-          style: "destructive",
-          onPress: () => {
-            setSelectedImage(null);
-            setImageFile(null);
-          },
-        },
-      ]
-    );
   };
 
   // 유효성 검증 함수
@@ -618,83 +513,8 @@ export default function SubscriptionDetail() {
     setIsSaving(true);
 
     try {
-      let imageUrl = selectedImage;
-
-      // 새 이미지가 선택된 경우 Supabase Storage에 업로드
-      if (imageFile && imageFile.uri !== originalSubscription?.imageUrl) {
-        const uploadResult = await uploadImage({
-          uri: imageFile.uri,
-          name: imageFile.fileName || `subscription_${Date.now()}.jpg`,
-          type: imageFile.mimeType || "image/jpeg",
-        });
-
-        // 이미지 업로드 실패 시 에러 처리
-        if (!uploadResult.success) {
-          const uploadError = uploadResult.error || "";
-
-          // 네트워크 오류인 경우 재시도 옵션 제공
-          if (
-            uploadError.includes("network") ||
-            uploadError.includes("fetch")
-          ) {
-            Alert.alert(
-              t("common.error"),
-              t("subscriptionDetail.imageUploadNetworkError"),
-              [
-                {
-                  text: t("common.cancel"),
-                  style: "cancel",
-                  onPress: () => setIsSaving(false),
-                },
-                {
-                  text: t("subscriptionDetail.retry"),
-                  onPress: () => {
-                    // 재시도
-                    setIsSaving(false);
-                    handleSave();
-                  },
-                },
-                {
-                  text: t("subscriptionDetail.saveWithoutImage"),
-                  onPress: () => {
-                    // 이미지 없이 저장 진행
-                    imageUrl = originalSubscription?.imageUrl || null;
-                    proceedWithSave(imageUrl);
-                  },
-                },
-              ]
-            );
-            return;
-          }
-
-          // 기타 업로드 오류 - 이미지 없이 저장 옵션 제공
-          Alert.alert(
-            t("common.error"),
-            t("subscriptionDetail.imageUploadError"),
-            [
-              {
-                text: t("common.cancel"),
-                style: "cancel",
-                onPress: () => setIsSaving(false),
-              },
-              {
-                text: t("subscriptionDetail.saveWithoutImage"),
-                onPress: () => {
-                  // 이미지 없이 저장 진행 (기존 이미지 유지)
-                  imageUrl = originalSubscription?.imageUrl || null;
-                  proceedWithSave(imageUrl);
-                },
-              },
-            ]
-          );
-          return;
-        }
-
-        imageUrl = uploadResult.publicUrl || null;
-      }
-
       // 저장 진행
-      await proceedWithSave(imageUrl);
+      await proceedWithSave();
     } catch (error: any) {
       console.error("저장 중 예외 발생:", error);
 
@@ -730,7 +550,7 @@ export default function SubscriptionDetail() {
   };
 
   // 실제 저장 로직
-  const proceedWithSave = async (imageUrl: string | null | undefined) => {
+  const proceedWithSave = async () => {
     try {
       // updateSubscription 서비스 함수 호출
       const result = await updateSubscription(subscriptionId, {
@@ -741,7 +561,6 @@ export default function SubscriptionDetail() {
         billingCycle,
         paymentDate: paymentDate ? parseInt(paymentDate) : undefined,
         paymentMethod: paymentMethod || undefined,
-        imageUrl: imageUrl || undefined,
       });
 
       if (!result.success) {
@@ -783,7 +602,7 @@ export default function SubscriptionDetail() {
               text: t("subscriptionDetail.retry"),
               onPress: () => {
                 // 재시도
-                proceedWithSave(imageUrl);
+                proceedWithSave();
               },
             },
           ]);
@@ -830,7 +649,7 @@ export default function SubscriptionDetail() {
             text: t("subscriptionDetail.retry"),
             onPress: () => {
               // 재시도
-              proceedWithSave(imageUrl);
+              proceedWithSave();
             },
           },
         ]);
@@ -863,8 +682,6 @@ export default function SubscriptionDetail() {
         : "1"
     );
     setPaymentMethod(originalSubscription.paymentMethod || "");
-    setSelectedImage(originalSubscription.imageUrl || null);
-    setImageFile(null);
 
     // 읽기 모드로 전환
     setIsEditMode(false);
@@ -900,62 +717,6 @@ export default function SubscriptionDetail() {
         keyboardShouldPersistTaps="handled"
       >
         <FormContainer>
-          {/* 이미지 섹션 */}
-          <ImageSection>
-            <ImagePreviewContainer
-              $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
-              onPress={isEditMode ? pickImage : undefined}
-              disabled={!isEditMode}
-              activeOpacity={isEditMode ? 0.7 : 1}
-            >
-              {selectedImage ? (
-                <SubscriptionImage
-                  source={{ uri: selectedImage }}
-                  resizeMode="cover"
-                />
-              ) : (
-                <Ionicons
-                  name="image-outline"
-                  size={64}
-                  color={theme.text + "40"}
-                />
-              )}
-            </ImagePreviewContainer>
-
-            {/* 편집 모드에서만 이미지 버튼 표시 */}
-            {isEditMode && (
-              <ImageButtonsContainer>
-                <ImageButton
-                  $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
-                  onPress={pickImage}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons
-                    name="images-outline"
-                    size={20}
-                    color={theme.text}
-                  />
-                  <ImageButtonText $color={theme.text}>
-                    {t("subscriptionDetail.gallery")}
-                  </ImageButtonText>
-                </ImageButton>
-
-                {selectedImage && (
-                  <ImageButton
-                    $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
-                    onPress={removeImage}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="trash-outline" size={20} color="#FF3B30" />
-                    <ImageButtonText $color="#FF3B30">
-                      {t("subscriptionDetail.removeImage")}
-                    </ImageButtonText>
-                  </ImageButton>
-                )}
-              </ImageButtonsContainer>
-            )}
-          </ImageSection>
-
           {/* 기본 정보 섹션 */}
           <SectionCard
             style={{

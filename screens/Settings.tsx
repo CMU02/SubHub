@@ -11,6 +11,13 @@ import {
 import { useState, useEffect } from "react";
 import styled from "styled-components";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Animated, {
+  FadeIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
+
 import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
 import LanguageSelector from "../components/LanguageSelector";
@@ -23,7 +30,7 @@ const Container = styled(ScrollView)`
   padding: 20px;
 `;
 
-const Section = styled(View)`
+const Section = styled(Animated.View)`
   margin-top: 20px;
 `;
 
@@ -34,7 +41,9 @@ const SectionTitle = styled(Text)`
   opacity: 0.6;
 `;
 
-const MenuButton = styled(TouchableOpacity)<{ theme: any }>`
+const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
+
+const MenuButton = styled(AnimatedTouchable)<{ theme: any }>`
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -68,7 +77,7 @@ const ModalOverlay = styled(Pressable)`
 
 const ModalContainer = styled(View)<{ theme: any }>`
   width: 85%;
-  border-radius: 16px;
+  border-radius: 20px;
   padding: 24px;
 `;
 
@@ -110,6 +119,21 @@ export default function Settings() {
   const [nickname, setNickname] = useState("");
   const [tempNickname, setTempNickname] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
+
+  // 메뉴 버튼 터치 애니메이션 (부드럽게)
+  const menuScale = useSharedValue(1);
+
+  const menuAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: menuScale.value }],
+  }));
+
+  const handleMenuPressIn = () => {
+    menuScale.value = withSpring(0.98, { damping: 20, stiffness: 300 });
+  };
+
+  const handleMenuPressOut = () => {
+    menuScale.value = withSpring(1, { damping: 20, stiffness: 300 });
+  };
 
   // 닉네임 불러오기
   useEffect(() => {
@@ -154,14 +178,17 @@ export default function Settings() {
   return (
     <Container style={{ backgroundColor: theme.bg }}>
       {/* 프로필 섹션 */}
-      <Section>
+      <Section entering={FadeIn.duration(400).delay(50)}>
         <SectionTitle style={{ color: theme.textSecondary }}>
           {t("settings.profile")}
         </SectionTitle>
         <MenuButton
           theme={theme}
-          style={{ backgroundColor: theme.surface }}
+          style={[menuAnimatedStyle, { backgroundColor: theme.surface }]}
           onPress={handleOpenModal}
+          onPressIn={handleMenuPressIn}
+          onPressOut={handleMenuPressOut}
+          activeOpacity={1}
         >
           <MenuButtonContent>
             <Ionicons name="person-outline" size={24} color={theme.text} />
@@ -179,7 +206,7 @@ export default function Settings() {
       </Section>
 
       {/* 언어 설정 섹션 */}
-      <Section>
+      <Section entering={FadeIn.duration(400).delay(100)}>
         <SectionTitle style={{ color: theme.textSecondary }}>
           {t("settings.language")}
         </SectionTitle>
@@ -190,7 +217,7 @@ export default function Settings() {
       <Modal
         visible={modalVisible}
         transparent
-        animationType="fade"
+        animationType="none"
         onRequestClose={handleCloseModal}
       >
         <ModalOverlay onPress={handleCloseModal}>
