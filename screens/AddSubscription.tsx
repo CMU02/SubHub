@@ -12,7 +12,6 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
-  Image,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
@@ -22,6 +21,7 @@ import { useColors } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
 import { createSubscription } from "../services/subscriptionService";
 import { useTranslation } from "../hooks/useTranslation";
+import { getIconById } from "../components/Icons";
 
 // Styled Components
 const Container = styled(View)`
@@ -183,6 +183,44 @@ const Divider = styled(View)`
   opacity: 0.1;
 `;
 
+const ColorGrid = styled(View)`
+  padding: 20px;
+`;
+
+const ColorRow = styled(View)`
+  flex-direction: row;
+  justify-content: space-between;
+  margin-bottom: 16px;
+`;
+
+const ColorButton = styled(TouchableOpacity)`
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  align-items: center;
+  justify-content: center;
+`;
+
+const CustomColorSection = styled(View)`
+  padding: 0 20px 20px;
+  border-top-width: 1px;
+  padding-top: 20px;
+`;
+
+const CustomColorLabel = styled(Text)`
+  font-family: Paperlogy-Medium;
+  font-size: 14px;
+  margin-bottom: 12px;
+`;
+
+const CustomColorInput = styled(TextInput)`
+  font-family: Paperlogy-Regular;
+  font-size: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border-width: 1.5px;
+`;
+
 export default function AddSubscription() {
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
@@ -206,6 +244,9 @@ export default function AddSubscription() {
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const [billingDate, setBillingDate] = useState<string>("1");
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [selectedColor, setSelectedColor] = useState<string>("#007AFF");
+  const [selectedIcon, setSelectedIcon] = useState<string>("play");
+  const [customColorInput, setCustomColorInput] = useState<string>("");
 
   // 모달 상태
   const [showCurrencyModal, setShowCurrencyModal] = useState<boolean>(false);
@@ -214,6 +255,7 @@ export default function AddSubscription() {
     useState<boolean>(false);
   const [showPaymentMethodModal, setShowPaymentMethodModal] =
     useState<boolean>(false);
+  const [showColorModal, setShowColorModal] = useState<boolean>(false);
 
   // 선택 옵션들
   const currencies = [
@@ -336,6 +378,8 @@ export default function AddSubscription() {
         billingCycle: billingCycle,
         paymentMethod: paymentMethod || undefined,
         paymentDate: parseInt(billingDate),
+        color: selectedColor,
+        icon: selectedIcon,
       });
 
       if (!response.success) {
@@ -479,6 +523,97 @@ export default function AddSubscription() {
                   </InputContainer>
                 </InputGroup>
               )}
+            </SectionCard>
+
+            {/* 디자인 섹션 */}
+            <SectionCard
+              style={{
+                backgroundColor: theme.bg,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 8,
+                elevation: 3,
+              }}
+            >
+              <SectionTitle style={{ color: theme.text }}>
+                {t("design.title")}
+              </SectionTitle>
+
+              {/* 색상 선택 */}
+              <InputGroup>
+                <Label style={{ color: theme.text }}>
+                  {t("design.pointColor")}
+                </Label>
+                <PickerButton
+                  onPress={() => setShowColorModal(true)}
+                  style={{
+                    backgroundColor: theme.bg,
+                    borderColor: theme.text + "20",
+                  }}
+                >
+                  <PickerButtonContent>
+                    <View
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: 12,
+                        backgroundColor: selectedColor,
+                        marginRight: 12,
+                      }}
+                    />
+                    <PickerButtonText style={{ color: theme.text }}>
+                      {t("design.selectedColor")}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
+              </InputGroup>
+
+              {/* 아이콘 선택 */}
+              <InputGroup>
+                <Label style={{ color: theme.text }}>{t("design.icon")}</Label>
+                <PickerButton
+                  onPress={() =>
+                    navigation.navigate("IconSelection", {
+                      selectedIconId: selectedIcon,
+                      onSelectIcon: setSelectedIcon,
+                    })
+                  }
+                  style={{
+                    backgroundColor: theme.bg,
+                    borderColor: theme.text + "20",
+                  }}
+                >
+                  <PickerButtonContent>
+                    {(() => {
+                      const icon = getIconById(selectedIcon);
+                      if (icon) {
+                        const IconComponent = icon.Icon;
+                        return (
+                          <View style={{ marginRight: 12 }}>
+                            <IconComponent size={24} color={icon.color} />
+                          </View>
+                        );
+                      }
+                      return null;
+                    })()}
+                    <PickerButtonText style={{ color: theme.text }}>
+                      {getIconById(selectedIcon)?.name ||
+                        t("design.selectIconTitle")}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
+              </InputGroup>
             </SectionCard>
 
             {/* 요금 정보 섹션 */}
@@ -937,6 +1072,132 @@ export default function AddSubscription() {
                   )}
                 </View>
               ))}
+            </ScrollView>
+          </ModalContent>
+        </ModalOverlay>
+      </Modal>
+
+      {/* 색상 선택 모달 */}
+      <Modal
+        visible={showColorModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowColorModal(false)}
+      >
+        <ModalOverlay>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setShowColorModal(false)}
+          />
+          <ModalContent style={{ backgroundColor: theme.bg, maxHeight: 600 }}>
+            <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
+              <ModalTitle style={{ color: theme.text }}>
+                {t("design.selectColorTitle")}
+              </ModalTitle>
+              <ModalCloseButton onPress={() => setShowColorModal(false)}>
+                <ModalCloseText>{t("common.close")}</ModalCloseText>
+              </ModalCloseButton>
+            </ModalHeader>
+            <ScrollView>
+              <ColorGrid>
+                <ColorRow>
+                  {["#007AFF", "#FF3B30", "#34C759", "#FF9500", "#AF52DE"].map(
+                    (color) => (
+                      <ColorButton
+                        key={color}
+                        onPress={() => {
+                          setSelectedColor(color);
+                          setCustomColorInput("");
+                        }}
+                        style={{
+                          backgroundColor: color,
+                          borderWidth: selectedColor === color ? 3 : 0,
+                          borderColor: theme.text,
+                        }}
+                      >
+                        {selectedColor === color && (
+                          <Ionicons name="checkmark" size={28} color="white" />
+                        )}
+                      </ColorButton>
+                    )
+                  )}
+                </ColorRow>
+                <ColorRow>
+                  {["#FF2D55", "#5856D6", "#00C7BE", "#FFD60A", "#8E8E93"].map(
+                    (color) => (
+                      <ColorButton
+                        key={color}
+                        onPress={() => {
+                          setSelectedColor(color);
+                          setCustomColorInput("");
+                        }}
+                        style={{
+                          backgroundColor: color,
+                          borderWidth: selectedColor === color ? 3 : 0,
+                          borderColor: theme.text,
+                        }}
+                      >
+                        {selectedColor === color && (
+                          <Ionicons name="checkmark" size={28} color="white" />
+                        )}
+                      </ColorButton>
+                    )
+                  )}
+                </ColorRow>
+              </ColorGrid>
+              <CustomColorSection style={{ borderTopColor: theme.text + "20" }}>
+                <CustomColorLabel style={{ color: theme.text }}>
+                  {t("design.customColor")}
+                </CustomColorLabel>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <CustomColorInput
+                      value={customColorInput}
+                      onChangeText={setCustomColorInput}
+                      placeholder={t("design.customColorPlaceholder")}
+                      placeholderTextColor={theme.text + "50"}
+                      style={{
+                        backgroundColor: theme.surface,
+                        borderColor: theme.text + "20",
+                        color: theme.text,
+                      }}
+                      maxLength={7}
+                      autoCapitalize="characters"
+                    />
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => {
+                      const hexRegex = /^#[0-9A-F]{6}$/i;
+                      if (hexRegex.test(customColorInput)) {
+                        setSelectedColor(customColorInput);
+                        setShowColorModal(false);
+                      } else {
+                        Alert.alert(
+                          t("common.error"),
+                          t("design.invalidColorError")
+                        );
+                      }
+                    }}
+                    style={{
+                      backgroundColor: "#007AFF",
+                      paddingHorizontal: 20,
+                      borderRadius: 12,
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: "white",
+                        fontFamily: "Paperlogy-SemiBold",
+                        fontSize: 16,
+                      }}
+                    >
+                      {t("design.apply")}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </CustomColorSection>
             </ScrollView>
           </ModalContent>
         </ModalOverlay>

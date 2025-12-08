@@ -1,10 +1,11 @@
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
 import { Subscription } from "../../types/Subscription";
 import { getBillingCycleKey } from "../../utils/subscriptionHelpers";
 import { useTheme } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
+import { getIconById } from "../Icons";
 
 // Styled Components
 const Card = styled(TouchableOpacity)<{ $bgColor: string; $isDark: boolean }>`
@@ -24,13 +25,7 @@ const ImageContainer = styled(View)`
   margin-right: 16px;
 `;
 
-const SubscriptionImage = styled(Image)`
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-`;
-
-const ImagePlaceholder = styled(View)<{ $bgColor: string }>`
+const IconContainer = styled(View)<{ $bgColor: string }>`
   width: 64px;
   height: 64px;
   border-radius: 16px;
@@ -194,13 +189,16 @@ export default function SubscriptionCard({
     >
       <CardContent>
         <ImageContainer>
-          {subscription.imageUrl ? (
-            <SubscriptionImage source={{ uri: subscription.imageUrl }} />
-          ) : (
-            <ImagePlaceholder $bgColor={placeholderBgColor}>
-              <Text style={{ fontSize: 28 }}>📱</Text>
-            </ImagePlaceholder>
-          )}
+          <IconContainer $bgColor={subscription.color || placeholderBgColor}>
+            {(() => {
+              const icon = getIconById(subscription.icon || "play");
+              if (icon) {
+                const IconComponent = icon.Icon;
+                return <IconComponent size={32} color="white" />;
+              }
+              return <Ionicons name="apps-outline" size={32} color="white" />;
+            })()}
+          </IconContainer>
           {subscription.category && (
             <CategoryBadge
               style={{

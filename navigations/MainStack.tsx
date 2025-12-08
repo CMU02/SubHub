@@ -10,6 +10,7 @@ import AddSubscription from "../screens/AddSubscription";
 import SubscriptionDetail from "../screens/SubscriptionDetail";
 import PrivacyIntroScreen from "../screens/PrivacyIntroScreen";
 import BulkReviewScreen from "../screens/BulkReviewScreen";
+import IconSelection from "../screens/IconSelection";
 import { useTranslation } from "../hooks/useTranslation";
 
 import { ParsedSubscription } from "../types/Subscription";
@@ -32,6 +33,10 @@ export type MainStackList = {
   PrivacyIntro: undefined;
   BulkReview: {
     subscriptions: ParsedSubscription[];
+  };
+  IconSelection: {
+    selectedIconId: string;
+    onSelectIcon: (iconId: string) => void;
   };
 };
 
@@ -59,6 +64,8 @@ export default function MainStack() {
         return t("navigation.privacyIntro");
       case "BulkReview":
         return t("navigation.bulkReview");
+      case "IconSelection":
+        return t("design.selectIconTitle");
     }
   };
 
@@ -121,6 +128,13 @@ export default function MainStack() {
         component={BulkReviewScreen}
         options={{
           headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="IconSelection"
+        component={IconSelection}
+        options={{
+          headerShown: true,
         }}
       />
     </Stack.Navigator>

@@ -79,6 +79,8 @@ export const createSubscription = async (
       paymentDate: data.paymentDate,
       paymentMethod: data.paymentMethod,
       imageUrl: data.imageUrl,
+      color: data.color,
+      icon: data.icon,
       createdAt: now,
       updatedAt: now,
     };

@@ -67,45 +67,57 @@ const NicknameText = styled(Text)`
   font-family: "Paperlogy-Medium";
 `;
 
-// 모달 스타일
+// 바텀시트 스타일
 const ModalOverlay = styled(Pressable)`
   flex: 1;
   background-color: rgba(0, 0, 0, 0.5);
-  justify-content: center;
-  align-items: center;
+  justify-content: flex-end;
 `;
 
 const ModalContainer = styled(View)<{ theme: any }>`
-  width: 85%;
-  border-radius: 20px;
+  width: 100%;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
   padding: 24px;
+  padding-bottom: 40px;
+`;
+
+const HandleBar = styled(View)`
+  width: 40px;
+  height: 4px;
+  background-color: rgba(128, 128, 128, 0.3);
+  border-radius: 2px;
+  align-self: center;
+  margin-bottom: 20px;
 `;
 
 const ModalTitle = styled(Text)`
   font-size: 20px;
-  font-family: "Paperlogy-Bold";
-  margin-bottom: 16px;
-  text-align: center;
+  font-family: "Paperlogy-SemiBold";
+  margin-bottom: 20px;
 `;
 
 const ModalInput = styled(TextInput)<{ theme: any }>`
-  font-size: 16px;
+  font-size: 17px;
   font-family: "Paperlogy-Regular";
   border-radius: 12px;
   padding: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+  min-height: 52px;
 `;
 
 const ModalButtonContainer = styled(View)`
   flex-direction: row;
-  gap: 12px;
+  gap: 10px;
 `;
 
 const ModalButton = styled(TouchableOpacity)`
   flex: 1;
-  padding: 14px;
+  padding: 16px 12px;
   border-radius: 12px;
   align-items: center;
+  justify-content: center;
+  min-height: 52px;
 `;
 
 const ModalButtonText = styled(Text)`
@@ -213,16 +225,17 @@ export default function Settings() {
         <LanguageSelector />
       </Section>
 
-      {/* 닉네임 변경 모달 */}
+      {/* 닉네임 변경 바텀시트 */}
       <Modal
         visible={modalVisible}
         transparent
-        animationType="none"
+        animationType="slide"
         onRequestClose={handleCloseModal}
       >
         <ModalOverlay onPress={handleCloseModal}>
           <Pressable onPress={(e) => e.stopPropagation()}>
             <ModalContainer theme={theme} style={{ backgroundColor: theme.bg }}>
+              <HandleBar />
               <ModalTitle style={{ color: theme.text }}>
                 {t("settings.nickname")}
               </ModalTitle>

@@ -7,7 +7,6 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
-  Image,
   TouchableOpacity,
   TextInput,
   Modal,
@@ -25,6 +24,7 @@ import {
   updateSubscription,
 } from "../services/subscriptionService";
 import ErrorView from "../components/home/ErrorView";
+import { getIconById } from "../components/Icons";
 
 // Styled Components
 const Container = styled(View)`
@@ -188,6 +188,44 @@ const Divider = styled(View)`
   opacity: 0.1;
 `;
 
+const ColorGrid = styled(View)`
+  padding: 20px;
+`;
+
+const ColorRow = styled(View)`
+  flex-direction: row;
+  justify-content: space-between;
+  margin-bottom: 16px;
+`;
+
+const ColorButton = styled(TouchableOpacity)`
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  align-items: center;
+  justify-content: center;
+`;
+
+const CustomColorSection = styled(View)`
+  padding: 0 20px 20px;
+  border-top-width: 1px;
+  padding-top: 20px;
+`;
+
+const CustomColorLabel = styled(Text)`
+  font-family: Paperlogy-Medium;
+  font-size: 14px;
+  margin-bottom: 12px;
+`;
+
+const CustomColorInput = styled(TextInput)`
+  font-family: Paperlogy-Regular;
+  font-size: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border-width: 1.5px;
+`;
+
 export default function SubscriptionDetail() {
   const { isDark, theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
@@ -257,6 +295,9 @@ export default function SubscriptionDetail() {
   const [billingCycle, setBillingCycle] = useState<string>("monthly");
   const [paymentDate, setPaymentDate] = useState<string>("1");
   const [paymentMethod, setPaymentMethod] = useState<string>("");
+  const [selectedColor, setSelectedColor] = useState<string>("#007AFF");
+  const [selectedIcon, setSelectedIcon] = useState<string>("play");
+  const [customColorInput, setCustomColorInput] = useState<string>("");
 
   // 모달 상태
   const [showCategoryModal, setShowCategoryModal] = useState<boolean>(false);
@@ -265,6 +306,7 @@ export default function SubscriptionDetail() {
     useState<boolean>(false);
   const [showPaymentMethodModal, setShowPaymentMethodModal] =
     useState<boolean>(false);
+  const [showColorModal, setShowColorModal] = useState<boolean>(false);
 
   // 에러 상태
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -384,6 +426,8 @@ export default function SubscriptionDetail() {
           : "1"
       );
       setPaymentMethod(result.data.paymentMethod || "");
+      setSelectedColor(result.data.color || "#007AFF");
+      setSelectedIcon(result.data.icon || "play");
     } catch (error: any) {
       console.error("구독 정보 로드 오류:", error);
 
@@ -454,6 +498,9 @@ export default function SubscriptionDetail() {
         : "1"
     );
     setPaymentMethod(originalSubscription.paymentMethod || "");
+    setSelectedColor(originalSubscription.color || "#007AFF");
+    setSelectedIcon(originalSubscription.icon || "netflix");
+    setCustomColorInput("");
 
     // 편집 모드로 전환
     setIsEditMode(true);
@@ -561,6 +608,8 @@ export default function SubscriptionDetail() {
         billingCycle,
         paymentDate: paymentDate ? parseInt(paymentDate) : undefined,
         paymentMethod: paymentMethod || undefined,
+        color: selectedColor,
+        icon: selectedIcon,
       });
 
       if (!result.success) {
@@ -682,6 +731,9 @@ export default function SubscriptionDetail() {
         : "1"
     );
     setPaymentMethod(originalSubscription.paymentMethod || "");
+    setSelectedColor(originalSubscription.color || "#007AFF");
+    setSelectedIcon(originalSubscription.icon || "netflix");
+    setCustomColorInput("");
 
     // 읽기 모드로 전환
     setIsEditMode(false);
@@ -872,6 +924,136 @@ export default function SubscriptionDetail() {
                 <ValueText style={{ color: theme.text }}>
                   {getCurrencyLabel(originalSubscription.currency)}
                 </ValueText>
+              )}
+            </InfoGroup>
+          </SectionCard>
+
+          {/* 디자인 섹션 */}
+          <SectionCard
+            style={{
+              backgroundColor: isDark ? "#1C1C1E" : "#FFFFFF",
+              ...getShadowStyle(),
+            }}
+          >
+            <SectionTitle style={{ color: theme.text }}>
+              {t("design.title")}
+            </SectionTitle>
+
+            {/* 포인트 색상 선택 */}
+            <InfoGroup>
+              <Label style={{ color: theme.text }}>
+                {t("design.pointColor")}
+              </Label>
+              {isEditMode ? (
+                <PickerButton
+                  onPress={() => setShowColorModal(true)}
+                  style={{
+                    backgroundColor: isDark ? "#2C2C2E" : "#F9F9F9",
+                    borderColor:
+                      focusedField === "color" ? "#007AFF" : theme.text + "20",
+                    borderWidth: 1.5,
+                  }}
+                >
+                  <PickerButtonContent>
+                    <View
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: 12,
+                        backgroundColor: selectedColor,
+                        marginRight: 12,
+                      }}
+                    />
+                    <PickerButtonText style={{ color: theme.text }}>
+                      {t("design.selectedColor")}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
+              ) : (
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <View
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: 12,
+                      backgroundColor: originalSubscription?.color || "#007AFF",
+                      marginRight: 12,
+                    }}
+                  />
+                  <ValueText style={{ color: theme.text }}>
+                    {originalSubscription?.color || "#007AFF"}
+                  </ValueText>
+                </View>
+              )}
+            </InfoGroup>
+
+            {/* 아이콘 선택 */}
+            <InfoGroup style={{ marginBottom: 0 }}>
+              <Label style={{ color: theme.text }}>{t("design.icon")}</Label>
+              {isEditMode ? (
+                <PickerButton
+                  onPress={() =>
+                    navigation.navigate("IconSelection", {
+                      selectedIconId: selectedIcon,
+                      onSelectIcon: setSelectedIcon,
+                    })
+                  }
+                  style={{
+                    backgroundColor: isDark ? "#2C2C2E" : "#F9F9F9",
+                    borderColor: theme.text + "20",
+                    borderWidth: 1.5,
+                  }}
+                >
+                  <PickerButtonContent>
+                    {(() => {
+                      const icon = getIconById(selectedIcon);
+                      if (icon) {
+                        const IconComponent = icon.Icon;
+                        return (
+                          <View style={{ marginRight: 12 }}>
+                            <IconComponent size={24} color={icon.color} />
+                          </View>
+                        );
+                      }
+                      return null;
+                    })()}
+                    <PickerButtonText style={{ color: theme.text }}>
+                      {getIconById(selectedIcon)?.name ||
+                        t("design.selectIconTitle")}
+                    </PickerButtonText>
+                  </PickerButtonContent>
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={theme.text + "60"}
+                  />
+                </PickerButton>
+              ) : (
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  {(() => {
+                    const icon = getIconById(
+                      originalSubscription?.icon || "netflix"
+                    );
+                    if (icon) {
+                      const IconComponent = icon.Icon;
+                      return (
+                        <View style={{ marginRight: 12 }}>
+                          <IconComponent size={24} color={icon.color} />
+                        </View>
+                      );
+                    }
+                    return null;
+                  })()}
+                  <ValueText style={{ color: theme.text }}>
+                    {getIconById(originalSubscription?.icon || "netflix")
+                      ?.name || "-"}
+                  </ValueText>
+                </View>
               )}
             </InfoGroup>
           </SectionCard>
@@ -1289,6 +1471,132 @@ export default function SubscriptionDetail() {
                   )}
                 </View>
               ))}
+            </ScrollView>
+          </ModalContent>
+        </ModalOverlay>
+      </Modal>
+
+      {/* 색상 선택 모달 */}
+      <Modal
+        visible={showColorModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowColorModal(false)}
+      >
+        <ModalOverlay>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setShowColorModal(false)}
+          />
+          <ModalContent style={{ backgroundColor: theme.bg, maxHeight: 600 }}>
+            <ModalHeader style={{ borderBottomColor: theme.text + "20" }}>
+              <ModalTitle style={{ color: theme.text }}>
+                {t("design.selectColorTitle")}
+              </ModalTitle>
+              <ModalCloseButton onPress={() => setShowColorModal(false)}>
+                <ModalCloseText>{t("common.close")}</ModalCloseText>
+              </ModalCloseButton>
+            </ModalHeader>
+            <ScrollView>
+              <ColorGrid>
+                <ColorRow>
+                  {["#007AFF", "#FF3B30", "#34C759", "#FF9500", "#AF52DE"].map(
+                    (color) => (
+                      <ColorButton
+                        key={color}
+                        onPress={() => {
+                          setSelectedColor(color);
+                          setCustomColorInput("");
+                        }}
+                        style={{
+                          backgroundColor: color,
+                          borderWidth: selectedColor === color ? 3 : 0,
+                          borderColor: theme.text,
+                        }}
+                      >
+                        {selectedColor === color && (
+                          <Ionicons name="checkmark" size={28} color="white" />
+                        )}
+                      </ColorButton>
+                    )
+                  )}
+                </ColorRow>
+                <ColorRow>
+                  {["#FF2D55", "#5856D6", "#00C7BE", "#FFD60A", "#8E8E93"].map(
+                    (color) => (
+                      <ColorButton
+                        key={color}
+                        onPress={() => {
+                          setSelectedColor(color);
+                          setCustomColorInput("");
+                        }}
+                        style={{
+                          backgroundColor: color,
+                          borderWidth: selectedColor === color ? 3 : 0,
+                          borderColor: theme.text,
+                        }}
+                      >
+                        {selectedColor === color && (
+                          <Ionicons name="checkmark" size={28} color="white" />
+                        )}
+                      </ColorButton>
+                    )
+                  )}
+                </ColorRow>
+              </ColorGrid>
+              <CustomColorSection style={{ borderTopColor: theme.text + "20" }}>
+                <CustomColorLabel style={{ color: theme.text }}>
+                  {t("design.customColor")}
+                </CustomColorLabel>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <CustomColorInput
+                      value={customColorInput}
+                      onChangeText={setCustomColorInput}
+                      placeholder={t("design.customColorPlaceholder")}
+                      placeholderTextColor={theme.text + "50"}
+                      style={{
+                        backgroundColor: theme.surface,
+                        borderColor: theme.text + "20",
+                        color: theme.text,
+                      }}
+                      maxLength={7}
+                      autoCapitalize="characters"
+                    />
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => {
+                      const hexRegex = /^#[0-9A-F]{6}$/i;
+                      if (hexRegex.test(customColorInput)) {
+                        setSelectedColor(customColorInput);
+                        setShowColorModal(false);
+                      } else {
+                        Alert.alert(
+                          t("common.error"),
+                          t("design.invalidColorError")
+                        );
+                      }
+                    }}
+                    style={{
+                      backgroundColor: "#007AFF",
+                      paddingHorizontal: 20,
+                      borderRadius: 12,
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: "white",
+                        fontFamily: "Paperlogy-SemiBold",
+                        fontSize: 16,
+                      }}
+                    >
+                      {t("design.apply")}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </CustomColorSection>
             </ScrollView>
           </ModalContent>
         </ModalOverlay>
