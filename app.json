@@ -71,6 +71,7 @@
         "react-native-google-mobile-ads",
         {
           "androidAppId": "ca-app-pub-8997458763895605~2559832302",
+          "iosAppId": "ca-app-pub-8997458763895605~5482008497",
           "skAdNetworkItems": [
             "cstr6suwn9.skadnetwork",
             "4fzdc2evr5.skadnetwork",
