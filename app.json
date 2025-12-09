@@ -25,13 +25,19 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.hyeonjun1968.SubHub"
+      "package": "com.hyeonjun1968.SubHub",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      ["expo-font"],
+      [
+        "expo-font"
+      ],
       [
         "expo-build-properties",
         {
@@ -125,7 +131,14 @@
           ]
         }
       ],
-      ["expo-localization"]
-    ]
+      [
+        "expo-localization"
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e1ba2bb4-a645-4ad0-acf6-c2e4b3dc941f"
+      }
+    }
   }
 }
