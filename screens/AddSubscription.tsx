@@ -1,6 +1,6 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -248,6 +248,13 @@ export default function AddSubscription() {
   const [selectedIcon, setSelectedIcon] = useState<string>("play");
   const [customColorInput, setCustomColorInput] = useState<string>("");
 
+  // IconSelection에서 돌아올 때 선택된 아이콘 업데이트
+  useEffect(() => {
+    if (route.params?.selectedIconId) {
+      setSelectedIcon(route.params.selectedIconId);
+    }
+  }, [route.params?.selectedIconId]);
+
   // 모달 상태
   const [showCurrencyModal, setShowCurrencyModal] = useState<boolean>(false);
   const [showCategoryModal, setShowCategoryModal] = useState<boolean>(false);
@@ -453,7 +460,7 @@ export default function AddSubscription() {
                   <StyledTextInput
                     value={serviceName}
                     onChangeText={setServiceName}
-                    placeholder="Netflix, 유튜브 프리미엄"
+                    placeholder={t("addSubscription.serviceNamePlaceholder")}
                     placeholderTextColor={theme.text + "50"}
                     style={{ color: theme.text }}
                   />
@@ -581,7 +588,6 @@ export default function AddSubscription() {
                   onPress={() =>
                     navigation.navigate("IconSelection", {
                       selectedIconId: selectedIcon,
-                      onSelectIcon: setSelectedIcon,
                     })
                   }
                   style={{
@@ -652,7 +658,7 @@ export default function AddSubscription() {
                   <StyledTextInput
                     value={price}
                     onChangeText={setPrice}
-                    placeholder="9,900"
+                    placeholder={t("addSubscription.pricePlaceholder")}
                     placeholderTextColor={theme.text + "50"}
                     style={{ color: theme.text }}
                   />
@@ -756,7 +762,7 @@ export default function AddSubscription() {
                   <StyledTextInput
                     value={billingDate}
                     onChangeText={setBillingDate}
-                    placeholder="15"
+                    placeholder={t("addSubscription.paymentDatePlaceholder")}
                     placeholderTextColor={theme.text + "50"}
                     keyboardType="numeric"
                     style={{ color: theme.text }}

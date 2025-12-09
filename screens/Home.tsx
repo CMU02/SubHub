@@ -16,6 +16,7 @@ import SubscriptionCard from "../components/home/SubscriptionCard";
 import FloatingActionButton from "../components/home/FloatingActionButton";
 import AddMethodBottomSheet from "../components/home/AddMethodBottomSheet";
 import AdBanner from "../components/AdBanner";
+import ExpenseDashboard from "../components/home/ExpenseDashboard";
 
 const Container = styled(View)`
   flex: 1;
@@ -136,6 +137,10 @@ export default function Home() {
     <Container style={{ backgroundColor: theme.bg }}>
       <Header />
       <AdBanner />
+      {/* 구독이 있을 때만 ExpenseDashboard 표시 */}
+      {subscriptions.length > 0 && (
+        <ExpenseDashboard subscriptions={subscriptions} />
+      )}
       <SubscriptionList
         data={subscriptions}
         renderItem={renderSubscriptionItem}

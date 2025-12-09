@@ -356,6 +356,13 @@ export default function SubscriptionDetail() {
     });
   }, [isEditMode, navigation, t]);
 
+  // IconSelection에서 돌아올 때 선택된 아이콘 업데이트
+  useEffect(() => {
+    if (route.params?.selectedIconId) {
+      setSelectedIcon(route.params.selectedIconId);
+    }
+  }, [route.params?.selectedIconId]);
+
   const loadSubscription = async () => {
     setIsLoading(true);
     setLoadError(null);
@@ -1000,7 +1007,6 @@ export default function SubscriptionDetail() {
                   onPress={() =>
                     navigation.navigate("IconSelection", {
                       selectedIconId: selectedIcon,
-                      onSelectIcon: setSelectedIcon,
                     })
                   }
                   style={{

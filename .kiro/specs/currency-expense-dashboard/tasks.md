@@ -1,15 +1,15 @@
 # Implementation Plan
 
-- [ ] 1. 타입 정의 및 상수 설정
-- [ ] 1.1 Currency 타입 정의 파일 생성
+- [-] 1. 타입 정의 및 상수 설정
+- [x] 1.1 Currency 타입 정의 파일 생성
 
   - `types/Currency.ts` 파일 생성
   - CurrencyMode, BillingCycle, ExchangeRates 등 타입 정의
   - 통화 기호, 소수점 자릿수 등 상수 정의
   - _Requirements: 1.3, 1.4, 1.5, 6.1, 6.2_
 
-- [ ] 2. 환율 서비스 구현
-- [ ] 2.1 Exchange Rate Service 모듈 생성
+- [-] 2. 환율 서비스 구현
+- [x] 2.1 Exchange Rate Service 모듈 생성
 
   - `services/exchangeRateService.ts` 파일 생성
   - API 엔드포인트 설정 및 fetch 로직 구현
@@ -25,8 +25,8 @@
   - Fallback 동작 테스트
   - _Requirements: 1.1, 1.2, 7.3_
 
-- [ ] 3. 통화 포맷팅 유틸리티 구현
-- [ ] 3.1 Currency Formatter 유틸리티 생성
+- [-] 3. 통화 포맷팅 유틸리티 구현
+- [x] 3.1 Currency Formatter 유틸리티 생성
 
   - `utils/currencyFormatter.ts` 파일 생성
   - formatCurrency 함수 구현 (USD, KRW, JPY 포맷팅)
@@ -50,8 +50,8 @@
   - 최소 100회 반복 실행
   - _Requirements: 1.3, 1.4, 1.5_
 
-- [ ] 4. useExchangeRate Hook 구현
-- [ ] 4.1 커스텀 Hook 생성
+- [-] 4. useExchangeRate Hook 구현
+- [x] 4.1 커스텀 Hook 생성
 
   - `hooks/useExchangeRate.ts` 파일 생성
   - 환율 데이터 fetch 로직 구현
@@ -67,8 +67,8 @@
   - API 실패 시 fallback 테스트
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
-- [ ] 5. ExpenseDashboard 컴포넌트 구현
-- [ ] 5.1 메인 컴포넌트 생성
+- [x] 5. ExpenseDashboard 컴포넌트 구현
+- [x] 5.1 메인 컴포넌트 생성
 
   - `components/home/ExpenseDashboard.tsx` 파일 생성
   - 기본 레이아웃 및 styled-components 정의
@@ -76,27 +76,27 @@
   - 유효하지 않은 가격 필터링 로직 구현
   - _Requirements: 2.2, 3.1, 5.1, 5.3_
 
-- [ ] 5.2 통화 선택 UI 구현
+- [x] 5.2 통화 선택 UI 구현
 
   - 통화 버튼 (USD/KRW/JPY) 컴포넌트 추가
   - 선택된 통화 상태 관리
   - 통화 변경 시 금액 변환 및 표시
   - _Requirements: 1.3, 1.4, 1.5_
 
-- [ ] 5.3 청구 주기 토글 UI 구현
+- [x] 5.3 청구 주기 토글 UI 구현
 
   - 월간/연간 토글 스위치 컴포넌트 추가
   - 토글 상태 관리
   - 연간 계산 로직 (월간 \* 12)
   - _Requirements: 2.1, 2.2, 2.3_
 
-- [ ] 5.4 애니메이션 및 트랜지션 추가
+- [x] 5.4 애니메이션 및 트랜지션 추가
 
   - 통화/주기 변경 시 fade 트랜지션 구현 (200-300ms)
   - 금액 표시 업데이트 애니메이션
   - _Requirements: 2.4, 3.4_
 
-- [ ] 5.5 로딩 및 에러 상태 UI 구현
+- [x] 5.5 로딩 및 에러 상태 UI 구현
 
   - 로딩 스켈레톤 컴포넌트 추가
   - 환율 로딩 중 표시
@@ -139,8 +139,8 @@
   - 최소 100회 반복 실행
   - _Requirements: 5.3_
 
-- [ ] 6. 사용자 설정 지속성 구현
-- [ ] 6.1 Preference 저장/로드 로직 추가
+- [x] 6. 사용자 설정 지속성 구현
+- [x] 6.1 Preference 저장/로드 로직 추가
 
   - AsyncStorage에 통화 모드 저장/로드
   - AsyncStorage에 청구 주기 저장/로드
@@ -165,8 +165,8 @@
   - 최소 100회 반복 실행
   - _Requirements: 6.1, 6.2_
 
-- [ ] 7. Home 화면 통합
-- [ ] 7.1 Home 화면에 ExpenseDashboard 추가
+- [x] 7. Home 화면 통합
+- [x] 7.1 Home 화면에 ExpenseDashboard 추가
 
   - `screens/Home.tsx` 수정
   - AdBanner와 SubscriptionList 사이에 ExpenseDashboard 배치
@@ -194,7 +194,6 @@
 - [ ] 9.1 테마 색상 적용
 
   - useColors hook을 사용하여 테마 색상 적용
-  - 라이트/다크 모드 지원
   - 카드 스타일 디자인 구현 (그림자, 둥근 모서리)
   - 일관된 패딩 (16px) 적용
   - _Requirements: 3.2, 3.3, 3.5_

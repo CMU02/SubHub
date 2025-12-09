@@ -67,11 +67,27 @@ export default function IconSelection() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
 
-  const { selectedIconId, onSelectIcon } = route.params;
+  const { selectedIconId } = route.params;
 
   const handleSelectIcon = (iconId: string) => {
-    onSelectIcon(iconId);
-    navigation.goBack();
+    // 선택된 아이콘 ID를 이전 화면의 params로 설정하고 돌아가기
+    const state = navigation.getState();
+    const routes = state.routes;
+    const currentIndex = state.index;
+
+    // 이전 화면 찾기 (현재 화면 바로 전)
+    if (currentIndex > 0) {
+      const previousRoute = routes[currentIndex - 1];
+
+      // 이전 화면으로 navigate하면서 selectedIconId 전달
+      navigation.navigate(previousRoute.name as any, {
+        ...previousRoute.params,
+        selectedIconId: iconId,
+      });
+    } else {
+      // 이전 화면이 없으면 그냥 goBack
+      navigation.goBack();
+    }
   };
 
   const renderIcon = (icon: IconItem) => {

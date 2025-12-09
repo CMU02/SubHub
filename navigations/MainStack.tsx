@@ -26,9 +26,11 @@ export type MainStackList = {
     price?: number | string;
     currency?: string;
     parsedTexts?: string[];
+    selectedIconId?: string;
   };
   SubscriptionDetail: {
     subscriptionId: string;
+    selectedIconId?: string;
   };
   PrivacyIntro: undefined;
   BulkReview: {
@@ -36,7 +38,6 @@ export type MainStackList = {
   };
   IconSelection: {
     selectedIconId: string;
-    onSelectIcon: (iconId: string) => void;
   };
 };
 
