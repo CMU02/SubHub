@@ -5,12 +5,24 @@ import {
   Modal,
   Pressable,
   Platform,
+  Dimensions,
 } from "react-native";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import * as Haptics from "expo-haptics";
+import { _spacing, _borderRadius, clampedSize } from "../../utils/responsive";
+
+// 화면 크기 가져오기
+const { width: WIDTH } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _bottomSheetBorderRadius = _borderRadius * 1.5; // 24px → 반응형
+const _bottomSheetPadding = _spacing * 2; // 24px → 반응형
+const _handleBarWidth = WIDTH * 0.1; // 40px → 반응형
+const _iconContainerSize = clampedSize(WIDTH * 0.12, 44, 56); // 48px → 반응형 (최소 44px)
+const _optionCardPadding = _spacing * 1.33; // 16px → 반응형
 
 const ModalOverlay = styled(Pressable)`
   flex: 1;
@@ -20,14 +32,14 @@ const ModalOverlay = styled(Pressable)`
 
 const BottomSheetContainer = styled(View)<{ theme: any }>`
   background-color: ${(props) => props.theme.bg};
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
-  padding: 24px;
+  border-top-left-radius: ${_bottomSheetBorderRadius}px;
+  border-top-right-radius: ${_bottomSheetBorderRadius}px;
+  padding: ${_bottomSheetPadding}px;
   padding-bottom: 40px;
 `;
 
 const HandleBar = styled(View)`
-  width: 40px;
+  width: ${_handleBarWidth}px;
   height: 4px;
   background-color: rgba(128, 128, 128, 0.3);
   border-radius: 2px;
@@ -45,22 +57,22 @@ const Title = styled(Text)<{ theme: any }>`
 const OptionCard = styled(TouchableOpacity)<{ theme: any }>`
   flex-direction: row;
   align-items: center;
-  padding: 16px;
-  border-radius: 16px;
+  padding: ${_optionCardPadding}px;
+  border-radius: ${_borderRadius}px;
   background-color: ${(props) => props.theme.surface};
-  margin-bottom: 12px;
+  margin-bottom: ${_spacing}px;
   border-width: 1px;
   border-color: ${(props) => props.theme.border};
 `;
 
 const IconContainer = styled(View)<{ theme: any }>`
-  width: 48px;
-  height: 48px;
-  border-radius: 24px;
+  width: ${_iconContainerSize}px;
+  height: ${_iconContainerSize}px;
+  border-radius: ${_iconContainerSize / 2}px;
   background-color: ${(props) => props.theme.primary}20;
   justify-content: center;
   align-items: center;
-  margin-right: 16px;
+  margin-right: ${_optionCardPadding}px;
 `;
 
 const OptionContent = styled(View)`

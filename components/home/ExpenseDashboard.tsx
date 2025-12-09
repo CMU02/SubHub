@@ -14,9 +14,16 @@
  */
 
 import React, { useState, useEffect, useMemo } from "react";
-import { View, Text, TouchableOpacity, Animated } from "react-native";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Animated,
+  Dimensions,
+} from "react-native";
 import styled from "styled-components";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { _spacing, _borderRadius, clampedSize } from "../../utils/responsive";
 import { useColors } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useLocalization } from "../../context/LocalizationProvider";
@@ -30,13 +37,24 @@ import {
 } from "../../utils/currencyFormatter";
 
 // ============================================================================
+// 화면 크기 및 반응형 상수
+// ============================================================================
+
+const { width: WIDTH } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _dashboardMargin = _spacing * 1.33; // 16px → 반응형
+const _dashboardPadding = _spacing * 1.33; // 16px → 반응형
+const _amountFontSize = clampedSize(WIDTH * 0.08, 24, 36); // 32px → 반응형 (최소 24px, 최대 36px)
+
+// ============================================================================
 // Styled Components
 // ============================================================================
 
 const DashboardContainer = styled(View)`
-  margin: 16px;
-  padding: 16px;
-  border-radius: 16px;
+  margin: ${_dashboardMargin}px;
+  padding: ${_dashboardPadding}px;
+  border-radius: ${_borderRadius}px;
 `;
 
 const HeaderRow = styled(View)`
@@ -120,7 +138,7 @@ const AmountContainer = styled(View)`
 
 const AmountText = styled(Text)<{ textColor: string }>`
   font-family: "Paperlogy-Bold";
-  font-size: 32px;
+  font-size: ${_amountFontSize}px;
   color: ${(props) => props.textColor};
 `;
 

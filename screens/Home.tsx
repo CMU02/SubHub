@@ -1,7 +1,7 @@
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import styled from "styled-components";
-import { View, FlatList } from "react-native";
+import { View, FlatList, Dimensions } from "react-native";
 import { useCallback, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "../context/ThemeProvider";
@@ -17,6 +17,15 @@ import FloatingActionButton from "../components/home/FloatingActionButton";
 import AddMethodBottomSheet from "../components/home/AddMethodBottomSheet";
 import AdBanner from "../components/AdBanner";
 import ExpenseDashboard from "../components/home/ExpenseDashboard";
+import { _spacing } from "../utils/responsive";
+
+// 화면 크기 가져오기
+const { height: HEIGHT } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _listPaddingVertical = _spacing * 1.67; // 20px → 반응형
+const _listPaddingHorizontal = _spacing * 1.33; // 16px → 반응형
+const _contentPaddingBottom = HEIGHT * 0.12; // 100px → 화면 높이의 12%
 
 const Container = styled(View)`
   flex: 1;
@@ -24,7 +33,7 @@ const Container = styled(View)`
 
 const SubscriptionList = styled(FlatList)`
   flex: 1;
-  padding: 20px 16px;
+  padding: ${_listPaddingVertical}px ${_listPaddingHorizontal}px;
 ` as unknown as typeof FlatList;
 
 export default function Home() {
@@ -145,7 +154,7 @@ export default function Home() {
         data={subscriptions}
         renderItem={renderSubscriptionItem}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingBottom: _contentPaddingBottom }}
         refreshing={refreshing}
         onRefresh={handleRefresh}
         showsVerticalScrollIndicator={false}

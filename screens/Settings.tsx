@@ -7,6 +7,7 @@ import {
   Modal,
   TouchableOpacity,
   Pressable,
+  Dimensions,
 } from "react-native";
 import { useState, useEffect } from "react";
 import styled from "styled-components";
@@ -22,22 +23,38 @@ import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
 import LanguageSelector from "../components/LanguageSelector";
 import { Ionicons } from "@expo/vector-icons";
+import { _spacing, _borderRadius } from "../utils/responsive";
+
+// 화면 크기 가져오기
+const { width: WIDTH } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _containerPadding = _spacing * 1.67; // 20px → 반응형
+const _sectionMarginTop = _spacing * 1.67; // 20px → 반응형
+const _sectionTitleMarginBottom = _spacing; // 12px → 반응형
+const _menuButtonPadding = _spacing * 1.33; // 16px → 반응형
+const _menuButtonBorderRadius = _borderRadius * 0.75; // 12px → 반응형
+const _modalBorderRadius = _borderRadius * 1.5; // 24px → 반응형
+const _modalPadding = _spacing * 2; // 24px → 반응형
+const _handleBarWidth = WIDTH * 0.1; // 40px → 반응형
+const _inputPadding = _spacing * 1.33; // 16px → 반응형
+const _inputBorderRadius = _borderRadius * 0.75; // 12px → 반응형
 
 const NICKNAME_KEY = "@subhub_nickname";
 
 const Container = styled(ScrollView)`
   flex: 1;
-  padding: 20px;
+  padding: ${_containerPadding}px;
 `;
 
 const Section = styled(Animated.View)`
-  margin-top: 20px;
+  margin-top: ${_sectionMarginTop}px;
 `;
 
 const SectionTitle = styled(Text)`
   font-size: 16px;
   font-family: "Paperlogy-SemiBold";
-  margin-bottom: 12px;
+  margin-bottom: ${_sectionTitleMarginBottom}px;
   opacity: 0.6;
 `;
 
@@ -47,8 +64,8 @@ const MenuButton = styled(AnimatedTouchable)<{ theme: any }>`
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding: 16px;
-  border-radius: 12px;
+  padding: ${_menuButtonPadding}px;
+  border-radius: ${_menuButtonBorderRadius}px;
 `;
 
 const MenuButtonContent = styled(View)`
@@ -76,33 +93,33 @@ const ModalOverlay = styled(Pressable)`
 
 const ModalContainer = styled(View)<{ theme: any }>`
   width: 100%;
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
-  padding: 24px;
+  border-top-left-radius: ${_modalBorderRadius}px;
+  border-top-right-radius: ${_modalBorderRadius}px;
+  padding: ${_modalPadding}px;
   padding-bottom: 40px;
 `;
 
 const HandleBar = styled(View)`
-  width: 40px;
+  width: ${_handleBarWidth}px;
   height: 4px;
   background-color: rgba(128, 128, 128, 0.3);
   border-radius: 2px;
   align-self: center;
-  margin-bottom: 20px;
+  margin-bottom: ${_sectionMarginTop}px;
 `;
 
 const ModalTitle = styled(Text)`
   font-size: 20px;
   font-family: "Paperlogy-SemiBold";
-  margin-bottom: 20px;
+  margin-bottom: ${_sectionMarginTop}px;
 `;
 
 const ModalInput = styled(TextInput)<{ theme: any }>`
   font-size: 17px;
   font-family: "Paperlogy-Regular";
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 24px;
+  border-radius: ${_inputBorderRadius}px;
+  padding: ${_inputPadding}px;
+  margin-bottom: ${_modalPadding}px;
   min-height: 52px;
 `;
 
@@ -113,8 +130,8 @@ const ModalButtonContainer = styled(View)`
 
 const ModalButton = styled(TouchableOpacity)`
   flex: 1;
-  padding: 16px 12px;
-  border-radius: 12px;
+  padding: ${_inputPadding}px ${_spacing}px;
+  border-radius: ${_inputBorderRadius}px;
   align-items: center;
   justify-content: center;
   min-height: 52px;

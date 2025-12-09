@@ -7,12 +7,29 @@ import {
   Modal,
   ScrollView,
   Alert,
+  Dimensions,
 } from "react-native";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "../../context/ThemeProvider";
 import { ReviewItem, ParsedSubscription } from "../../types/Subscription";
 import { useTranslation } from "../../hooks/useTranslation";
+import { _spacing, _borderRadius } from "../../utils/responsive";
+
+// 화면 크기 가져오기
+const { width: WIDTH, height: HEIGHT } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _modalBorderRadius = _borderRadius * 1.5; // 24px → 반응형
+const _modalMaxHeight = HEIGHT * 0.6; // 500px → 화면 높이의 60%
+const _headerPadding = _spacing * 2; // 24px → 반응형
+const _headerPaddingBottom = _spacing * 1.33; // 16px → 반응형
+const _formPadding = _spacing * 1.67; // 20px → 반응형
+const _inputPadding = _spacing * 1.17; // 14px → 반응형
+const _inputPaddingHorizontal = _spacing * 1.33; // 16px → 반응형
+const _inputBorderRadius = _borderRadius * 0.75; // 12px → 반응형
+const _buttonPadding = _spacing * 1.33; // 16px → 반응형
+const _buttonBorderRadius = _borderRadius * 0.75; // 12px → 반응형
 
 // Styled Components
 const ModalOverlay = styled(View)`
@@ -22,14 +39,14 @@ const ModalOverlay = styled(View)`
 `;
 
 const ModalContent = styled(View)`
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
+  border-top-left-radius: ${_modalBorderRadius}px;
+  border-top-right-radius: ${_modalBorderRadius}px;
   padding-bottom: 34px;
-  max-height: 500px;
+  max-height: ${_modalMaxHeight}px;
 `;
 
 const ModalHeader = styled(View)`
-  padding: 24px 20px 16px;
+  padding: ${_headerPadding}px ${_formPadding}px ${_headerPaddingBottom}px;
   border-bottom-width: 1px;
   flex-direction: row;
   justify-content: space-between;
@@ -53,11 +70,11 @@ const ModalCloseText = styled(Text)`
 `;
 
 const FormContainer = styled(ScrollView)`
-  padding: 20px;
+  padding: ${_formPadding}px;
 `;
 
 const InputGroup = styled(View)`
-  margin-bottom: 20px;
+  margin-bottom: ${_formPadding}px;
 `;
 
 const Label = styled(Text)`
@@ -70,8 +87,8 @@ const Label = styled(Text)`
 const InputContainer = styled(View)`
   flex-direction: row;
   align-items: center;
-  border-radius: 12px;
-  padding: 14px 16px;
+  border-radius: ${_inputBorderRadius}px;
+  padding: ${_inputPadding}px ${_inputPaddingHorizontal}px;
   border-width: 1.5px;
 `;
 
@@ -86,13 +103,13 @@ const StyledTextInput = styled(TextInput)`
 `;
 
 const ButtonContainer = styled(View)`
-  padding: 0 20px 20px;
-  gap: 12px;
+  padding: 0 ${_formPadding}px ${_formPadding}px;
+  gap: ${_spacing}px;
 `;
 
 const SaveButton = styled(TouchableOpacity)`
-  padding: 16px;
-  border-radius: 12px;
+  padding: ${_buttonPadding}px;
+  border-radius: ${_buttonBorderRadius}px;
   align-items: center;
   justify-content: center;
   flex-direction: row;
@@ -100,8 +117,8 @@ const SaveButton = styled(TouchableOpacity)`
 `;
 
 const CancelButton = styled(TouchableOpacity)`
-  padding: 16px;
-  border-radius: 12px;
+  padding: ${_buttonPadding}px;
+  border-radius: ${_buttonBorderRadius}px;
   align-items: center;
   justify-content: center;
   border-width: 1.5px;

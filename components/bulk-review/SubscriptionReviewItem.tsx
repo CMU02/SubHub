@@ -7,6 +7,7 @@ import {
   Alert,
   Animated,
   Platform,
+  Dimensions,
 } from "react-native";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
@@ -14,15 +15,27 @@ import { useColors } from "../../context/ThemeProvider";
 import { ReviewItem, ParsedSubscription } from "../../types/Subscription";
 import { useTranslation } from "../../hooks/useTranslation";
 import * as Haptics from "expo-haptics";
+import { _spacing, _borderRadius } from "../../utils/responsive";
+
+// 화면 크기 가져오기
+const { width: WIDTH } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _itemPadding = _spacing * 1.33; // 16px → 반응형
+const _itemMarginBottom = _spacing; // 12px → 반응형
+const _itemBorderRadius = _borderRadius * 0.75; // 12px → 반응형
+const _inputPadding = _spacing * 0.67; // 8px → 반응형
+const _inputPaddingHorizontal = _spacing; // 12px → 반응형
+const _inputBorderRadius = _borderRadius * 0.5; // 8px → 반응형
 
 // Styled Components
 const ItemContainer = styled(View)<{
   $hasError: boolean;
   $borderColor: string;
 }>`
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 12px;
+  border-radius: ${_itemBorderRadius}px;
+  padding: ${_itemPadding}px;
+  margin-bottom: ${_itemMarginBottom}px;
   border-width: ${(props) => (props.$hasError ? "2px" : "1px")};
   border-color: ${(props) =>
     props.$hasError ? "#FF3B30" : props.$borderColor};
@@ -48,8 +61,8 @@ const ServiceNameText = styled(Text)`
 const ServiceNameInput = styled(TextInput)`
   font-family: Paperlogy-SemiBold;
   font-size: 16px;
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: ${_inputPadding}px ${_inputPaddingHorizontal}px;
+  border-radius: ${_inputBorderRadius}px;
   border-width: 1.5px;
   border-color: #007aff;
 `;
@@ -60,8 +73,8 @@ const ActionButtons = styled(View)`
 `;
 
 const ActionButton = styled(TouchableOpacity)`
-  padding: 8px;
-  border-radius: 8px;
+  padding: ${_inputPadding}px;
+  border-radius: ${_inputBorderRadius}px;
 `;
 
 const PriceContainer = styled(View)`
@@ -77,8 +90,8 @@ const PriceText = styled(Text)`
 const PriceInput = styled(TextInput)`
   font-family: Paperlogy-Regular;
   font-size: 14px;
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: ${_inputPadding}px ${_inputPaddingHorizontal}px;
+  border-radius: ${_inputBorderRadius}px;
   border-width: 1.5px;
   border-color: #007aff;
   flex: 1;

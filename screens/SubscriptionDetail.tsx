@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   TextInput,
   Modal,
+  Dimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
@@ -25,6 +26,20 @@ import {
 } from "../services/subscriptionService";
 import ErrorView from "../components/home/ErrorView";
 import { getIconById } from "../components/Icons";
+import { clampedSize, _spacing, _borderRadius } from "../utils/responsive";
+
+// 화면 크기 가져오기
+const { width: WIDTH, height: HEIGHT } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _formPadding = _spacing * 1.67; // 20px → 반응형
+const _sectionPadding = _spacing * 1.67; // 20px → 반응형
+const _sectionMarginBottom = _spacing * 1.33; // 16px → 반응형
+const _inputPaddingVertical = _spacing; // 12px → 반응형
+const _inputPaddingHorizontal = _spacing * 1.33; // 16px → 반응형
+const _inputBorderRadius = _borderRadius * 0.5; // 8px → 반응형
+const _colorButtonSize = clampedSize(WIDTH * 0.14, 44, 64); // 56px → 반응형 (최소 44px, 최대 64px)
+const _modalMaxHeight = HEIGHT * 0.6; // 500px → 화면 높이의 60%
 
 // Styled Components
 const Container = styled(View)`
@@ -36,13 +51,13 @@ const ContentContainer = styled(ScrollView)`
 `;
 
 const FormContainer = styled(View)`
-  padding: 20px;
+  padding: ${_formPadding}px;
 `;
 
 const SectionCard = styled(View)`
-  border-radius: 16px;
-  padding: 20px;
-  margin-bottom: 16px;
+  border-radius: ${_borderRadius}px;
+  padding: ${_sectionPadding}px;
+  margin-bottom: ${_sectionMarginBottom}px;
 `;
 
 const SectionTitle = styled(Text)`
@@ -106,8 +121,8 @@ const InputField = styled(TextInput)<{
   color: ${(props) => props.$textColor};
   font-family: Paperlogy-Regular;
   font-size: 16px;
-  padding: 12px 16px;
-  border-radius: 8px;
+  padding: ${_inputPaddingVertical}px ${_inputPaddingHorizontal}px;
+  border-radius: ${_inputBorderRadius}px;
   border-width: 2px;
   border-color: ${(props) => props.$borderColor || props.$bgColor};
 `;
@@ -115,8 +130,8 @@ const InputField = styled(TextInput)<{
 const PickerButton = styled(TouchableOpacity)<{ $borderColor?: string }>`
   flex-direction: row;
   align-items: center;
-  border-radius: 8px;
-  padding: 12px 16px;
+  border-radius: ${_inputBorderRadius}px;
+  padding: ${_inputPaddingVertical}px ${_inputPaddingHorizontal}px;
   border-width: 2px;
   border-color: ${(props) => props.$borderColor || "transparent"};
 `;
@@ -140,10 +155,10 @@ const ModalOverlay = styled(View)`
 `;
 
 const ModalContent = styled(View)`
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
+  border-top-left-radius: ${_borderRadius * 1.5}px;
+  border-top-right-radius: ${_borderRadius * 1.5}px;
   padding-bottom: 34px;
-  max-height: 500px;
+  max-height: ${_modalMaxHeight}px;
 `;
 
 const ModalHeader = styled(View)`
@@ -199,9 +214,9 @@ const ColorRow = styled(View)`
 `;
 
 const ColorButton = styled(TouchableOpacity)`
-  width: 56px;
-  height: 56px;
-  border-radius: 28px;
+  width: ${_colorButtonSize}px;
+  height: ${_colorButtonSize}px;
+  border-radius: ${_colorButtonSize / 2}px;
   align-items: center;
   justify-content: center;
 `;
@@ -221,8 +236,8 @@ const CustomColorLabel = styled(Text)`
 const CustomColorInput = styled(TextInput)`
   font-family: Paperlogy-Regular;
   font-size: 16px;
-  padding: 14px 16px;
-  border-radius: 12px;
+  padding: ${_inputPaddingVertical}px ${_inputPaddingHorizontal}px;
+  border-radius: ${_inputBorderRadius * 1.5}px;
   border-width: 1.5px;
 `;
 

@@ -15,6 +15,7 @@ import {
   Alert,
   BackHandler,
   Platform,
+  Dimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
@@ -30,6 +31,17 @@ import EditSubscriptionModal from "../components/bulk-review/EditSubscriptionMod
 import EmptyReviewState from "../components/bulk-review/EmptyReviewState";
 import AdBanner from "../components/AdBanner";
 import * as Haptics from "expo-haptics";
+import { _spacing, _borderRadius } from "../utils/responsive";
+
+// 화면 크기 가져오기
+const { width: WIDTH, height: HEIGHT } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _headerPadding = _spacing * 1.33; // 16px → 반응형
+const _headerPaddingHorizontal = _spacing * 1.67; // 20px → 반응형
+const _listPadding = _spacing * 1.33; // 16px → 반응형
+const _bottomPadding = _spacing * 1.67; // 20px → 반응형
+const _buttonBorderRadius = _borderRadius; // 16px → 반응형
 
 // Styled Components
 const Container = styled(View)`
@@ -37,7 +49,7 @@ const Container = styled(View)`
 `;
 
 const Header = styled(View)`
-  padding: 16px 20px;
+  padding: ${_headerPadding}px ${_headerPaddingHorizontal}px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -65,17 +77,17 @@ const ContentContainer = styled(ScrollView)`
 `;
 
 const ListContainer = styled(View)`
-  padding: 16px;
+  padding: ${_listPadding}px;
 `;
 
 const BottomContainer = styled(View)`
-  padding: 20px;
+  padding: ${_bottomPadding}px;
   border-top-width: 1px;
 `;
 
 const SaveButton = styled(TouchableOpacity)`
-  padding: 18px;
-  border-radius: 16px;
+  padding: ${_spacing * 1.5}px;
+  border-radius: ${_buttonBorderRadius}px;
   align-items: center;
   justify-content: center;
   flex-direction: row;
