@@ -4,12 +4,12 @@
     "slug": "SubHub",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/only_logo_icon.png",
+    "icon": "./assets/images/app_icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "scheme": "subhub",
     "splash": {
-      "image": "./assets/images/logo_icon_with_name.png",
+      "image": "./assets/images/app_icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -18,9 +18,9 @@
       "bundleIdentifier": "com.hyeonjun1968.SubHub"
     },
     "android": {
-      "icon": "./assets/images/only_logo_icon.png",
+      "icon": "./assets/images/app_icon.png",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/only_logo_icon.png",
+        "foregroundImage": "./assets/images/app_icon.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
@@ -35,9 +35,7 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      [
-        "expo-font"
-      ],
+      ["expo-font"],
       [
         "expo-build-properties",
         {
@@ -65,11 +63,11 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#ffffff",
-          "image": "./assets/images/logo_icon_with_name.png",
+          "image": "./assets/images/logo_name.png",
           "imageWidth": 250,
           "dark": {
-            "image": "./assets/images/logo_icon_with_name_dark.png",
-            "backgroundColor": "#0b111a"
+            "image": "./assets/images/logo_name_dark.png",
+            "backgroundColor": "#0F1115"
           }
         }
       ],
@@ -131,9 +129,7 @@
           ]
         }
       ],
-      [
-        "expo-localization"
-      ]
+      ["expo-localization"]
     ],
     "extra": {
       "eas": {
