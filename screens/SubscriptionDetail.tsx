@@ -621,10 +621,16 @@ export default function SubscriptionDetail() {
   // 실제 저장 로직
   const proceedWithSave = async () => {
     try {
+      // 카테고리 값 결정 (기타인 경우 커스텀 카테고리 사용)
+      const finalCategory =
+        category === "other" && customCategory
+          ? customCategory
+          : category || undefined;
+
       // updateSubscription 서비스 함수 호출
       const result = await updateSubscription(subscriptionId, {
         serviceName: serviceName.trim(),
-        category: category || undefined,
+        category: finalCategory,
         price: parseFloat(price.replace(/[,]/g, "")),
         currency,
         billingCycle,

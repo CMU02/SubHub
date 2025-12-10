@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   Pressable,
   Dimensions,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { useState, useEffect } from "react";
 import styled from "styled-components";
@@ -24,6 +26,9 @@ import { useTranslation } from "../hooks/useTranslation";
 import LanguageSelector from "../components/LanguageSelector";
 import { Ionicons } from "@expo/vector-icons";
 import { _spacing, _borderRadius } from "../utils/responsive";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { MainStackList } from "../navigations/MainStack";
 
 // 화면 크기 가져오기
 const { width: WIDTH } = Dimensions.get("window");
@@ -145,6 +150,7 @@ const ModalButtonText = styled(Text)`
 export default function Settings() {
   const theme = useColors();
   const { t } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const [nickname, setNickname] = useState("");
   const [tempNickname, setTempNickname] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
@@ -242,6 +248,29 @@ export default function Settings() {
         <LanguageSelector />
       </Section>
 
+      {/* 정보 섹션 */}
+      <Section entering={FadeIn.duration(400).delay(150)}>
+        <SectionTitle style={{ color: theme.textSecondary }}>
+          {t("settings.about")}
+        </SectionTitle>
+        <MenuButton
+          theme={theme}
+          style={[menuAnimatedStyle, { backgroundColor: theme.surface }]}
+          onPress={() => navigation.navigate("PrivacyPolicy")}
+          onPressIn={handleMenuPressIn}
+          onPressOut={handleMenuPressOut}
+          activeOpacity={1}
+        >
+          <MenuButtonContent>
+            <Ionicons name="shield-outline" size={24} color={theme.text} />
+            <MenuText style={{ color: theme.text }}>
+              {t("settings.privacyPolicy")}
+            </MenuText>
+          </MenuButtonContent>
+          <Ionicons name="chevron-forward" size={20} color={theme.muted} />
+        </MenuButton>
+      </Section>
+
       {/* 닉네임 변경 바텀시트 */}
       <Modal
         visible={modalVisible}
@@ -249,47 +278,55 @@ export default function Settings() {
         animationType="slide"
         onRequestClose={handleCloseModal}
       >
-        <ModalOverlay onPress={handleCloseModal}>
-          <Pressable onPress={(e) => e.stopPropagation()}>
-            <ModalContainer theme={theme} style={{ backgroundColor: theme.bg }}>
-              <HandleBar />
-              <ModalTitle style={{ color: theme.text }}>
-                {t("settings.nickname")}
-              </ModalTitle>
-              <ModalInput
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={{ flex: 1 }}
+        >
+          <ModalOverlay onPress={handleCloseModal}>
+            <Pressable onPress={(e) => e.stopPropagation()}>
+              <ModalContainer
                 theme={theme}
-                style={{
-                  backgroundColor: theme.surface,
-                  color: theme.text,
-                }}
-                value={tempNickname}
-                onChangeText={setTempNickname}
-                placeholder={t("settings.nicknamePlaceholder")}
-                placeholderTextColor={theme.muted}
-                maxLength={20}
-                autoFocus
-              />
-              <ModalButtonContainer>
-                <ModalButton
-                  style={{ backgroundColor: theme.surface }}
-                  onPress={handleCloseModal}
-                >
-                  <ModalButtonText style={{ color: theme.text }}>
-                    {t("common.cancel")}
-                  </ModalButtonText>
-                </ModalButton>
-                <ModalButton
-                  style={{ backgroundColor: theme.primary }}
-                  onPress={handleSaveNickname}
-                >
-                  <ModalButtonText style={{ color: "#FFFFFF" }}>
-                    {t("common.save")}
-                  </ModalButtonText>
-                </ModalButton>
-              </ModalButtonContainer>
-            </ModalContainer>
-          </Pressable>
-        </ModalOverlay>
+                style={{ backgroundColor: theme.bg }}
+              >
+                <HandleBar />
+                <ModalTitle style={{ color: theme.text }}>
+                  {t("settings.nickname")}
+                </ModalTitle>
+                <ModalInput
+                  theme={theme}
+                  style={{
+                    backgroundColor: theme.surface,
+                    color: theme.text,
+                  }}
+                  value={tempNickname}
+                  onChangeText={setTempNickname}
+                  placeholder={t("settings.nicknamePlaceholder")}
+                  placeholderTextColor={theme.muted}
+                  maxLength={20}
+                  autoFocus
+                />
+                <ModalButtonContainer>
+                  <ModalButton
+                    style={{ backgroundColor: theme.surface }}
+                    onPress={handleCloseModal}
+                  >
+                    <ModalButtonText style={{ color: theme.text }}>
+                      {t("common.cancel")}
+                    </ModalButtonText>
+                  </ModalButton>
+                  <ModalButton
+                    style={{ backgroundColor: theme.primary }}
+                    onPress={handleSaveNickname}
+                  >
+                    <ModalButtonText style={{ color: "#FFFFFF" }}>
+                      {t("common.save")}
+                    </ModalButtonText>
+                  </ModalButton>
+                </ModalButtonContainer>
+              </ModalContainer>
+            </Pressable>
+          </ModalOverlay>
+        </KeyboardAvoidingView>
       </Modal>
     </Container>
   );

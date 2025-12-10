@@ -1,12 +1,11 @@
-import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  SectionList,
-} from "react-native";
+  useNavigation,
+  useRoute,
+  RouteProp,
+  CommonActions,
+} from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
 import { useTheme } from "../context/ThemeProvider";
@@ -70,24 +69,32 @@ export default function IconSelection() {
   const { selectedIconId } = route.params;
 
   const handleSelectIcon = (iconId: string) => {
-    // 선택된 아이콘 ID를 이전 화면의 params로 설정하고 돌아가기
-    const state = navigation.getState();
-    const routes = state.routes;
-    const currentIndex = state.index;
+    // 선택된 아이콘 ID를 이전 화면으로 전달하고 돌아가기
+    // CommonActions를 사용하여 이전 화면의 params를 업데이트하고 현재 화면 제거
+    navigation.dispatch((state) => {
+      // 현재 화면(IconSelection)을 제거한 routes
+      const routes = state.routes.slice(0, -1);
 
-    // 이전 화면 찾기 (현재 화면 바로 전)
-    if (currentIndex > 0) {
-      const previousRoute = routes[currentIndex - 1];
+      if (routes.length === 0) {
+        return CommonActions.goBack();
+      }
 
-      // 이전 화면으로 navigate하면서 selectedIconId 전달
-      navigation.navigate(previousRoute.name as any, {
-        ...previousRoute.params,
-        selectedIconId: iconId,
+      // 이전 화면의 params에 selectedIconId 추가
+      const lastRoute = routes[routes.length - 1];
+      const updatedLastRoute = {
+        ...lastRoute,
+        params: {
+          ...(lastRoute.params as object),
+          selectedIconId: iconId,
+        },
+      };
+
+      return CommonActions.reset({
+        ...state,
+        routes: [...routes.slice(0, -1), updatedLastRoute],
+        index: routes.length - 1,
       });
-    } else {
-      // 이전 화면이 없으면 그냥 goBack
-      navigation.goBack();
-    }
+    });
   };
 
   const renderIcon = (icon: IconItem) => {

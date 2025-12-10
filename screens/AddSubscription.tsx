@@ -236,6 +236,17 @@ const CustomColorInput = styled(TextInput)`
   border-width: 1.5px;
 `;
 
+const DisclaimerContainer = styled(View)`
+  margin-bottom: ${_sectionMarginBottom}px;
+`;
+
+const DisclaimerText = styled(Text)`
+  font-family: Paperlogy-Regular;
+  font-size: 13px;
+  line-height: 18px;
+  opacity: 0.7;
+`;
+
 export default function AddSubscription() {
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
@@ -439,6 +450,16 @@ export default function AddSubscription() {
           keyboardShouldPersistTaps="handled"
         >
           <FormContainer>
+            {/* OCR 인식 안내 문구 - OCR 결과가 있을 때만 표시 */}
+            {route.params?.parsedTexts &&
+              route.params.parsedTexts.length > 0 && (
+                <DisclaimerContainer>
+                  <DisclaimerText style={{ color: theme.text }}>
+                    {t("ocr.disclaimer")}
+                  </DisclaimerText>
+                </DisclaimerContainer>
+              )}
+
             {/* 기본 정보 섹션 */}
             <SectionCard
               style={{

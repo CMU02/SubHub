@@ -151,7 +151,8 @@
     "profile": "Profile",
     "nickname": "Nickname",
     "nicknamePlaceholder": "Enter your nickname",
-    "nicknameUpdated": "Nickname updated"
+    "nicknameUpdated": "Nickname updated",
+    "privacyPolicy": "Privacy Policy"
   },
   "subscriptionDetails": {
     "serviceName": "Service Name",
@@ -267,7 +268,14 @@
     "diamond": "Diamond",
     "star": "Star",
     "medal": "Medal",
-    "rocket": "Rocket"
+    "rocket": "Rocket",
+    "netflix": "Netflix",
+    "apple": "Apple",
+    "naver": "Naver",
+    "gemini": "Gemini",
+    "perplexity": "Perplexity",
+    "spotify": "Spotify",
+    "claude": "Claude"
   },
   "design": {
     "title": "Design",
@@ -326,5 +334,30 @@
     "article8Content": "In case of disputes related to these Terms, the Company and users shall make efforts to resolve them through sincere consultation. If consultation fails, disputes shall be resolved in the competent court according to Korean law.",
     "appendixTitle": "Addendum",
     "appendixContent": "These Terms are effective from November 15, 2025."
+  },
+  "privacyPolicy": {
+    "effectiveDate": "Effective Date: December 10, 2024 | Last Updated: December 10, 2024",
+    "intro": "SubHub (hereinafter \"App\") values user privacy and complies with the Personal Information Protection Act. This app does not collect personal information, and all data is stored only on the user's device.",
+    "section1Title": "1. Personal Information Collection Notice",
+    "section1Content": "This app does not collect personal information. Subscription information entered by users is stored only on the device and is not transmitted to external servers.",
+    "section2Title": "2. Camera Permission Usage Notice",
+    "section2Intro": "The app uses camera permission for the following purposes:",
+    "section2Purpose": "Capturing and registering subscription service logos",
+    "section2Promise1": "Images captured by camera are stored only on the device",
+    "section2Promise2": "Captured images are not transmitted to external servers",
+    "section2Promise3": "Camera access is only granted when explicitly permitted by the user",
+    "section3Title": "3. User Rights",
+    "section3Intro": "Users can exercise the following rights at any time:",
+    "section3Right1": "Delete all data by uninstalling the app",
+    "section3Right2": "Revoke camera permission (available in device settings)",
+    "section4Title": "4. Contact",
+    "section4Content": "If you have any questions about privacy, please contact us:",
+    "developer": "Developer",
+    "email": "Email",
+    "section5Title": "5. Changes to Privacy Policy",
+    "section5Content": "This privacy policy may be modified according to changes in laws and services. Changes will be notified through in-app announcements."
+  },
+  "ocr": {
+    "disclaimer": "※ OCR recognition accuracy may vary depending on image quality. Please manually correct if the service name or price is inaccurate."
   }
 }

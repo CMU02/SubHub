@@ -119,6 +119,19 @@ const LoadingText = styled(Text)`
   margin-top: 12px;
 `;
 
+const DisclaimerContainer = styled(View)`
+  padding: ${_listPadding}px;
+  padding-top: 0;
+  padding-bottom: ${_listPadding * 0.5}px;
+`;
+
+const DisclaimerText = styled(Text)`
+  font-family: Paperlogy-Regular;
+  font-size: 13px;
+  line-height: 18px;
+  opacity: 0.7;
+`;
+
 export default function BulkReviewScreen() {
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
@@ -435,6 +448,13 @@ export default function BulkReviewScreen() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
+        {/* OCR 인식 안내 문구 */}
+        <DisclaimerContainer>
+          <DisclaimerText style={{ color: theme.text }}>
+            {t("ocr.disclaimer")}
+          </DisclaimerText>
+        </DisclaimerContainer>
+
         <ListContainer>
           {items.map((item) => (
             <SubscriptionReviewItem

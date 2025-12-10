@@ -11,6 +11,7 @@ import SubscriptionDetail from "../screens/SubscriptionDetail";
 import PrivacyIntroScreen from "../screens/PrivacyIntroScreen";
 import BulkReviewScreen from "../screens/BulkReviewScreen";
 import IconSelection from "../screens/IconSelection";
+import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
 import { useTranslation } from "../hooks/useTranslation";
 
 import { ParsedSubscription } from "../types/Subscription";
@@ -39,6 +40,7 @@ export type MainStackList = {
   IconSelection: {
     selectedIconId: string;
   };
+  PrivacyPolicy: undefined;
 };
 
 const Stack = createNativeStackNavigator<MainStackList>();
@@ -67,6 +69,8 @@ export default function MainStack() {
         return t("navigation.bulkReview");
       case "IconSelection":
         return t("design.selectIconTitle");
+      case "PrivacyPolicy":
+        return t("navigation.privacyPolicy");
     }
   };
 
@@ -134,6 +138,13 @@ export default function MainStack() {
       <Stack.Screen
         name="IconSelection"
         component={IconSelection}
+        options={{
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="PrivacyPolicy"
+        component={PrivacyPolicyScreen}
         options={{
           headerShown: true,
         }}
