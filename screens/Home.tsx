@@ -123,7 +123,7 @@ export default function Home() {
     return (
       <Container style={{ backgroundColor: theme.bg }}>
         <Header />
-        <AdBanner />
+        {/* <AdBanner /> */}
         <EmptyState
           type="no-subscriptions"
           onChooseAddSubscription={handleFABPress}
@@ -145,7 +145,7 @@ export default function Home() {
   return (
     <Container style={{ backgroundColor: theme.bg }}>
       <Header />
-      <AdBanner />
+      {/* <AdBanner /> */}
       {/* 구독이 있을 때만 ExpenseDashboard 표시 */}
       {subscriptions.length > 0 && (
         <ExpenseDashboard subscriptions={subscriptions} />

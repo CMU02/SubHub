@@ -414,7 +414,7 @@ export default function BulkReviewScreen() {
           </HeaderTitle>
           <HeaderSpacer />
         </Header>
-        <AdBanner />
+        {/* <AdBanner /> */}
         <EmptyReviewState
           onManualInput={() => navigation.navigate("AddSubscription", {})}
         />
@@ -441,7 +441,7 @@ export default function BulkReviewScreen() {
       </Header>
 
       {/* 배너 광고 */}
-      <AdBanner />
+      {/* <AdBanner /> */}
 
       {/* 스크롤 가능한 리스트 */}
       <ContentContainer
