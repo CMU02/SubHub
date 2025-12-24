@@ -1,6 +1,5 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import StartScreen from "../screens/StartScreen";
-import Settings from "../screens/Settings";
 import { useColors } from "../context/ThemeProvider";
 import LeftButton from "../components/LeftButton";
 import ChooseSubscriptionSource from "../screens/ChooseSubscriptionSource";
@@ -15,6 +14,7 @@ import { useTranslation } from "../hooks/useTranslation";
 
 import { ParsedSubscription } from "../types/Subscription";
 import Home from "../screens/home";
+import Settings from "../screens/settings";
 
 export type MainStackList = {
   Start: undefined;

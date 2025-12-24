@@ -1,34 +1,31 @@
 import {
-  Text,
-  View,
-  ScrollView,
-  TextInput,
-  Alert,
-  Modal,
-  TouchableOpacity,
-  Pressable,
   Dimensions,
   KeyboardAvoidingView,
+  Modal,
   Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { useState, useEffect } from "react";
-import styled from "styled-components";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { _borderRadius, _spacing } from "../../utils/responsive";
+import { styled } from "styled-components";
 import Animated, {
   FadeIn,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
-
-import { useColors } from "../context/ThemeProvider";
-import { useTranslation } from "../hooks/useTranslation";
-import LanguageSelector from "../components/LanguageSelector";
+import { useColors } from "../../context/ThemeProvider";
+import { useTranslation } from "../../hooks/useTranslation";
+import { SettingsScreenProps } from "../../types/screens/settings";
 import { Ionicons } from "@expo/vector-icons";
-import { _spacing, _borderRadius } from "../utils/responsive";
+import LanguageSelector from "../../components/LanguageSelector";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { MainStackList } from "../navigations/MainStack";
+import { MainStackList } from "../../navigations/MainStack";
 
 // 화면 크기 가져오기
 const { width: WIDTH } = Dimensions.get("window");
@@ -44,8 +41,6 @@ const _modalPadding = _spacing * 2; // 24px → 반응형
 const _handleBarWidth = WIDTH * 0.1; // 40px → 반응형
 const _inputPadding = _spacing * 1.33; // 16px → 반응형
 const _inputBorderRadius = _borderRadius * 0.75; // 12px → 반응형
-
-const NICKNAME_KEY = "@subhub_nickname";
 
 const Container = styled(ScrollView)`
   flex: 1;
@@ -147,13 +142,18 @@ const ModalButtonText = styled(Text)`
   font-family: "Paperlogy-SemiBold";
 `;
 
-export default function Settings() {
+const SettingsScreen = ({
+  handleCloseModal,
+  handleOpenModal,
+  handleSaveNickname,
+  modalVisible,
+  nickname,
+  tempNickname,
+  handleTempNickname,
+}: SettingsScreenProps) => {
   const theme = useColors();
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
-  const [nickname, setNickname] = useState("");
-  const [tempNickname, setTempNickname] = useState("");
-  const [modalVisible, setModalVisible] = useState(false);
 
   // 메뉴 버튼 터치 애니메이션 (부드럽게)
   const menuScale = useSharedValue(1);
@@ -170,48 +170,8 @@ export default function Settings() {
     menuScale.value = withSpring(1, { damping: 20, stiffness: 300 });
   };
 
-  // 닉네임 불러오기
-  useEffect(() => {
-    const loadNickname = async () => {
-      try {
-        const savedNickname = await AsyncStorage.getItem(NICKNAME_KEY);
-        if (savedNickname) {
-          setNickname(savedNickname);
-        }
-      } catch (error) {
-        console.error("닉네임 불러오기 오류:", error);
-      }
-    };
-
-    loadNickname();
-  }, []);
-
-  // 모달 열기
-  const handleOpenModal = () => {
-    setTempNickname(nickname);
-    setModalVisible(true);
-  };
-
-  // 닉네임 저장
-  const handleSaveNickname = async () => {
-    try {
-      await AsyncStorage.setItem(NICKNAME_KEY, tempNickname);
-      setNickname(tempNickname);
-      setModalVisible(false);
-      Alert.alert(t("common.success"), t("settings.nicknameUpdated"));
-    } catch (error) {
-      console.error("닉네임 저장 오류:", error);
-      Alert.alert(t("common.error"), t("errors.generic"));
-    }
-  };
-
-  // 모달 닫기
-  const handleCloseModal = () => {
-    setModalVisible(false);
-  };
-
   return (
-    <Container style={{ backgroundColor: theme.bg }}>
+    <Container>
       {/* 프로필 섹션 */}
       <Section entering={FadeIn.duration(400).delay(50)}>
         <SectionTitle style={{ color: theme.textSecondary }}>
@@ -299,7 +259,7 @@ export default function Settings() {
                     color: theme.text,
                   }}
                   value={tempNickname}
-                  onChangeText={setTempNickname}
+                  onChangeText={handleTempNickname}
                   placeholder={t("settings.nicknamePlaceholder")}
                   placeholderTextColor={theme.muted}
                   maxLength={20}
@@ -330,4 +290,6 @@ export default function Settings() {
       </Modal>
     </Container>
   );
-}
+};
+
+export default SettingsScreen;
