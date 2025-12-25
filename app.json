@@ -4,12 +4,12 @@
     "slug": "SubHub",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/only_logo_icon.png",
+    "icon": "./assets/images/app_icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "scheme": "subhub",
     "splash": {
-      "image": "./assets/images/logo_icon_with_name.png",
+      "image": "./assets/images/app_icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -18,14 +18,18 @@
       "bundleIdentifier": "com.hyeonjun1968.SubHub"
     },
     "android": {
-      "icon": "./assets/images/only_logo_icon.png",
+      "icon": "./assets/images/app_icon.png",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/only_logo_icon.png",
+        "foregroundImage": "./assets/images/app_icon.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.hyeonjun1968.SubHub"
+      "package": "com.hyeonjun1968.SubHub",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -56,20 +60,14 @@
         }
       ],
       [
-        "@react-native-google-signin/google-signin",
-        {
-          "iosUrlScheme": "com.googleusercontent.apps.941916982417-9gtdirhmdmojlepspldlp6s7k0g0rbpv"
-        }
-      ],
-      [
         "expo-splash-screen",
         {
           "backgroundColor": "#ffffff",
-          "image": "./assets/images/logo_icon_with_name.png",
+          "image": "./assets/images/logo_name.png",
           "imageWidth": 250,
           "dark": {
-            "image": "./assets/images/logo_icon_with_name_dark.png",
-            "backgroundColor": "#0b111a"
+            "image": "./assets/images/logo_name_dark.png",
+            "backgroundColor": "#0F1115"
           }
         }
       ],
@@ -77,6 +75,7 @@
         "react-native-google-mobile-ads",
         {
           "androidAppId": "ca-app-pub-8997458763895605~2559832302",
+          "iosAppId": "ca-app-pub-8997458763895605~5482008497",
           "skAdNetworkItems": [
             "cstr6suwn9.skadnetwork",
             "4fzdc2evr5.skadnetwork",
@@ -131,6 +130,11 @@
         }
       ],
       ["expo-localization"]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e1ba2bb4-a645-4ad0-acf6-c2e4b3dc941f"
+      }
+    }
   }
 }

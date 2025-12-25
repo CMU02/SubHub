@@ -15,6 +15,7 @@ import {
   Alert,
   BackHandler,
   Platform,
+  Dimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
@@ -30,6 +31,17 @@ import EditSubscriptionModal from "../components/bulk-review/EditSubscriptionMod
 import EmptyReviewState from "../components/bulk-review/EmptyReviewState";
 import AdBanner from "../components/AdBanner";
 import * as Haptics from "expo-haptics";
+import { _spacing, _borderRadius } from "../utils/responsive";
+
+// 화면 크기 가져오기
+const { width: WIDTH, height: HEIGHT } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _headerPadding = _spacing * 1.33; // 16px → 반응형
+const _headerPaddingHorizontal = _spacing * 1.67; // 20px → 반응형
+const _listPadding = _spacing * 1.33; // 16px → 반응형
+const _bottomPadding = _spacing * 1.67; // 20px → 반응형
+const _buttonBorderRadius = _borderRadius; // 16px → 반응형
 
 // Styled Components
 const Container = styled(View)`
@@ -37,7 +49,7 @@ const Container = styled(View)`
 `;
 
 const Header = styled(View)`
-  padding: 16px 20px;
+  padding: ${_headerPadding}px ${_headerPaddingHorizontal}px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -65,17 +77,17 @@ const ContentContainer = styled(ScrollView)`
 `;
 
 const ListContainer = styled(View)`
-  padding: 16px;
+  padding: ${_listPadding}px;
 `;
 
 const BottomContainer = styled(View)`
-  padding: 20px;
+  padding: ${_bottomPadding}px;
   border-top-width: 1px;
 `;
 
 const SaveButton = styled(TouchableOpacity)`
-  padding: 18px;
-  border-radius: 16px;
+  padding: ${_spacing * 1.5}px;
+  border-radius: ${_buttonBorderRadius}px;
   align-items: center;
   justify-content: center;
   flex-direction: row;
@@ -105,6 +117,19 @@ const LoadingText = styled(Text)`
   font-size: 16px;
   color: white;
   margin-top: 12px;
+`;
+
+const DisclaimerContainer = styled(View)`
+  padding: ${_listPadding}px;
+  padding-top: 0;
+  padding-bottom: ${_listPadding * 0.5}px;
+`;
+
+const DisclaimerText = styled(Text)`
+  font-family: Paperlogy-Regular;
+  font-size: 13px;
+  line-height: 18px;
+  opacity: 0.7;
 `;
 
 export default function BulkReviewScreen() {
@@ -389,7 +414,7 @@ export default function BulkReviewScreen() {
           </HeaderTitle>
           <HeaderSpacer />
         </Header>
-        <AdBanner />
+        {/* <AdBanner /> */}
         <EmptyReviewState
           onManualInput={() => navigation.navigate("AddSubscription", {})}
         />
@@ -416,13 +441,20 @@ export default function BulkReviewScreen() {
       </Header>
 
       {/* 배너 광고 */}
-      <AdBanner />
+      {/* <AdBanner /> */}
 
       {/* 스크롤 가능한 리스트 */}
       <ContentContainer
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
+        {/* OCR 인식 안내 문구 */}
+        <DisclaimerContainer>
+          <DisclaimerText style={{ color: theme.text }}>
+            {t("ocr.disclaimer")}
+          </DisclaimerText>
+        </DisclaimerContainer>
+
         <ListContainer>
           {items.map((item) => (
             <SubscriptionReviewItem

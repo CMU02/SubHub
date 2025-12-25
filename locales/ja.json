@@ -13,14 +13,18 @@
     "confirm": "確認",
     "close": "閉じる"
   },
+  "start": {
+    "subtitle": "すべてのサブスクリプションを一箇所で管理",
+    "startButton": "始める"
+  },
   "auth": {
     "loginScreen": {
       "welcome": "SubHubへようこそ",
       "subtitle": "すべてのサブスクリプションを一箇所で管理",
-      "googleSignIn": "Googleでサインイン",
+      "startButton": "始める",
       "tos": "利用規約",
       "privacyPolicy": "プライバシーポリシー",
-      "agreementText": "サインインすることで、{{tos}}と{{privacyPolicy}}に同意したものとみなされます"
+      "agreementText": "開始することで、{{tos}}と{{privacyPolicy}}に同意したものとみなされます"
     }
   },
   "dashboard": {
@@ -53,6 +57,7 @@
     "cameraGuideTitle": "レシートを鮮明に撮影してください",
     "cameraGuideSubtitle": "明るい場所で、文字がぶれないようにピントを合わせてください。",
     "serviceName": "サービス名",
+    "serviceNamePlaceholder": "Netflix、YouTube Premium",
     "amount": "金額",
     "billingCycle": "請求サイクル",
     "billingDate": "請求日",
@@ -67,11 +72,13 @@
     "categoryPlaceholder": "教育、健康、ゲームなど",
     "pricingInfo": "料金情報",
     "price": "料金",
+    "pricePlaceholder": "990",
     "currency": "通貨",
     "selectCurrency": "通貨を選択",
     "paymentInfo": "支払情報",
     "paymentCycle": "支払サイクル",
     "monthlyPaymentDate": "毎月の支払日",
+    "paymentDatePlaceholder": "15",
     "paymentMethod": "支払方法",
     "selectPaymentMethod": "支払方法を選択",
     "saveButton": "サブスクリプションを追加",
@@ -140,7 +147,12 @@
     "deleteAccountError": "アカウントの削除に失敗しました",
     "about": "について",
     "version": "バージョン {{version}}",
-    "account": "アカウント"
+    "account": "アカウント",
+    "profile": "プロフィール",
+    "nickname": "ニックネーム",
+    "nicknamePlaceholder": "ニックネームを入力",
+    "nicknameUpdated": "ニックネームが更新されました",
+    "privacyPolicy": "プライバシーポリシー"
   },
   "subscriptionDetails": {
     "serviceName": "サービス名",
@@ -210,59 +222,6 @@
       "action": "サブスクリプションを追加"
     }
   },
-  "agreement": {
-    "title": "利用規約への同意",
-    "subtitle": "SubHubサービスをご利用いただくには\n以下の規約に同意してください。",
-    "requiredSection": "必須同意",
-    "requiredDescription": "サービスをご利用いただくには、以下のすべての規約に同意する必要があります。",
-    "agreeToTerms": "{{link}}に同意します",
-    "agreeToPrivacy": "{{link}}に同意します",
-    "termsLink": "利用規約",
-    "privacyLink": "プライバシーポリシー",
-    "agreeButton": "同意して開始"
-  },
-  "privacyPolicy": {
-    "title": "プライバシーポリシー",
-    "lastUpdated": "最終更新日：2025年11月15日",
-    "intro": "SubHub（以下「当社」）は、利用者の個人情報を重視し、個人情報保護法、情報通信網利用促進及び情報保護等に関する法律などの関連法令を遵守しています。",
-    "section1Title": "1. 収集する個人情報の項目",
-    "section1Content": "当社はサービス提供のため、以下の個人情報を収集します：",
-    "section1Required": "[必須情報 - Googleログイン連携]",
-    "section1RequiredItems": "• メールアドレス\n• プロフィール名\n• Googleアカウント固有識別子",
-    "section1Service": "[サービス利用過程で収集される情報]",
-    "section1ServiceItems": "• ユーザーが直接撮影またはアップロードした画像（領収書、請求書、スクリーンショットなど）\n• OCRを通じて抽出されたテキストデータ（サービス名、支払日、金額など）\n• サブスクリプションサービス情報（ユーザーが入力したサブスクリプション履歴）",
-    "section1Ads": "[広告サービス提供のために収集される情報]",
-    "section1AdsItems": "• 広告識別子（IDFA/GAID）\n• デバイス情報（OSバージョン、デバイスモデル）\n• アプリ使用情報（広告表示およびクリック情報）\n\n※ 広告サービスはGoogle AdMobを通じて提供され、Googleのプライバシーポリシーが適用されます。\n※ Googleプライバシーポリシー：https://policies.google.com/privacy",
-    "section2Title": "2. 個人情報の収集及び利用目的",
-    "section2Items": "• 会員識別及びサービス利用\n• Googleアカウント連携による簡単ログイン\n• サブスクリプションサービス履歴の抽出及び自動リスト化（OCR分析）\n• サブスクリプション情報の保存及び管理\n• サービス改善及び統計分析\n• パーソナライズド広告の提供及び広告効果測定",
-    "section3Title": "3. 個人情報の保有及び利用期間",
-    "section3Warning": "⚠️ 重要：画像処理ポリシー",
-    "section3Images": "[アップロードされた元画像]",
-    "section3ImagesContent": "アップロードされた画像は、サブスクリプション情報抽出（OCR）目的達成後、直ちにサーバーから復元不可能な形で破棄されます。当社は元画像を保存しません。",
-    "section3Text": "[抽出されたテキストデータ]",
-    "section3TextContent": "抽出されたテキスト情報のうち、サービスリスト管理に必要なデータ（サービス名、支払日、金額）は、会員がサービスを利用している間保有し、会員退会時に直ちに破棄されます。",
-    "section3Google": "[Googleアカウント情報]",
-    "section3GoogleContent": "会員退会時まで保有し、退会時に直ちに破棄されます。",
-    "section4Title": "4. 個人情報の第三者提供",
-    "section4Content": "当社は原則として利用者の個人情報を第三者に提供しません。ただし、以下の場合は例外とします：",
-    "section4Items": "• 利用者が事前に同意した場合\n• 法令の規定により、または捜査目的で法令に定められた手続きと方法に従って捜査機関の要求がある場合",
-    "section5Title": "5. 個人情報の破棄手続き及び方法",
-    "section5Content": "当社は個人情報保有期間の経過、処理目的達成など個人情報が不要になった場合、遅滞なく当該個人情報を破棄します。",
-    "section5Items": "• 電子ファイル形式：復旧及び再生が不可能な方法で永久削除\n• 紙文書：粉砕または焼却",
-    "section6Title": "6. 個人情報の安全性確保措置",
-    "section6Content": "当社は個人情報の安全性確保のため、以下の措置を講じています：",
-    "section6Items": "• 個人情報の暗号化：パスワードなど重要情報は暗号化して保存及び管理\n• ハッキングなどに備えた技術的対策：ウイルス対策プログラムのインストール及び定期的な更新\n• 個人情報取扱担当者の最小化及び教育",
-    "section7Title": "7. 利用者の権利と行使方法",
-    "section7Content": "利用者はいつでも以下の権利を行使できます：",
-    "section7Items": "• 個人情報閲覧要求\n• 個人情報訂正要求\n• 個人情報削除要求\n• 個人情報処理停止要求",
-    "section8Title": "8. 個人情報保護責任者",
-    "section8Content": "当社は個人情報処理に関する業務を総括して責任を負い、個人情報処理に関する情報主体の苦情処理及び被害救済などのため、以下のように個人情報保護責任者を指定しています。",
-    "section8Email": "• メール：hyeonjun1968@naver.com",
-    "section9Title": "9. プライバシーポリシーの変更",
-    "section9Content": "本プライバシーポリシーは、法令、政策または保安技術の変更により内容の追加、削除及び修正がある場合、変更事項の施行7日前からサービス内で告知します。",
-    "appendixTitle": "付則",
-    "appendixContent": "本方針は2025年11月15日から施行されます。"
-  },
   "bulkImport": {
     "privacyTitle": "口座連携なしで安全に",
     "privacySubtitle": "決済メッセージや履歴のスクリーンショットをアップロードしてください。\n金融情報は保存されず、サブスクリプション情報のみが分析されます。",
@@ -304,6 +263,51 @@
     "camera": "写真を撮影",
     "manual": "手動で入力"
   },
+  "icons": {
+    "crown": "王冠",
+    "diamond": "ダイヤモンド",
+    "star": "星",
+    "medal": "メダル",
+    "rocket": "ロケット",
+    "netflix": "ネットフリックス",
+    "apple": "アップル",
+    "naver": "ネイバー",
+    "gemini": "ジェミニ",
+    "perplexity": "パープレキシティ",
+    "spotify": "スポティファイ",
+    "claude": "クロード"
+  },
+  "design": {
+    "title": "デザイン",
+    "pointColor": "ポイントカラー",
+    "selectedColor": "選択された色",
+    "selectColorTitle": "ポイントカラーを選択",
+    "icon": "アイコン",
+    "selectedIcon": "選択されたアイコン",
+    "selectIconTitle": "アイコンを選択",
+    "customColor": "カスタムカラー（HEXコード）",
+    "customColorPlaceholder": "#FF5733",
+    "apply": "適用",
+    "invalidColorError": "有効なHEXカラーコードを入力してください。（例：#FF5733）"
+  },
+  "iconCategories": {
+    "entertainment": "🎬 エンターテインメント＆レジャー",
+    "lifestyle": "🛒 ライフスタイル＆ショッピング",
+    "work": "💻 仕事＆デジタル",
+    "finance": "💰 金融＆その他"
+  },
+  "expenseDashboard": {
+    "monthly": "月次",
+    "yearly": "年次",
+    "monthlyTotal": "予想月次総支出",
+    "yearlyTotal": "予想年次総支出",
+    "usingFallbackRates": "デフォルトレート使用中",
+    "selectCurrency": "{{currency}}通貨を選択",
+    "viewMonthly": "月次表示",
+    "viewYearly": "年次表示",
+    "totalExpense": "総支出: {{amount}}",
+    "networkRequired": "インターネット接続が必要です"
+  },
   "termsOfService": {
     "title": "利用規約",
     "lastUpdated": "最終更新日：2025年11月15日",
@@ -331,5 +335,30 @@
     "article8Content": "本規約に関して紛争が発生した場合、当社と利用者は誠実に協議して解決するよう努力します。協議が成立しない場合、大韓民国の法律に従って管轄裁判所で解決します。",
     "appendixTitle": "付則",
     "appendixContent": "本規約は2025年11月15日から施行されます。"
+  },
+  "privacyPolicy": {
+    "effectiveDate": "施行日：2024年12月10日 | 最終更新日：2024年12月10日",
+    "intro": "SubHub（以下「アプリ」）はユーザーの個人情報を重視し、「個人情報保護法」を遵守しています。本アプリはユーザーの個人情報を収集せず、すべてのデータはユーザーのデバイスにのみ保存されます。",
+    "section1Title": "1. 個人情報収集のご案内",
+    "section1Content": "本アプリはユーザーの個人情報を収集しません。ユーザーが入力したサブスクリプション情報はデバイス内部にのみ保存され、外部サーバーに送信されません。",
+    "section2Title": "2. カメラ権限使用のご案内",
+    "section2Intro": "アプリは以下の目的でカメラ権限を使用します：",
+    "section2Purpose": "サブスクリプションサービスのロゴ撮影および登録",
+    "section2Promise1": "カメラで撮影された画像はデバイス内にのみ保存されます",
+    "section2Promise2": "撮影された画像は外部サーバーに送信されません",
+    "section2Promise3": "ユーザーが明示的に許可した場合にのみカメラにアクセスします",
+    "section3Title": "3. ユーザーの権利",
+    "section3Intro": "ユーザーはいつでも以下の権利を行使できます：",
+    "section3Right1": "アプリ削除によるすべてのデータ削除",
+    "section3Right2": "カメラ権限の取り消し（デバイス設定で可能）",
+    "section4Title": "4. お問い合わせ",
+    "section4Content": "個人情報処理に関するお問い合わせは以下までご連絡ください：",
+    "developer": "開発者",
+    "email": "メール",
+    "section5Title": "5. プライバシーポリシーの変更",
+    "section5Content": "本プライバシーポリシーは法令およびサービス変更に応じて修正される場合があります。変更時はアプリ内のお知らせでご案内します。"
+  },
+  "ocr": {
+    "disclaimer": "※ OCR認識結果は画像品質により精度が異なる場合があります。サービス名や料金が正確でない場合は手動で修正してください。"
   }
 }

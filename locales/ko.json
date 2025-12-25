@@ -13,14 +13,18 @@
     "confirm": "확인",
     "close": "닫기"
   },
+  "start": {
+    "subtitle": "모든 구독을 한 곳에서 관리하세요",
+    "startButton": "시작하기"
+  },
   "auth": {
     "loginScreen": {
       "welcome": "SubHub에 오신 것을 환영합니다",
       "subtitle": "모든 구독을 한 곳에서 관리하세요",
-      "googleSignIn": "Google로 로그인",
+      "startButton": "시작하기",
       "tos": "이용약관",
       "privacyPolicy": "개인정보 처리방침",
-      "agreementText": "로그인하시면 {{tos}} 및 {{privacyPolicy}}에 동의하는 것으로 간주됩니다"
+      "agreementText": "시작하시면 {{tos}} 및 {{privacyPolicy}}에 동의하는 것으로 간주됩니다"
     }
   },
   "dashboard": {
@@ -53,6 +57,7 @@
     "cameraGuideTitle": "영수증을 선명하게 촬영해 주세요",
     "cameraGuideSubtitle": "밝은 곳에서, 글자가 흔들리지 않게 초점을 맞춰주세요.",
     "serviceName": "서비스 이름",
+    "serviceNamePlaceholder": "Netflix, 유튜브 프리미엄",
     "amount": "금액",
     "billingCycle": "결제 주기",
     "billingDate": "결제일",
@@ -67,11 +72,13 @@
     "categoryPlaceholder": "교육, 건강, 게임 등",
     "pricingInfo": "요금 정보",
     "price": "요금",
+    "pricePlaceholder": "9,900",
     "currency": "통화",
     "selectCurrency": "통화 선택",
     "paymentInfo": "결제 정보",
     "paymentCycle": "결제 주기",
     "monthlyPaymentDate": "매월 결제일",
+    "paymentDatePlaceholder": "15",
     "paymentMethod": "결제 수단",
     "selectPaymentMethod": "결제 수단 선택",
     "saveButton": "구독 추가하기",
@@ -115,7 +122,6 @@
   "navigation": {
     "home": "메인",
     "settings": "설정",
-    "chooseSubscriptionSource": "구독 추가 방식",
     "addSubscription": "구독 추가",
     "subscriptionDetail": "구독 상세",
     "privacyPolicy": "개인정보 처리방침",
@@ -140,7 +146,12 @@
     "deleteAccountError": "계정 삭제에 실패했습니다",
     "about": "정보",
     "version": "버전 {{version}}",
-    "account": "계정"
+    "account": "계정",
+    "profile": "프로필",
+    "nickname": "닉네임",
+    "nicknamePlaceholder": "닉네임을 입력하세요",
+    "nicknameUpdated": "닉네임이 변경되었습니다",
+    "privacyPolicy": "개인정보처리방침"
   },
   "subscriptionDetails": {
     "serviceName": "서비스 이름",
@@ -210,59 +221,6 @@
       "action": "구독 추가하기"
     }
   },
-  "agreement": {
-    "title": "약관 동의",
-    "subtitle": "SubHub 서비스 이용을 위해\n아래 약관에 동의해주세요.",
-    "requiredSection": "필수 동의",
-    "requiredDescription": "서비스 이용을 위해 다음 약관에 모두 동의해야 합니다.",
-    "agreeToTerms": "{{link}}에 동의합니다",
-    "agreeToPrivacy": "{{link}}에 동의합니다",
-    "termsLink": "이용약관",
-    "privacyLink": "개인정보 처리방침",
-    "agreeButton": "동의하고 시작하기"
-  },
-  "privacyPolicy": {
-    "title": "개인정보 처리방침",
-    "lastUpdated": "최종 수정일: 2025년 11월 15일",
-    "intro": "SubHub(이하 \"회사\")는 이용자의 개인정보를 중요시하며, 「개인정보 보호법」, 「정보통신망 이용촉진 및 정보보호 등에 관한 법률」 등 관련 법령을 준수하고 있습니다.",
-    "section1Title": "1. 수집하는 개인정보의 항목",
-    "section1Content": "회사는 서비스 제공을 위해 다음과 같은 개인정보를 수집합니다:",
-    "section1Required": "[필수 정보 - Google 로그인 연동]",
-    "section1RequiredItems": "• 이메일 주소\n• 프로필 이름\n• Google 계정 고유 식별자",
-    "section1Service": "[서비스 이용 과정에서 수집되는 정보]",
-    "section1ServiceItems": "• 사용자가 직접 촬영하거나 업로드한 이미지 (영수증, 청구서, 화면 캡처 등)\n• OCR을 통해 추출된 텍스트 데이터 (서비스명, 결제일, 금액 등)\n• 구독 서비스 정보 (사용자가 입력한 구독 내역)",
-    "section1Ads": "[광고 서비스 제공을 위해 수집되는 정보]",
-    "section1AdsItems": "• 광고 식별자 (IDFA/GAID)\n• 기기 정보 (OS 버전, 기기 모델)\n• 앱 사용 정보 (광고 노출 및 클릭 정보)\n\n※ 광고 서비스는 Google AdMob을 통해 제공되며, Google의 개인정보 처리방침이 적용됩니다.\n※ Google 개인정보 처리방침: https://policies.google.com/privacy",
-    "section2Title": "2. 개인정보의 수집 및 이용 목적",
-    "section2Items": "• 회원 식별 및 서비스 이용\n• Google 계정 연동을 통한 간편 로그인\n• 구독 서비스 내역 추출 및 자동 목록화 (OCR 분석)\n• 구독 정보 저장 및 관리\n• 서비스 개선 및 통계 분석\n• 맞춤형 광고 제공 및 광고 효과 측정",
-    "section3Title": "3. 개인정보의 보유 및 이용 기간",
-    "section3Warning": "⚠️ 중요: 이미지 처리 정책",
-    "section3Images": "[업로드된 원본 이미지]",
-    "section3ImagesContent": "업로드된 이미지는 구독 정보 추출(OCR) 목적 달성 즉시 서버에서 복구 불가능하게 파기됩니다. 회사는 원본 이미지를 저장하지 않습니다.",
-    "section3Text": "[추출된 텍스트 데이터]",
-    "section3TextContent": "추출된 텍스트 정보 중 서비스 목록 관리에 필요한 데이터(서비스명, 결제일, 금액)는 회원이 서비스를 이용하는 동안 보유하며, 회원 탈퇴 시 즉시 파기됩니다.",
-    "section3Google": "[Google 계정 정보]",
-    "section3GoogleContent": "회원 탈퇴 시까지 보유하며, 탈퇴 즉시 파기됩니다.",
-    "section4Title": "4. 개인정보의 제3자 제공",
-    "section4Content": "회사는 원칙적으로 이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만, 다음의 경우에는 예외로 합니다:",
-    "section4Items": "• 이용자가 사전에 동의한 경우\n• 법령의 규정에 의거하거나, 수사 목적으로 법령에 정해진 절차와 방법에 따라 수사기관의 요구가 있는 경우",
-    "section5Title": "5. 개인정보의 파기 절차 및 방법",
-    "section5Content": "회사는 개인정보 보유기간의 경과, 처리목적 달성 등 개인정보가 불필요하게 되었을 때에는 지체없이 해당 개인정보를 파기합니다.",
-    "section5Items": "• 전자적 파일 형태: 복구 및 재생이 불가능한 방법으로 영구 삭제\n• 종이 문서: 분쇄하거나 소각",
-    "section6Title": "6. 개인정보의 안전성 확보 조치",
-    "section6Content": "회사는 개인정보의 안전성 확보를 위해 다음과 같은 조치를 취하고 있습니다:",
-    "section6Items": "• 개인정보의 암호화: 비밀번호 등 중요 정보는 암호화하여 저장 및 관리\n• 해킹 등에 대비한 기술적 대책: 백신 프로그램 설치 및 주기적 업데이트\n• 개인정보 취급 직원의 최소화 및 교육",
-    "section7Title": "7. 이용자의 권리와 행사 방법",
-    "section7Content": "이용자는 언제든지 다음과 같은 권리를 행사할 수 있습니다:",
-    "section7Items": "• 개인정보 열람 요구\n• 개인정보 정정 요구\n• 개인정보 삭제 요구\n• 개인정보 처리 정지 요구",
-    "section8Title": "8. 개인정보 보호책임자",
-    "section8Content": "회사는 개인정보 처리에 관한 업무를 총괄해서 책임지고, 개인정보 처리와 관련한 정보주체의 불만처리 및 피해구제 등을 위하여 아래와 같이 개인정보 보호책임자를 지정하고 있습니다.",
-    "section8Email": "• 이메일: hyeonjun1968@naver.com",
-    "section9Title": "9. 개인정보 처리방침의 변경",
-    "section9Content": "본 개인정보 처리방침은 법령, 정책 또는 보안기술의 변경에 따라 내용의 추가, 삭제 및 수정이 있을 시에는 변경사항의 시행 7일 전부터 서비스 내에서 공지할 것입니다.",
-    "appendixTitle": "부칙",
-    "appendixContent": "본 방침은 2025년 11월 15일부터 시행됩니다."
-  },
   "bulkImport": {
     "privacyTitle": "계좌 연동 없이 안전하게",
     "privacySubtitle": "결제 문자나 내역을 캡처해서 올려주세요.\n금융 정보는 저장되지 않고 오직 구독 정보만 분석합니다.",
@@ -304,6 +262,51 @@
     "camera": "사진 촬영",
     "manual": "직접 입력"
   },
+  "icons": {
+    "crown": "왕관",
+    "diamond": "다이아몬드",
+    "star": "별",
+    "medal": "메달",
+    "rocket": "로켓",
+    "netflix": "넷플릭스",
+    "apple": "애플",
+    "naver": "네이버",
+    "gemini": "제미나이",
+    "perplexity": "퍼플렉시티",
+    "spotify": "스포티파이",
+    "claude": "클로드"
+  },
+  "design": {
+    "title": "디자인",
+    "pointColor": "포인트 색상",
+    "selectedColor": "선택된 색상",
+    "selectColorTitle": "포인트 색상 선택",
+    "icon": "아이콘",
+    "selectedIcon": "선택된 아이콘",
+    "selectIconTitle": "아이콘 선택",
+    "customColor": "커스텀 색상 (HEX 코드)",
+    "customColorPlaceholder": "#FF5733",
+    "apply": "적용",
+    "invalidColorError": "올바른 HEX 색상 코드를 입력하세요. (예: #FF5733)"
+  },
+  "iconCategories": {
+    "entertainment": "🎬 엔터테인먼트 & 여가",
+    "lifestyle": "🛒 생활 & 쇼핑",
+    "work": "💻 업무 & 디지털",
+    "finance": "💰 금융 & 기타"
+  },
+  "expenseDashboard": {
+    "monthly": "월간",
+    "yearly": "연간",
+    "monthlyTotal": "예상 월간 총 지출",
+    "yearlyTotal": "예상 연간 총 지출",
+    "usingFallbackRates": "기본 환율 사용 중",
+    "selectCurrency": "{{currency}} 통화 선택",
+    "viewMonthly": "월간 보기",
+    "viewYearly": "연간 보기",
+    "totalExpense": "총 지출: {{amount}}",
+    "networkRequired": "인터넷 연결이 필요합니다"
+  },
   "termsOfService": {
     "title": "이용약관",
     "lastUpdated": "최종 수정일: 2025년 11월 15일",
@@ -331,5 +334,30 @@
     "article8Content": "본 약관과 관련하여 분쟁이 발생한 경우, 회사와 이용자는 성실히 협의하여 해결하도록 노력합니다. 협의가 이루어지지 않을 경우 대한민국 법률에 따라 관할 법원에서 해결합니다.",
     "appendixTitle": "부칙",
     "appendixContent": "본 약관은 2025년 11월 15일부터 시행됩니다."
+  },
+  "privacyPolicy": {
+    "effectiveDate": "시행일: 2024년 12월 10일 | 최종 수정일: 2024년 12월 10일",
+    "intro": "SubHub(이하 \"앱\")는 사용자의 개인정보를 중요시하며, 「개인정보 보호법」을 준수하고 있습니다. 본 앱은 사용자의 개인정보를 수집하지 않으며, 모든 데이터는 사용자의 기기에만 저장됩니다.",
+    "section1Title": "1. 개인정보 수집 안내",
+    "section1Content": "본 앱은 사용자의 개인정보를 수집하지 않습니다. 사용자가 입력한 구독 정보는 기기 내부에만 저장되며, 외부 서버로 전송되지 않습니다.",
+    "section2Title": "2. 카메라 권한 사용 안내",
+    "section2Intro": "앱은 다음과 같은 목적으로 카메라 권한을 사용합니다:",
+    "section2Purpose": "구독 서비스 로고 촬영 및 등록",
+    "section2Promise1": "카메라로 촬영된 이미지는 기기 내에서만 저장됩니다",
+    "section2Promise2": "촬영된 이미지는 외부 서버로 전송되지 않습니다",
+    "section2Promise3": "사용자가 명시적으로 허용한 경우에만 카메라에 접근합니다",
+    "section3Title": "3. 사용자의 권리",
+    "section3Intro": "사용자는 언제든지 다음과 같은 권리를 행사할 수 있습니다:",
+    "section3Right1": "앱 삭제를 통한 모든 데이터 삭제",
+    "section3Right2": "카메라 권한 철회 (기기 설정에서 가능)",
+    "section4Title": "4. 문의",
+    "section4Content": "개인정보 처리에 관한 문의사항이 있으시면 아래로 연락해 주세요:",
+    "developer": "개발자",
+    "email": "이메일",
+    "section5Title": "5. 개인정보처리방침의 변경",
+    "section5Content": "본 개인정보처리방침은 법령 및 서비스 변경에 따라 수정될 수 있습니다. 변경 시 앱 내 공지를 통해 안내드립니다."
+  },
+  "ocr": {
+    "disclaimer": "※ OCR 인식 결과는 이미지 품질에 따라 정확도가 달라질 수 있습니다. 서비스 이름이나 요금이 정확하지 않을 경우 직접 수정해 주세요."
   }
 }

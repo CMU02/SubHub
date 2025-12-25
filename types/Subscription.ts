@@ -14,6 +14,8 @@ export interface Subscription {
   paymentDate?: number;
   paymentMethod?: string;
   imageUrl?: string;
+  color?: string; // 구독 카드 색상
+  icon?: string; // 아이콘 이름 (Ionicons)
   createdAt: string;
   updatedAt: string;
 }
@@ -30,6 +32,8 @@ export interface CreateSubscriptionInput {
   paymentDate?: number;
   paymentMethod?: string;
   imageUrl?: string;
+  color?: string; // 구독 카드 색상
+  icon?: string; // 아이콘 이름 (Ionicons)
 }
 
 /**

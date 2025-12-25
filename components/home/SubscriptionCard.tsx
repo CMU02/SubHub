@@ -1,17 +1,29 @@
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Dimensions, Text, TouchableOpacity, View } from "react-native";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
 import { Subscription } from "../../types/Subscription";
 import { getBillingCycleKey } from "../../utils/subscriptionHelpers";
 import { useTheme } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
+import { getIconById } from "../Icons";
+import { _spacing, _borderRadius, clampedSize } from "../../utils/responsive";
+
+// 화면 크기 가져오기
+const { width: WIDTH } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _cardPadding = _spacing * 1.67; // 20px → 반응형
+const _cardMarginBottom = _spacing * 1.33; // 16px → 반응형
+const _cardBorderRadius = _borderRadius * 1.5; // 24px → 반응형
+const _iconSize = clampedSize(WIDTH * 0.16, 44, 72); // 64px → 반응형 (최소 44px)
+const _deleteButtonSize = clampedSize(WIDTH * 0.08, 32, 44); // 32px → 반응형 (최소 32px)
 
 // Styled Components
 const Card = styled(TouchableOpacity)<{ $bgColor: string; $isDark: boolean }>`
   background-color: ${(props) => props.$bgColor};
-  border-radius: 24px;
-  padding: 20px;
-  margin-bottom: 16px;
+  border-radius: ${_cardBorderRadius}px;
+  padding: ${_cardPadding}px;
+  margin-bottom: ${_cardMarginBottom}px;
 `;
 
 const CardContent = styled(View)`
@@ -24,16 +36,10 @@ const ImageContainer = styled(View)`
   margin-right: 16px;
 `;
 
-const SubscriptionImage = styled(Image)`
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-`;
-
-const ImagePlaceholder = styled(View)<{ $bgColor: string }>`
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
+const IconContainer = styled(View)<{ $bgColor: string }>`
+  width: ${_iconSize}px;
+  height: ${_iconSize}px;
+  border-radius: ${_borderRadius}px;
   background-color: ${(props) => props.$bgColor};
   justify-content: center;
   align-items: center;
@@ -75,9 +81,9 @@ const ServiceName = styled(Text)<{ $color: string }>`
 `;
 
 const DeleteButton = styled(TouchableOpacity)<{ $bgColor: string }>`
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
+  width: ${_deleteButtonSize}px;
+  height: ${_deleteButtonSize}px;
+  border-radius: ${_deleteButtonSize / 2}px;
   background-color: ${(props) => props.$bgColor};
   justify-content: center;
   align-items: center;
@@ -131,12 +137,14 @@ interface SubscriptionCardProps {
   subscription: Subscription;
   onPress: () => void;
   onDelete: () => void;
+  index?: number;
 }
 
 export default function SubscriptionCard({
   subscription,
   onPress,
   onDelete,
+  index = 0,
 }: SubscriptionCardProps) {
   const { theme, isDark } = useTheme();
   const { t } = useTranslation();
@@ -192,13 +200,16 @@ export default function SubscriptionCard({
     >
       <CardContent>
         <ImageContainer>
-          {subscription.imageUrl ? (
-            <SubscriptionImage source={{ uri: subscription.imageUrl }} />
-          ) : (
-            <ImagePlaceholder $bgColor={placeholderBgColor}>
-              <Text style={{ fontSize: 28 }}>📱</Text>
-            </ImagePlaceholder>
-          )}
+          <IconContainer $bgColor={subscription.color || placeholderBgColor}>
+            {(() => {
+              const icon = getIconById(subscription.icon || "play");
+              if (icon) {
+                const IconComponent = icon.Icon;
+                return <IconComponent size={32} color="white" />;
+              }
+              return <Ionicons name="apps-outline" size={32} color="white" />;
+            })()}
+          </IconContainer>
           {subscription.category && (
             <CategoryBadge
               style={{

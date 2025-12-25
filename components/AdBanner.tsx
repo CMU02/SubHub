@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { View, Platform } from "react-native";
 import styled from "styled-components";
 import {
@@ -21,19 +21,21 @@ interface AdBannerProps {
 // 프로덕션에서는 실제 AdMob 광고 단위 ID로 교체해야 합니다
 const adUnitId = __DEV__
   ? TestIds.BANNER
-  : Platform.select({
-      ios: "ca-app-pub-8997458763895605/3287316968", // iOS 배너 광고 단위 ID로 교체
-      android: "ca-app-pub-8997458763895605~2559832302",
-    }) || TestIds.BANNER;
+  : (Platform.select({
+      ios: "ca-app-pub-8997458763895605~5482008497",
+      android: "ca-app-pub-8997458763895605/3287316968",
+    }) as string);
 
 export default function AdBanner({
   size = BannerAdSize.ANCHORED_ADAPTIVE_BANNER,
 }: AdBannerProps) {
   const [adLoaded, setAdLoaded] = useState(false);
+  const bannerRef = useRef<BannerAd>(null);
 
   return (
     <BannerContainer style={{ height: adLoaded ? "auto" : 0 }}>
       <BannerAd
+        ref={bannerRef}
         unitId={adUnitId}
         size={size}
         requestOptions={{
@@ -41,7 +43,6 @@ export default function AdBanner({
         }}
         onAdLoaded={() => {
           setAdLoaded(true);
-          console.log("[AdBanner] 광고 로드 완료");
         }}
         onAdFailedToLoad={(error) => {
           console.log("[AdBanner] 광고 로드 실패:", error);

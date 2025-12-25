@@ -12,13 +12,9 @@ SubHub는 여러분의 모든 구독 서비스를 한눈에 관리할 수 있는
 
 ### 📷 스마트 캡처
 
-카메라로 영수증을 찍으면 AI가 자동으로 정보를 인식합니다. 일일이 입력할 필요 없이 빠르게 구독을 등록하세요.
+카메라로 영수증을 찍거나 갤러리에서 이미지를 선택하면 ML Kit이 자동으로 텍스트를 인식합니다. 일일이 입력할 필요 없이 빠르게 구독을 등록하세요.
 
-### 🔐 안전한 로그인
-
-이메일 또는 Google 계정으로 간편하게 로그인하고, 여러 기기에서 동기화된 데이터를 확인하세요.
-
-### 🔔 스마트 알림
+### � 스마트 알림
 
 결제일을 잊지 않도록 미리 알림을 받으세요. 알림 시간과 전송 시점을 자유롭게 설정할 수 있습니다.
 
@@ -30,11 +26,14 @@ SubHub는 여러분의 모든 구독 서비스를 한눈에 관리할 수 있는
 
 SubHub는 최신 기술로 안정적이고 빠른 사용자 경험을 제공합니다.
 
-- **Frontend**: React Native 0.81.4 + Expo 54.0.13
-- **Backend**: Supabase (PostgreSQL, Auth, Storage)
-- **UI/UX**: styled-components, React Navigation
-- **OCR**: Tesseract.js (한국어/영어 텍스트 인식)
+- **Framework**: React Native 0.81.4 + Expo 54.0.13
+- **Language**: TypeScript 5.9.2 (strict mode)
+- **UI/UX**: styled-components 6.1.19, React Navigation 7.x
+- **Animation**: React Native Reanimated 3.x
+- **OCR**: @react-native-ml-kit/text-recognition 2.0.0
+- **Storage**: AsyncStorage 2.2.0 (로컬 데이터 저장)
 - **State**: React Context API
+- **Internationalization**: 한국어 지원
 
 ## 🚀 빠른 시작
 
@@ -55,31 +54,63 @@ cd ios && pod install && cd ..
 npm start
 ```
 
-### 환경 변수 설정
-
-프로젝트 루트에 `.env.local` 파일을 생성하세요:
+### 플랫폼별 실행
 
 ```bash
-EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+# iOS 시뮬레이터에서 실행
+npm run ios
+
+# Android 에뮬레이터에서 실행
+npm run android
+
+# 웹 브라우저에서 실행 (제한적 지원)
+npm run web
 ```
 
-자세한 설정 방법은 [환경 변수 가이드](docs/environment_setup.md)를 참조하세요.
+## � 프서로젝트 구조
 
-## 📚 문서
+```
+SubHub/
+├── assets/          # 정적 리소스 (이미지, 폰트)
+├── components/      # 재사용 가능한 UI 컴포넌트
+├── context/         # React Context (테마 등)
+├── hooks/           # 커스텀 훅
+├── locales/         # 다국어 지원 (한국어)
+├── navigations/     # 네비게이션 설정
+├── screens/         # 화면 컴포넌트
+├── services/        # 비즈니스 로직 (구독, 알림 등)
+├── types/           # TypeScript 타입 정의
+├── utils/           # 유틸리티 함수
+├── android/         # Android 네이티브 코드
+└── ios/             # iOS 네이티브 코드
+```
 
-프로젝트 설정 및 개발에 필요한 상세 가이드입니다:
+## 🎨 주요 기능 상세
 
-- **[환경 변수 설정](docs/environment_setup.md)** - 필수 환경 변수 설정 방법
-- **[Supabase 설정](docs/supabase_setup.md)** - 데이터베이스 및 인증 설정
-- **[Supabase Storage 설정](docs/supabase_storage.md)** - 이미지 업로드를 위한 Storage 설정
-- **[Google OAuth 설정](docs/google_oauth_setup.md)** - Google 로그인 연동 방법
-- **[알림 기능 가이드](docs/notification_guide.md)** - 알림 설정 및 사용 방법
-- **[Tesseract.js 설정](docs/tesseract_setup.md)** - OCR 텍스트 인식 설정 및 사용법
-- **[프로젝트 구조](docs/project_structure.md)** - 코드 구조 및 아키텍처
-- **[개발 가이드](docs/development_guide.md)** - 개발 환경 및 명령어
-- **[문제 해결](docs/troubleshooting.md)** - 자주 발생하는 문제 해결 방법
-- **[보안 가이드](SECURITY.md)** - 보안 검토 및 모범 사례
+### 구독 관리
+
+- 구독 서비스 추가/수정/삭제
+- 결제일 및 금액 추적
+- 다음 결제일 자동 계산
+- 월간/연간 총 지출 확인
+
+### 텍스트 인식 (OCR)
+
+- ML Kit을 활용한 텍스트 자동 인식
+- 카메라 촬영 또는 갤러리 이미지 선택
+- 한국어 및 영어 지원
+
+### 알림 시스템
+
+- 결제일 기반 알림 설정
+- 커스터마이징 가능한 알림 시간
+- 로컬 푸시 알림 (expo-notifications)
+
+### 테마
+
+- 라이트/다크 모드 지원
+- 시스템 설정 자동 감지
+- AsyncStorage를 통한 설정 저장
 
 ## 🤝 기여
 

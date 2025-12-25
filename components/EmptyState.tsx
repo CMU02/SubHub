@@ -1,22 +1,37 @@
 import { Ionicons } from "@expo/vector-icons";
 import styled from "styled-components";
 import { useColors } from "../context/ThemeProvider";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View, Dimensions } from "react-native";
 import { useTranslation } from "../hooks/useTranslation";
+import { _spacing, _borderRadius, clampedSize } from "../utils/responsive";
+
+// 화면 크기 가져오기
+const { width: WIDTH } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _containerPaddingVertical = _spacing * 5.33; // 64px → 반응형
+const _containerPaddingHorizontal = _spacing * 2.67; // 32px → 반응형
+const _iconContainerSize = clampedSize(WIDTH * 0.3, 100, 140); // 120px → 반응형
+const _iconContainerMarginBottom = _spacing * 2; // 24px → 반응형
+const _subtitleMarginBottom = _spacing * 2.67; // 32px → 반응형
+const _buttonPaddingVertical = _spacing; // 12px → 반응형
+const _buttonPaddingHorizontal = _spacing * 1.83; // 22px → 반응형
+const _buttonBorderRadius = _borderRadius * 0.5; // 8px → 반응형
+const _buttonMarginBottom = _spacing; // 12px → 반응형
 
 const Container = styled(View)`
   flex: 1;
   align-items: center;
   justify-content: center;
-  padding: 64px 32px;
+  padding: ${_containerPaddingVertical}px ${_containerPaddingHorizontal}px;
 `;
 const IconContainer = styled(View)`
-  width: 120px;
-  height: 120px;
-  border-radius: 60px;
+  width: ${_iconContainerSize}px;
+  height: ${_iconContainerSize}px;
+  border-radius: ${_iconContainerSize / 2}px;
   align-items: center;
   justify-content: center;
-  margin-bottom: 24px;
+  margin-bottom: ${_iconContainerMarginBottom}px;
 `;
 const Title = styled(Text)`
   font-size: 20px;
@@ -29,13 +44,13 @@ const SubTitle = styled(Text)`
   text-align: center;
   font-family: "Paperlogy-Regular";
   line-height: 24px;
-  margin-bottom: 32px;
+  margin-bottom: ${_subtitleMarginBottom}px;
 `;
 const ActionButton = styled(TouchableOpacity)`
-  padding: 12px 22px;
-  border-radius: 8px;
+  padding: ${_buttonPaddingVertical}px ${_buttonPaddingHorizontal}px;
+  border-radius: ${_buttonBorderRadius}px;
   border-width: 1px;
-  margin-bottom: 12px;
+  margin-bottom: ${_buttonMarginBottom}px;
 `;
 const ActionButtonText = styled(Text)`
   font-size: 14px;

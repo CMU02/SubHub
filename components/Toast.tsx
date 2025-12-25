@@ -1,9 +1,19 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, Text, View } from "react-native";
+import { Animated, Text, View, Dimensions } from "react-native";
 import styled from "styled-components";
 import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "../context/ThemeProvider";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { _spacing, _borderRadius } from "../utils/responsive";
+
+// 화면 크기 가져오기
+const { width: WIDTH } = Dimensions.get("window");
+
+// 반응형 레이아웃 상수
+const _toastHorizontalMargin = _spacing * 1.33; // 16px → 반응형
+const _toastBorderRadius = _borderRadius * 0.75; // 12px → 반응형
+const _toastPadding = _spacing * 1.33; // 16px → 반응형
+const _iconMarginRight = _spacing; // 12px → 반응형
 
 /**
  * Toast 타입 정의
@@ -26,10 +36,10 @@ interface ToastProps {
  */
 const ToastContainer = styled(Animated.View)`
   position: absolute;
-  left: 16px;
-  right: 16px;
-  border-radius: 12px;
-  padding: 16px;
+  left: ${_toastHorizontalMargin}px;
+  right: ${_toastHorizontalMargin}px;
+  border-radius: ${_toastBorderRadius}px;
+  padding: ${_toastPadding}px;
   flex-direction: row;
   align-items: center;
 `;
@@ -39,7 +49,7 @@ const IconContainer = styled(View)`
   height: 24px;
   align-items: center;
   justify-content: center;
-  margin-right: 12px;
+  margin-right: ${_iconMarginRight}px;
 `;
 
 const MessageText = styled(Text)`
