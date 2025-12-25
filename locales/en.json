@@ -122,7 +122,6 @@
   "navigation": {
     "home": "Home",
     "settings": "Settings",
-    "chooseSubscriptionSource": "Add Subscription Method",
     "addSubscription": "Add Subscription",
     "subscriptionDetail": "Subscription Detail",
     "privacyPolicy": "Privacy Policy",
@@ -305,7 +304,8 @@
     "selectCurrency": "Select {{currency}} currency",
     "viewMonthly": "View monthly",
     "viewYearly": "View yearly",
-    "totalExpense": "Total expense: {{amount}}"
+    "totalExpense": "Total expense: {{amount}}",
+    "networkRequired": "Internet connection required"
   },
   "termsOfService": {
     "title": "Terms of Service",

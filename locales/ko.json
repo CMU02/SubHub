@@ -122,7 +122,6 @@
   "navigation": {
     "home": "메인",
     "settings": "설정",
-    "chooseSubscriptionSource": "구독 추가 방식",
     "addSubscription": "구독 추가",
     "subscriptionDetail": "구독 상세",
     "privacyPolicy": "개인정보 처리방침",
@@ -305,7 +304,8 @@
     "selectCurrency": "{{currency}} 통화 선택",
     "viewMonthly": "월간 보기",
     "viewYearly": "연간 보기",
-    "totalExpense": "총 지출: {{amount}}"
+    "totalExpense": "총 지출: {{amount}}",
+    "networkRequired": "인터넷 연결이 필요합니다"
   },
   "termsOfService": {
     "title": "이용약관",

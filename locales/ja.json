@@ -305,7 +305,8 @@
     "selectCurrency": "{{currency}}通貨を選択",
     "viewMonthly": "月次表示",
     "viewYearly": "年次表示",
-    "totalExpense": "総支出: {{amount}}"
+    "totalExpense": "総支出: {{amount}}",
+    "networkRequired": "インターネット接続が必要です"
   },
   "termsOfService": {
     "title": "利用規約",

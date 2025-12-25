@@ -9,20 +9,23 @@
  * - 실시간 환율 변환
  * - 애니메이션 트랜지션
  * - 로딩 및 에러 상태 처리
+ * - 네트워크 연결 상태 확인
  *
  * @requirements 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 5.1, 5.2
  */
 
 import React, { useState, useEffect, useMemo } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Animated,
-  Dimensions,
-} from "react-native";
+import { View, Text, TouchableOpacity, Dimensions } from "react-native";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
+import * as Network from "expo-network";
 import styled from "styled-components";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Ionicons } from "@expo/vector-icons";
 import { _spacing, _borderRadius, clampedSize } from "../../utils/responsive";
 import { useColors } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
@@ -155,6 +158,19 @@ const LoadingSkeleton = styled(View)`
   border-radius: 8px;
 `;
 
+const NetworkErrorContainer = styled(View)`
+  align-items: center;
+  padding: 16px;
+  gap: 8px;
+`;
+
+const NetworkErrorText = styled(Text)<{ textColor: string }>`
+  font-family: "Paperlogy-Medium";
+  font-size: 14px;
+  color: ${(props) => props.textColor};
+  text-align: center;
+`;
+
 // ============================================================================
 // Component Props
 // ============================================================================
@@ -175,6 +191,21 @@ export default function ExpenseDashboard({
   const { locale } = useLocalization();
   const { rates, loading: ratesLoading, error: ratesError } = useExchangeRate();
 
+  // 네트워크 연결 상태 확인
+  const [isConnected, setIsConnected] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const checkNetwork = async () => {
+      try {
+        const networkState = await Network.getNetworkStateAsync();
+        setIsConnected(networkState.isConnected ?? null);
+      } catch {
+        setIsConnected(null);
+      }
+    };
+    checkNetwork();
+  }, []);
+
   // 언어에 따른 기본 통화 결정
   const getDefaultCurrency = (): CurrencyMode => {
     switch (locale) {
@@ -193,7 +224,13 @@ export default function ExpenseDashboard({
     getDefaultCurrency()
   );
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
-  const [fadeAnim] = useState(new Animated.Value(1));
+
+  // Reanimated 애니메이션 값
+  const fadeOpacity = useSharedValue(1);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: fadeOpacity.value,
+  }));
 
   // ============================================================================
   // 사용자 설정 지속성 (Requirements: 6.1, 6.2, 6.3, 6.4, 6.5)
@@ -230,19 +267,11 @@ export default function ExpenseDashboard({
 
   // 통화 모드 변경 시 저장
   const handleCurrencyChange = async (newCurrency: CurrencyMode) => {
-    // 애니메이션 효과
-    Animated.sequence([
-      Animated.timing(fadeAnim, {
-        toValue: 0.3,
-        duration: 150,
-        useNativeDriver: true,
-      }),
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 150,
-        useNativeDriver: true,
-      }),
-    ]).start();
+    // Reanimated 애니메이션 효과
+    fadeOpacity.value = withSequence(
+      withTiming(0.3, { duration: 150 }),
+      withTiming(1, { duration: 150 })
+    );
 
     setCurrencyMode(newCurrency);
 
@@ -258,19 +287,11 @@ export default function ExpenseDashboard({
 
   // 청구 주기 변경 시 저장
   const handleBillingCycleChange = async (newCycle: BillingCycle) => {
-    // 애니메이션 효과
-    Animated.sequence([
-      Animated.timing(fadeAnim, {
-        toValue: 0.3,
-        duration: 150,
-        useNativeDriver: true,
-      }),
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 150,
-        useNativeDriver: true,
-      }),
-    ]).start();
+    // Reanimated 애니메이션 효과
+    fadeOpacity.value = withSequence(
+      withTiming(0.3, { duration: 150 }),
+      withTiming(1, { duration: 150 })
+    );
 
     setBillingCycle(newCycle);
 
@@ -330,6 +351,33 @@ export default function ExpenseDashboard({
   // ============================================================================
   // 렌더링
   // ============================================================================
+
+  // 네트워크 연결이 없는 경우
+  if (isConnected === false) {
+    return (
+      <DashboardContainer
+        style={{
+          backgroundColor: theme.surface,
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 8,
+          elevation: 3,
+        }}
+      >
+        <NetworkErrorContainer>
+          <Ionicons
+            name="cloud-offline-outline"
+            size={32}
+            color={theme.textSecondary}
+          />
+          <NetworkErrorText textColor={theme.textSecondary}>
+            {t("expenseDashboard.networkRequired")}
+          </NetworkErrorText>
+        </NetworkErrorContainer>
+      </DashboardContainer>
+    );
+  }
 
   return (
     <DashboardContainer
@@ -410,7 +458,7 @@ export default function ExpenseDashboard({
           // 로딩 스켈레톤 (Requirements: 5.2)
           <LoadingSkeleton style={{ backgroundColor: theme.border }} />
         ) : (
-          <Animated.View style={{ opacity: fadeAnim }}>
+          <Animated.View style={animatedStyle}>
             <AmountText
               textColor={theme.text}
               accessibilityLabel={t("expenseDashboard.totalExpense", {

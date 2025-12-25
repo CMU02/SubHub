@@ -5,7 +5,6 @@ import { useTranslation } from "../hooks/useTranslation";
 import AddSubscription from "../screens/AddSubscription";
 import BulkReviewScreen from "../screens/BulkReviewScreen";
 import CameraCapture from "../screens/CameraCapture";
-import ChooseSubscriptionSource from "../screens/ChooseSubscriptionSource";
 import IconSelection from "../screens/IconSelection";
 import PrivacyIntroScreen from "../screens/PrivacyIntroScreen";
 import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
@@ -20,7 +19,6 @@ export type MainStackList = {
   Start: undefined;
   Home: undefined;
   Settings: undefined;
-  ChooseSubscriptionSource: undefined;
   CameraCapture: undefined;
   AddSubscription: {
     serviceName?: string;
@@ -55,8 +53,6 @@ export default function MainStack() {
         return "";
       case "Home":
         return t("navigation.home");
-      case "ChooseSubscriptionSource":
-        return t("navigation.chooseSubscriptionSource");
       case "Settings":
         return t("navigation.settings");
       case "AddSubscription":
@@ -95,13 +91,6 @@ export default function MainStack() {
       <Stack.Screen
         name="Settings"
         component={Settings}
-        options={{
-          headerShown: true,
-        }}
-      />
-      <Stack.Screen
-        name="ChooseSubscriptionSource"
-        component={ChooseSubscriptionSource}
         options={{
           headerShown: true,
         }}
