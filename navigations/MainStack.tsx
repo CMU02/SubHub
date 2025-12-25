@@ -1,20 +1,20 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import StartScreen from "../screens/StartScreen";
-import { useColors } from "../context/ThemeProvider";
 import LeftButton from "../components/LeftButton";
-import ChooseSubscriptionSource from "../screens/ChooseSubscriptionSource";
-import CameraCapture from "../screens/CameraCapture";
-import AddSubscription from "../screens/AddSubscription";
-import SubscriptionDetail from "../screens/SubscriptionDetail";
-import PrivacyIntroScreen from "../screens/PrivacyIntroScreen";
-import BulkReviewScreen from "../screens/BulkReviewScreen";
-import IconSelection from "../screens/IconSelection";
-import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
+import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
+import AddSubscription from "../screens/AddSubscription";
+import BulkReviewScreen from "../screens/BulkReviewScreen";
+import CameraCapture from "../screens/CameraCapture";
+import ChooseSubscriptionSource from "../screens/ChooseSubscriptionSource";
+import IconSelection from "../screens/IconSelection";
+import PrivacyIntroScreen from "../screens/PrivacyIntroScreen";
+import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
+import StartScreen from "../screens/StartScreen";
 
-import { ParsedSubscription } from "../types/Subscription";
 import Home from "../screens/home";
 import Settings from "../screens/settings";
+import { ParsedSubscription } from "../types/Subscription";
+import SubDetail from "../screens/sub-detail";
 
 export type MainStackList = {
   Start: undefined;
@@ -116,7 +116,7 @@ export default function MainStack() {
       />
       <Stack.Screen
         name="SubscriptionDetail"
-        component={SubscriptionDetail}
+        component={SubDetail}
         options={{
           headerShown: true,
         }}
