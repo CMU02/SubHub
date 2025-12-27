@@ -3,16 +3,13 @@ import LeftButton from "../components/LeftButton";
 import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
 import AddSubscription from "../screens/AddSubscription";
-import BulkReviewScreen from "../screens/BulkReviewScreen";
 import CameraCapture from "../screens/CameraCapture";
 import IconSelection from "../screens/IconSelection";
-import PrivacyIntroScreen from "../screens/PrivacyIntroScreen";
 import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
 import StartScreen from "../screens/StartScreen";
 
 import Home from "../screens/home";
 import Settings from "../screens/settings";
-import { ParsedSubscription } from "../types/Subscription";
 import SubDetail from "../screens/sub-detail";
 
 export type MainStackList = {
@@ -30,10 +27,6 @@ export type MainStackList = {
   SubscriptionDetail: {
     subscriptionId: string;
     selectedIconId?: string;
-  };
-  PrivacyIntro: undefined;
-  BulkReview: {
-    subscriptions: ParsedSubscription[];
   };
   IconSelection: {
     selectedIconId: string;
@@ -59,10 +52,6 @@ export default function MainStack() {
         return t("navigation.addSubscription");
       case "SubscriptionDetail":
         return t("navigation.subscriptionDetail");
-      case "PrivacyIntro":
-        return t("navigation.privacyIntro");
-      case "BulkReview":
-        return t("navigation.bulkReview");
       case "IconSelection":
         return t("design.selectIconTitle");
       case "PrivacyPolicy":
@@ -108,20 +97,6 @@ export default function MainStack() {
         component={SubDetail}
         options={{
           headerShown: true,
-        }}
-      />
-      <Stack.Screen
-        name="PrivacyIntro"
-        component={PrivacyIntroScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="BulkReview"
-        component={BulkReviewScreen}
-        options={{
-          headerShown: false,
         }}
       />
       <Stack.Screen

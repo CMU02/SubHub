@@ -33,7 +33,6 @@ const Container = styled(View)`
 
 const HomeScreen = ({
   handleFabPress,
-  handleSelectBulkImport,
   handleSelectCamera,
   handleSelectManual,
   changeShowAddMethodSheet,
@@ -81,8 +80,10 @@ const HomeScreen = ({
       <Header />
       {/* <AdBanner /> */}
       {/* 구독이 있을 때만 ExpendDashboard 표시 */}
-      {subscriptions && <ExpenseDashboard subscriptions={subscriptions} />}
-      {!subscriptions ? (
+      {subscriptions.length !== 0 && (
+        <ExpenseDashboard subscriptions={subscriptions} />
+      )}
+      {subscriptions.length === 0 ? (
         <EmptyState
           type="no-subscriptions"
           onChooseAddSubscription={handleFabPress}
@@ -124,7 +125,6 @@ const HomeScreen = ({
       <AddMethodBottomSheet
         visible={showAddMethodSheet}
         onClose={changeShowAddMethodSheet}
-        onSelectBulkImport={handleSelectBulkImport}
         onSelectCamera={handleSelectCamera}
         onSelectManual={handleSelectManual}
       />

@@ -125,9 +125,7 @@
     "addSubscription": "Add Subscription",
     "subscriptionDetail": "Subscription Detail",
     "privacyPolicy": "Privacy Policy",
-    "termsOfService": "Terms of Service",
-    "privacyIntro": "Privacy Notice",
-    "bulkReview": "Review Subscriptions"
+    "termsOfService": "Terms of Service"
   },
   "settings": {
     "title": "Settings",
@@ -221,44 +219,8 @@
       "action": "Add Subscription"
     }
   },
-  "bulkImport": {
-    "privacyTitle": "Safe Without Account Linking",
-    "privacySubtitle": "Upload screenshots of payment messages or transaction history.\nFinancial information is not stored, only subscription details are analyzed.",
-    "selectScreenshots": "Load Screenshots (Multiple Allowed)",
-    "analyzing": "Analyzing images...",
-    "analyzingProgress": "Analyzing {{current}} / {{total}}...",
-    "reviewTitle": "Review Subscriptions",
-    "saveButton": "Save {{count}} subscription",
-    "saveButton_plural": "Save {{count}} subscriptions",
-    "emptyState": "No subscriptions recognized",
-    "emptyStateDescription": "No subscription information was recognized.\nAdd a subscription by entering it manually.",
-    "manualInput": "Enter Manually",
-    "editSubscription": "Edit Subscription",
-    "deleteSubscription": "Delete",
-    "recognitionFailed": "Recognition Failed",
-    "saveSuccess": "{{count}} subscription added",
-    "saveSuccess_plural": "{{count}} subscriptions added",
-    "savePartialSuccess": "{{saved}} subscription added ({{failed}} failed)",
-    "savePartialSuccess_plural": "{{saved}} subscriptions added ({{failed}} failed)",
-    "saveFailed": "Save failed. Please try again",
-    "retryButton": "Retry",
-    "maxImagesExceeded": "You can select up to 10 images",
-    "memoryInsufficient": "Some images could not be processed due to insufficient memory",
-    "partialProcessingFailed": "Some images failed to process",
-    "networkError": "Please check your network connection",
-    "processingTakingLong": "Processing is taking longer than expected. Please wait...",
-    "cancelConfirm": "Do you want to cancel?",
-    "saving": "Saving...",
-    "savingProgress": "Saving {{current}} / {{total}}...",
-    "validationError": "Some items have errors",
-    "validationErrorMessage": "Please enter a service name and valid amount",
-    "serviceNamePlaceholder": "Netflix, YouTube Premium",
-    "pricePlaceholder": "9.99"
-  },
   "addMethod": {
     "title": "Add Subscription Method",
-    "bulkImport": "Import from Screenshots",
-    "bulkImportBadge": "Recommended",
     "camera": "Take Photo",
     "manual": "Enter Manually"
   },

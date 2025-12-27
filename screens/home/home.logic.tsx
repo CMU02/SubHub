@@ -21,15 +21,6 @@ const HomeLogic = () => {
   };
 
   /**
-   * [벌크 불러오기] 선택 핸들러
-   * 개인정보 보호 안내 화면(PrivacyIntro)으로 이동합니다.
-   */
-  const handleSelectBulkImport = () => {
-    setShowAddMethodSheet(false);
-    navigation.navigate("PrivacyIntro");
-  };
-
-  /**
    * [카메라 촬영] 선택 핸들러
    * OCR 인식을 위한 카메라 촬영 화면(CameraCapture)으로 이동합니다.
    */
@@ -50,7 +41,6 @@ const HomeLogic = () => {
   return (
     <HomeScreen
       handleFabPress={handleFABPress}
-      handleSelectBulkImport={handleSelectBulkImport}
       handleSelectCamera={handleSelectCamera}
       handleSelectManual={handleSelectManual}
       showAddMethodSheet={showAddMethodSheet}

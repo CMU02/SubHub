@@ -105,7 +105,6 @@ const BadgeText = styled(Text)`
 interface AddMethodBottomSheetProps {
   visible: boolean;
   onClose: () => void;
-  onSelectBulkImport: () => void;
   onSelectCamera: () => void;
   onSelectManual: () => void;
 }
@@ -155,20 +154,11 @@ function OptionCardItem({
 export default function AddMethodBottomSheet({
   visible,
   onClose,
-  onSelectBulkImport,
   onSelectCamera,
   onSelectManual,
 }: AddMethodBottomSheetProps) {
   const theme = useColors();
   const { t } = useTranslation();
-
-  // 햅틱 피드백을 포함한 핸들러
-  const handleBulkImport = () => {
-    if (Platform.OS === "ios") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    onSelectBulkImport();
-  };
 
   const handleCamera = () => {
     if (Platform.OS === "ios") {
@@ -196,17 +186,6 @@ export default function AddMethodBottomSheet({
           <BottomSheetContainer theme={theme}>
             <HandleBar />
             <Title theme={theme}>{t("addMethod.title")}</Title>
-
-            {/* 스크린샷으로 가져오기 (권장) */}
-            <OptionCardItem
-              theme={theme}
-              onPress={handleBulkImport}
-              icon="images-outline"
-              title={t("addMethod.bulkImport")}
-              badge={t("addMethod.bulkImportBadge")}
-              accessibilityLabel={t("addMethod.bulkImport")}
-              accessibilityHint="여러 장의 스크린샷을 선택하여 구독 정보를 자동으로 추출합니다"
-            />
 
             {/* 사진 촬영 */}
             <OptionCardItem
