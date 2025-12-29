@@ -6,14 +6,12 @@ import AddSubscription from "../screens/add-subscription";
 import CameraCapture from "../screens/CameraCapture";
 import IconSelection from "../screens/IconSelection";
 import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
-import StartScreen from "../screens/StartScreen";
 
 import Home from "../screens/home";
 import Settings from "../screens/settings";
 import SubDetail from "../screens/sub-detail";
 
 export type MainStackList = {
-  Start: undefined;
   Home: undefined;
   Settings: undefined;
   CameraCapture: undefined;
@@ -42,8 +40,6 @@ export default function MainStack() {
 
   const getHeader = (screenName: keyof MainStackList) => {
     switch (screenName) {
-      case "Start":
-        return "";
       case "Home":
         return t("navigation.home");
       case "Settings":
@@ -61,7 +57,7 @@ export default function MainStack() {
 
   return (
     <Stack.Navigator
-      initialRouteName="Start"
+      initialRouteName="Home"
       screenOptions={({ route }) => ({
         headerShown: false,
         headerTitle: getHeader(route.name),
@@ -75,7 +71,6 @@ export default function MainStack() {
         headerLeft: () => <LeftButton />,
       })}
     >
-      <Stack.Screen name="Start" component={StartScreen} />
       <Stack.Screen name="Home" component={Home} />
       <Stack.Screen
         name="Settings"
