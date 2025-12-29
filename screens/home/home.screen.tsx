@@ -52,6 +52,8 @@ const HomeScreen = ({
     handleDeleteSubscription,
   } = useSubscriptions();
 
+  const hasNoSubscriptions = subscriptions.length !== 0;
+
   /**
    * 화면이 포커스 될 때마다 구독 목록 새로고침
    */
@@ -80,10 +82,8 @@ const HomeScreen = ({
       <Header />
       {/* <AdBanner /> */}
       {/* 구독이 있을 때만 ExpendDashboard 표시 */}
-      {subscriptions.length !== 0 && (
-        <ExpenseDashboard subscriptions={subscriptions} />
-      )}
-      {subscriptions.length === 0 ? (
+      {hasNoSubscriptions && <ExpenseDashboard subscriptions={subscriptions} />}
+      {!hasNoSubscriptions ? (
         <EmptyState
           type="no-subscriptions"
           onChooseAddSubscription={handleFabPress}
@@ -117,10 +117,12 @@ const HomeScreen = ({
           }}
         />
       )}
-      <FloatingActionButton
-        onPress={handleFabPress}
-        bottom={20 + insets.bottom}
-      />
+      {hasNoSubscriptions && (
+        <FloatingActionButton
+          onPress={handleFabPress}
+          bottom={20 + insets.bottom}
+        />
+      )}
       {/* 구독 추가 방법 선택 바텀 시트 */}
       <AddMethodBottomSheet
         visible={showAddMethodSheet}
