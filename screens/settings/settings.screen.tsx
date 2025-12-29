@@ -21,7 +21,7 @@ import Animated, {
 import { useColors } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import { SettingsScreenProps } from "../../types/screens/settings";
-import { Ionicons } from "@expo/vector-icons";
+import { User, ChevronRight, Shield } from "lucide-react-native";
 import LanguageSelector from "../../components/LanguageSelector";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -186,7 +186,7 @@ const SettingsScreen = ({
           activeOpacity={1}
         >
           <MenuButtonContent>
-            <Ionicons name="person-outline" size={24} color={theme.text} />
+            <User size={24} color={theme.text} />
             <View>
               <MenuText style={{ color: theme.textSecondary }}>
                 {t("settings.nickname")}
@@ -196,7 +196,7 @@ const SettingsScreen = ({
               </NicknameText>
             </View>
           </MenuButtonContent>
-          <Ionicons name="chevron-forward" size={20} color={theme.muted} />
+          <ChevronRight size={20} color={theme.muted} />
         </MenuButton>
       </Section>
 
@@ -222,12 +222,12 @@ const SettingsScreen = ({
           activeOpacity={1}
         >
           <MenuButtonContent>
-            <Ionicons name="shield-outline" size={24} color={theme.text} />
+            <Shield size={24} color={theme.text} />
             <MenuText style={{ color: theme.text }}>
               {t("settings.privacyPolicy")}
             </MenuText>
           </MenuButtonContent>
-          <Ionicons name="chevron-forward" size={20} color={theme.muted} />
+          <ChevronRight size={20} color={theme.muted} />
         </MenuButton>
       </Section>
 

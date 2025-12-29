@@ -227,6 +227,43 @@ export default function CameraCapture() {
     }
   };
 
+  /**
+   * 갤러리에서 이미지 선택
+   */
+  const handleSelectFromGallery = async () => {
+    try {
+      // 갤러리 권한 요청
+      const permissionResult =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permissionResult.granted) {
+        Alert.alert(t("common.error"), "갤러리 접근 권한이 필요합니다.");
+        return;
+      }
+
+      // 이미지 선택
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: false,
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const selectedImage = result.assets[0];
+        console.log(
+          "[CameraCapture] 갤러리에서 이미지 선택 완료:",
+          selectedImage.uri
+        );
+
+        // OCR 처리
+        await processImageWithOCR(selectedImage.uri);
+      }
+    } catch (error) {
+      console.error("[CameraCapture] 갤러리 이미지 선택 실패:", error);
+      Alert.alert(t("common.error"), t("errors.generic"));
+    }
+  };
+
   // 권한 로딩 중
   if (!permission) {
     return <PermissionScreen type="loading" />;
@@ -254,6 +291,7 @@ export default function CameraCapture() {
             onToggleCamera={toggleCameraFacing}
             onBack={handleBack}
             onCapture={handleTakePicture}
+            onGallery={handleSelectFromGallery}
           />
         </Overlay>
       </CameraContainer>

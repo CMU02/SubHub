@@ -16,7 +16,18 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
-import { Ionicons } from "@expo/vector-icons";
+import {
+  Grid3X3,
+  Edit3,
+  DollarSign,
+  Globe,
+  Calendar,
+  CalendarDays,
+  CreditCard,
+  CheckCircle2,
+  ChevronDown,
+  Check,
+} from "lucide-react-native";
 
 import { useColors } from "../context/ThemeProvider";
 import { MainStackList } from "../navigations/MainStack";
@@ -487,11 +498,7 @@ export default function AddSubscription() {
                   }}
                 >
                   <InputIcon>
-                    <Ionicons
-                      name="apps-outline"
-                      size={20}
-                      color={theme.text + "80"}
-                    />
+                    <Grid3X3 size={20} color={theme.text + "80"} />
                   </InputIcon>
                   <StyledTextInput
                     value={serviceName}
@@ -516,11 +523,7 @@ export default function AddSubscription() {
                   }}
                 >
                   <PickerButtonContent>
-                    <Ionicons
-                      name="grid-outline"
-                      size={20}
-                      color={theme.text + "80"}
-                    />
+                    <Grid3X3 size={20} color={theme.text + "80"} />
                     <PickerButtonText
                       style={{
                         color: category ? theme.text : theme.text + "50",
@@ -529,8 +532,7 @@ export default function AddSubscription() {
                       {getCategoryLabel()}
                     </PickerButtonText>
                   </PickerButtonContent>
-                  <Ionicons
-                    name="chevron-down"
+                  <ChevronDown
                     size={20}
                     color={theme.text + "60"}
                   />
@@ -550,11 +552,7 @@ export default function AddSubscription() {
                     }}
                   >
                     <InputIcon>
-                      <Ionicons
-                        name="create-outline"
-                        size={20}
-                        color="#007AFF"
-                      />
+                      <Edit3 size={20} color="#007AFF" />
                     </InputIcon>
                     <StyledTextInput
                       value={customCategory}
@@ -609,8 +607,7 @@ export default function AddSubscription() {
                       {t("design.selectedColor")}
                     </PickerButtonText>
                   </PickerButtonContent>
-                  <Ionicons
-                    name="chevron-down"
+                  <ChevronDown
                     size={20}
                     color={theme.text + "60"}
                   />
@@ -649,8 +646,7 @@ export default function AddSubscription() {
                         t("design.selectIconTitle")}
                     </PickerButtonText>
                   </PickerButtonContent>
-                  <Ionicons
-                    name="chevron-down"
+                  <ChevronDown
                     size={20}
                     color={theme.text + "60"}
                   />
@@ -685,11 +681,7 @@ export default function AddSubscription() {
                   }}
                 >
                   <InputIcon>
-                    <Ionicons
-                      name="cash-outline"
-                      size={20}
-                      color={theme.text + "80"}
-                    />
+                    <DollarSign size={20} color={theme.text + "80"} />
                   </InputIcon>
                   <StyledTextInput
                     value={price}
@@ -714,17 +706,12 @@ export default function AddSubscription() {
                   }}
                 >
                   <PickerButtonContent>
-                    <Ionicons
-                      name="globe-outline"
-                      size={20}
-                      color={theme.text + "80"}
-                    />
+                    <Globe size={20} color={theme.text + "80"} />
                     <PickerButtonText style={{ color: theme.text }}>
                       {getCurrencyLabel()}
                     </PickerButtonText>
                   </PickerButtonContent>
-                  <Ionicons
-                    name="chevron-down"
+                  <ChevronDown
                     size={20}
                     color={theme.text + "60"}
                   />
@@ -760,17 +747,12 @@ export default function AddSubscription() {
                   }}
                 >
                   <PickerButtonContent>
-                    <Ionicons
-                      name="calendar-outline"
-                      size={20}
-                      color={theme.text + "80"}
-                    />
+                    <Calendar size={20} color={theme.text + "80"} />
                     <PickerButtonText style={{ color: theme.text }}>
                       {getBillingCycleLabel()}
                     </PickerButtonText>
                   </PickerButtonContent>
-                  <Ionicons
-                    name="chevron-down"
+                  <ChevronDown
                     size={20}
                     color={theme.text + "60"}
                   />
@@ -789,11 +771,7 @@ export default function AddSubscription() {
                   }}
                 >
                   <InputIcon>
-                    <Ionicons
-                      name="today-outline"
-                      size={20}
-                      color={theme.text + "80"}
-                    />
+                    <CalendarDays size={20} color={theme.text + "80"} />
                   </InputIcon>
                   <StyledTextInput
                     value={billingDate}
@@ -819,11 +797,7 @@ export default function AddSubscription() {
                   }}
                 >
                   <PickerButtonContent>
-                    <Ionicons
-                      name="card-outline"
-                      size={20}
-                      color={theme.text + "80"}
-                    />
+                    <CreditCard size={20} color={theme.text + "80"} />
                     <PickerButtonText
                       style={{
                         color: paymentMethod ? theme.text : theme.text + "50",
@@ -832,8 +806,7 @@ export default function AddSubscription() {
                       {getPaymentMethodLabel()}
                     </PickerButtonText>
                   </PickerButtonContent>
-                  <Ionicons
-                    name="chevron-down"
+                  <ChevronDown
                     size={20}
                     color={theme.text + "60"}
                   />
@@ -862,7 +835,7 @@ export default function AddSubscription() {
               <ActivityIndicator size="small" color="white" />
             ) : (
               <>
-                <Ionicons name="checkmark-circle" size={24} color="white" />
+                <CheckCircle2 size={24} color="white" />
                 <ButtonText>{t("addSubscription.saveButton")}</ButtonText>
               </>
             )}
@@ -920,8 +893,7 @@ export default function AddSubscription() {
                       {item.label}
                     </OptionText>
                     {currency === item.value && (
-                      <Ionicons
-                        name="checkmark-circle"
+                      <CheckCircle2
                         size={24}
                         color="#007AFF"
                       />
@@ -980,8 +952,7 @@ export default function AddSubscription() {
                       {item.label}
                     </OptionText>
                     {category === item.value && (
-                      <Ionicons
-                        name="checkmark-circle"
+                      <CheckCircle2
                         size={24}
                         color="#007AFF"
                       />
@@ -1040,8 +1011,7 @@ export default function AddSubscription() {
                       {item.label}
                     </OptionText>
                     {billingCycle === item.value && (
-                      <Ionicons
-                        name="checkmark-circle"
+                      <CheckCircle2
                         size={24}
                         color="#007AFF"
                       />
@@ -1102,8 +1072,7 @@ export default function AddSubscription() {
                       {item.label}
                     </OptionText>
                     {paymentMethod === item.value && (
-                      <Ionicons
-                        name="checkmark-circle"
+                      <CheckCircle2
                         size={24}
                         color="#007AFF"
                       />
@@ -1161,7 +1130,7 @@ export default function AddSubscription() {
                         }}
                       >
                         {selectedColor === color && (
-                          <Ionicons name="checkmark" size={28} color="white" />
+                          <Check size={28} color="white" />
                         )}
                       </ColorButton>
                     )
@@ -1183,7 +1152,7 @@ export default function AddSubscription() {
                         }}
                       >
                         {selectedColor === color && (
-                          <Ionicons name="checkmark" size={28} color="white" />
+                          <Check size={28} color="white" />
                         )}
                       </ColorButton>
                     )
@@ -1249,3 +1218,4 @@ export default function AddSubscription() {
     </Container>
   );
 }
+
