@@ -23,7 +23,7 @@ import {
   getCurrencies,
   getBillingCycles,
   getPaymentMethods,
-} from "./data/detailData";
+} from "../../utils/subscriptionOptions";
 
 // 화면 크기 가져오기
 const { width: WIDTH } = Dimensions.get("window");
