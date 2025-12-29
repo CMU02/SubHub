@@ -130,6 +130,12 @@
           ]
         }
       ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.941916982417-em2uq3r6ok2sokg6h7gapmpqotn7p4d8"
+        }
+      ],
       ["expo-localization"]
     ],
     "extra": {
