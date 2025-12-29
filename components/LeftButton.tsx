@@ -3,7 +3,7 @@ import { useColors } from "../context/ThemeProvider";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../navigations/MainStack";
 import { Text, TouchableOpacity } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { ChevronLeft } from "lucide-react-native";
 import { useTranslation } from "../hooks/useTranslation";
 
 export default function LeftButton() {
@@ -21,7 +21,7 @@ export default function LeftButton() {
       }}
       onPress={() => navigation.goBack()}
     >
-      <Ionicons name="chevron-back" size={20} color={theme.text} />
+      <ChevronLeft size={20} color={theme.text} />
       <Text
         style={{
           fontFamily: "Paperlogy-Regular",

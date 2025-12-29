@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { Animated, Text, View, Dimensions } from "react-native";
 import styled from "styled-components";
-import { Ionicons } from "@expo/vector-icons";
+import { CheckCircle, XCircle, AlertTriangle, Info } from "lucide-react-native";
 import { useColors } from "../context/ThemeProvider";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { _spacing, _borderRadius } from "../utils/responsive";
@@ -83,25 +83,25 @@ export default function Toast({
       case "success":
         return {
           backgroundColor: "#10B981",
-          iconName: "checkmark-circle" as keyof typeof Ionicons.glyphMap,
+          icon: CheckCircle,
           iconColor: "#FFFFFF",
         };
       case "error":
         return {
           backgroundColor: "#EF4444",
-          iconName: "close-circle" as keyof typeof Ionicons.glyphMap,
+          icon: XCircle,
           iconColor: "#FFFFFF",
         };
       case "warning":
         return {
           backgroundColor: "#F59E0B",
-          iconName: "warning" as keyof typeof Ionicons.glyphMap,
+          icon: AlertTriangle,
           iconColor: "#FFFFFF",
         };
       case "info":
         return {
           backgroundColor: theme.primary,
-          iconName: "information-circle" as keyof typeof Ionicons.glyphMap,
+          icon: Info,
           iconColor: "#FFFFFF",
         };
     }
@@ -185,11 +185,7 @@ export default function Toast({
       }}
     >
       <IconContainer>
-        <Ionicons
-          name={toastStyle.iconName}
-          size={24}
-          color={toastStyle.iconColor}
-        />
+        <toastStyle.icon size={24} color={toastStyle.iconColor} />
       </IconContainer>
       <MessageText style={{ color: "#FFFFFF" }}>{message}</MessageText>
     </ToastContainer>

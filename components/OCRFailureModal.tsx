@@ -1,7 +1,7 @@
 import { Modal, View, Text, TouchableOpacity, Animated } from "react-native";
 import styled from "styled-components";
 import { useColors } from "../context/ThemeProvider";
-import { Ionicons } from "@expo/vector-icons";
+import { AlertCircle } from "lucide-react-native";
 import { useEffect, useRef } from "react";
 
 const ModalOverlay = styled(View)<{ bgColor: string }>`
@@ -157,7 +157,7 @@ export default function OCRFailureModal({
           }}
         >
           <IconContainer bgColor={`${theme.error}15`}>
-            <Ionicons name="alert-circle" size={36} color={theme.error} />
+            <AlertCircle size={36} color={theme.error} />
           </IconContainer>
 
           <Title color={theme.text}>{title}</Title>

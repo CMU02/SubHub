@@ -2,7 +2,7 @@ import { View, Text, Animated, Dimensions } from "react-native";
 import styled from "styled-components";
 import { useColors } from "../context/ThemeProvider";
 import { Colors } from "../types/Theme";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Wallet } from "lucide-react-native";
 import { memo, useEffect, useRef } from "react";
 import Svg, {
   Circle,
@@ -230,11 +230,7 @@ const Loading = () => {
               transform: [{ translateY: bounceAnim }],
             }}
           >
-            <MaterialCommunityIcons
-              name="wallet-outline"
-              size={48}
-              color={theme.primary}
-            />
+            <Wallet size={48} color={theme.primary} />
           </LogoBackground>
         </LogoContainer>
 
