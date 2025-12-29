@@ -191,6 +191,57 @@ const SubDetailScreen = (props: SubDetailScreenProps) => {
             )}
           </SectionCard>
 
+          {/* 디자인 섹션 */}
+          <SectionCard title={t("design.title")} shadowStyle={getShadowStyle()}>
+            <PickerField
+              label={t("design.pointColor")}
+              value={selectedColor}
+              displayValue={t("design.selectedColor")}
+              isEditMode={isEditMode}
+              onPress={() => toggleModal("showColorModal", true)}
+              hasValue={true}
+              leftIcon={
+                <View
+                  style={{
+                    width: 24,
+                    height: 24,
+                    borderRadius: 12,
+                    backgroundColor: isEditMode
+                      ? selectedColor
+                      : originalSubscription.color ?? "#007AFF",
+                  }}
+                />
+              }
+            />
+
+            <PickerField
+              label={t("design.icon")}
+              value={selectedIcon}
+              displayValue={
+                getIconById(
+                  isEditMode
+                    ? selectedIcon
+                    : originalSubscription.icon ?? "play"
+                )?.name || t("design.selectIconTitle")
+              }
+              isEditMode={isEditMode}
+              onPress={onNavigateToIconSelection}
+              hasValue={!!selectedIcon}
+              leftIcon={(() => {
+                const iconId = isEditMode
+                  ? selectedIcon
+                  : originalSubscription.icon ?? "play";
+                const icon = getIconById(iconId);
+                if (icon) {
+                  const IconComponent = icon.Icon;
+                  return <IconComponent size={24} color={icon.color} />;
+                }
+                return null;
+              })()}
+              noMarginBottom
+            />
+          </SectionCard>
+
           {/* 요금 정보 섹션 */}
           <SectionCard
             title={t("addSubscription.pricingInfo")}
@@ -270,57 +321,6 @@ const SubDetailScreen = (props: SubDetailScreenProps) => {
               isEditMode={isEditMode}
               onPress={() => toggleModal("showPaymentMethodModal", true)}
               hasValue={!!paymentMethod}
-              noMarginBottom
-            />
-          </SectionCard>
-
-          {/* 디자인 섹션 */}
-          <SectionCard title={t("design.title")} shadowStyle={getShadowStyle()}>
-            <PickerField
-              label={t("design.pointColor")}
-              value={selectedColor}
-              displayValue={t("design.selectedColor")}
-              isEditMode={isEditMode}
-              onPress={() => toggleModal("showColorModal", true)}
-              hasValue={true}
-              leftIcon={
-                <View
-                  style={{
-                    width: 24,
-                    height: 24,
-                    borderRadius: 12,
-                    backgroundColor: isEditMode
-                      ? selectedColor
-                      : originalSubscription.color ?? "#007AFF",
-                  }}
-                />
-              }
-            />
-
-            <PickerField
-              label={t("design.icon")}
-              value={selectedIcon}
-              displayValue={
-                getIconById(
-                  isEditMode
-                    ? selectedIcon
-                    : originalSubscription.icon ?? "play"
-                )?.name || t("design.selectIconTitle")
-              }
-              isEditMode={isEditMode}
-              onPress={onNavigateToIconSelection}
-              hasValue={!!selectedIcon}
-              leftIcon={(() => {
-                const iconId = isEditMode
-                  ? selectedIcon
-                  : originalSubscription.icon ?? "play";
-                const icon = getIconById(iconId);
-                if (icon) {
-                  const IconComponent = icon.Icon;
-                  return <IconComponent size={24} color={icon.color} />;
-                }
-                return null;
-              })()}
               noMarginBottom
             />
           </SectionCard>
