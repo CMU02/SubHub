@@ -40,6 +40,10 @@ const PickerButtonContent = styled(View)`
   align-items: center;
 `;
 
+const PickerIcon = styled(View)`
+  margin-right: 12px;
+`;
+
 const PickerButtonText = styled(Text)`
   font-family: Paperlogy-Regular;
   font-size: 16px;
@@ -80,7 +84,7 @@ const PickerField = ({
           activeOpacity={0.7}
         >
           <PickerButtonContent>
-            {leftIcon}
+            {leftIcon && <PickerIcon>{leftIcon}</PickerIcon>}
             <PickerButtonText
               style={{ color: hasValue ? theme.text : theme.text + "60" }}
             >
@@ -91,7 +95,7 @@ const PickerField = ({
         </PickerButton>
       ) : (
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          {leftIcon}
+          {leftIcon && <PickerIcon>{leftIcon}</PickerIcon>}
           <ValueText style={{ color: theme.text }}>{displayValue}</ValueText>
         </View>
       )}
