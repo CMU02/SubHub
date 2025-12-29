@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { X, RotateCcw, Images } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
@@ -61,12 +61,14 @@ interface CameraControlsProps {
   onBack: () => void;
   onToggleCamera: () => void;
   onCapture: () => void;
+  onGallery: () => void;
 }
 
 export default function CameraControl({
   onBack,
   onToggleCamera,
   onCapture,
+  onGallery,
 }: CameraControlsProps) {
   const { top, bottom } = useSafeAreaInsets();
 
@@ -74,10 +76,10 @@ export default function CameraControl({
     <>
       <TopControl style={{ paddingTop: top }}>
         <ControlButton onPress={onBack}>
-          <Ionicons name="close" size={24} color={"white"} />
+          <X size={24} color={"white"} />
         </ControlButton>
         <ControlButton onPress={onToggleCamera}>
-          <Ionicons name="camera-reverse" size={24} color={"white"} />
+          <RotateCcw size={24} color={"white"} />
         </ControlButton>
       </TopControl>
 
@@ -86,6 +88,9 @@ export default function CameraControl({
           <CaptureButton onPress={onCapture}>
             <CaptureButtonInner />
           </CaptureButton>
+          <GalleryButton onPress={onGallery}>
+            <Images size={24} color="white" />
+          </GalleryButton>
         </CaptureArea>
       </BottomControl>
     </>

@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import { useColors } from "../../context/ThemeProvider";
-import { Ionicons } from "@expo/vector-icons";
+import { Camera } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
 import { Colors } from "../../types/Theme";
 
@@ -57,12 +57,7 @@ export default function PermissionScreen({
 
   return (
     <Container theme={theme}>
-      <Ionicons
-        name="camera-outline"
-        size={80}
-        color={theme.muted}
-        style={{ marginBottom: 24 }}
-      />
+      <Camera size={80} color={theme.muted} style={{ marginBottom: 24 }} />
       <Title theme={theme}>카메라 권한이 필요해요.</Title>
       <Message theme={theme}>
         구독 정보를 인식하기 위해{"\n"}카메라 접근 권한을 허용해주세요.

@@ -1,6 +1,6 @@
 import { ScrollView, Text, TouchableOpacity, View, Modal } from "react-native";
 import { styled } from "styled-components";
-import { Ionicons } from "@expo/vector-icons";
+import { CheckCircle } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeProvider";
 import { _borderRadius } from "../../utils/responsive";
 
@@ -129,11 +129,7 @@ const SelectModal = ({
                     {item.label}
                   </OptionText>
                   {selectedValue === item.value && (
-                    <Ionicons
-                      name="checkmark-circle"
-                      size={24}
-                      color="#007AFF"
-                    />
+                    <CheckCircle size={24} color="#007AFF" />
                   )}
                 </OptionButton>
                 {index < options.length - 1 && (

@@ -1,6 +1,6 @@
 import { Text, TouchableOpacity, View } from "react-native";
 import { styled } from "styled-components";
-import { Ionicons } from "@expo/vector-icons";
+import { ChevronDown } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeProvider";
 import { _borderRadius, _spacing } from "../../utils/responsive";
 import { ReactNode } from "react";
@@ -87,7 +87,7 @@ const PickerField = ({
               {displayValue}
             </PickerButtonText>
           </PickerButtonContent>
-          <Ionicons name="chevron-down" size={20} color={theme.text + "60"} />
+          <ChevronDown size={20} color={theme.text + "60"} />
         </PickerButton>
       ) : (
         <View style={{ flexDirection: "row", alignItems: "center" }}>

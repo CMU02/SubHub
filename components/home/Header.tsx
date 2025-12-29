@@ -7,7 +7,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { useColors } from "../../context/ThemeProvider";
 import { MainStackList } from "../../navigations/MainStack";
-import { Ionicons } from "@expo/vector-icons";
+import { Settings } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "../../hooks/useTranslation";
 
@@ -104,7 +104,7 @@ export default function Header() {
           <Username style={{ color: theme.text }}>{nickname}</Username>
         </GreetingSection>
         <Button onPress={goToSettingScreen}>
-          <Ionicons name="settings-outline" size={24} color={theme.text} />
+          <Settings size={24} color={theme.text} />
         </Button>
       </Content>
     </Container>

@@ -1,6 +1,6 @@
 import { View, TouchableOpacity, Dimensions } from "react-native";
 import styled from "styled-components";
-import { Ionicons } from "@expo/vector-icons";
+import { Plus } from "lucide-react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -124,7 +124,7 @@ export default function FloatingActionButton({
             },
           ]}
         >
-          <Ionicons name="add" size={28} color="white" />
+          <Plus size={28} color="white" />
         </FAB>
       </Animated.View>
     </FABContainer>

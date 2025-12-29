@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import styled from "styled-components";
 import { useColors } from "../context/ThemeProvider";
-import { Ionicons } from "@expo/vector-icons";
+import { Check } from "lucide-react-native";
 import { useTranslation } from "../hooks/useTranslation";
 
 const ModalOverlay = styled(View)`
@@ -178,9 +178,7 @@ export default function AgreementModal({
                 backgroundColor: agreedToTerms ? theme.primary : "transparent",
               }}
             >
-              {agreedToTerms && (
-                <Ionicons name="checkmark" size={16} color={theme.primaryFg} />
-              )}
+              {agreedToTerms && <Check size={16} color={theme.primaryFg} />}
             </CheckboxBox>
             <CheckboxText style={{ color: theme.text }}>
               {
@@ -218,9 +216,7 @@ export default function AgreementModal({
                   : "transparent",
               }}
             >
-              {agreedToPrivacy && (
-                <Ionicons name="checkmark" size={16} color={theme.primaryFg} />
-              )}
+              {agreedToPrivacy && <Check size={16} color={theme.primaryFg} />}
             </CheckboxBox>
             <CheckboxText style={{ color: theme.text }}>
               {

@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { List } from "lucide-react-native";
 import styled from "styled-components";
 import { useColors } from "../context/ThemeProvider";
 import { Text, TouchableOpacity, View, Dimensions } from "react-native";
@@ -64,7 +64,7 @@ interface EmptyStateProps {
   onRetry?: () => void;
 }
 interface IEmptyStateContent {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: React.ComponentType<{ size: number; color: string }>;
   title: string;
   subTitle: string;
   actionText: string;
@@ -83,7 +83,7 @@ export default function EmptyState({
     switch (type) {
       case "no-subscriptions":
         return {
-          icon: "list-outline",
+          icon: List,
           title: t("emptyState.noSubscriptions.title"),
           subTitle: t("emptyState.noSubscriptions.subtitle"),
           actionText: t("emptyState.noSubscriptions.action"),
@@ -92,13 +92,18 @@ export default function EmptyState({
     }
   };
 
-  const { actionText, icon, onAction, subTitle, title } =
-    getEmptyStateContent();
+  const {
+    actionText,
+    icon: IconComponent,
+    onAction,
+    subTitle,
+    title,
+  } = getEmptyStateContent();
 
   return (
     <Container>
       <IconContainer style={{ backgroundColor: theme.muted + "20" }}>
-        <Ionicons name={icon} size={64} color={theme.muted} />
+        <IconComponent size={64} color={theme.muted} />
       </IconContainer>
       <Title style={{ color: theme.text }}>{title}</Title>
       <SubTitle style={{ color: theme.textSecondary }}>{subTitle}</SubTitle>

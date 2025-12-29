@@ -8,7 +8,7 @@ import {
   Dimensions,
 } from "react-native";
 import styled from "styled-components";
-import { Ionicons } from "@expo/vector-icons";
+import { Camera, Edit3, ChevronRight } from "lucide-react-native";
 import { useColors } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import * as Haptics from "expo-haptics";
@@ -121,7 +121,7 @@ function OptionCardItem({
 }: {
   theme: any;
   onPress: () => void;
-  icon: string;
+  icon: React.ComponentType<{ size: number; color: string }>;
   title: string;
   badge?: string;
   accessibilityLabel: string;
@@ -136,7 +136,7 @@ function OptionCardItem({
       accessibilityHint={accessibilityHint}
     >
       <IconContainer theme={theme}>
-        <Ionicons name={icon as any} size={24} color="#007AFF" />
+        {React.createElement(icon, { size: 24, color: "#007AFF" })}
       </IconContainer>
       <OptionContent>
         <OptionTitle theme={theme}>{title}</OptionTitle>
@@ -146,7 +146,7 @@ function OptionCardItem({
           </Badge>
         )}
       </OptionContent>
-      <Ionicons name="chevron-forward" size={20} color={theme.text} />
+      <ChevronRight size={20} color={theme.text} />
     </OptionCard>
   );
 }
@@ -191,7 +191,7 @@ export default function AddMethodBottomSheet({
             <OptionCardItem
               theme={theme}
               onPress={handleCamera}
-              icon="camera-outline"
+              icon={Camera}
               title={t("addMethod.camera")}
               accessibilityLabel={t("addMethod.camera")}
               accessibilityHint="카메라로 영수증이나 청구서를 촬영하여 구독 정보를 추출합니다"
@@ -201,7 +201,7 @@ export default function AddMethodBottomSheet({
             <OptionCardItem
               theme={theme}
               onPress={handleManual}
-              icon="create-outline"
+              icon={Edit3}
               title={t("addMethod.manual")}
               accessibilityLabel={t("addMethod.manual")}
               accessibilityHint="구독 정보를 직접 입력합니다"
