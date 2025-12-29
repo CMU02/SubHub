@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import LeftButton from "../components/LeftButton";
 import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
-import AddSubscription from "../screens/AddSubscription";
+import AddSubscription from "../screens/add-subscription";
 import CameraCapture from "../screens/CameraCapture";
 import IconSelection from "../screens/IconSelection";
 import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";

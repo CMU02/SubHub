@@ -23,17 +23,25 @@ const SectionTitle = styled(Text)`
 interface SectionCardProps {
   title: string;
   children: ReactNode;
-  shadowStyle: ShadowStyle;
+  shadowStyle?: ShadowStyle;
 }
 
 const SectionCard = ({ title, children, shadowStyle }: SectionCardProps) => {
   const { isDark, theme } = useTheme();
 
+  const defaultShadowStyle = {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
+  };
+
   return (
     <CardContainer
       style={{
         backgroundColor: isDark ? "#1C1C1E" : "#FFFFFF",
-        ...shadowStyle,
+        ...(shadowStyle || defaultShadowStyle),
       }}
     >
       <SectionTitle style={{ color: theme.text }}>{title}</SectionTitle>

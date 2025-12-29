@@ -24,19 +24,34 @@ const ValueText = styled(Text)`
   font-size: 16px;
 `;
 
+const InputContainer = styled(View)`
+  flex-direction: row;
+  align-items: center;
+  border-radius: ${_inputBorderRadius}px;
+  border-width: 2px;
+`;
+
+const InputIcon = styled(View)`
+  margin-right: 12px;
+  margin-left: ${_inputPaddingHorizontal}px;
+`;
+
 const InputField = styled(TextInput)<{
   $bgColor: string;
   $textColor: string;
   $borderColor?: string;
+  $hasIcon?: boolean;
 }>`
   background-color: ${(props) => props.$bgColor};
   color: ${(props) => props.$textColor};
   font-family: Paperlogy-Regular;
   font-size: 16px;
-  padding: ${_inputPaddingVertical}px ${_inputPaddingHorizontal}px;
+  padding: ${_inputPaddingVertical}px
+    ${(props) => (props.$hasIcon ? 0 : _inputPaddingHorizontal)}px
+    ${_inputPaddingVertical}px
+    ${(props) => (props.$hasIcon ? 0 : _inputPaddingHorizontal)}px;
   border-radius: ${_inputBorderRadius}px;
-  border-width: 2px;
-  border-color: ${(props) => props.$borderColor || props.$bgColor};
+  flex: 1;
 `;
 
 interface FormFieldProps {
@@ -52,6 +67,7 @@ interface FormFieldProps {
   onFocus?: () => void;
   onBlur?: () => void;
   noMarginBottom?: boolean;
+  leftIcon?: ReactNode;
 }
 
 const FormField = ({
@@ -67,6 +83,7 @@ const FormField = ({
   onFocus,
   onBlur,
   noMarginBottom,
+  leftIcon,
 }: FormFieldProps) => {
   const { isDark, theme } = useTheme();
 
@@ -74,19 +91,27 @@ const FormField = ({
     <InfoGroup style={noMarginBottom ? { marginBottom: 0 } : undefined}>
       <Label style={{ color: theme.text }}>{label}</Label>
       {isEditMode ? (
-        <InputField
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={placeholder}
-          placeholderTextColor={theme.text + "60"}
-          $bgColor={isDark ? "#2C2C2E" : "#F5F5F5"}
-          $textColor={theme.text}
-          $borderColor={borderColor ?? (isDark ? "#2C2C2E" : "#F5F5F5")}
-          maxLength={maxLength}
-          keyboardType={keyboardType}
-          onFocus={onFocus}
-          onBlur={onBlur}
-        />
+        <InputContainer
+          style={{
+            backgroundColor: isDark ? "#2C2C2E" : "#F5F5F5",
+            borderColor: borderColor ?? (isDark ? "#2C2C2E" : "#F5F5F5"),
+          }}
+        >
+          {leftIcon && <InputIcon>{leftIcon}</InputIcon>}
+          <InputField
+            value={value}
+            onChangeText={onChangeText}
+            placeholder={placeholder}
+            placeholderTextColor={theme.text + "60"}
+            $bgColor="transparent"
+            $textColor={theme.text}
+            $hasIcon={!!leftIcon}
+            maxLength={maxLength}
+            keyboardType={keyboardType}
+            onFocus={onFocus}
+            onBlur={onBlur}
+          />
+        </InputContainer>
       ) : (
         <ValueText style={{ color: theme.text }}>
           {displayValue ?? value}

@@ -17,7 +17,7 @@ import {
   PickerField,
   SelectModal,
   SectionCard,
-} from "../../components/sub-detail";
+} from "../../components/form-components";
 import {
   getCategories,
   getCurrencies,
