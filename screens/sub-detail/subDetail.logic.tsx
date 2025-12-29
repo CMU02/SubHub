@@ -68,6 +68,16 @@ const SubDetailLogic = () => {
   // 포커스 상태 관리
   const [focusedField, setFocusedField] = useState<string>("");
 
+  // IconSelection에서 돌아올 때 선택된 아이콘 업데이트
+  useEffect(() => {
+    if (route.params?.selectedIconId) {
+      setEditData((prev) => ({
+        ...prev,
+        selectedIcon: route.params.selectedIconId!,
+      }));
+    }
+  }, [route.params?.selectedIconId]);
+
   // 구독 데이터를 편집 상태에 매핑하는 헬퍼 함수
   const mapSubscriptionToEditData = (
     subscription: Subscription
@@ -402,6 +412,13 @@ const SubDetailLogic = () => {
     setState((prev) => ({ ...prev, isEditMode: false }));
   };
 
+  // 아이콘 선택 화면으로 이동
+  const onNavigateToIconSelection = useCallback(() => {
+    navigation.navigate("IconSelection", {
+      selectedIconId: editData.selectedIcon,
+    });
+  }, [navigation, editData.selectedIcon]);
+
   // 초기 로드
   useEffect(() => {
     loadSubscription();
@@ -442,6 +459,7 @@ const SubDetailLogic = () => {
       handleSave={handleSave}
       proceedWithSave={proceedWithSave}
       handleCancel={handleCancel}
+      onNavigateToIconSelection={onNavigateToIconSelection}
     />
   );
 };
