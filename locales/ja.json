@@ -18,6 +18,8 @@
     "startButton": "始める"
   },
   "auth": {
+    "signIn": "ログイン",
+    "signUp": "新規登録",
     "loginScreen": {
       "welcome": "SubHubへようこそ",
       "subtitle": "すべてのサブスクリプションを一箇所で管理",
@@ -25,7 +27,29 @@
       "tos": "利用規約",
       "privacyPolicy": "プライバシーポリシー",
       "agreementText": "開始することで、{{tos}}と{{privacyPolicy}}に同意したものとみなされます"
-    }
+    },
+    "emailSignIn": "メールでログイン",
+    "googleSignIn": "Googleでログイン",
+    "email": "メールアドレス",
+    "emailPlaceholder": "example@email.com",
+    "password": "パスワード",
+    "passwordPlaceholder": "パスワードを入力",
+    "confirmPassword": "パスワード確認",
+    "confirmPasswordPlaceholder": "パスワードを再入力",
+    "signInButton": "ログイン",
+    "signUpButton": "新規登録",
+    "noAccount": "アカウントをお持ちでないですか？",
+    "hasAccount": "すでにアカウントをお持ちですか？",
+    "goToSignUp": "新規登録",
+    "goToSignIn": "ログイン",
+    "signInError": "ログインに失敗しました",
+    "signUpError": "新規登録に失敗しました",
+    "signInSuccess": "ログイン成功",
+    "signUpSuccess": "新規登録成功！メールを確認してください",
+    "invalidEmail": "有効なメールアドレスを入力してください",
+    "passwordTooShort": "パスワードは6文字以上である必要があります",
+    "passwordMismatch": "パスワードが一致しません",
+    "requiredField": "必須項目です"
   },
   "dashboard": {
     "title": "マイサブスクリプション",

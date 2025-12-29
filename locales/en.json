@@ -18,6 +18,8 @@
     "startButton": "Get Started"
   },
   "auth": {
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
     "loginScreen": {
       "welcome": "Welcome to SubHub",
       "subtitle": "Manage all your subscriptions in one place",
@@ -25,7 +27,29 @@
       "tos": "Terms of Service",
       "privacyPolicy": "Privacy Policy",
       "agreementText": "By getting started, you agree to our {{tos}} and {{privacyPolicy}}"
-    }
+    },
+    "emailSignIn": "Sign in with Email",
+    "googleSignIn": "Sign in with Google",
+    "email": "Email",
+    "emailPlaceholder": "example@email.com",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Re-enter your password",
+    "signInButton": "Sign In",
+    "signUpButton": "Sign Up",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "goToSignUp": "Sign Up",
+    "goToSignIn": "Sign In",
+    "signInError": "Sign in failed",
+    "signUpError": "Sign up failed",
+    "signInSuccess": "Sign in successful",
+    "signUpSuccess": "Sign up successful! Please check your email",
+    "invalidEmail": "Please enter a valid email address",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "passwordMismatch": "Passwords do not match",
+    "requiredField": "This field is required"
   },
   "dashboard": {
     "title": "My Subscriptions",
