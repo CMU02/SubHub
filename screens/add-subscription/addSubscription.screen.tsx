@@ -6,7 +6,6 @@ import {
   Platform,
   ScrollView,
   ActivityIndicator,
-  Alert,
   Dimensions,
   TouchableOpacity,
 } from "react-native";
@@ -21,7 +20,6 @@ import {
   CalendarDays,
   CreditCard,
   CheckCircle2,
-  ChevronDown,
 } from "lucide-react-native";
 
 import { useColors } from "../../context/ThemeProvider";
@@ -35,6 +33,7 @@ import {
   SelectModal,
   ColorSelectionModal,
 } from "../../components/form-components";
+import { AddSubscriptionScreenProps } from "../../types/screens/add-subscription";
 
 // 화면 크기 가져오기
 const { width: WIDTH, height: HEIGHT } = Dimensions.get("window");
@@ -107,98 +106,13 @@ const ColorRow = styled(View)`
   margin-bottom: 16px;
 `;
 
-interface AddSubscriptionScreenProps {
-  // 상태 관리
-  serviceName: string;
-  setServiceName: (value: string) => void;
-  price: string;
-  setPrice: (value: string) => void;
-  currency: string;
-  setCurrency: (value: string) => void;
-  category: string;
-  setCategory: (value: string) => void;
-  customCategory: string;
-  setCustomCategory: (value: string) => void;
-  billingCycle: string;
-  setBillingCycle: (value: string) => void;
-  paymentMethod: string;
-  setPaymentMethod: (value: string) => void;
-  billingDate: string;
-  setBillingDate: (value: string) => void;
-  selectedColor: string;
-  setSelectedColor: (value: string) => void;
-  selectedIcon: string;
-  setSelectedIcon: (value: string) => void;
-  customColorInput: string;
-  setCustomColorInput: (value: string) => void;
-  isLoading: boolean;
-
-  // 모달 상태
-  showCurrencyModal: boolean;
-  setShowCurrencyModal: (value: boolean) => void;
-  showCategoryModal: boolean;
-  setShowCategoryModal: (value: boolean) => void;
-  showBillingCycleModal: boolean;
-  setShowBillingCycleModal: (value: boolean) => void;
-  showPaymentMethodModal: boolean;
-  setShowPaymentMethodModal: (value: boolean) => void;
-  showColorModal: boolean;
-  setShowColorModal: (value: boolean) => void;
-
-  // 옵션 데이터
-  currencies: Array<{ value: string; label: string }>;
-  categories: Array<{ value: string; label: string }>;
-  billingCycles: Array<{ value: string; label: string }>;
-  paymentMethods: Array<{ value: string; label: string }>;
-
-  // 라벨 헬퍼 함수
-  getCurrencyLabel: () => string;
-  getCategoryLabel: () => string;
-  getBillingCycleLabel: () => string;
-  getPaymentMethodLabel: () => string;
-
-  // 이벤트 핸들러
-  handleSave: () => void;
-  onNavigateToIconSelection: () => void;
-
-  // Route params
-  hasOcrData: boolean;
-}
-
 const AddSubscriptionScreen = ({
-  serviceName,
-  setServiceName,
-  price,
-  setPrice,
-  currency,
-  setCurrency,
-  category,
-  setCategory,
-  customCategory,
-  setCustomCategory,
-  billingCycle,
-  setBillingCycle,
-  paymentMethod,
-  setPaymentMethod,
-  billingDate,
-  setBillingDate,
-  selectedColor,
-  setSelectedColor,
-  selectedIcon,
-  setSelectedIcon,
-  customColorInput,
-  setCustomColorInput,
-  isLoading,
-  showCurrencyModal,
-  setShowCurrencyModal,
-  showCategoryModal,
-  setShowCategoryModal,
-  showBillingCycleModal,
-  setShowBillingCycleModal,
-  showPaymentMethodModal,
-  setShowPaymentMethodModal,
-  showColorModal,
-  setShowColorModal,
+  state,
+  editData,
+  modalState,
+  hasOcrData,
+  setEditData,
+  setModalState,
   currencies,
   categories,
   billingCycles,
@@ -209,7 +123,8 @@ const AddSubscriptionScreen = ({
   getPaymentMethodLabel,
   handleSave,
   onNavigateToIconSelection,
-  hasOcrData,
+  updateEditData,
+  updateModalState,
 }: AddSubscriptionScreenProps) => {
   const theme = useColors();
   const insets = useSafeAreaInsets();
@@ -239,8 +154,8 @@ const AddSubscriptionScreen = ({
             <SectionCard title={t("addSubscription.basicInfo")}>
               <FormField
                 label={t("addSubscription.serviceName")}
-                value={serviceName}
-                onChangeText={setServiceName}
+                value={editData.serviceName}
+                onChangeText={(value) => updateEditData("serviceName", value)}
                 placeholder={t("addSubscription.serviceNamePlaceholder")}
                 leftIcon={<Grid3X3 size={20} color={theme.text + "80"} />}
                 isEditMode={true}
@@ -248,20 +163,22 @@ const AddSubscriptionScreen = ({
 
               <PickerField
                 label={t("addSubscription.category")}
-                value={category}
+                value={editData.category}
                 displayValue={getCategoryLabel()}
                 isEditMode={true}
-                onPress={() => setShowCategoryModal(true)}
-                hasValue={!!category}
+                onPress={() => updateModalState("showCategoryModal", true)}
+                hasValue={!!editData.category}
                 leftIcon={<Grid3X3 size={20} color={theme.text + "80"} />}
               />
 
               {/* 기타 카테고리 입력 */}
-              {category === "other" && (
+              {editData.category === "other" && (
                 <FormField
                   label={t("addSubscription.categoryName")}
-                  value={customCategory}
-                  onChangeText={setCustomCategory}
+                  value={editData.customCategory}
+                  onChangeText={(value) =>
+                    updateEditData("customCategory", value)
+                  }
                   placeholder={t("addSubscription.categoryPlaceholder")}
                   leftIcon={<Edit3 size={20} color="#007AFF" />}
                   isEditMode={true}
@@ -273,10 +190,10 @@ const AddSubscriptionScreen = ({
             <SectionCard title={t("design.title")}>
               <PickerField
                 label={t("design.pointColor")}
-                value={selectedColor}
+                value={editData.selectedColor}
                 displayValue={t("design.selectedColor")}
                 isEditMode={true}
-                onPress={() => setShowColorModal(true)}
+                onPress={() => updateModalState("showColorModal", true)}
                 hasValue={true}
                 leftIcon={
                   <View
@@ -284,7 +201,7 @@ const AddSubscriptionScreen = ({
                       width: 24,
                       height: 24,
                       borderRadius: 12,
-                      backgroundColor: selectedColor,
+                      backgroundColor: editData.selectedColor,
                     }}
                   />
                 }
@@ -292,15 +209,16 @@ const AddSubscriptionScreen = ({
 
               <PickerField
                 label={t("design.icon")}
-                value={selectedIcon}
+                value={editData.selectedIcon}
                 displayValue={
-                  getIconById(selectedIcon)?.name || t("design.selectIconTitle")
+                  getIconById(editData.selectedIcon)?.name ||
+                  t("design.selectIconTitle")
                 }
                 isEditMode={true}
                 onPress={onNavigateToIconSelection}
-                hasValue={!!selectedIcon}
+                hasValue={!!editData.selectedIcon}
                 leftIcon={(() => {
-                  const icon = getIconById(selectedIcon);
+                  const icon = getIconById(editData.selectedIcon);
                   if (icon) {
                     const IconComponent = icon.Icon;
                     return <IconComponent size={24} color={icon.color} />;
@@ -314,8 +232,8 @@ const AddSubscriptionScreen = ({
             <SectionCard title={t("addSubscription.pricingInfo")}>
               <FormField
                 label={t("addSubscription.price")}
-                value={price}
-                onChangeText={setPrice}
+                value={editData.price}
+                onChangeText={(value) => updateEditData("price", value)}
                 placeholder={t("addSubscription.pricePlaceholder")}
                 leftIcon={<DollarSign size={20} color={theme.text + "80"} />}
                 isEditMode={true}
@@ -323,10 +241,10 @@ const AddSubscriptionScreen = ({
 
               <PickerField
                 label={t("addSubscription.currency")}
-                value={currency}
+                value={editData.currency}
                 displayValue={getCurrencyLabel()}
                 isEditMode={true}
-                onPress={() => setShowCurrencyModal(true)}
+                onPress={() => updateModalState("showCurrencyModal", true)}
                 hasValue={true}
                 leftIcon={<Globe size={20} color={theme.text + "80"} />}
               />
@@ -336,18 +254,18 @@ const AddSubscriptionScreen = ({
             <SectionCard title={t("addSubscription.paymentInfo")}>
               <PickerField
                 label={t("addSubscription.paymentCycle")}
-                value={billingCycle}
+                value={editData.billingCycle}
                 displayValue={getBillingCycleLabel()}
                 isEditMode={true}
-                onPress={() => setShowBillingCycleModal(true)}
+                onPress={() => updateModalState("showBillingCycleModal", true)}
                 hasValue={true}
                 leftIcon={<Calendar size={20} color={theme.text + "80"} />}
               />
 
               <FormField
                 label={t("addSubscription.monthlyPaymentDate")}
-                value={billingDate}
-                onChangeText={setBillingDate}
+                value={editData.billingDate}
+                onChangeText={(value) => updateEditData("billingDate", value)}
                 placeholder={t("addSubscription.paymentDatePlaceholder")}
                 keyboardType="numeric"
                 leftIcon={<CalendarDays size={20} color={theme.text + "80"} />}
@@ -356,11 +274,11 @@ const AddSubscriptionScreen = ({
 
               <PickerField
                 label={t("addSubscription.paymentMethod")}
-                value={paymentMethod}
+                value={editData.paymentMethod}
                 displayValue={getPaymentMethodLabel()}
                 isEditMode={true}
-                onPress={() => setShowPaymentMethodModal(true)}
-                hasValue={!!paymentMethod}
+                onPress={() => updateModalState("showPaymentMethodModal", true)}
+                hasValue={!!editData.paymentMethod}
                 leftIcon={<CreditCard size={20} color={theme.text + "80"} />}
                 noMarginBottom
               />
@@ -371,11 +289,11 @@ const AddSubscriptionScreen = ({
         {/* 저장 버튼 */}
         <ButtonContainer style={{ paddingBottom: insets.bottom }}>
           <SaveButton
-            disabled={isLoading}
+            disabled={state.isLoading}
             onPress={handleSave}
             style={{
-              backgroundColor: isLoading ? theme.text + "50" : "#007AFF",
-              opacity: isLoading ? 0.6 : 1,
+              backgroundColor: state.isLoading ? theme.text + "50" : "#007AFF",
+              opacity: state.isLoading ? 0.6 : 1,
               shadowColor: "#007AFF",
               shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.3,
@@ -383,7 +301,7 @@ const AddSubscriptionScreen = ({
               elevation: 5,
             }}
           >
-            {isLoading ? (
+            {state.isLoading ? (
               <ActivityIndicator size="small" color="white" />
             ) : (
               <>
@@ -396,7 +314,7 @@ const AddSubscriptionScreen = ({
       </KeyboardAvoidingView>
 
       {/* 로딩 오버레이 */}
-      {isLoading && (
+      {state.isLoading && (
         <LoadingOverlay>
           <ActivityIndicator size="large" color="white" />
         </LoadingOverlay>
@@ -404,52 +322,54 @@ const AddSubscriptionScreen = ({
 
       {/* 모달들 */}
       <SelectModal
-        visible={showCurrencyModal}
+        visible={modalState.showCurrencyModal}
         title={t("addSubscription.selectCurrency")}
         options={currencies}
-        selectedValue={currency}
-        onSelect={setCurrency}
-        onClose={() => setShowCurrencyModal(false)}
+        selectedValue={editData.currency}
+        onSelect={(value) => updateEditData("currency", value)}
+        onClose={() => updateModalState("showCurrencyModal", false)}
         closeText={t("common.close")}
       />
 
       <SelectModal
-        visible={showCategoryModal}
+        visible={modalState.showCategoryModal}
         title={t("addSubscription.selectCategory")}
         options={categories}
-        selectedValue={category}
-        onSelect={setCategory}
-        onClose={() => setShowCategoryModal(false)}
+        selectedValue={editData.category}
+        onSelect={(value) => updateEditData("category", value)}
+        onClose={() => updateModalState("showCategoryModal", false)}
         closeText={t("common.close")}
       />
 
       <SelectModal
-        visible={showBillingCycleModal}
+        visible={modalState.showBillingCycleModal}
         title={t("addSubscription.paymentCycle")}
         options={billingCycles}
-        selectedValue={billingCycle}
-        onSelect={setBillingCycle}
-        onClose={() => setShowBillingCycleModal(false)}
+        selectedValue={editData.billingCycle}
+        onSelect={(value) => updateEditData("billingCycle", value)}
+        onClose={() => updateModalState("showBillingCycleModal", false)}
         closeText={t("common.close")}
       />
 
       <SelectModal
-        visible={showPaymentMethodModal}
+        visible={modalState.showPaymentMethodModal}
         title={t("addSubscription.selectPaymentMethod")}
         options={paymentMethods}
-        selectedValue={paymentMethod}
-        onSelect={setPaymentMethod}
-        onClose={() => setShowPaymentMethodModal(false)}
+        selectedValue={editData.paymentMethod}
+        onSelect={(value) => updateEditData("paymentMethod", value)}
+        onClose={() => updateModalState("showPaymentMethodModal", false)}
         closeText={t("common.close")}
       />
 
       <ColorSelectionModal
-        visible={showColorModal}
-        selectedColor={selectedColor}
-        customColorInput={customColorInput}
-        onColorSelect={setSelectedColor}
-        onCustomColorChange={setCustomColorInput}
-        onClose={() => setShowColorModal(false)}
+        visible={modalState.showColorModal}
+        selectedColor={editData.selectedColor}
+        customColorInput={editData.customColorInput}
+        onColorSelect={(value) => updateEditData("selectedColor", value)}
+        onCustomColorChange={(value) =>
+          updateEditData("customColorInput", value)
+        }
+        onClose={() => updateModalState("showColorModal", false)}
       />
 
       {/* 색상 선택 모달은 별도 컴포넌트로 분리 예정 */}
