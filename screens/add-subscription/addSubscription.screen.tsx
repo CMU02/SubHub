@@ -20,6 +20,9 @@ import {
   CalendarDays,
   CreditCard,
   CheckCircle2,
+  AppWindowMac,
+  LayoutGrid,
+  Banknote,
 } from "lucide-react-native";
 
 import { useColors } from "../../context/ThemeProvider";
@@ -157,7 +160,7 @@ const AddSubscriptionScreen = ({
                 value={editData.serviceName}
                 onChangeText={(value) => updateEditData("serviceName", value)}
                 placeholder={t("addSubscription.serviceNamePlaceholder")}
-                leftIcon={<Grid3X3 size={20} color={theme.text + "80"} />}
+                leftIcon={<AppWindowMac size={20} color={theme.text + "80"} />}
                 isEditMode={true}
               />
 
@@ -168,7 +171,7 @@ const AddSubscriptionScreen = ({
                 isEditMode={true}
                 onPress={() => updateModalState("showCategoryModal", true)}
                 hasValue={!!editData.category}
-                leftIcon={<Grid3X3 size={20} color={theme.text + "80"} />}
+                leftIcon={<LayoutGrid size={20} color={theme.text + "80"} />}
               />
 
               {/* 기타 카테고리 입력 */}
@@ -235,7 +238,7 @@ const AddSubscriptionScreen = ({
                 value={editData.price}
                 onChangeText={(value) => updateEditData("price", value)}
                 placeholder={t("addSubscription.pricePlaceholder")}
-                leftIcon={<DollarSign size={20} color={theme.text + "80"} />}
+                leftIcon={<Banknote size={20} color={theme.text + "80"} />}
                 isEditMode={true}
               />
 
