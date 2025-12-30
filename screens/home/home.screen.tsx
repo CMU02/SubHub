@@ -10,7 +10,6 @@ import { useCallback } from "react";
 import { useSubscriptions } from "../../hooks/useSubscriptions";
 import { HomeScreenProps } from "../../types/screens/home";
 import Header from "../../components/home/Header";
-import AdBanner from "../../components/AdBanner";
 import ExpenseDashboard from "../../components/home/ExpenseDashboard";
 import SubscriptionCard from "../../components/home/SubscriptionCard";
 import FloatingActionButton from "../../components/home/FloatingActionButton";
@@ -18,6 +17,7 @@ import AddMethodBottomSheet from "../../components/home/AddMethodBottomSheet";
 import LoadingView from "../../components/home/LoadingView";
 import ErrorView from "../../components/home/ErrorView";
 import EmptyState from "../../components/EmptyState";
+import AIPhotoLimitModal from "../../components/AIPhotoLimitModal";
 
 // 화면 크기 가져오기
 const { height: HEIGHT } = Dimensions.get("window");
@@ -37,6 +37,13 @@ const HomeScreen = ({
   handleSelectManual,
   changeShowAddMethodSheet,
   showAddMethodSheet,
+  aiPhotoCount,
+  aiPhotoMaxCount,
+  showLimitModal,
+  onCloseLimitModal,
+  onWatchAd,
+  onModalManualInput,
+  isAdLoading,
 }: HomeScreenProps) => {
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
@@ -129,6 +136,17 @@ const HomeScreen = ({
         onClose={changeShowAddMethodSheet}
         onSelectCamera={handleSelectCamera}
         onSelectManual={handleSelectManual}
+        aiPhotoCount={aiPhotoCount}
+        aiPhotoMaxCount={aiPhotoMaxCount}
+      />
+
+      {/* AI 촬영 횟수 소진 모달 */}
+      <AIPhotoLimitModal
+        visible={showLimitModal}
+        onClose={onCloseLimitModal}
+        onWatchAd={onWatchAd}
+        onManualInput={onModalManualInput}
+        isAdLoading={isAdLoading}
       />
     </Container>
   );
