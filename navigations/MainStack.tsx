@@ -19,6 +19,7 @@ export type MainStackList = {
     serviceName?: string;
     price?: number | string;
     currency?: string;
+    category?: string;
     parsedTexts?: string[];
     selectedIconId?: string;
   };

@@ -1,18 +1,18 @@
 import { CameraType, CameraView, useCameraPermissions } from "expo-camera";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import PermissionScreen from "../components/camera-capture/PermissionScreen";
 import styled from "styled-components";
-import { View, Text, ActivityIndicator, Alert } from "react-native";
+import { View, Text, Alert } from "react-native";
 import CameraControl from "../components/camera-capture/CameraControl";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../navigations/MainStack";
 import * as ImagePicker from "expo-image-picker";
-import ocrService from "../services/ocrService";
-import subscriptionParser from "../services/subscriptionParser";
 import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
 import OCRFailureModal from "../components/OCRFailureModal";
+import OCRLoadingModal from "../components/OCRLoadingModal";
+import { useOCRMutation, isOCRSuccess } from "../hooks/useOCRMutation";
 
 const Container = styled(View)`
   flex: 1;
@@ -29,40 +29,6 @@ const Overlay = styled(View)`
   left: 0;
   right: 0;
   bottom: 0;
-`;
-
-const LoadingOverlay = styled(View)<{ bgColor: string }>`
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: ${(props) => props.bgColor};
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-`;
-
-const LoadingContent = styled(View)`
-  align-items: center;
-  padding: 32px;
-`;
-
-const LoadingText = styled(Text)<{ color: string }>`
-  color: ${(props) => props.color};
-  font-size: 16px;
-  font-family: Paperlogy-Medium;
-  margin-top: 16px;
-  text-align: center;
-`;
-
-const LoadingSubText = styled(Text)<{ color: string }>`
-  color: ${(props) => props.color};
-  font-size: 14px;
-  font-family: Paperlogy-Regular;
-  margin-top: 8px;
-  text-align: center;
-  opacity: 0.7;
 `;
 
 const GuideContainer = styled(View)`
@@ -103,9 +69,34 @@ export default function CameraCapture() {
   const { t } = useTranslation();
   const [facing, setFacing] = useState<CameraType>("back");
   const [permission, requestPermission] = useCameraPermissions();
-  const [isProcessing, setIsProcessing] = useState(false);
   const [showSlowMessage, setShowSlowMessage] = useState(false);
   const [showOCRFailureModal, setShowOCRFailureModal] = useState(false);
+
+  // React Query OCR Mutation
+  const ocrMutation = useOCRMutation();
+
+  // 로딩 상태는 mutation에서 관리
+  const isProcessing = ocrMutation.isPending;
+
+  // 5초 후 느린 처리 메시지 표시
+  useEffect(() => {
+    let slowMessageTimer: NodeJS.Timeout;
+
+    if (isProcessing) {
+      setShowSlowMessage(false);
+      slowMessageTimer = setTimeout(() => {
+        setShowSlowMessage(true);
+      }, 5000);
+    } else {
+      setShowSlowMessage(false);
+    }
+
+    return () => {
+      if (slowMessageTimer) {
+        clearTimeout(slowMessageTimer);
+      }
+    };
+  }, [isProcessing]);
 
   /**
    * 뒤로가기
@@ -113,61 +104,38 @@ export default function CameraCapture() {
   const handleBack = () => {
     // OCR 처리 중이면 취소
     if (isProcessing) {
-      setIsProcessing(false);
-      setShowSlowMessage(false);
+      ocrMutation.reset(); // mutation 상태 리셋
     }
     navigation.goBack();
   };
 
   /**
-   * 이미지를 OCR 처리하고 결과를 AddSubscription 화면으로 전달
+   * 이미지를 OCR API로 처리하고 결과를 AddSubscription 화면으로 전달
    * @param imageUri 처리할 이미지 URI
    */
   const processImageWithOCR = async (imageUri: string) => {
-    setIsProcessing(true);
-    setShowSlowMessage(false);
-
-    // 5초 후 추가 메시지 표시
-    const slowMessageTimer = setTimeout(() => {
-      setShowSlowMessage(true);
-    }, 5000);
-
     try {
-      // OCR 텍스트 추출
-      const ocrResult = await ocrService.recognizeText(imageUri);
+      const result = await ocrMutation.mutateAsync(imageUri);
 
-      clearTimeout(slowMessageTimer);
-
-      if (ocrResult.success) {
-        // 텍스트 파싱
-        const parsed = subscriptionParser.parse(ocrResult.text);
-
-        // OCR 텍스트를 개별 라인으로 분리 (빈 라인 제거, 공백 정리)
-        const parsedTexts = ocrResult.text
-          .split("\n")
-          .map((line) => line.trim())
-          .filter((line) => line.length > 0);
+      if (isOCRSuccess(result)) {
+        const { serviceName, price, currency, category } = result.data;
 
         // 성공 - AddSubscription 화면으로 이동
         navigation.navigate("AddSubscription", {
-          serviceName: parsed.serviceName,
-          price: parsed.price,
-          currency: parsed.currency,
-          parsedTexts: parsedTexts,
+          serviceName: serviceName || "",
+          price: price || 0,
+          currency: currency || "KRW",
+          category: category || "",
+          parsedTexts: [],
         });
       } else {
         // OCR 실패 처리
         handleOCRFailure();
       }
     } catch (error) {
-      clearTimeout(slowMessageTimer);
       console.error("[CameraCapture] OCR 처리 중 예외 발생:", error);
-
-      // 예외 발생 시 실패 처리
+      // React Query가 이미 에러를 처리했으므로 실패 모달 표시
       handleOCRFailure();
-    } finally {
-      setIsProcessing(false);
-      setShowSlowMessage(false);
     }
   };
 
@@ -213,11 +181,9 @@ export default function CameraCapture() {
     }
 
     try {
-      console.log("[CameraCapture] 사진 촬영 시작");
       const photo = await cameraRef.current.takePictureAsync();
 
       if (photo && photo.uri) {
-        console.log("[CameraCapture] 사진 촬영 완료:", photo.uri);
         // OCR 처리
         await processImageWithOCR(photo.uri);
       }
@@ -243,17 +209,13 @@ export default function CameraCapture() {
 
       // 이미지 선택
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ["images"], // MediaTypeOptions.Images 대신 배열 사용
         allowsEditing: false,
         quality: 0.8,
       });
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const selectedImage = result.assets[0];
-        console.log(
-          "[CameraCapture] 갤러리에서 이미지 선택 완료:",
-          selectedImage.uri
-        );
 
         // OCR 처리
         await processImageWithOCR(selectedImage.uri);
@@ -296,22 +258,12 @@ export default function CameraCapture() {
         </Overlay>
       </CameraContainer>
 
-      {/* OCR 처리 중 로딩 오버레이 */}
-      {isProcessing && (
-        <LoadingOverlay bgColor={`${theme.bg}E6`}>
-          <LoadingContent>
-            <ActivityIndicator size="large" color={theme.primary} />
-            <LoadingText color={theme.text}>
-              {t("addSubscription.ocrScanning")}
-            </LoadingText>
-            {showSlowMessage && (
-              <LoadingSubText color={theme.text}>
-                {t("common.loading")}
-              </LoadingSubText>
-            )}
-          </LoadingContent>
-        </LoadingOverlay>
-      )}
+      {/* OCR 처리 중 로딩 모달 */}
+      <OCRLoadingModal
+        visible={isProcessing}
+        title={t("addSubscription.ocrScanning")}
+        subtitle={showSlowMessage ? t("common.loading") : undefined}
+      />
 
       {/* OCR 실패 모달 */}
       <OCRFailureModal

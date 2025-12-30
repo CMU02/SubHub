@@ -29,7 +29,7 @@ const AddSubscriptionLogic = () => {
     serviceName: route.params?.serviceName || "",
     price: route.params?.price ? String(route.params.price) : "",
     currency: route.params?.currency || "KRW",
-    category: "",
+    category: route.params?.category || "",
     customCategory: "",
     billingCycle: "monthly",
     paymentMethod: "",
