@@ -103,11 +103,28 @@ const BadgeText = styled(Text)`
   color: white;
 `;
 
+const CountBadge = styled(View)<{ theme: any; hasCount: boolean }>`
+  background-color: ${(props) =>
+    props.hasCount ? props.theme.primary : props.theme.muted};
+  padding: 4px 10px;
+  border-radius: 10px;
+  margin-left: 8px;
+  flex-shrink: 0;
+`;
+
+const CountText = styled(Text)`
+  font-family: Paperlogy-Medium;
+  font-size: 12px;
+  color: white;
+`;
+
 interface AddMethodBottomSheetProps {
   visible: boolean;
   onClose: () => void;
   onSelectCamera: () => void;
   onSelectManual: () => void;
+  aiPhotoCount: number;
+  aiPhotoMaxCount: number;
 }
 
 // 옵션 카드 컴포넌트
@@ -117,6 +134,7 @@ function OptionCardItem({
   icon,
   title,
   badge,
+  countBadge,
   accessibilityLabel,
   accessibilityHint,
 }: {
@@ -125,6 +143,7 @@ function OptionCardItem({
   icon: React.ComponentType<{ size: number; color: string }>;
   title: string;
   badge?: string;
+  countBadge?: { current: number; max: number };
   accessibilityLabel: string;
   accessibilityHint: string;
 }) {
@@ -146,6 +165,13 @@ function OptionCardItem({
             <BadgeText>{badge}</BadgeText>
           </Badge>
         )}
+        {countBadge && (
+          <CountBadge theme={theme} hasCount={countBadge.current > 0}>
+            <CountText>
+              {countBadge.current} / {countBadge.max}
+            </CountText>
+          </CountBadge>
+        )}
       </OptionContent>
       <ChevronRight size={20} color={theme.text} />
     </OptionCard>
@@ -157,6 +183,8 @@ export default function AddMethodBottomSheet({
   onClose,
   onSelectCamera,
   onSelectManual,
+  aiPhotoCount,
+  aiPhotoMaxCount,
 }: AddMethodBottomSheetProps) {
   const theme = useColors();
   const { t } = useTranslation();
@@ -188,14 +216,15 @@ export default function AddMethodBottomSheet({
             <HandleBar />
             <Title theme={theme}>{t("addMethod.title")}</Title>
 
-            {/* 사진 촬영 */}
+            {/* AI 사진 촬영 */}
             <OptionCardItem
               theme={theme}
               onPress={handleCamera}
               icon={Camera}
               title={t("addMethod.camera")}
+              countBadge={{ current: aiPhotoCount, max: aiPhotoMaxCount }}
               accessibilityLabel={t("addMethod.camera")}
-              accessibilityHint="카메라로 영수증이나 청구서를 촬영하여 구독 정보를 추출합니다"
+              accessibilityHint="AI로 영수증이나 청구서를 촬영하여 구독 정보를 추출합니다"
             />
 
             {/* 직접 입력 */}
