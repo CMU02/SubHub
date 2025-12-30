@@ -32,7 +32,9 @@ class PerformanceMonitor {
       metadata,
     });
 
-    console.log(`[Performance] ${operation} 시작`, metadata);
+    if (__DEV__) {
+      console.log(`[Performance] ${operation} 시작`, metadata);
+    }
   }
 
   /**
@@ -44,7 +46,9 @@ class PerformanceMonitor {
     const metric = this.metrics.get(operationId);
 
     if (!metric) {
-      console.warn(`[Performance] 시작되지 않은 작업: ${operationId}`);
+      if (__DEV__) {
+        console.warn(`[Performance] 시작되지 않은 작업: ${operationId}`);
+      }
       return;
     }
 
@@ -79,18 +83,20 @@ class PerformanceMonitor {
 
     // 성능 임계값 초과 여부 확인
     const isSlowOperation = duration > this.PERFORMANCE_THRESHOLD_MS;
-    const logLevel = isSlowOperation ? "⚠️ SLOW" : "✓";
 
-    console.log(
-      `[Performance] ${logLevel} ${operation} 완료: ${duration}ms`,
-      metadata
-    );
-
-    // 95 percentile 기준 체크 (3초)
-    if (isSlowOperation) {
-      console.warn(
-        `[Performance] ${operation}이(가) 성능 목표(3초)를 초과했습니다: ${duration}ms`
+    if (__DEV__) {
+      const logLevel = isSlowOperation ? "⚠️ SLOW" : "✓";
+      console.log(
+        `[Performance] ${logLevel} ${operation} 완료: ${duration}ms`,
+        metadata
       );
+
+      // 95 percentile 기준 체크 (3초)
+      if (isSlowOperation) {
+        console.warn(
+          `[Performance] ${operation}이(가) 성능 목표(3초)를 초과했습니다: ${duration}ms`
+        );
+      }
     }
   }
 

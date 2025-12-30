@@ -108,18 +108,20 @@ export async function fetchRates(): Promise<ExchangeRates> {
       // 첫 시도가 아니면 지연 후 재시도
       if (attempt > 0) {
         const delay = getRetryDelay(attempt - 1);
-        console.log(
-          `[ExchangeRateService] Retrying in ${delay}ms (attempt ${
-            attempt + 1
-          }/${RETRY_CONFIG.maxAttempts})`
-        );
+        if (__DEV__) {
+          console.log(
+            `[ExchangeRateService] Retrying in ${delay}ms (attempt ${
+              attempt + 1
+            }/${RETRY_CONFIG.maxAttempts})`
+          );
+        }
         await sleep(delay);
       }
 
       const rates = await fetchRatesOnce();
 
       // 성공 시 로그 출력
-      if (attempt > 0) {
+      if (attempt > 0 && __DEV__) {
         console.log(
           `[ExchangeRateService] Successfully fetched rates after ${
             attempt + 1

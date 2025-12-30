@@ -45,7 +45,9 @@ export default function AdBanner({
           setAdLoaded(true);
         }}
         onAdFailedToLoad={(error) => {
-          console.log("[AdBanner] 광고 로드 실패:", error);
+          if (__DEV__) {
+            console.log("[AdBanner] 광고 로드 실패:", error);
+          }
           setAdLoaded(false);
         }}
       />

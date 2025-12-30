@@ -28,7 +28,9 @@ export default function App() {
     mobileAds()
       .initialize()
       .then((adapterStatuses) => {
-        console.log("[AdMob] 초기화 완료:", adapterStatuses);
+        if (__DEV__) {
+          console.log("[AdMob] 초기화 완료:", adapterStatuses);
+        }
       })
       .catch((error) => {
         console.error("[AdMob] 초기화 실패:", error);

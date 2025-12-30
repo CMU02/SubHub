@@ -9,7 +9,6 @@
  * - 자동 캐시 만료 처리
  * - Fallback 환율 지원
  *
- * @requirements 1.1, 1.2, 4.1, 4.2, 4.3, 4.4, 4.5
  */
 
 import { useState, useEffect, useCallback } from "react";
@@ -55,11 +54,9 @@ async function loadCachedRates(): Promise<ExchangeRates | null> {
 
     // 캐시 만료 확인
     if (Date.now() > cache.expiresAt) {
-      console.log("[useExchangeRate] Cache expired");
       return null;
     }
 
-    console.log("[useExchangeRate] Using cached rates");
     return cache.rates;
   } catch (error) {
     console.error("[useExchangeRate] Failed to load cached rates:", error);
@@ -82,8 +79,6 @@ async function saveCachedRates(rates: ExchangeRates): Promise<void> {
       STORAGE_KEYS.EXCHANGE_RATE_CACHE,
       JSON.stringify(cache)
     );
-
-    console.log("[useExchangeRate] Rates cached successfully");
   } catch (error) {
     console.error("[useExchangeRate] Failed to cache rates:", error);
     // 캐시 저장 실패는 치명적이지 않으므로 계속 진행
@@ -144,7 +139,6 @@ export function useExchangeRate(): UseExchangeRateReturn {
         }
 
         // 캐시가 없거나 만료되었으면 API 호출
-        console.log("[useExchangeRate] Fetching fresh rates from API");
         const freshRates = await fetchRates();
 
         // 환율 데이터 검증 (0 이하인 경우 fallback 사용)

@@ -89,10 +89,6 @@ export async function compressImageIfNeeded(imageUri: string): Promise<string> {
 
     // 5MB 이상인 경우에만 압축
     if (imageSize >= MAX_IMAGE_SIZE) {
-      console.log(
-        `이미지 크기: ${(imageSize / 1024 / 1024).toFixed(2)}MB - 압축 시작`
-      );
-
       // 성능 모니터링 시작
       performanceMonitor.start(operationId, "이미지 압축", {
         originalSize: imageSize,
@@ -102,7 +98,6 @@ export async function compressImageIfNeeded(imageUri: string): Promise<string> {
 
       // 압축 후 크기 확인
       const compressedSize = await getImageSize(compressedUri);
-      console.log(`압축 완료: ${(compressedSize / 1024 / 1024).toFixed(2)}MB`);
 
       // 압축 효과 로깅
       performanceMonitor.logCompressionEffect(imageSize, compressedSize);
@@ -116,9 +111,6 @@ export async function compressImageIfNeeded(imageUri: string): Promise<string> {
     }
 
     // 압축 불필요
-    console.log(
-      `이미지 크기: ${(imageSize / 1024 / 1024).toFixed(2)}MB - 압축 불필요`
-    );
     return imageUri;
   } catch (error) {
     console.error("이미지 압축 처리 실패:", error);
