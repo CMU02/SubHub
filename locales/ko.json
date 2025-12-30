@@ -209,8 +209,19 @@
   },
   "addMethod": {
     "title": "구독 추가 방법",
-    "camera": "사진 촬영",
+    "camera": "AI 사진 촬영",
     "manual": "직접 입력"
+  },
+  "aiPhoto": {
+    "remainingCount": "AI 촬영 횟수",
+    "countDisplay": "{{current}} / {{max}}",
+    "watchAd": "광고 보고 충전하기",
+    "noCountTitle": "AI 촬영 횟수 소진",
+    "noCountMessage": "AI 사진 촬영 횟수가 모두 소진되었습니다.\n광고를 시청하거나 직접 입력해주세요.",
+    "watchAdButton": "광고 보고 충전",
+    "manualInputButton": "직접 입력하기",
+    "adLoadingError": "광고를 불러오는 중입니다. 잠시 후 다시 시도해주세요.",
+    "adRewardReceived": "촬영 횟수가 충전되었습니다!"
   },
   "icons": {
     "crown": "왕관",

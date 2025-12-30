@@ -210,8 +210,19 @@
   },
   "addMethod": {
     "title": "サブスクリプション追加方法",
-    "camera": "写真を撮影",
+    "camera": "AI写真スキャン",
     "manual": "手動で入力"
+  },
+  "aiPhoto": {
+    "remainingCount": "AIスキャン回数",
+    "countDisplay": "{{current}} / {{max}}",
+    "watchAd": "広告を見てチャージ",
+    "noCountTitle": "AIスキャン回数切れ",
+    "noCountMessage": "AI写真スキャン回数を使い切りました。\n広告を視聴するか、手動で入力してください。",
+    "watchAdButton": "広告を見てチャージ",
+    "manualInputButton": "手動で入力",
+    "adLoadingError": "広告を読み込み中です。しばらくしてからお試しください。",
+    "adRewardReceived": "スキャン回数がチャージされました！"
   },
   "icons": {
     "crown": "王冠",

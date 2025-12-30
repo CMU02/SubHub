@@ -209,8 +209,19 @@
   },
   "addMethod": {
     "title": "Add Subscription Method",
-    "camera": "Take Photo",
+    "camera": "AI Photo Scan",
     "manual": "Enter Manually"
+  },
+  "aiPhoto": {
+    "remainingCount": "AI Scan Count",
+    "countDisplay": "{{current}} / {{max}}",
+    "watchAd": "Watch Ad to Recharge",
+    "noCountTitle": "No AI Scans Left",
+    "noCountMessage": "You've used all your AI photo scans.\nWatch an ad or enter manually.",
+    "watchAdButton": "Watch Ad to Recharge",
+    "manualInputButton": "Enter Manually",
+    "adLoadingError": "Loading ad. Please try again shortly.",
+    "adRewardReceived": "Scan count recharged!"
   },
   "icons": {
     "crown": "Crown",
