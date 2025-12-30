@@ -22,6 +22,7 @@ export type MainStackList = {
     category?: string;
     parsedTexts?: string[];
     selectedIconId?: string;
+    fromAICapture?: boolean; // AI 촬영에서 왔는지 여부
   };
   SubscriptionDetail: {
     subscriptionId: string;

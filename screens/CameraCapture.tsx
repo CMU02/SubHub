@@ -120,13 +120,14 @@ export default function CameraCapture() {
       if (isOCRSuccess(result)) {
         const { serviceName, price, currency, category } = result.data;
 
-        // 성공 - AddSubscription 화면으로 이동
+        // 성공 - AddSubscription 화면으로 이동 (AI 촬영 플래그 포함)
         navigation.navigate("AddSubscription", {
           serviceName: serviceName || "",
           price: price || 0,
           currency: currency || "KRW",
           category: category || "",
           parsedTexts: [],
+          fromAICapture: true,
         });
       } else {
         // OCR 실패 처리
