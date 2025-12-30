@@ -11,8 +11,6 @@ export default function FontLoader({ children }: PropsWithChildren) {
     "Paperlogy-Medium": require("../assets/fonts/Paperlogy-5Medium.ttf"),
     "Paperlogy-SemiBold": require("../assets/fonts/Paperlogy-6SemiBold.ttf"),
     "Paperlogy-Bold": require("../assets/fonts/Paperlogy-7Bold.ttf"),
-    // Google 로그인 버튼용 폰트
-    "Roboto-Medium": require("../assets/fonts/Roboto-Medium.ttf"),
   });
 
   useEffect(() => {

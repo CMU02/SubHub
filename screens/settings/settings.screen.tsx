@@ -21,7 +21,7 @@ import Animated, {
 import { useColors } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import { SettingsScreenProps } from "../../types/screens/settings";
-import { User, ChevronRight, Shield, LogOut } from "lucide-react-native";
+import { User, ChevronRight, Shield } from "lucide-react-native";
 import LanguageSelector from "../../components/LanguageSelector";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -146,7 +146,6 @@ const SettingsScreen = ({
   handleCloseModal,
   handleOpenModal,
   handleSaveNickname,
-  handleLogout,
   modalVisible,
   nickname,
   tempNickname,
@@ -229,28 +228,6 @@ const SettingsScreen = ({
             </MenuText>
           </MenuButtonContent>
           <ChevronRight size={20} color={theme.muted} />
-        </MenuButton>
-      </Section>
-
-      {/* 계정 섹션 */}
-      <Section entering={FadeIn.duration(400).delay(200)}>
-        <SectionTitle style={{ color: theme.textSecondary }}>
-          {t("settings.account")}
-        </SectionTitle>
-        <MenuButton
-          theme={theme}
-          style={[menuAnimatedStyle, { backgroundColor: theme.surface }]}
-          onPress={handleLogout}
-          onPressIn={handleMenuPressIn}
-          onPressOut={handleMenuPressOut}
-          activeOpacity={1}
-        >
-          <MenuButtonContent>
-            <LogOut size={24} color={theme.error} />
-            <MenuText style={{ color: theme.error }}>
-              {t("settings.logout")}
-            </MenuText>
-          </MenuButtonContent>
         </MenuButton>
       </Section>
 

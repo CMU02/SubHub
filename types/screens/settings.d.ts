@@ -16,8 +16,4 @@ export interface SettingsScreenProps {
   handleSaveNickname: () => Promise<void>;
 
   handleTempNickname: (text: string) => void;
-  /**
-   * 로그아웃 처리
-   */
-  handleLogout: () => void;
 }
