@@ -30,9 +30,9 @@ SubHub는 최신 기술로 안정적이고 빠른 사용자 경험을 제공합�
 - **Language**: TypeScript 5.9.2 (strict mode)
 - **UI/UX**: styled-components 6.1.19, React Navigation 7.x
 - **Animation**: React Native Reanimated 3.x
-- **OCR**: @react-native-ml-kit/text-recognition 2.0.0
+- **OCR**: Cloudflare Workers AI (서버 기반 OCR)
 - **Storage**: AsyncStorage 2.2.0 (로컬 데이터 저장)
-- **State**: React Context API
+- **State**: React Context API, React Query 5.x
 - **Internationalization**: 한국어 지원
 
 ## 🚀 빠른 시작
