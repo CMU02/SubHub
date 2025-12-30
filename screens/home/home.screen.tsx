@@ -27,8 +27,9 @@ const _listPaddingVertical = _spacing * 1.67; // 20px → 반응형
 const _listPaddingHorizontal = _spacing * 1.33; // 16px → 반응형
 const _contentPaddingBottom = HEIGHT * 0.12; // 100px → 화면 높이의 12%
 
-const Container = styled(View)`
+const Container = styled(View)<{ backgroundColor: string }>`
   flex: 1;
+  background-color: ${(props) => props.backgroundColor};
 `;
 
 const HomeScreen = ({
@@ -85,7 +86,7 @@ const HomeScreen = ({
   }
 
   return (
-    <Container>
+    <Container backgroundColor={theme.bg}>
       <Header />
       {/* <AdBanner /> */}
       {/* 구독이 있을 때만 ExpendDashboard 표시 */}

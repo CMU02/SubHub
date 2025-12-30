@@ -43,8 +43,9 @@ const _handleBarWidth = WIDTH * 0.1; // 40px → 반응형
 const _inputPadding = _spacing * 1.33; // 16px → 반응형
 const _inputBorderRadius = _borderRadius * 0.75; // 12px → 반응형
 
-const Container = styled(ScrollView)`
+const Container = styled(ScrollView)<{ backgroundColor: string }>`
   flex: 1;
+  background-color: ${(props) => props.backgroundColor};
   padding: ${_containerPadding}px;
 `;
 
@@ -223,7 +224,7 @@ const SettingsScreen = ({
   };
 
   return (
-    <Container>
+    <Container backgroundColor={theme.bg}>
       {/* 프로필 섹션 */}
       <Section entering={FadeIn.duration(400).delay(50)}>
         <SectionTitle style={{ color: theme.textSecondary }}>
