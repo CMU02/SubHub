@@ -16,4 +16,11 @@ export interface SettingsScreenProps {
   handleSaveNickname: () => Promise<void>;
 
   handleTempNickname: (text: string) => void;
+
+  // AI 촬영 횟수 관련
+  aiPhotoCount: number;
+  aiPhotoMaxCount: number;
+  isAdLoaded: boolean;
+  isAdLoading: boolean;
+  onWatchAd: () => void;
 }

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { Alert } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import SettingsScreen from "./settings.screen";
 import { useTranslation } from "../../hooks/useTranslation";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Alert } from "react-native";
+import { useAIPhotoCount } from "../../hooks/useAIPhotoCount";
+import { useRewardedInterstitialAd } from "../../hooks/useRewardedInterstitialAd";
 
 const NICKNAME_KEY = "@subhub_nickname";
 
@@ -12,6 +14,28 @@ const SettingsLogic = () => {
   const [modalVisible, setModalVisible] = useState(false);
 
   const { t } = useTranslation();
+
+  // AI 촬영 횟수 관리
+  const { count, maxCount, incrementCount } = useAIPhotoCount();
+
+  // 보상형 전면 광고
+  const {
+    isLoaded: isAdLoaded,
+    isLoading: isAdLoading,
+    showAd,
+  } = useRewardedInterstitialAd(() => {
+    incrementCount();
+    Alert.alert(t("common.success"), t("aiPhoto.adRewardReceived"));
+  });
+
+  // 광고 시청 핸들러
+  const handleWatchAd = async () => {
+    if (!isAdLoaded) {
+      Alert.alert(t("common.error"), t("aiPhoto.adLoadingError"));
+      return;
+    }
+    await showAd();
+  };
 
   // 모달 열기
   const handleOpenModal = () => {
@@ -66,6 +90,11 @@ const SettingsLogic = () => {
       modalVisible={modalVisible}
       nickname={nickname}
       tempNickname={tempNickname}
+      aiPhotoCount={count}
+      aiPhotoMaxCount={maxCount}
+      isAdLoaded={isAdLoaded}
+      isAdLoading={isAdLoading}
+      onWatchAd={handleWatchAd}
     />
   );
 };

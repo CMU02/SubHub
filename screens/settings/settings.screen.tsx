@@ -9,6 +9,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  ActivityIndicator,
 } from "react-native";
 import { _borderRadius, _spacing } from "../../utils/responsive";
 import { styled } from "styled-components";
@@ -21,7 +22,7 @@ import Animated, {
 import { useColors } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import { SettingsScreenProps } from "../../types/screens/settings";
-import { User, ChevronRight, Shield } from "lucide-react-native";
+import { User, ChevronRight, Shield, Camera, Play } from "lucide-react-native";
 import LanguageSelector from "../../components/LanguageSelector";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -142,6 +143,52 @@ const ModalButtonText = styled(Text)`
   font-family: "Paperlogy-SemiBold";
 `;
 
+// AI 촬영 횟수 섹션 스타일
+const AIPhotoCard = styled(View)<{ theme: any }>`
+  padding: ${_menuButtonPadding}px;
+  border-radius: ${_menuButtonBorderRadius}px;
+  background-color: ${(props) => props.theme.surface};
+`;
+
+const AIPhotoHeader = styled(View)`
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: ${_spacing}px;
+`;
+
+const AIPhotoInfo = styled(View)`
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+`;
+
+const AIPhotoCount = styled(Text)`
+  font-size: 24px;
+  font-family: "Paperlogy-Bold";
+`;
+
+const AIPhotoLabel = styled(Text)`
+  font-size: 14px;
+  font-family: "Paperlogy-Regular";
+`;
+
+const WatchAdButton = styled(TouchableOpacity)<{ theme: any }>`
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: ${_spacing}px;
+  border-radius: ${_inputBorderRadius}px;
+  background-color: ${(props) => props.theme.primary};
+  gap: 8px;
+`;
+
+const WatchAdButtonText = styled(Text)`
+  font-size: 14px;
+  font-family: "Paperlogy-SemiBold";
+  color: #ffffff;
+`;
+
 const SettingsScreen = ({
   handleCloseModal,
   handleOpenModal,
@@ -150,6 +197,11 @@ const SettingsScreen = ({
   nickname,
   tempNickname,
   handleTempNickname,
+  aiPhotoCount,
+  aiPhotoMaxCount,
+  isAdLoaded,
+  isAdLoading,
+  onWatchAd,
 }: SettingsScreenProps) => {
   const theme = useColors();
   const { t } = useTranslation();
@@ -206,6 +258,44 @@ const SettingsScreen = ({
           {t("settings.language")}
         </SectionTitle>
         <LanguageSelector />
+      </Section>
+
+      {/* AI 촬영 횟수 섹션 */}
+      <Section entering={FadeIn.duration(400).delay(125)}>
+        <SectionTitle style={{ color: theme.textSecondary }}>
+          {t("aiPhoto.remainingCount")}
+        </SectionTitle>
+        <AIPhotoCard theme={theme}>
+          <AIPhotoHeader>
+            <AIPhotoInfo>
+              <Camera size={24} color={theme.primary} />
+              <View>
+                <AIPhotoCount style={{ color: theme.text }}>
+                  {aiPhotoCount} / {aiPhotoMaxCount}
+                </AIPhotoCount>
+                <AIPhotoLabel style={{ color: theme.textSecondary }}>
+                  {t("aiPhoto.remainingCount")}
+                </AIPhotoLabel>
+              </View>
+            </AIPhotoInfo>
+          </AIPhotoHeader>
+          <WatchAdButton
+            theme={theme}
+            onPress={onWatchAd}
+            disabled={isAdLoading || !isAdLoaded}
+            activeOpacity={0.8}
+            style={{ opacity: isAdLoaded ? 1 : 0.6 }}
+          >
+            {isAdLoading ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <>
+                <Play size={16} color="#FFFFFF" fill="#FFFFFF" />
+                <WatchAdButtonText>{t("aiPhoto.watchAd")}</WatchAdButtonText>
+              </>
+            )}
+          </WatchAdButton>
+        </AIPhotoCard>
       </Section>
 
       {/* 정보 섹션 */}
