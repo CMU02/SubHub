@@ -1,5 +1,4 @@
 import axios from "axios";
-import * as FileSystem from "expo-file-system/legacy";
 import { Platform } from "react-native";
 
 /**
@@ -39,6 +38,15 @@ export interface OCRApiResponse {
 }
 
 /**
+ * React Native FormData 파일 객체 타입
+ */
+interface FormDataFile {
+  uri: string;
+  type: string;
+  name: string;
+}
+
+/**
  * 서버 OCR API 응답 타입 (실제 서버 응답 구조)
  */
 interface ServerOCRResponse {
@@ -50,26 +58,7 @@ interface ServerOCRResponse {
 }
 
 /**
- * 이미지를 Base64로 변환하는 함수 (React Native 최적화)
- * @param imageUri 이미지 URI
- * @returns Base64 인코딩된 이미지 데이터
- */
-const convertImageToBase64 = async (imageUri: string): Promise<string> => {
-  try {
-    // React Native에서 FileSystem을 사용하여 Base64 변환
-    const base64 = await FileSystem.readAsStringAsync(imageUri, {
-      encoding: "base64",
-    });
-
-    return base64;
-  } catch (error) {
-    console.error("[OCRApiService] 이미지 Base64 변환 실패:", error);
-    throw new Error("이미지 변환에 실패했습니다.");
-  }
-};
-
-/**
- * 서버 OCR API를 호출하여 이미지 분석
+ * 이미지를 multipart/form-data로 서버에 전송하여 OCR 분석
  * @param imageUri 분석할 이미지 URI
  * @returns OCR 분석 결과
  */
@@ -77,19 +66,26 @@ export const analyzeImageWithOCR = async (
   imageUri: string
 ): Promise<OCRApiResponse> => {
   try {
-    // 이미지를 Base64로 변환
-    const imageBase64 = await convertImageToBase64(imageUri);
+    // FormData 생성
+    const formData = new FormData();
+
+    // 이미지 파일을 FormData에 추가
+    const fileObject: FormDataFile = {
+      uri: imageUri,
+      type: "image/jpeg",
+      name: "image.jpg",
+    };
+
+    formData.append("image", fileObject as unknown as Blob);
 
     // API 요청
     const response = await axios.post(
       `${API_BASE_URL}/api/ai/analyze-image`,
-      {
-        image: imageBase64,
-      },
+      formData,
       {
         timeout: 30000, // 30초 타임아웃
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type": "multipart/form-data",
           Accept: "application/json",
         },
       }
