@@ -53,7 +53,12 @@ interface ServerOCRResponse {
   code: number;
   message: string;
   data?: {
-    description: string; // JSON 문자열 형태
+    serviceName: string;
+    price: number;
+    currency: string;
+    billingCycle: string;
+    category: string;
+    confidence: number;
   };
 }
 
@@ -94,39 +99,43 @@ export const analyzeImageWithOCR = async (
     // 서버 응답을 클라이언트 형식으로 변환
     const serverResponse: ServerOCRResponse = response.data;
 
+    console.log(serverResponse);
+
     // 성공 여부 확인 (code가 200이면 성공)
     const isSuccess = serverResponse.code === 200;
 
-    if (isSuccess && serverResponse.data?.description) {
-      try {
-        // description에서 JSON 파싱
-        const parsedData = JSON.parse(serverResponse.data.description);
+    if (isSuccess && serverResponse.data) {
+      // 의미있는 데이터가 있는지 확인
+      const hasValidData =
+        serverResponse.data.serviceName ||
+        (serverResponse.data.price && serverResponse.data.price > 0) ||
+        serverResponse.data.currency ||
+        serverResponse.data.category;
 
-        const result: OCRApiResponse = {
-          success: true,
-          message: serverResponse.message,
-          data: {
-            serviceName: parsedData.serviceName || "",
-            price: parsedData.price || 0,
-            currency: parsedData.currency || "KRW",
-            billingCycle: parsedData.billingCycle || "monthly",
-            category: parsedData.category || "",
-            confidence: parsedData.confidence || 0,
-          },
-        };
-
-        return result;
-      } catch (parseError) {
-        console.error("[OCRApiService] JSON 파싱 실패:", parseError);
-
-        // 파싱 실패 시 실패 응답 반환
+      // 모든 필드가 null이거나 빈 값인 경우 실패로 처리
+      if (!hasValidData) {
         const result: OCRApiResponse = {
           success: false,
-          message: "응답 데이터 파싱에 실패했습니다.",
+          message: "텍스트를 인식할 수 없습니다. 다시 시도해주세요.",
         };
-
         return result;
       }
+
+      // 서버에서 직접 구조화된 데이터를 받음
+      const result: OCRApiResponse = {
+        success: true,
+        message: serverResponse.message,
+        data: {
+          serviceName: serverResponse.data.serviceName || "",
+          price: serverResponse.data.price || 0,
+          currency: serverResponse.data.currency || "KRW",
+          billingCycle: serverResponse.data.billingCycle || "monthly",
+          category: serverResponse.data.category || "",
+          confidence: serverResponse.data.confidence || 0,
+        },
+      };
+
+      return result;
     } else {
       // 서버에서 실패 응답을 보낸 경우
       const result: OCRApiResponse = {
