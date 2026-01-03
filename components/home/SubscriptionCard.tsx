@@ -1,12 +1,13 @@
 import { Dimensions, Text, TouchableOpacity, View } from "react-native";
 import styled from "styled-components";
-import { Calendar, Clock, Trash2, Apps } from "lucide-react-native";
+import { Calendar, Clock, Trash2 } from "lucide-react-native";
 import { Subscription } from "../../types/Subscription";
 import { getBillingCycleKey } from "../../utils/subscriptionHelpers";
 import { useTheme } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import { getIconById } from "../Icons";
 import { _spacing, _borderRadius, clampedSize } from "../../utils/responsive";
+import React from "react";
 
 // 화면 크기 가져오기
 const { width: WIDTH } = Dimensions.get("window");

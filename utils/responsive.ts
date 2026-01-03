@@ -1,18 +1,7 @@
-/**
- * 반응형 디자인 유틸리티 모듈
- * 다양한 화면 크기에서 일관된 UI를 제공하기 위한 계산 함수들
- *
- * @module utils/responsive
- */
-
 import { Dimensions } from "react-native";
 
 // 화면 크기 가져오기
 const { width: WIDTH, height: HEIGHT } = Dimensions.get("window");
-
-// ============================================
-// 기본 레이아웃 상수 (Layout Constants)
-// ============================================
 
 /**
  * 최소 터치 타겟 크기 (접근성 기준)

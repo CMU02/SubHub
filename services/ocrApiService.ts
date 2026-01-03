@@ -1,5 +1,6 @@
 import axios from "axios";
 import { Platform } from "react-native";
+import { resizeImageForOCR } from "../utils/imageUtils";
 
 /**
  * OCR API 서비스
@@ -71,12 +72,16 @@ export const analyzeImageWithOCR = async (
   imageUri: string
 ): Promise<OCRApiResponse> => {
   try {
+    // 이미지 리사이징 (OCR 최적화)
+    console.log("[OCRApiService] 이미지 리사이징 시작...");
+    const resizedImageUri = await resizeImageForOCR(imageUri);
+
     // FormData 생성
     const formData = new FormData();
 
-    // 이미지 파일을 FormData에 추가
+    // 리사이징된 이미지 파일을 FormData에 추가
     const fileObject: FormDataFile = {
-      uri: imageUri,
+      uri: resizedImageUri,
       type: "image/jpeg",
       name: "image.jpg",
     };

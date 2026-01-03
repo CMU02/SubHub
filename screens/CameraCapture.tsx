@@ -211,8 +211,8 @@ export default function CameraCapture() {
       // 이미지 선택
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"], // MediaTypeOptions.Images 대신 배열 사용
-        allowsEditing: false,
-        quality: 0.8,
+        allowsEditing: true,
+        quality: 1,
       });
 
       if (!result.canceled && result.assets && result.assets.length > 0) {

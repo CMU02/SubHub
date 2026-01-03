@@ -44,7 +44,7 @@
     "ocrFailureMessage": "Recognition failed. Would you like to enter manually?",
     "ocrFailureManualInput": "Enter Manually",
     "ocrFailureRetry": "Try Again",
-    "cameraGuideTitle": "Please take a clear photo of the receipt",
+    "cameraGuideTitle": "Please take a clear photo of the subscription receipt",
     "cameraGuideSubtitle": "In a bright place, focus so that the text does not shake.",
     "serviceName": "Service Name",
     "serviceNamePlaceholder": "Netflix, YouTube Premium",

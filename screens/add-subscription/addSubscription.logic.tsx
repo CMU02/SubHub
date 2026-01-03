@@ -259,9 +259,7 @@ const AddSubscriptionLogic = () => {
       state={state}
       editData={editData}
       modalState={modalState}
-      hasOcrData={
-        !!(route.params?.parsedTexts && route.params.parsedTexts.length > 0)
-      }
+      hasOcrData={isFromAICapture}
       setEditData={setEditData}
       setModalState={setModalState}
       currencies={currencies}

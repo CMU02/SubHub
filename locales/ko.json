@@ -44,7 +44,7 @@
     "ocrFailureMessage": "인식에 실패했어요. 직접 입력하시겠어요?",
     "ocrFailureManualInput": "직접 입력",
     "ocrFailureRetry": "다시 시도",
-    "cameraGuideTitle": "영수증을 선명하게 촬영해 주세요",
+    "cameraGuideTitle": "구독 영수증을 선명하게 촬영해 주세요",
     "cameraGuideSubtitle": "밝은 곳에서, 글자가 흔들리지 않게 초점을 맞춰주세요.",
     "serviceName": "서비스 이름",
     "serviceNamePlaceholder": "Netflix, 유튜브 프리미엄",

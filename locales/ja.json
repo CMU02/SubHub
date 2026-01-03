@@ -44,7 +44,7 @@
     "ocrFailureMessage": "認識に失敗しました。手動で入力しますか？",
     "ocrFailureManualInput": "手動で入力",
     "ocrFailureRetry": "再試行",
-    "cameraGuideTitle": "レシートを鮮明に撮影してください",
+    "cameraGuideTitle": "サブスクリプションレシートを鮮明に撮影してください",
     "cameraGuideSubtitle": "明るい場所で、文字がぶれないようにピントを合わせてください。",
     "serviceName": "サービス名",
     "serviceNamePlaceholder": "Netflix、YouTube Premium",
