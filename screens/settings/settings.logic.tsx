@@ -16,7 +16,14 @@ const SettingsLogic = () => {
   const { t } = useTranslation();
 
   // AI 촬영 횟수 관리
-  const { count, maxCount, incrementCount } = useAIPhotoCount();
+  const {
+    count,
+    maxCount,
+    incrementCount,
+    canWatchAd,
+    dailyAdCount,
+    maxDailyAdCount,
+  } = useAIPhotoCount();
 
   // 보상형 전면 광고
   const {
@@ -30,6 +37,11 @@ const SettingsLogic = () => {
 
   // 광고 시청 핸들러
   const handleWatchAd = async () => {
+    if (!canWatchAd) {
+      Alert.alert(t("common.info"), "오늘 광고 시청 횟수를 모두 사용했습니다.");
+      return;
+    }
+
     if (!isAdLoaded) {
       Alert.alert(t("common.error"), t("aiPhoto.adLoadingError"));
       return;
@@ -95,6 +107,9 @@ const SettingsLogic = () => {
       isAdLoaded={isAdLoaded}
       isAdLoading={isAdLoading}
       onWatchAd={handleWatchAd}
+      canWatchAd={canWatchAd}
+      dailyAdCount={dailyAdCount}
+      maxDailyAdCount={maxDailyAdCount}
     />
   );
 };

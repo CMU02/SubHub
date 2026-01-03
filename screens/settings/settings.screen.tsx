@@ -190,6 +190,31 @@ const WatchAdButtonText = styled(Text)`
   color: #ffffff;
 `;
 
+const AdLimitInfo = styled(View)<{ theme: any }>`
+  background-color: ${(props) => props.theme.surface};
+  border-radius: ${_inputBorderRadius}px;
+  padding: ${_spacing * 0.75}px ${_spacing}px;
+  border-width: 1px;
+  border-color: ${(props) => props.theme.border};
+  align-items: center;
+  min-width: 80px;
+`;
+
+const AdLimitText = styled(Text)<{ theme: any }>`
+  font-family: Paperlogy-Medium;
+  font-size: 13px;
+  color: ${(props) => props.theme.textSecondary};
+  text-align: center;
+`;
+
+const AdLimitCount = styled(Text)<{ theme: any }>`
+  font-family: Paperlogy-Bold;
+  font-size: 15px;
+  color: ${(props) => props.theme.primary};
+  text-align: center;
+  margin-top: 2px;
+`;
+
 const SettingsScreen = ({
   handleCloseModal,
   handleOpenModal,
@@ -203,6 +228,9 @@ const SettingsScreen = ({
   isAdLoaded,
   isAdLoading,
   onWatchAd,
+  canWatchAd,
+  dailyAdCount,
+  maxDailyAdCount,
 }: SettingsScreenProps) => {
   const theme = useColors();
   const { t } = useTranslation();
@@ -279,20 +307,31 @@ const SettingsScreen = ({
                 </AIPhotoLabel>
               </View>
             </AIPhotoInfo>
+
+            {/* 일일 광고 시청 제한 정보를 헤더 우측에 배치 */}
+            <AdLimitInfo theme={theme}>
+              <AdLimitText theme={theme}>오늘 광고 시청</AdLimitText>
+              <AdLimitCount theme={theme}>
+                {maxDailyAdCount - dailyAdCount} / {maxDailyAdCount}
+              </AdLimitCount>
+            </AdLimitInfo>
           </AIPhotoHeader>
+
           <WatchAdButton
             theme={theme}
             onPress={onWatchAd}
-            disabled={isAdLoading || !isAdLoaded}
+            disabled={isAdLoading || !isAdLoaded || !canWatchAd}
             activeOpacity={0.8}
-            style={{ opacity: isAdLoaded ? 1 : 0.6 }}
+            style={{ opacity: isAdLoaded && canWatchAd ? 1 : 0.6 }}
           >
             {isAdLoading ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <>
                 <Play size={16} color="#FFFFFF" fill="#FFFFFF" />
-                <WatchAdButtonText>{t("aiPhoto.watchAd")}</WatchAdButtonText>
+                <WatchAdButtonText>
+                  {canWatchAd ? t("aiPhoto.watchAd") : "오늘 광고 시청 완료"}
+                </WatchAdButtonText>
               </>
             )}
           </WatchAdButton>

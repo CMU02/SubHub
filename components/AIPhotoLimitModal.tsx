@@ -89,9 +89,46 @@ const SecondaryButton = styled(TouchableOpacity)<{ theme: any }>`
   gap: 8px;
 `;
 
+const AdLimitInfo = styled(View)<{ theme: any }>`
+  background-color: ${(props) => props.theme.surface};
+  border-radius: ${_borderRadius}px;
+  padding: ${_spacing}px;
+  margin-bottom: ${_spacing * 1.5}px;
+  border-width: 1px;
+  border-color: ${(props) => props.theme.border};
+`;
+
+const AdLimitText = styled(Text)<{ theme: any }>`
+  font-family: Paperlogy-Medium;
+  font-size: 14px;
+  color: ${(props) => props.theme.textSecondary};
+  text-align: center;
+`;
+
+const AdLimitCount = styled(Text)<{ theme: any }>`
+  font-family: Paperlogy-Bold;
+  font-size: 16px;
+  color: ${(props) => props.theme.primary};
+  text-align: center;
+  margin-top: 4px;
+`;
+
 const ButtonText = styled(Text)`
   font-family: Paperlogy-SemiBold;
   font-size: 16px;
+`;
+
+const DisabledButton = styled(TouchableOpacity)<{ theme: any }>`
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: ${_buttonPadding}px;
+  border-radius: ${_borderRadius}px;
+  background-color: ${(props) => props.theme.surface};
+  border-width: 1px;
+  border-color: ${(props) => props.theme.border};
+  gap: 8px;
+  opacity: 0.5;
 `;
 
 interface AIPhotoLimitModalProps {
@@ -100,6 +137,9 @@ interface AIPhotoLimitModalProps {
   onWatchAd: () => void;
   onManualInput: () => void;
   isAdLoading?: boolean;
+  canWatchAd?: boolean;
+  dailyAdCount?: number;
+  maxDailyAdCount?: number;
 }
 
 export default function AIPhotoLimitModal({
@@ -108,9 +148,14 @@ export default function AIPhotoLimitModal({
   onWatchAd,
   onManualInput,
   isAdLoading = false,
+  canWatchAd = true,
+  dailyAdCount = 0,
+  maxDailyAdCount = 3,
 }: AIPhotoLimitModalProps) {
   const theme = useColors();
   const { t } = useTranslation();
+
+  const remainingAds = maxDailyAdCount - dailyAdCount;
 
   return (
     <Modal
@@ -129,24 +174,41 @@ export default function AIPhotoLimitModal({
             <Title theme={theme}>{t("aiPhoto.noCountTitle")}</Title>
             <Message theme={theme}>{t("aiPhoto.noCountMessage")}</Message>
 
+            {/* 일일 광고 시청 제한 정보 */}
+            <AdLimitInfo theme={theme}>
+              <AdLimitText theme={theme}>오늘 광고 시청 가능 횟수</AdLimitText>
+              <AdLimitCount theme={theme}>
+                {remainingAds} / {maxDailyAdCount}
+              </AdLimitCount>
+            </AdLimitInfo>
+
             <ButtonContainer>
-              <PrimaryButton
-                theme={theme}
-                onPress={onWatchAd}
-                disabled={isAdLoading}
-                activeOpacity={0.8}
-              >
-                {isAdLoading ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <>
-                    <Play size={20} color="#FFFFFF" fill="#FFFFFF" />
-                    <ButtonText style={{ color: "#FFFFFF" }}>
-                      {t("aiPhoto.watchAdButton")}
-                    </ButtonText>
-                  </>
-                )}
-              </PrimaryButton>
+              {canWatchAd ? (
+                <PrimaryButton
+                  theme={theme}
+                  onPress={onWatchAd}
+                  disabled={isAdLoading}
+                  activeOpacity={0.8}
+                >
+                  {isAdLoading ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <>
+                      <Play size={20} color="#FFFFFF" fill="#FFFFFF" />
+                      <ButtonText style={{ color: "#FFFFFF" }}>
+                        {t("aiPhoto.watchAdButton")}
+                      </ButtonText>
+                    </>
+                  )}
+                </PrimaryButton>
+              ) : (
+                <DisabledButton theme={theme} disabled>
+                  <Play size={20} color={theme.textSecondary} />
+                  <ButtonText style={{ color: theme.textSecondary }}>
+                    오늘 광고 시청 완료
+                  </ButtonText>
+                </DisabledButton>
+              )}
 
               <SecondaryButton
                 theme={theme}

@@ -23,4 +23,7 @@ export interface SettingsScreenProps {
   isAdLoaded: boolean;
   isAdLoading: boolean;
   onWatchAd: () => void;
+  canWatchAd: boolean;
+  dailyAdCount: number;
+  maxDailyAdCount: number;
 }
