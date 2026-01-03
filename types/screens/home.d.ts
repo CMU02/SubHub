@@ -15,4 +15,7 @@ export interface HomeScreenProps {
   onWatchAd: () => void;
   onModalManualInput: () => void;
   isAdLoading: boolean;
+  canWatchAd: boolean;
+  dailyAdCount: number;
+  maxDailyAdCount: number;
 }

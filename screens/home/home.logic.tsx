@@ -18,8 +18,15 @@ const HomeLogic = () => {
   const shouldNavigateToCameraRef = useRef(false);
 
   // AI 촬영 횟수 관리
-  const { count, maxCount, hasRemainingCount, incrementCount } =
-    useAIPhotoCount();
+  const {
+    count,
+    maxCount,
+    hasRemainingCount,
+    incrementCount,
+    canWatchAd,
+    dailyAdCount,
+    maxDailyAdCount,
+  } = useAIPhotoCount();
 
   // 보상형 전면 광고
   const {
@@ -81,6 +88,11 @@ const HomeLogic = () => {
    * 광고 시청 후 카메라 이동 핸들러
    */
   const handleWatchAdAndNavigate = async () => {
+    if (!canWatchAd) {
+      Alert.alert(t("common.info"), "오늘 광고 시청 횟수를 모두 사용했습니다.");
+      return;
+    }
+
     if (!isAdLoaded) {
       Alert.alert(t("common.error"), t("aiPhoto.adLoadingError"));
       return;
@@ -120,6 +132,9 @@ const HomeLogic = () => {
       onWatchAd={handleWatchAdAndNavigate}
       onModalManualInput={handleModalManualInput}
       isAdLoading={isAdLoading}
+      canWatchAd={canWatchAd}
+      dailyAdCount={dailyAdCount}
+      maxDailyAdCount={maxDailyAdCount}
     />
   );
 };

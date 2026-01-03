@@ -45,6 +45,9 @@ const HomeScreen = ({
   onWatchAd,
   onModalManualInput,
   isAdLoading,
+  canWatchAd,
+  dailyAdCount,
+  maxDailyAdCount,
 }: HomeScreenProps) => {
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
@@ -148,6 +151,9 @@ const HomeScreen = ({
         onWatchAd={onWatchAd}
         onManualInput={onModalManualInput}
         isAdLoading={isAdLoading}
+        canWatchAd={canWatchAd}
+        dailyAdCount={dailyAdCount}
+        maxDailyAdCount={maxDailyAdCount}
       />
     </Container>
   );
