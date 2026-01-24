@@ -6,6 +6,7 @@ import FontLoader from "./components/FontLoader";
 import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider from "./context/ThemeProvider";
 import ToastProvider from "./context/ToastProvider";
+import { AIPhotoProvider } from "./context/AIPhotoProvider";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 
 // QueryClient 인스턴스 생성
@@ -44,7 +45,9 @@ export default function App() {
           <LocalizationProvider>
             <ThemeProvider>
               <ToastProvider>
-                <AppNaviContainer />
+                <AIPhotoProvider>
+                  <AppNaviContainer />
+                </AIPhotoProvider>
               </ToastProvider>
             </ThemeProvider>
           </LocalizationProvider>

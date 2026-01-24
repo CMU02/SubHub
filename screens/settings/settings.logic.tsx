@@ -3,8 +3,7 @@ import { Alert } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import SettingsScreen from "./settings.screen";
 import { useTranslation } from "../../hooks/useTranslation";
-import { useAIPhotoCount } from "../../hooks/useAIPhotoCount";
-import { useRewardedInterstitialAd } from "../../hooks/useRewardedInterstitialAd";
+import { useAIPhoto } from "../../context/AIPhotoProvider";
 
 const NICKNAME_KEY = "@subhub_nickname";
 
@@ -15,7 +14,7 @@ const SettingsLogic = () => {
 
   const { t } = useTranslation();
 
-  // AI 촬영 횟수 관리
+  // AI 촬영 Context 사용 (전역 상태)
   const {
     count,
     maxCount,
@@ -23,17 +22,10 @@ const SettingsLogic = () => {
     canWatchAd,
     dailyAdCount,
     maxDailyAdCount,
-  } = useAIPhotoCount();
-
-  // 보상형 전면 광고
-  const {
-    isLoaded: isAdLoaded,
-    isLoading: isAdLoading,
+    isAdLoaded,
+    isAdLoading,
     showAd,
-  } = useRewardedInterstitialAd(() => {
-    incrementCount();
-    Alert.alert(t("common.success"), t("aiPhoto.adRewardReceived"));
-  });
+  } = useAIPhoto();
 
   // 광고 시청 핸들러
   const handleWatchAd = async () => {
@@ -46,7 +38,11 @@ const SettingsLogic = () => {
       Alert.alert(t("common.error"), t("aiPhoto.adLoadingError"));
       return;
     }
-    await showAd();
+
+    await showAd(() => {
+      incrementCount();
+      Alert.alert(t("common.success"), t("aiPhoto.adRewardReceived"));
+    });
   };
 
   // 모달 열기

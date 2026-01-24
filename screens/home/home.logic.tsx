@@ -4,8 +4,7 @@ import HomeScreen from "./home.screen";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../../navigations/MainStack";
-import { useAIPhotoCount } from "../../hooks/useAIPhotoCount";
-import { useRewardedInterstitialAd } from "../../hooks/useRewardedInterstitialAd";
+import { useAIPhoto } from "../../context/AIPhotoProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 
 const HomeLogic = () => {
@@ -17,7 +16,7 @@ const HomeLogic = () => {
   // 광고 시청 후 카메라 이동 플래그
   const shouldNavigateToCameraRef = useRef(false);
 
-  // AI 촬영 횟수 관리
+  // AI 촬영 Context 사용 (전역 상태)
   const {
     count,
     maxCount,
@@ -26,28 +25,10 @@ const HomeLogic = () => {
     canWatchAd,
     dailyAdCount,
     maxDailyAdCount,
-  } = useAIPhotoCount();
-
-  // 보상형 전면 광고
-  const {
-    isLoaded: isAdLoaded,
-    isLoading: isAdLoading,
+    isAdLoaded,
+    isAdLoading,
     showAd,
-  } = useRewardedInterstitialAd(() => {
-    // 보상 획득 시 촬영 횟수 증가
-    incrementCount();
-
-    // 카메라 이동 플래그가 설정되어 있으면 카메라로 이동
-    if (shouldNavigateToCameraRef.current) {
-      shouldNavigateToCameraRef.current = false;
-      setShowLimitModal(false);
-      setTimeout(() => {
-        navigation.navigate("CameraCapture");
-      }, 300);
-    } else {
-      Alert.alert(t("common.success"), t("aiPhoto.adRewardReceived"));
-    }
-  });
+  } = useAIPhoto();
 
   const changeShowAddMethodSheet = () => {
     setShowAddMethodSheet(false);
@@ -62,8 +43,6 @@ const HomeLogic = () => {
 
   /**
    * [AI 사진 촬영] 선택 핸들러
-   * 촬영 횟수가 남아있으면 카메라 화면으로 이동
-   * 소진되었으면 모달 표시
    */
   const handleSelectCamera = () => {
     setShowAddMethodSheet(false);
@@ -100,7 +79,26 @@ const HomeLogic = () => {
 
     // 카메라 이동 플래그 설정
     shouldNavigateToCameraRef.current = true;
-    await showAd();
+
+    const success = await showAd(() => {
+      // 보상 획득 시 촬영 횟수 증가
+      incrementCount();
+
+      // 카메라 이동 플래그가 설정되어 있으면 카메라로 이동
+      if (shouldNavigateToCameraRef.current) {
+        shouldNavigateToCameraRef.current = false;
+        setShowLimitModal(false);
+        setTimeout(() => {
+          navigation.navigate("CameraCapture");
+        }, 300);
+      } else {
+        Alert.alert(t("common.success"), t("aiPhoto.adRewardReceived"));
+      }
+    });
+
+    if (!success) {
+      shouldNavigateToCameraRef.current = false;
+    }
   };
 
   /**
