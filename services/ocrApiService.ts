@@ -14,10 +14,8 @@ const getApiBaseUrl = () => {
     return Platform.OS === "ios"
       ? "http:localhost:8080"
       : "http://10.0.2.2:8080";
-    // 실제 디바이스 사용 시 (컴퓨터의 실제 IP 주소로 변경)
-    // return "http://192.168.1.100:8080"; // 예시 IP - 실제 IP로 변경 필요
   }
-  return "https://your-production-api.com";
+  return "https://subhubserver.hyeonjun1968.workers.dev";
 };
 
 const API_BASE_URL = getApiBaseUrl();
@@ -69,7 +67,7 @@ interface ServerOCRResponse {
  * @returns OCR 분석 결과
  */
 export const analyzeImageWithOCR = async (
-  imageUri: string
+  imageUri: string,
 ): Promise<OCRApiResponse> => {
   try {
     // 이미지 리사이징 (OCR 최적화)
@@ -98,7 +96,7 @@ export const analyzeImageWithOCR = async (
           "Content-Type": "multipart/form-data",
           Accept: "application/json",
         },
-      }
+      },
     );
 
     // 서버 응답을 클라이언트 형식으로 변환
@@ -161,7 +159,7 @@ export const analyzeImageWithOCR = async (
         error.message.includes("Network Error")
       ) {
         throw new Error(
-          `서버에 연결할 수 없습니다.\n서버 URL: ${API_BASE_URL}\n네트워크 연결과 서버 상태를 확인해주세요.`
+          `서버에 연결할 수 없습니다.\n서버 URL: ${API_BASE_URL}\n네트워크 연결과 서버 상태를 확인해주세요.`,
         );
       } else if (error.response) {
         // 서버 응답이 있는 경우
@@ -171,7 +169,7 @@ export const analyzeImageWithOCR = async (
       } else if (error.request) {
         // 네트워크 오류
         throw new Error(
-          `네트워크 연결을 확인해주세요.\n서버 URL: ${API_BASE_URL}`
+          `네트워크 연결을 확인해주세요.\n서버 URL: ${API_BASE_URL}`,
         );
       }
     }
