@@ -129,6 +129,49 @@ export default function PrivacyPolicyScreen() {
               {t("privacyPolicy.section2Promise3")}
             </ListText>
           </ListItem>
+          <ListItem>
+            <Bullet style={{ color: theme.primary }}>✓</Bullet>
+            <ListText style={{ color: theme.text }}>
+              {t("privacyPolicy.section2Promise4")}
+            </ListText>
+          </ListItem>
+        </Section>
+
+        {/* 2-1. 개인정보의 제3자 제공 */}
+        <Section>
+          <SectionTitle style={{ color: theme.text }}>
+            {t("privacyPolicy.section2ThirdPartyTitle")}
+          </SectionTitle>
+          <ListItem>
+            <Bullet style={{ color: theme.text }}>•</Bullet>
+            <ListText style={{ color: theme.text }}>
+              {t("privacyPolicy.section2ThirdPartyProvider")}
+            </ListText>
+          </ListItem>
+          <ListItem>
+            <Bullet style={{ color: theme.text }}>•</Bullet>
+            <ListText style={{ color: theme.text }}>
+              {t("privacyPolicy.section2ThirdPartyPurpose")}
+            </ListText>
+          </ListItem>
+          <ListItem>
+            <Bullet style={{ color: theme.text }}>•</Bullet>
+            <ListText style={{ color: theme.text }}>
+              {t("privacyPolicy.section2ThirdPartyItems")}
+            </ListText>
+          </ListItem>
+          <ListItem>
+            <Bullet style={{ color: theme.text }}>•</Bullet>
+            <ListText style={{ color: theme.text }}>
+              {t("privacyPolicy.section2ThirdPartyRetention")}
+            </ListText>
+          </ListItem>
+          <ListItem>
+            <Bullet style={{ color: theme.text }}>•</Bullet>
+            <ListText style={{ color: theme.text }}>
+              {t("privacyPolicy.section2ThirdPartyNote")}
+            </ListText>
+          </ListItem>
         </Section>
 
         {/* 3. 사용자의 권리 */}
