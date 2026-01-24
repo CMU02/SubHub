@@ -21,7 +21,7 @@ const AD_REWARD_COUNT_KEY = "@subhub_ad_reward_count";
 const AD_REWARD_DATE_KEY = "@subhub_ad_reward_date";
 
 // 상수
-const MAX_AI_PHOTO_COUNT = 6;
+const MAX_AI_PHOTO_COUNT = 3;
 const MAX_DAILY_AD_REWARDS = 3;
 
 interface AIPhotoContextValue {
