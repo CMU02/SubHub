@@ -2,7 +2,7 @@
  * AI 촬영 횟수 및 광고 관리 Context Provider
  * - 앱 전체에서 단일 상태 관리
  * - 광고 싱글톤 서비스 연동
- * - AsyncStorage 캐싱으로 성능 최적화
+ * - StorageCache를 통한 AsyncStorage 캐싱 최적화
  */
 import React, {
   createContext,
@@ -12,10 +12,10 @@ import React, {
   useCallback,
   ReactNode,
 } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import StorageCache from "../services/storageCache";
 import RewardedAdService, { AdState } from "../services/rewardedAdService";
 
-// AsyncStorage 키
+// 저장소 키
 const AI_PHOTO_COUNT_KEY = "@subhub_ai_photo_count";
 const AD_REWARD_COUNT_KEY = "@subhub_ad_reward_count";
 const AD_REWARD_DATE_KEY = "@subhub_ad_reward_date";
@@ -63,7 +63,8 @@ export function AIPhotoProvider({ children }: AIPhotoProviderProps) {
     isLoading: false,
   });
 
-  // 광고 서비스 인스턴스
+  // 싱글톤 인스턴스
+  const storageCache = StorageCache.getInstance();
   const adService = RewardedAdService.getInstance();
 
   /**
@@ -74,31 +75,41 @@ export function AIPhotoProvider({ children }: AIPhotoProviderProps) {
   };
 
   /**
-   * 초기 데이터 로드
+   * 초기 데이터 로드 (캐시 우선)
    */
   useEffect(() => {
     const loadInitialData = async () => {
       try {
-        // AI 촬영 횟수 로드
-        const savedCount = await AsyncStorage.getItem(AI_PHOTO_COUNT_KEY);
-        if (savedCount !== null) {
+        // 여러 키를 한 번에 읽기 (캐시 활용)
+        const keys = [
+          AI_PHOTO_COUNT_KEY,
+          AD_REWARD_COUNT_KEY,
+          AD_REWARD_DATE_KEY,
+        ];
+        const values = await storageCache.getMultiple(keys);
+
+        // AI 촬영 횟수 설정
+        const savedCount = values.get(AI_PHOTO_COUNT_KEY);
+        if (savedCount !== null && savedCount !== undefined) {
           setCount(parseInt(savedCount, 10));
         } else {
-          await AsyncStorage.setItem(
+          await storageCache.set(
             AI_PHOTO_COUNT_KEY,
             MAX_AI_PHOTO_COUNT.toString(),
           );
         }
 
-        // 광고 시청 횟수 로드
+        // 광고 시청 횟수 설정
         const today = getTodayString();
-        const savedDate = await AsyncStorage.getItem(AD_REWARD_DATE_KEY);
-        const savedAdCount = await AsyncStorage.getItem(AD_REWARD_COUNT_KEY);
+        const savedDate = values.get(AD_REWARD_DATE_KEY);
+        const savedAdCount = values.get(AD_REWARD_COUNT_KEY);
 
         if (savedDate !== today) {
           // 날짜가 다르면 초기화
-          await AsyncStorage.setItem(AD_REWARD_DATE_KEY, today);
-          await AsyncStorage.setItem(AD_REWARD_COUNT_KEY, "0");
+          await storageCache.setMultiple([
+            [AD_REWARD_DATE_KEY, today],
+            [AD_REWARD_COUNT_KEY, "0"],
+          ]);
           setDailyAdCount(0);
         } else {
           setDailyAdCount(savedAdCount ? parseInt(savedAdCount, 10) : 0);
@@ -141,14 +152,14 @@ export function AIPhotoProvider({ children }: AIPhotoProviderProps) {
 
     try {
       const newCount = count - 1;
-      await AsyncStorage.setItem(AI_PHOTO_COUNT_KEY, newCount.toString());
+      await storageCache.set(AI_PHOTO_COUNT_KEY, newCount.toString());
       setCount(newCount);
       return true;
     } catch (error) {
       console.error("[AIPhotoProvider] 촬영 횟수 감소 오류:", error);
       return false;
     }
-  }, [count]);
+  }, [count, storageCache]);
 
   /**
    * 촬영 횟수 증가 (광고 보상)
@@ -157,14 +168,19 @@ export function AIPhotoProvider({ children }: AIPhotoProviderProps) {
     try {
       // 촬영 횟수 증가
       const newCount = Math.min(count + 1, MAX_AI_PHOTO_COUNT);
-      await AsyncStorage.setItem(AI_PHOTO_COUNT_KEY, newCount.toString());
-      setCount(newCount);
 
       // 일일 광고 시청 횟수 증가
       const today = getTodayString();
       const newAdCount = Math.min(dailyAdCount + 1, MAX_DAILY_AD_REWARDS);
-      await AsyncStorage.setItem(AD_REWARD_DATE_KEY, today);
-      await AsyncStorage.setItem(AD_REWARD_COUNT_KEY, newAdCount.toString());
+
+      // 여러 값 한 번에 저장 (캐시 + AsyncStorage)
+      await storageCache.setMultiple([
+        [AI_PHOTO_COUNT_KEY, newCount.toString()],
+        [AD_REWARD_DATE_KEY, today],
+        [AD_REWARD_COUNT_KEY, newAdCount.toString()],
+      ]);
+
+      setCount(newCount);
       setDailyAdCount(newAdCount);
 
       if (__DEV__) {
@@ -175,22 +191,19 @@ export function AIPhotoProvider({ children }: AIPhotoProviderProps) {
     } catch (error) {
       console.error("[AIPhotoProvider] 촬영 횟수 증가 오류:", error);
     }
-  }, [count, dailyAdCount]);
+  }, [count, dailyAdCount, storageCache]);
 
   /**
    * 촬영 횟수 초기화
    */
   const resetCount = useCallback(async (): Promise<void> => {
     try {
-      await AsyncStorage.setItem(
-        AI_PHOTO_COUNT_KEY,
-        MAX_AI_PHOTO_COUNT.toString(),
-      );
+      await storageCache.set(AI_PHOTO_COUNT_KEY, MAX_AI_PHOTO_COUNT.toString());
       setCount(MAX_AI_PHOTO_COUNT);
     } catch (error) {
       console.error("[AIPhotoProvider] 촬영 횟수 초기화 오류:", error);
     }
-  }, []);
+  }, [storageCache]);
 
   /**
    * 광고 표시

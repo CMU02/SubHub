@@ -6,7 +6,7 @@ import { Alert } from "react-native";
 import { MainStackList } from "../../navigations/MainStack";
 import { createSubscription } from "../../services/subscriptionService";
 import { useTranslation } from "../../hooks/useTranslation";
-import { useAIPhotoCount } from "../../hooks/useAIPhotoCount";
+import { useAIPhoto } from "../../context/AIPhotoProvider";
 import AddSubscriptionScreen from "./addSubscription.screen";
 import {
   AddSubscriptionState,
@@ -21,7 +21,7 @@ const AddSubscriptionLogic = () => {
   const { t } = useTranslation();
 
   // AI 촬영 횟수 관리
-  const { decrementCount } = useAIPhotoCount();
+  const { decrementCount } = useAIPhoto();
 
   // AI 촬영에서 왔는지 여부
   const isFromAICapture = route.params?.fromAICapture === true;
@@ -70,7 +70,7 @@ const AddSubscriptionLogic = () => {
     (field: keyof AddSubscriptionEditData, value: string) => {
       setEditData((prev) => ({ ...prev, [field]: value }));
     },
-    []
+    [],
   );
 
   // 모달 상태 업데이트 헬퍼 함수
@@ -78,7 +78,7 @@ const AddSubscriptionLogic = () => {
     (field: keyof AddSubscriptionModalState, value: boolean) => {
       setModalState((prev) => ({ ...prev, [field]: value }));
     },
-    []
+    [],
   );
 
   // 선택 옵션들
@@ -129,7 +129,7 @@ const AddSubscriptionLogic = () => {
     () =>
       currencies.find((c) => c.value === editData.currency)?.label ||
       t("addSubscription.selectCurrency"),
-    [editData.currency, currencies, t]
+    [editData.currency, currencies, t],
   );
 
   const getCategoryLabel = useCallback(() => {
@@ -146,14 +146,14 @@ const AddSubscriptionLogic = () => {
     () =>
       billingCycles.find((c) => c.value === editData.billingCycle)?.label ||
       t("addSubscription.paymentCycle"),
-    [editData.billingCycle, billingCycles, t]
+    [editData.billingCycle, billingCycles, t],
   );
 
   const getPaymentMethodLabel = useCallback(
     () =>
       paymentMethods.find((p) => p.value === editData.paymentMethod)?.label ||
       t("addSubscription.selectPaymentMethod"),
-    [editData.paymentMethod, paymentMethods, t]
+    [editData.paymentMethod, paymentMethods, t],
   );
 
   // 유효성 검증 함수
