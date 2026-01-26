@@ -30,14 +30,37 @@ interface ScheduledNotification {
 
 /**
  * 알림 핸들러 설정
+ * - shouldShowBanner: 배너 형태로 알림 표시
+ * - shouldShowList: 알림 센터 목록에 표시
  */
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 });
+
+/**
+ * 테스트 알림 즉시 발송 (개발용)
+ */
+export const sendTestNotification = async (): Promise<boolean> => {
+  try {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: "💳 테스트 알림",
+        body: "결제 예정 알림이 정상적으로 작동합니다!",
+        sound: true,
+      },
+      trigger: null, // 즉시 발송
+    });
+    return true;
+  } catch (error) {
+    console.error("[Notification] 테스트 알림 발송 오류:", error);
+    return false;
+  }
+};
 
 /**
  * 알림 권한 요청
@@ -187,6 +210,7 @@ export const schedulePaymentNotification = async (
         sound: true,
       },
       trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: notificationDate,
         channelId: Platform.OS === "android" ? "payment-reminder" : undefined,
       },
