@@ -17,8 +17,8 @@ import {
   UpcomingPaymentItem,
 } from "../../types/screens/upcoming-payments";
 import Loading from "../../components/Loading";
-import EmptyState from "../../components/EmptyState";
-import { getIconComponent } from "../../components/Icons";
+import { getIconById } from "../../components/Icons";
+import ConfirmModal from "../../components/ConfirmModal";
 
 // 반응형 레이아웃 상수
 const _containerPadding = _spacing * 1.33;
@@ -126,6 +126,50 @@ const DaysLabel = styled(Text)<{ urgent: boolean; theme: any }>`
   color: ${(props) => (props.urgent ? props.theme.error : props.theme.primary)};
 `;
 
+const EmptyContainer = styled(View)`
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: ${_spacing * 4}px;
+`;
+
+const EmptyIconContainer = styled(View)<{ bgColor: string }>`
+  width: 100px;
+  height: 100px;
+  border-radius: 50px;
+  align-items: center;
+  justify-content: center;
+  background-color: ${(props) => props.bgColor};
+  margin-bottom: ${_spacing * 2}px;
+`;
+
+const EmptyTitle = styled(Text)`
+  font-size: 18px;
+  font-family: Paperlogy-SemiBold;
+  text-align: center;
+  margin-bottom: ${_spacing * 0.5}px;
+`;
+
+const EmptyDescription = styled(Text)`
+  font-size: 14px;
+  font-family: Paperlogy-Regular;
+  text-align: center;
+  line-height: 20px;
+`;
+
+const TestButton = styled(TouchableOpacity)<{ bgColor: string }>`
+  padding: ${_spacing}px ${_spacing * 1.5}px;
+  border-radius: ${_borderRadius * 0.5}px;
+  background-color: ${(props) => props.bgColor};
+  margin: 0 ${_containerPadding}px ${_spacing}px;
+  align-items: center;
+`;
+
+const TestButtonText = styled(Text)`
+  font-size: 14px;
+  font-family: Paperlogy-SemiBold;
+`;
+
 const UpcomingPaymentsScreen = ({
   upcomingPayments,
   isLoading,
@@ -134,15 +178,18 @@ const UpcomingPaymentsScreen = ({
   notificationEnabled,
   onToggleNotification,
   onSubscriptionPress,
+  resultModal,
+  onCloseResultModal,
+  onTestNotification,
 }: UpcomingPaymentsScreenProps) => {
   const theme = useColors();
   const { t } = useTranslation();
   const { top } = useSafeAreaInsets();
 
   const formatDate = (date: Date): string => {
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-    return `${month}월 ${day}일`;
+    const month = String(date.getMonth() + 1);
+    const day = String(date.getDate());
+    return t("upcomingPayments.dateFormat", { month, day });
   };
 
   const formatPrice = (price: number, currency: string): string => {
@@ -152,7 +199,8 @@ const UpcomingPaymentsScreen = ({
   const renderPaymentItem = ({ item }: { item: UpcomingPaymentItem }) => {
     const { subscription, nextPaymentDate, daysUntil } = item;
     const isUrgent = daysUntil <= 1;
-    const IconComponent = getIconComponent(subscription.icon || "credit-card");
+    const iconData = getIconById(subscription.icon || "creditcard");
+    const IconComponent = iconData?.Icon || CreditCard;
 
     return (
       <PaymentCard
@@ -179,11 +227,11 @@ const UpcomingPaymentsScreen = ({
 
         <DaysContainer urgent={isUrgent} theme={theme}>
           <DaysNumber urgent={isUrgent} theme={theme}>
-            {daysUntil === 0 ? "D-Day" : daysUntil}
+            {daysUntil === 0 ? t("upcomingPayments.dDay") : daysUntil}
           </DaysNumber>
           {daysUntil > 0 && (
             <DaysLabel urgent={isUrgent} theme={theme}>
-              일 후
+              {t("upcomingPayments.daysLater")}
             </DaysLabel>
           )}
         </DaysContainer>
@@ -225,13 +273,26 @@ const UpcomingPaymentsScreen = ({
         />
       </NotificationToggle>
 
+      {/* 테스트 알림 버튼 */}
+      {/* <TestButton bgColor={theme.primary + "20"} onPress={onTestNotification}>
+        <TestButtonText style={{ color: theme.primary }}>
+          {t("upcomingPayments.testNotification")}
+        </TestButtonText>
+      </TestButton> */}
+
       <ListContainer>
         {upcomingPayments.length === 0 ? (
-          <EmptyState
-            icon={<Calendar size={48} color={theme.muted} />}
-            title={t("upcomingPayments.emptyTitle")}
-            description={t("upcomingPayments.emptyDescription")}
-          />
+          <EmptyContainer>
+            <EmptyIconContainer bgColor={theme.muted + "20"}>
+              <Calendar size={48} color={theme.muted} />
+            </EmptyIconContainer>
+            <EmptyTitle style={{ color: theme.text }}>
+              {t("upcomingPayments.emptyTitle")}
+            </EmptyTitle>
+            <EmptyDescription style={{ color: theme.textSecondary }}>
+              {t("upcomingPayments.emptyDescription")}
+            </EmptyDescription>
+          </EmptyContainer>
         ) : (
           <FlatList
             data={upcomingPayments}
@@ -248,6 +309,27 @@ const UpcomingPaymentsScreen = ({
           />
         )}
       </ListContainer>
+
+      {/* 결과 알림 모달 */}
+      {resultModal.visible && (
+        <ConfirmModal
+          visible={resultModal.visible}
+          title={
+            resultModal.type === "success"
+              ? t("common.success")
+              : t("common.error")
+          }
+          message={resultModal.messageKey ? t(resultModal.messageKey) : ""}
+          buttons={[
+            {
+              text: t("common.ok"),
+              onPress: onCloseResultModal,
+              style: "default",
+            },
+          ]}
+          onClose={onCloseResultModal}
+        />
+      )}
     </Container>
   );
 };
