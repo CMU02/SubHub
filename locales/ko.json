@@ -115,7 +115,8 @@
     "addSubscription": "구독 추가",
     "subscriptionDetail": "구독 상세",
     "privacyPolicy": "개인정보 처리방침",
-    "termsOfService": "이용약관"
+    "termsOfService": "이용약관",
+    "upcomingPayments": "결제 예정"
   },
   "settings": {
     "title": "설정",
@@ -327,5 +328,15 @@
   },
   "ocr": {
     "disclaimer": "※ OCR 인식 결과는 이미지 품질에 따라 정확도가 달라질 수 있습니다. 서비스 이름이나 요금이 정확하지 않을 경우 직접 수정해 주세요."
+  },
+  "upcomingPayments": {
+    "title": "결제 예정",
+    "subtitle": "7일 이내 결제 예정인 구독",
+    "notificationToggle": "결제 알림 받기",
+    "emptyTitle": "예정된 결제가 없습니다",
+    "emptyDescription": "7일 이내 결제 예정인 구독이 없습니다",
+    "permissionDenied": "알림 권한이 거부되었습니다. 설정에서 권한을 허용해주세요.",
+    "notificationEnabled": "결제 알림이 활성화되었습니다",
+    "notificationDisabled": "결제 알림이 비활성화되었습니다"
   }
 }

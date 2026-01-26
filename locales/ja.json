@@ -116,7 +116,8 @@
     "addSubscription": "サブスクリプションを追加",
     "subscriptionDetail": "サブスクリプション詳細",
     "privacyPolicy": "プライバシーポリシー",
-    "termsOfService": "利用規約"
+    "termsOfService": "利用規約",
+    "upcomingPayments": "支払い予定"
   },
   "settings": {
     "title": "設定",
@@ -328,5 +329,15 @@
   },
   "ocr": {
     "disclaimer": "※ OCR認識結果は画像品質により精度が異なる場合があります。サービス名や料金が正確でない場合は手動で修正してください。"
+  },
+  "upcomingPayments": {
+    "title": "支払い予定",
+    "subtitle": "7日以内に支払い予定のサブスクリプション",
+    "notificationToggle": "支払い通知を受け取る",
+    "emptyTitle": "予定された支払いはありません",
+    "emptyDescription": "7日以内に支払い予定のサブスクリプションはありません",
+    "permissionDenied": "通知権限が拒否されました。設定で権限を許可してください。",
+    "notificationEnabled": "支払い通知が有効になりました",
+    "notificationDisabled": "支払い通知が無効になりました"
   }
 }

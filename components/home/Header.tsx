@@ -7,7 +7,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { useColors } from "../../context/ThemeProvider";
 import { MainStackList } from "../../navigations/MainStack";
-import { Settings } from "lucide-react-native";
+import { Bell, Settings } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "../../hooks/useTranslation";
 
@@ -73,7 +73,7 @@ export default function Header() {
       };
 
       loadNickname();
-    }, [t])
+    }, [t]),
   );
 
   const getGreeting = () => {
@@ -87,6 +87,10 @@ export default function Header() {
 
   const goToSettingScreen = () => {
     navigation.navigate("Settings");
+  };
+
+  const goToUpcomingPayments = () => {
+    navigation.navigate("UpcomingPayments");
   };
 
   return (
@@ -103,6 +107,9 @@ export default function Header() {
           </Greeting>
           <Username style={{ color: theme.text }}>{nickname}</Username>
         </GreetingSection>
+        <Button onPress={goToUpcomingPayments}>
+          <Bell size={24} color={theme.text} />
+        </Button>
         <Button onPress={goToSettingScreen}>
           <Settings size={24} color={theme.text} />
         </Button>

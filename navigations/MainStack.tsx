@@ -6,6 +6,7 @@ import AddSubscription from "../screens/add-subscription";
 import CameraCapture from "../screens/CameraCapture";
 import IconSelection from "../screens/IconSelection";
 import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
+import UpcomingPayments from "../screens/upcoming-payments";
 
 import Home from "../screens/home";
 import Settings from "../screens/settings";
@@ -15,6 +16,7 @@ export type MainStackList = {
   Home: undefined;
   Settings: undefined;
   CameraCapture: undefined;
+  UpcomingPayments: undefined;
   AddSubscription: {
     serviceName?: string;
     price?: number | string;
@@ -54,6 +56,8 @@ export default function MainStack() {
         return t("design.selectIconTitle");
       case "PrivacyPolicy":
         return t("navigation.privacyPolicy");
+      case "UpcomingPayments":
+        return t("navigation.upcomingPayments");
     }
   };
 
@@ -74,6 +78,13 @@ export default function MainStack() {
       })}
     >
       <Stack.Screen name="Home" component={Home} />
+      <Stack.Screen
+        name="UpcomingPayments"
+        component={UpcomingPayments}
+        options={{
+          headerShown: true,
+        }}
+      />
       <Stack.Screen
         name="Settings"
         component={Settings}
