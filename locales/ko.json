@@ -11,7 +11,14 @@
     "appName": "SubHub",
     "loading": "로딩 중...",
     "confirm": "확인",
-    "close": "닫기"
+    "close": "닫기",
+    "info": "알림"
+  },
+  "subscription": {
+    "deleteTitle": "구독 삭제",
+    "deleteMessage": "{{serviceName}} 구독을 삭제하시겠습니까?",
+    "deleteSuccess": "구독이 삭제되었습니다",
+    "deleteError": "구독 삭제에 실패했습니다"
   },
   "start": {
     "subtitle": "모든 구독을 한 곳에서 관리하세요",
@@ -337,6 +344,11 @@
     "emptyDescription": "7일 이내 결제 예정인 구독이 없습니다",
     "permissionDenied": "알림 권한이 거부되었습니다. 설정에서 권한을 허용해주세요.",
     "notificationEnabled": "결제 알림이 활성화되었습니다",
-    "notificationDisabled": "결제 알림이 비활성화되었습니다"
+    "notificationDisabled": "결제 알림이 비활성화되었습니다",
+    "dDay": "D-Day",
+    "daysLater": "일 후",
+    "dateFormat": "{{month}}월 {{day}}일",
+    "testNotification": "🔔 테스트 알림 보내기",
+    "testNotificationSent": "테스트 알림이 전송되었습니다"
   }
 }

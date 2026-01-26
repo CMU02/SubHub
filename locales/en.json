@@ -11,7 +11,14 @@
     "appName": "SubHub",
     "loading": "Loading...",
     "confirm": "Confirm",
-    "close": "Close"
+    "close": "Close",
+    "info": "Info"
+  },
+  "subscription": {
+    "deleteTitle": "Delete Subscription",
+    "deleteMessage": "Are you sure you want to delete {{serviceName}}?",
+    "deleteSuccess": "Subscription deleted",
+    "deleteError": "Failed to delete subscription"
   },
   "start": {
     "subtitle": "Manage all your subscriptions in one place",
@@ -337,6 +344,11 @@
     "emptyDescription": "No subscriptions due within 7 days",
     "permissionDenied": "Notification permission denied. Please allow in settings.",
     "notificationEnabled": "Payment notifications enabled",
-    "notificationDisabled": "Payment notifications disabled"
+    "notificationDisabled": "Payment notifications disabled",
+    "dDay": "D-Day",
+    "daysLater": "days",
+    "dateFormat": "{{month}}/{{day}}",
+    "testNotification": "🔔 Send Test Notification",
+    "testNotificationSent": "Test notification sent"
   }
 }
