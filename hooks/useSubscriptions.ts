@@ -1,10 +1,15 @@
 import { useState, useCallback } from "react";
-import { Alert } from "react-native";
 import { Subscription } from "../types/Subscription";
 import {
   getSubscriptions,
   deleteSubscription,
 } from "../services/subscriptionService";
+
+// 삭제 모달 상태 타입
+export interface DeleteModalState {
+  visible: boolean;
+  subscription: Subscription | null;
+}
 
 export const useSubscriptions = () => {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
@@ -12,9 +17,25 @@ export const useSubscriptions = () => {
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  // 삭제 모달 상태
+  const [deleteModal, setDeleteModal] = useState<DeleteModalState>({
+    visible: false,
+    subscription: null,
+  });
+
+  // 결과 모달 상태 (성공/실패 알림)
+  const [resultModal, setResultModal] = useState<{
+    visible: boolean;
+    type: "success" | "error";
+    message: string;
+  }>({
+    visible: false,
+    type: "success",
+    message: "",
+  });
+
   /**
    * 구독 목록 조회
-   * @param forceRefresh 캐시를 무시하고 서버에서 새로 가져올지 여부
    */
   const loadSubscriptions = useCallback(
     async (forceRefresh: boolean = false) => {
@@ -36,7 +57,7 @@ export const useSubscriptions = () => {
         setLoading(false);
       }
     },
-    []
+    [],
   );
 
   /**
@@ -49,54 +70,65 @@ export const useSubscriptions = () => {
   }, [loadSubscriptions]);
 
   /**
-   * 구독 삭제
-   * @param subscription 삭제할 구독 정보
+   * 삭제 모달 열기
    */
-  const handleDeleteSubscription = useCallback(
-    async (subscription: Subscription) => {
-      Alert.alert(
-        "구독 삭제",
-        `${subscription.serviceName} 구독을 삭제하시겠습니까?`,
-        [
-          {
-            text: "취소",
-            style: "cancel",
-          },
-          {
-            text: "삭제",
-            style: "destructive",
-            onPress: async () => {
-              try {
-                setLoading(true);
+  const openDeleteModal = useCallback((subscription: Subscription) => {
+    setDeleteModal({ visible: true, subscription });
+  }, []);
 
-                // 구독 정보 삭제
-                const response = await deleteSubscription(subscription.id);
+  /**
+   * 삭제 모달 닫기
+   */
+  const closeDeleteModal = useCallback(() => {
+    setDeleteModal({ visible: false, subscription: null });
+  }, []);
 
-                if (!response.success) {
-                  Alert.alert(
-                    "오류",
-                    response.error || "구독 삭제에 실패했습니다"
-                  );
-                  return;
-                }
+  /**
+   * 결과 모달 닫기
+   */
+  const closeResultModal = useCallback(() => {
+    setResultModal((prev) => ({ ...prev, visible: false }));
+  }, []);
 
-                // 목록 새로고침
-                await loadSubscriptions();
+  /**
+   * 구독 삭제 실행
+   */
+  const confirmDeleteSubscription = useCallback(async () => {
+    if (!deleteModal.subscription) return;
 
-                Alert.alert("성공", "구독이 삭제되었습니다");
-              } catch (error) {
-                console.error("구독 삭제 오류:", error);
-                Alert.alert("오류", "구독 삭제에 실패했습니다");
-              } finally {
-                setLoading(false);
-              }
-            },
-          },
-        ]
-      );
-    },
-    [loadSubscriptions]
-  );
+    try {
+      setLoading(true);
+      closeDeleteModal();
+
+      const response = await deleteSubscription(deleteModal.subscription.id);
+
+      if (!response.success) {
+        setResultModal({
+          visible: true,
+          type: "error",
+          message: "subscription.deleteError",
+        });
+        return;
+      }
+
+      await loadSubscriptions();
+
+      setResultModal({
+        visible: true,
+        type: "success",
+        message: "subscription.deleteSuccess",
+      });
+    } catch (error) {
+      console.error("구독 삭제 오류:", error);
+      setResultModal({
+        visible: true,
+        type: "error",
+        message: "subscription.deleteError",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [deleteModal.subscription, closeDeleteModal, loadSubscriptions]);
 
   return {
     subscriptions,
@@ -105,6 +137,13 @@ export const useSubscriptions = () => {
     error,
     loadSubscriptions,
     handleRefresh,
-    handleDeleteSubscription,
+    // 삭제 모달 관련
+    deleteModal,
+    openDeleteModal,
+    closeDeleteModal,
+    confirmDeleteSubscription,
+    // 결과 모달 관련
+    resultModal,
+    closeResultModal,
   };
 };
