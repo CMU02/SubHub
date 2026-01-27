@@ -1,5 +1,4 @@
 import axios from "axios";
-import { Platform } from "react-native";
 import { resizeImageForOCR } from "../utils/imageUtils";
 
 /**
@@ -9,12 +8,6 @@ import { resizeImageForOCR } from "../utils/imageUtils";
 
 // API 기본 URL - 환경에 맞게 수정하세요
 const getApiBaseUrl = () => {
-  if (__DEV__) {
-    // 개발 환경에서 사용할 URL들 - 현재 환경에 맞게 주석을 해제하세요
-    return Platform.OS === "ios"
-      ? "http:localhost:8080"
-      : "http://10.0.2.2:8080";
-  }
   return "https://subhubserver.hyeonjun1968.workers.dev";
 };
 
