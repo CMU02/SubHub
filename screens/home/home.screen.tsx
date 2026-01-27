@@ -20,6 +20,7 @@ import ErrorView from "../../components/home/ErrorView";
 import EmptyState from "../../components/EmptyState";
 import AIPhotoLimitModal from "../../components/AIPhotoLimitModal";
 import ConfirmModal from "../../components/ConfirmModal";
+import AdBanner from "../../components/AdBanner";
 
 // 화면 크기 가져오기
 const { height: HEIGHT } = Dimensions.get("window");
@@ -95,6 +96,7 @@ const HomeScreen = ({
   return (
     <Container backgroundColor={theme.bg}>
       <Header />
+      <AdBanner />
       {hasNoSubscriptions && <ExpenseDashboard subscriptions={subscriptions} />}
       {!hasNoSubscriptions ? (
         <EmptyState
