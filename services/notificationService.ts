@@ -128,9 +128,9 @@ export const getNotificationSettings =
       console.error("[Notification] 설정 불러오기 오류:", error);
     }
 
-    // 기본 설정 반환
+    // 기본 설정 반환 (처음 앱 진입 시 알림 비활성화)
     return {
-      enabled: true,
+      enabled: false,
       daysBefore: DEFAULT_NOTIFICATION_DAYS_BEFORE,
       hour: DEFAULT_NOTIFICATION_HOUR,
     };

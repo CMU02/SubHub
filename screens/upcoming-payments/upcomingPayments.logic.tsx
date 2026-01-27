@@ -33,7 +33,7 @@ const UpcomingPaymentsLogic = () => {
   >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [notificationEnabled, setNotificationEnabled] = useState(true);
+  const [notificationEnabled, setNotificationEnabled] = useState(false);
 
   // 결과 모달 상태
   const [resultModal, setResultModal] = useState<ResultModalState>({
