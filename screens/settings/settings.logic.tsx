@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import SettingsScreen from "./settings.screen";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useAIPhoto } from "../../context/AIPhotoProvider";
+import { useTheme, ThemePreference } from "../../context/ThemeProvider";
 
 const NICKNAME_KEY = "@subhub_nickname";
 
@@ -13,6 +14,9 @@ const SettingsLogic = () => {
   const [modalVisible, setModalVisible] = useState(false);
 
   const { t } = useTranslation();
+
+  // 테마 Context 사용
+  const { themePreference, setThemePreference } = useTheme();
 
   // AI 촬영 Context 사용 (전역 상태)
   const {
@@ -26,6 +30,11 @@ const SettingsLogic = () => {
     isAdLoading,
     showAd,
   } = useAIPhoto();
+
+  // 테마 변경 핸들러
+  const handleThemeChange = (preference: ThemePreference) => {
+    setThemePreference(preference);
+  };
 
   // 광고 시청 핸들러
   const handleWatchAd = async () => {
@@ -106,6 +115,8 @@ const SettingsLogic = () => {
       canWatchAd={canWatchAd}
       dailyAdCount={dailyAdCount}
       maxDailyAdCount={maxDailyAdCount}
+      themePreference={themePreference}
+      onThemeChange={handleThemeChange}
     />
   );
 };

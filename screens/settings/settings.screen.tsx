@@ -20,9 +20,19 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { useColors } from "../../context/ThemeProvider";
+import { ThemePreference } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import { SettingsScreenProps } from "../../types/screens/settings";
-import { User, ChevronRight, Shield, Camera, Play } from "lucide-react-native";
+import {
+  User,
+  ChevronRight,
+  Shield,
+  Camera,
+  Play,
+  Sun,
+  Moon,
+  Smartphone,
+} from "lucide-react-native";
 import LanguageSelector from "../../components/LanguageSelector";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -215,6 +225,35 @@ const AdLimitCount = styled(Text)<{ theme: any }>`
   margin-top: 2px;
 `;
 
+// 테마 선택 스타일
+const ThemeOptionsContainer = styled(View)<{ theme: any }>`
+  flex-direction: row;
+  background-color: ${(props) => props.theme.surface};
+  border-radius: ${_menuButtonBorderRadius}px;
+  padding: 4px;
+`;
+
+const ThemeOption = styled(TouchableOpacity)<{
+  isSelected: boolean;
+  theme: any;
+}>`
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: ${_spacing}px;
+  border-radius: ${_menuButtonBorderRadius - 4}px;
+  background-color: ${(props) =>
+    props.isSelected ? props.theme.primary : "transparent"};
+  gap: 6px;
+`;
+
+const ThemeOptionText = styled(Text)<{ isSelected: boolean; theme: any }>`
+  font-size: 14px;
+  font-family: Paperlogy-Medium;
+  color: ${(props) => (props.isSelected ? "#FFFFFF" : props.theme.text)};
+`;
+
 const SettingsScreen = ({
   handleCloseModal,
   handleOpenModal,
@@ -231,6 +270,8 @@ const SettingsScreen = ({
   canWatchAd,
   dailyAdCount,
   maxDailyAdCount,
+  themePreference,
+  onThemeChange,
 }: SettingsScreenProps) => {
   const theme = useColors();
   const { t } = useTranslation();
@@ -287,6 +328,66 @@ const SettingsScreen = ({
           {t("settings.language")}
         </SectionTitle>
         <LanguageSelector />
+      </Section>
+
+      {/* 테마 설정 섹션 */}
+      <Section entering={FadeIn.duration(400).delay(112)}>
+        <SectionTitle style={{ color: theme.textSecondary }}>
+          {t("settings.theme")}
+        </SectionTitle>
+        <ThemeOptionsContainer theme={theme}>
+          <ThemeOption
+            theme={theme}
+            isSelected={themePreference === "light"}
+            onPress={() => onThemeChange("light")}
+            activeOpacity={0.7}
+          >
+            <Sun
+              size={18}
+              color={themePreference === "light" ? "#FFFFFF" : theme.text}
+            />
+            <ThemeOptionText
+              theme={theme}
+              isSelected={themePreference === "light"}
+            >
+              {t("settings.themeLight")}
+            </ThemeOptionText>
+          </ThemeOption>
+          <ThemeOption
+            theme={theme}
+            isSelected={themePreference === "dark"}
+            onPress={() => onThemeChange("dark")}
+            activeOpacity={0.7}
+          >
+            <Moon
+              size={18}
+              color={themePreference === "dark" ? "#FFFFFF" : theme.text}
+            />
+            <ThemeOptionText
+              theme={theme}
+              isSelected={themePreference === "dark"}
+            >
+              {t("settings.themeDark")}
+            </ThemeOptionText>
+          </ThemeOption>
+          <ThemeOption
+            theme={theme}
+            isSelected={themePreference === "system"}
+            onPress={() => onThemeChange("system")}
+            activeOpacity={0.7}
+          >
+            <Smartphone
+              size={18}
+              color={themePreference === "system" ? "#FFFFFF" : theme.text}
+            />
+            <ThemeOptionText
+              theme={theme}
+              isSelected={themePreference === "system"}
+            >
+              {t("settings.themeSystem")}
+            </ThemeOptionText>
+          </ThemeOption>
+        </ThemeOptionsContainer>
       </Section>
 
       {/* AI 촬영 횟수 섹션 */}

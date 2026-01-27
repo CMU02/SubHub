@@ -1,3 +1,5 @@
+import { ThemePreference } from "../context/ThemeProvider";
+
 export interface SettingsScreenProps {
   nickname: string;
   tempNickname: string;
@@ -26,4 +28,8 @@ export interface SettingsScreenProps {
   canWatchAd: boolean;
   dailyAdCount: number;
   maxDailyAdCount: number;
+
+  // 테마 관련
+  themePreference: ThemePreference;
+  onThemeChange: (preference: ThemePreference) => void;
 }
