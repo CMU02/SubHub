@@ -184,6 +184,12 @@ const AIPhotoLabel = styled(Text)`
   font-family: "Paperlogy-Regular";
 `;
 
+const WeeklyResetInfo = styled(Text)`
+  font-size: 11px;
+  font-family: "Paperlogy-Regular";
+  margin-top: 4px;
+`;
+
 const WatchAdButton = styled(TouchableOpacity)<{ theme: any }>`
   flex-direction: row;
   align-items: center;
@@ -406,12 +412,17 @@ const SettingsScreen = ({
                 <AIPhotoLabel style={{ color: theme.textSecondary }}>
                   {t("aiPhoto.remainingCount")}
                 </AIPhotoLabel>
+                <WeeklyResetInfo style={{ color: theme.muted }}>
+                  {t("aiPhoto.weeklyResetInfo")}
+                </WeeklyResetInfo>
               </View>
             </AIPhotoInfo>
 
             {/* 일일 광고 시청 제한 정보를 헤더 우측에 배치 */}
             <AdLimitInfo theme={theme}>
-              <AdLimitText theme={theme}>오늘 광고 시청</AdLimitText>
+              <AdLimitText theme={theme}>
+                {t("aiPhoto.dailyAdRemaining")}
+              </AdLimitText>
               <AdLimitCount theme={theme}>
                 {maxDailyAdCount - dailyAdCount} / {maxDailyAdCount}
               </AdLimitCount>
@@ -431,7 +442,9 @@ const SettingsScreen = ({
               <>
                 <Play size={16} color="#FFFFFF" fill="#FFFFFF" />
                 <WatchAdButtonText>
-                  {canWatchAd ? t("aiPhoto.watchAd") : "오늘 광고 시청 완료"}
+                  {canWatchAd
+                    ? t("aiPhoto.watchAd")
+                    : t("aiPhoto.dailyAdComplete")}
                 </WatchAdButtonText>
               </>
             )}

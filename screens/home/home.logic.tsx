@@ -68,7 +68,7 @@ const HomeLogic = () => {
    */
   const handleWatchAdAndNavigate = async () => {
     if (!canWatchAd) {
-      Alert.alert(t("common.info"), "오늘 광고 시청 횟수를 모두 사용했습니다.");
+      Alert.alert(t("common.info"), t("aiPhoto.dailyAdLimitReached"));
       return;
     }
 

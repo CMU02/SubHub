@@ -176,7 +176,9 @@ export default function AIPhotoLimitModal({
 
             {/* 일일 광고 시청 제한 정보 */}
             <AdLimitInfo theme={theme}>
-              <AdLimitText theme={theme}>오늘 광고 시청 가능 횟수</AdLimitText>
+              <AdLimitText theme={theme}>
+                {t("aiPhoto.dailyAdAvailable")}
+              </AdLimitText>
               <AdLimitCount theme={theme}>
                 {remainingAds} / {maxDailyAdCount}
               </AdLimitCount>
@@ -205,7 +207,7 @@ export default function AIPhotoLimitModal({
                 <DisabledButton theme={theme} disabled>
                   <Play size={20} color={theme.textSecondary} />
                   <ButtonText style={{ color: theme.textSecondary }}>
-                    오늘 광고 시청 완료
+                    {t("aiPhoto.dailyAdComplete")}
                   </ButtonText>
                 </DisabledButton>
               )}
