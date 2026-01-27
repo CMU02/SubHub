@@ -19,10 +19,12 @@ import RewardedAdService, { AdState } from "../services/rewardedAdService";
 const AI_PHOTO_COUNT_KEY = "@subhub_ai_photo_count";
 const AD_REWARD_COUNT_KEY = "@subhub_ad_reward_count";
 const AD_REWARD_DATE_KEY = "@subhub_ad_reward_date";
+const LAST_RESET_DATE_KEY = "@subhub_last_reset_date";
 
 // 상수
 const MAX_AI_PHOTO_COUNT = 3;
 const MAX_DAILY_AD_REWARDS = 3;
+const WEEKLY_RESET_DAYS = 7;
 
 interface AIPhotoContextValue {
   // AI 촬영 횟수
@@ -75,6 +77,20 @@ export function AIPhotoProvider({ children }: AIPhotoProviderProps) {
   };
 
   /**
+   * 마지막 리셋 날짜로부터 일주일이 지났는지 확인
+   */
+  const isWeeklyResetNeeded = (lastResetDate: string | null): boolean => {
+    if (!lastResetDate) return true;
+
+    const lastReset = new Date(lastResetDate);
+    const today = new Date();
+    const diffTime = today.getTime() - lastReset.getTime();
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+    return diffDays >= WEEKLY_RESET_DAYS;
+  };
+
+  /**
    * 초기 데이터 로드 (캐시 우선)
    */
   useEffect(() => {
@@ -85,22 +101,38 @@ export function AIPhotoProvider({ children }: AIPhotoProviderProps) {
           AI_PHOTO_COUNT_KEY,
           AD_REWARD_COUNT_KEY,
           AD_REWARD_DATE_KEY,
+          LAST_RESET_DATE_KEY,
         ];
         const values = await storageCache.getMultiple(keys);
 
-        // AI 촬영 횟수 설정
-        const savedCount = values.get(AI_PHOTO_COUNT_KEY);
-        if (savedCount !== null && savedCount !== undefined) {
-          setCount(parseInt(savedCount, 10));
+        const today = getTodayString();
+        const lastResetDate = values.get(LAST_RESET_DATE_KEY) ?? null;
+
+        // 일주일 자동 충전 체크
+        if (isWeeklyResetNeeded(lastResetDate)) {
+          await storageCache.setMultiple([
+            [AI_PHOTO_COUNT_KEY, MAX_AI_PHOTO_COUNT.toString()],
+            [LAST_RESET_DATE_KEY, today],
+          ]);
+          setCount(MAX_AI_PHOTO_COUNT);
+
+          if (__DEV__) {
+            console.log("[AIPhotoProvider] 일주일 자동 충전 완료");
+          }
         } else {
-          await storageCache.set(
-            AI_PHOTO_COUNT_KEY,
-            MAX_AI_PHOTO_COUNT.toString(),
-          );
+          // AI 촬영 횟수 설정
+          const savedCount = values.get(AI_PHOTO_COUNT_KEY);
+          if (savedCount !== null && savedCount !== undefined) {
+            setCount(parseInt(savedCount, 10));
+          } else {
+            await storageCache.setMultiple([
+              [AI_PHOTO_COUNT_KEY, MAX_AI_PHOTO_COUNT.toString()],
+              [LAST_RESET_DATE_KEY, today],
+            ]);
+          }
         }
 
         // 광고 시청 횟수 설정
-        const today = getTodayString();
         const savedDate = values.get(AD_REWARD_DATE_KEY);
         const savedAdCount = values.get(AD_REWARD_COUNT_KEY);
 
