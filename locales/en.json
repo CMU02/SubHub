@@ -229,7 +229,12 @@
     "watchAdButton": "Watch Ad to Recharge",
     "manualInputButton": "Enter Manually",
     "adLoadingError": "Loading ad. Please try again shortly.",
-    "adRewardReceived": "Scan count recharged!"
+    "adRewardReceived": "Scan count recharged!",
+    "weeklyResetInfo": "Automatically recharges every week",
+    "dailyAdRemaining": "Daily Ads",
+    "dailyAdAvailable": "Daily Ad Views Available",
+    "dailyAdComplete": "Daily Ads Complete",
+    "dailyAdLimitReached": "You've used all your daily ad views."
   },
   "icons": {
     "crown": "Crown",

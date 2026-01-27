@@ -229,7 +229,12 @@
     "watchAdButton": "광고 보고 충전",
     "manualInputButton": "직접 입력하기",
     "adLoadingError": "광고를 불러오는 중입니다. 잠시 후 다시 시도해주세요.",
-    "adRewardReceived": "촬영 횟수가 충전되었습니다!"
+    "adRewardReceived": "촬영 횟수가 충전되었습니다!",
+    "weeklyResetInfo": "일주일마다 자동으로 충전됩니다",
+    "dailyAdRemaining": "오늘 광고 시청",
+    "dailyAdAvailable": "오늘 광고 시청 가능 횟수",
+    "dailyAdComplete": "오늘 광고 시청 완료",
+    "dailyAdLimitReached": "오늘 광고 시청 횟수를 모두 사용했습니다."
   },
   "icons": {
     "crown": "왕관",
