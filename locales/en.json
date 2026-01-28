@@ -11,21 +11,18 @@
     "appName": "SubHub",
     "loading": "Loading...",
     "confirm": "Confirm",
-    "close": "Close"
+    "close": "Close",
+    "info": "Info"
+  },
+  "subscription": {
+    "deleteTitle": "Delete Subscription",
+    "deleteMessage": "Are you sure you want to delete {{serviceName}}?",
+    "deleteSuccess": "Subscription deleted",
+    "deleteError": "Failed to delete subscription"
   },
   "start": {
     "subtitle": "Manage all your subscriptions in one place",
     "startButton": "Get Started"
-  },
-  "auth": {
-    "loginScreen": {
-      "welcome": "Welcome to SubHub",
-      "subtitle": "Manage all your subscriptions in one place",
-      "startButton": "Get Started",
-      "tos": "Terms of Service",
-      "privacyPolicy": "Privacy Policy",
-      "agreementText": "By getting started, you agree to our {{tos}} and {{privacyPolicy}}"
-    }
   },
   "dashboard": {
     "title": "My Subscriptions",
@@ -54,7 +51,7 @@
     "ocrFailureMessage": "Recognition failed. Would you like to enter manually?",
     "ocrFailureManualInput": "Enter Manually",
     "ocrFailureRetry": "Try Again",
-    "cameraGuideTitle": "Please take a clear photo of the receipt",
+    "cameraGuideTitle": "Please take a clear photo of the subscription receipt",
     "cameraGuideSubtitle": "In a bright place, focus so that the text does not shake.",
     "serviceName": "Service Name",
     "serviceNamePlaceholder": "Netflix, YouTube Premium",
@@ -126,8 +123,7 @@
     "subscriptionDetail": "Subscription Detail",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "privacyIntro": "Privacy Notice",
-    "bulkReview": "Review Subscriptions"
+    "upcomingPayments": "Upcoming Payments"
   },
   "settings": {
     "title": "Settings",
@@ -138,7 +134,6 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "System",
-    "logout": "Logout",
     "deleteAccount": "Delete Account",
     "deleteAccountConfirmTitle": "Delete your account?",
     "deleteAccountConfirmMessage": "All subscription data will be permanently deleted and this action cannot be undone.",
@@ -146,7 +141,6 @@
     "deleteAccountError": "Failed to delete account",
     "about": "About",
     "version": "Version {{version}}",
-    "account": "Account",
     "profile": "Profile",
     "nickname": "Nickname",
     "nicknamePlaceholder": "Enter your nickname",
@@ -221,46 +215,26 @@
       "action": "Add Subscription"
     }
   },
-  "bulkImport": {
-    "privacyTitle": "Safe Without Account Linking",
-    "privacySubtitle": "Upload screenshots of payment messages or transaction history.\nFinancial information is not stored, only subscription details are analyzed.",
-    "selectScreenshots": "Load Screenshots (Multiple Allowed)",
-    "analyzing": "Analyzing images...",
-    "analyzingProgress": "Analyzing {{current}} / {{total}}...",
-    "reviewTitle": "Review Subscriptions",
-    "saveButton": "Save {{count}} subscription",
-    "saveButton_plural": "Save {{count}} subscriptions",
-    "emptyState": "No subscriptions recognized",
-    "emptyStateDescription": "No subscription information was recognized.\nAdd a subscription by entering it manually.",
-    "manualInput": "Enter Manually",
-    "editSubscription": "Edit Subscription",
-    "deleteSubscription": "Delete",
-    "recognitionFailed": "Recognition Failed",
-    "saveSuccess": "{{count}} subscription added",
-    "saveSuccess_plural": "{{count}} subscriptions added",
-    "savePartialSuccess": "{{saved}} subscription added ({{failed}} failed)",
-    "savePartialSuccess_plural": "{{saved}} subscriptions added ({{failed}} failed)",
-    "saveFailed": "Save failed. Please try again",
-    "retryButton": "Retry",
-    "maxImagesExceeded": "You can select up to 10 images",
-    "memoryInsufficient": "Some images could not be processed due to insufficient memory",
-    "partialProcessingFailed": "Some images failed to process",
-    "networkError": "Please check your network connection",
-    "processingTakingLong": "Processing is taking longer than expected. Please wait...",
-    "cancelConfirm": "Do you want to cancel?",
-    "saving": "Saving...",
-    "savingProgress": "Saving {{current}} / {{total}}...",
-    "validationError": "Some items have errors",
-    "validationErrorMessage": "Please enter a service name and valid amount",
-    "serviceNamePlaceholder": "Netflix, YouTube Premium",
-    "pricePlaceholder": "9.99"
-  },
   "addMethod": {
     "title": "Add Subscription Method",
-    "bulkImport": "Import from Screenshots",
-    "bulkImportBadge": "Recommended",
-    "camera": "Take Photo",
+    "camera": "AI Photo Scan",
     "manual": "Enter Manually"
+  },
+  "aiPhoto": {
+    "remainingCount": "AI Scan Count",
+    "countDisplay": "{{current}} / {{max}}",
+    "watchAd": "Watch Ad to Recharge",
+    "noCountTitle": "No AI Scans Left",
+    "noCountMessage": "You've used all your AI photo scans.\nWatch an ad or enter manually.",
+    "watchAdButton": "Watch Ad to Recharge",
+    "manualInputButton": "Enter Manually",
+    "adLoadingError": "Loading ad. Please try again shortly.",
+    "adRewardReceived": "Scan count recharged!",
+    "weeklyResetInfo": "Automatically recharges every week",
+    "dailyAdRemaining": "Daily Ads",
+    "dailyAdAvailable": "Daily Ad Views Available",
+    "dailyAdComplete": "Daily Ads Complete",
+    "dailyAdLimitReached": "You've used all your daily ad views."
   },
   "icons": {
     "crown": "Crown",
@@ -344,8 +318,15 @@
     "section2Intro": "The app uses camera permission for the following purposes:",
     "section2Purpose": "Capturing and registering subscription service logos",
     "section2Promise1": "Images captured by camera are stored only on the device",
-    "section2Promise2": "Captured images are not transmitted to external servers",
-    "section2Promise3": "Camera access is only granted when explicitly permitted by the user",
+    "section2Promise2": "Images captured are temporarily transmitted to servers and AI analysis services (e.g., OpenAI API) for service provision. Images are used only for the time necessary to provide the service and are not stored on our servers thereafter",
+    "section2Promise3": "Captured images are not used for advertising, marketing, or other purposes and are not provided to third parties beyond the scope permitted by relevant laws",
+    "section2Promise4": "Camera access is only granted when explicitly permitted by the user",
+    "section2ThirdPartyTitle": "Third Party Provision of Personal Information",
+    "section2ThirdPartyProvider": "Recipient: OpenAI OpCo, LLC",
+    "section2ThirdPartyPurpose": "Purpose: Providing AI analysis services (text extraction, content recognition, etc.) for captured images",
+    "section2ThirdPartyItems": "Items provided: Captured images (and minimal information necessary for service provision, such as text generated from those images)",
+    "section2ThirdPartyRetention": "Retention and use period: Immediately deleted after analysis processing is completed, and we do not separately store the images",
+    "section2ThirdPartyNote": "Note: OpenAI processes information only within the scope of the provision purpose and does not use it for advertising, profiling, or other purposes",
     "section3Title": "3. User Rights",
     "section3Intro": "Users can exercise the following rights at any time:",
     "section3Right1": "Delete all data by uninstalling the app",
@@ -359,5 +340,20 @@
   },
   "ocr": {
     "disclaimer": "※ OCR recognition accuracy may vary depending on image quality. Please manually correct if the service name or price is inaccurate."
+  },
+  "upcomingPayments": {
+    "title": "Upcoming Payments",
+    "subtitle": "Subscriptions due within 7 days",
+    "notificationToggle": "Payment Notifications",
+    "emptyTitle": "No upcoming payments",
+    "emptyDescription": "No subscriptions due within 7 days",
+    "permissionDenied": "Notification permission denied. Please allow in settings.",
+    "notificationEnabled": "Payment notifications enabled",
+    "notificationDisabled": "Payment notifications disabled",
+    "dDay": "D-Day",
+    "daysLater": "days",
+    "dateFormat": "{{month}}/{{day}}",
+    "testNotification": "🔔 Send Test Notification",
+    "testNotificationSent": "Test notification sent"
   }
 }

@@ -1,5 +1,3 @@
-import { AuthError } from "@supabase/supabase-js";
-
 /**
  * 에러 타입 정의
  */
@@ -52,37 +50,6 @@ const ERROR_MESSAGES: Record<string, string> = {
 
   // 기본 에러
   unknown_error: "작업에 실패했습니다. 다시 시도해주세요",
-};
-
-/**
- * Supabase AuthError 처리
- */
-const handleAuthError = (error: AuthError): string => {
-  // AuthError의 code 속성 확인
-  if (error.code) {
-    return (
-      ERROR_MESSAGES[error.code] ||
-      error.message ||
-      ERROR_MESSAGES.unknown_error
-    );
-  }
-
-  // 메시지 기반 매칭
-  const message = error.message?.toLowerCase() || "";
-
-  if (message.includes("invalid") && message.includes("credentials")) {
-    return ERROR_MESSAGES.invalid_credentials;
-  }
-
-  if (message.includes("email") && message.includes("exists")) {
-    return ERROR_MESSAGES.email_exists;
-  }
-
-  if (message.includes("weak") && message.includes("password")) {
-    return ERROR_MESSAGES.weak_password;
-  }
-
-  return error.message || ERROR_MESSAGES.unknown_error;
 };
 
 /**
@@ -261,8 +228,6 @@ export const handleError = (error: any, customMessage?: string): string => {
 
   // 에러 타입별 처리
   switch (errorType) {
-    case ErrorType.AUTH:
-      return handleAuthError(error as AuthError);
     case ErrorType.DATABASE:
       return handleDatabaseError(error);
     case ErrorType.STORAGE:
@@ -289,6 +254,35 @@ export const getErrorMessage = (code: string): string => {
 export const logError = (error: any, context?: string): void => {
   if (__DEV__) {
     console.error(`[Error${context ? ` - ${context}` : ""}]:`, error);
+  }
+};
+
+/**
+ * 서버로 에러 로그 전송
+ */
+export const sendErrorLog = async (
+  error: any,
+  eventName: string,
+  screenName?: string,
+  extraData?: any
+): Promise<void> => {
+  try {
+    // 동적 import로 순환 참조 방지
+    const { logError: sendLogError } = await import("./logger");
+
+    // Error 객체가 아닌 경우 Error 객체로 변환
+    const errorObj = error instanceof Error ? error : new Error(String(error));
+
+    sendLogError(eventName, errorObj, screenName, {
+      errorType: detectErrorType(error),
+      originalError: error,
+      ...extraData,
+    });
+  } catch (logSendError) {
+    // 로그 전송 실패 시 콘솔에만 기록
+    if (__DEV__) {
+      console.error("[ErrorHandler] 에러 로그 전송 실패:", logSendError);
+    }
   }
 };
 

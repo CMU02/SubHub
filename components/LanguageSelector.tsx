@@ -1,6 +1,6 @@
 import { Text, TouchableOpacity, View } from "react-native";
 import styled from "styled-components";
-import { Ionicons } from "@expo/vector-icons";
+import { CheckCircle } from "lucide-react-native";
 import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
 import { SupportedLocale } from "../locales";
@@ -87,13 +87,7 @@ export default function LanguageSelector() {
                 </LanguageNativeName>
               </View>
             </LanguageContent>
-            {isSelected && (
-              <Ionicons
-                name="checkmark-circle"
-                size={24}
-                color={theme.primary}
-              />
-            )}
+            {isSelected && <CheckCircle size={24} color={theme.primary} />}
           </LanguageOption>
         );
       })}

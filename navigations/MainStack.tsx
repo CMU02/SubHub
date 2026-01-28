@@ -2,38 +2,33 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import LeftButton from "../components/LeftButton";
 import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
-import AddSubscription from "../screens/AddSubscription";
-import BulkReviewScreen from "../screens/BulkReviewScreen";
+import AddSubscription from "../screens/add-subscription";
 import CameraCapture from "../screens/CameraCapture";
 import IconSelection from "../screens/IconSelection";
-import PrivacyIntroScreen from "../screens/PrivacyIntroScreen";
 import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
-import StartScreen from "../screens/StartScreen";
+import UpcomingPayments from "../screens/upcoming-payments";
 
 import Home from "../screens/home";
 import Settings from "../screens/settings";
-import { ParsedSubscription } from "../types/Subscription";
 import SubDetail from "../screens/sub-detail";
 
 export type MainStackList = {
-  Start: undefined;
   Home: undefined;
   Settings: undefined;
   CameraCapture: undefined;
+  UpcomingPayments: undefined;
   AddSubscription: {
     serviceName?: string;
     price?: number | string;
     currency?: string;
+    category?: string;
     parsedTexts?: string[];
     selectedIconId?: string;
+    fromAICapture?: boolean; // AI 촬영에서 왔는지 여부
   };
   SubscriptionDetail: {
     subscriptionId: string;
     selectedIconId?: string;
-  };
-  PrivacyIntro: undefined;
-  BulkReview: {
-    subscriptions: ParsedSubscription[];
   };
   IconSelection: {
     selectedIconId: string;
@@ -49,8 +44,6 @@ export default function MainStack() {
 
   const getHeader = (screenName: keyof MainStackList) => {
     switch (screenName) {
-      case "Start":
-        return "";
       case "Home":
         return t("navigation.home");
       case "Settings":
@@ -59,20 +52,18 @@ export default function MainStack() {
         return t("navigation.addSubscription");
       case "SubscriptionDetail":
         return t("navigation.subscriptionDetail");
-      case "PrivacyIntro":
-        return t("navigation.privacyIntro");
-      case "BulkReview":
-        return t("navigation.bulkReview");
       case "IconSelection":
         return t("design.selectIconTitle");
       case "PrivacyPolicy":
         return t("navigation.privacyPolicy");
+      case "UpcomingPayments":
+        return t("navigation.upcomingPayments");
     }
   };
 
   return (
     <Stack.Navigator
-      initialRouteName="Start"
+      initialRouteName="Home"
       screenOptions={({ route }) => ({
         headerShown: false,
         headerTitle: getHeader(route.name),
@@ -86,8 +77,14 @@ export default function MainStack() {
         headerLeft: () => <LeftButton />,
       })}
     >
-      <Stack.Screen name="Start" component={StartScreen} />
       <Stack.Screen name="Home" component={Home} />
+      <Stack.Screen
+        name="UpcomingPayments"
+        component={UpcomingPayments}
+        options={{
+          headerShown: true,
+        }}
+      />
       <Stack.Screen
         name="Settings"
         component={Settings}
@@ -108,20 +105,6 @@ export default function MainStack() {
         component={SubDetail}
         options={{
           headerShown: true,
-        }}
-      />
-      <Stack.Screen
-        name="PrivacyIntro"
-        component={PrivacyIntroScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="BulkReview"
-        component={BulkReviewScreen}
-        options={{
-          headerShown: false,
         }}
       />
       <Stack.Screen

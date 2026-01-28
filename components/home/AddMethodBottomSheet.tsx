@@ -1,3 +1,4 @@
+import React from "react";
 import {
   View,
   Text,
@@ -8,7 +9,7 @@ import {
   Dimensions,
 } from "react-native";
 import styled from "styled-components";
-import { Ionicons } from "@expo/vector-icons";
+import { Camera, Edit3, ChevronRight } from "lucide-react-native";
 import { useColors } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import * as Haptics from "expo-haptics";
@@ -102,12 +103,28 @@ const BadgeText = styled(Text)`
   color: white;
 `;
 
+const CountBadge = styled(View)<{ theme: any; hasCount: boolean }>`
+  background-color: ${(props) =>
+    props.hasCount ? props.theme.primary : props.theme.muted};
+  padding: 4px 10px;
+  border-radius: 10px;
+  margin-left: 8px;
+  flex-shrink: 0;
+`;
+
+const CountText = styled(Text)`
+  font-family: Paperlogy-Medium;
+  font-size: 12px;
+  color: white;
+`;
+
 interface AddMethodBottomSheetProps {
   visible: boolean;
   onClose: () => void;
-  onSelectBulkImport: () => void;
   onSelectCamera: () => void;
   onSelectManual: () => void;
+  aiPhotoCount: number;
+  aiPhotoMaxCount: number;
 }
 
 // 옵션 카드 컴포넌트
@@ -117,14 +134,16 @@ function OptionCardItem({
   icon,
   title,
   badge,
+  countBadge,
   accessibilityLabel,
   accessibilityHint,
 }: {
   theme: any;
   onPress: () => void;
-  icon: string;
+  icon: React.ComponentType<{ size: number; color: string }>;
   title: string;
   badge?: string;
+  countBadge?: { current: number; max: number };
   accessibilityLabel: string;
   accessibilityHint: string;
 }) {
@@ -137,7 +156,7 @@ function OptionCardItem({
       accessibilityHint={accessibilityHint}
     >
       <IconContainer theme={theme}>
-        <Ionicons name={icon as any} size={24} color="#007AFF" />
+        {React.createElement(icon, { size: 24, color: "#007AFF" })}
       </IconContainer>
       <OptionContent>
         <OptionTitle theme={theme}>{title}</OptionTitle>
@@ -146,8 +165,15 @@ function OptionCardItem({
             <BadgeText>{badge}</BadgeText>
           </Badge>
         )}
+        {countBadge && (
+          <CountBadge theme={theme} hasCount={countBadge.current > 0}>
+            <CountText>
+              {countBadge.current} / {countBadge.max}
+            </CountText>
+          </CountBadge>
+        )}
       </OptionContent>
-      <Ionicons name="chevron-forward" size={20} color={theme.text} />
+      <ChevronRight size={20} color={theme.text} />
     </OptionCard>
   );
 }
@@ -155,20 +181,13 @@ function OptionCardItem({
 export default function AddMethodBottomSheet({
   visible,
   onClose,
-  onSelectBulkImport,
   onSelectCamera,
   onSelectManual,
+  aiPhotoCount,
+  aiPhotoMaxCount,
 }: AddMethodBottomSheetProps) {
   const theme = useColors();
   const { t } = useTranslation();
-
-  // 햅틱 피드백을 포함한 핸들러
-  const handleBulkImport = () => {
-    if (Platform.OS === "ios") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    onSelectBulkImport();
-  };
 
   const handleCamera = () => {
     if (Platform.OS === "ios") {
@@ -197,32 +216,22 @@ export default function AddMethodBottomSheet({
             <HandleBar />
             <Title theme={theme}>{t("addMethod.title")}</Title>
 
-            {/* 스크린샷으로 가져오기 (권장) */}
-            <OptionCardItem
-              theme={theme}
-              onPress={handleBulkImport}
-              icon="images-outline"
-              title={t("addMethod.bulkImport")}
-              badge={t("addMethod.bulkImportBadge")}
-              accessibilityLabel={t("addMethod.bulkImport")}
-              accessibilityHint="여러 장의 스크린샷을 선택하여 구독 정보를 자동으로 추출합니다"
-            />
-
-            {/* 사진 촬영 */}
+            {/* AI 사진 촬영 */}
             <OptionCardItem
               theme={theme}
               onPress={handleCamera}
-              icon="camera-outline"
+              icon={Camera}
               title={t("addMethod.camera")}
+              countBadge={{ current: aiPhotoCount, max: aiPhotoMaxCount }}
               accessibilityLabel={t("addMethod.camera")}
-              accessibilityHint="카메라로 영수증이나 청구서를 촬영하여 구독 정보를 추출합니다"
+              accessibilityHint="AI로 영수증이나 청구서를 촬영하여 구독 정보를 추출합니다"
             />
 
             {/* 직접 입력 */}
             <OptionCardItem
               theme={theme}
               onPress={handleManual}
-              icon="create-outline"
+              icon={Edit3}
               title={t("addMethod.manual")}
               accessibilityLabel={t("addMethod.manual")}
               accessibilityHint="구독 정보를 직접 입력합니다"

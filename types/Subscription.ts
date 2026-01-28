@@ -15,7 +15,7 @@ export interface Subscription {
   paymentMethod?: string;
   imageUrl?: string;
   color?: string; // 구독 카드 색상
-  icon?: string; // 아이콘 이름 (Ionicons)
+  icon?: string; // 아이콘 이름 (lucide-react-native)
   createdAt: string;
   updatedAt: string;
 }
@@ -33,7 +33,7 @@ export interface CreateSubscriptionInput {
   paymentMethod?: string;
   imageUrl?: string;
   color?: string; // 구독 카드 색상
-  icon?: string; // 아이콘 이름 (Ionicons)
+  icon?: string; // 아이콘 이름 (lucide-react-native)
 }
 
 /**

@@ -1,12 +1,13 @@
 import { Dimensions, Text, TouchableOpacity, View } from "react-native";
 import styled from "styled-components";
-import { Ionicons } from "@expo/vector-icons";
+import { Calendar, Clock, Trash2 } from "lucide-react-native";
 import { Subscription } from "../../types/Subscription";
 import { getBillingCycleKey } from "../../utils/subscriptionHelpers";
 import { useTheme } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import { getIconById } from "../Icons";
 import { _spacing, _borderRadius, clampedSize } from "../../utils/responsive";
+import React from "react";
 
 // 화면 크기 가져오기
 const { width: WIDTH } = Dimensions.get("window");
@@ -207,7 +208,7 @@ export default function SubscriptionCard({
                 const IconComponent = icon.Icon;
                 return <IconComponent size={32} color="white" />;
               }
-              return <Ionicons name="apps-outline" size={32} color="white" />;
+              return <Apps size={32} color="white" />;
             })()}
           </IconContainer>
           {subscription.category && (
@@ -233,11 +234,7 @@ export default function SubscriptionCard({
               {subscription.serviceName}
             </ServiceName>
             <DeleteButton $bgColor={deleteBgColor} onPress={onDelete}>
-              <Ionicons
-                name="trash-outline"
-                size={18}
-                color={deleteIconColor}
-              />
+              <Trash2 size={18} color={deleteIconColor} />
             </DeleteButton>
           </TopRow>
 
@@ -250,12 +247,7 @@ export default function SubscriptionCard({
 
           <BottomRow>
             <InfoChip $bgColor={chipBgColor}>
-              <Ionicons
-                name="calendar-outline"
-                size={13}
-                color={theme.text}
-                style={{ opacity: 0.6 }}
-              />
+              <Calendar size={13} color={theme.text} style={{ opacity: 0.6 }} />
               <InfoChipText $color={theme.text}>
                 {t(getBillingCycleKey(subscription.billingCycle))}
               </InfoChipText>
@@ -263,12 +255,7 @@ export default function SubscriptionCard({
 
             {subscription.paymentDate && (
               <InfoChip $bgColor={chipBgColor}>
-                <Ionicons
-                  name="time-outline"
-                  size={13}
-                  color={theme.text}
-                  style={{ opacity: 0.6 }}
-                />
+                <Clock size={13} color={theme.text} style={{ opacity: 0.6 }} />
                 <InfoChipText $color={theme.text}>
                   {t("dashboard.monthlyPaymentDay", {
                     day: subscription.paymentDate.toString(),

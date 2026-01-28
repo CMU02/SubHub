@@ -17,13 +17,15 @@ import {
   PickerField,
   SelectModal,
   SectionCard,
-} from "../../components/sub-detail";
+} from "../../components/form-components";
 import {
   getCategories,
   getCurrencies,
   getBillingCycles,
   getPaymentMethods,
-} from "./data/detailData";
+} from "../../utils/subscriptionOptions";
+import { getIconById } from "../../components/Icons";
+import { ColorSelectionModal } from "../../components/form-components";
 
 // 화면 크기 가져오기
 const { width: WIDTH } = Dimensions.get("window");
@@ -91,6 +93,7 @@ const SubDetailScreen = (props: SubDetailScreenProps) => {
     setEditData,
     setModalState,
     setFocusedField,
+    onNavigateToIconSelection,
   } = props;
 
   const { isEditMode, isSaving, originalSubscription } = state;
@@ -103,6 +106,9 @@ const SubDetailScreen = (props: SubDetailScreenProps) => {
     billingCycle,
     paymentDate,
     paymentMethod,
+    selectedColor,
+    selectedIcon,
+    customColorInput,
   } = editData;
 
   const {
@@ -110,6 +116,7 @@ const SubDetailScreen = (props: SubDetailScreenProps) => {
     showCurrencyModal,
     showBillingCycleModal,
     showPaymentMethodModal,
+    showColorModal,
   } = modalState;
 
   // 옵션 데이터
@@ -182,6 +189,57 @@ const SubDetailScreen = (props: SubDetailScreenProps) => {
                 noMarginBottom
               />
             )}
+          </SectionCard>
+
+          {/* 디자인 섹션 */}
+          <SectionCard title={t("design.title")} shadowStyle={getShadowStyle()}>
+            <PickerField
+              label={t("design.pointColor")}
+              value={selectedColor}
+              displayValue={t("design.selectedColor")}
+              isEditMode={isEditMode}
+              onPress={() => toggleModal("showColorModal", true)}
+              hasValue={true}
+              leftIcon={
+                <View
+                  style={{
+                    width: 24,
+                    height: 24,
+                    borderRadius: 12,
+                    backgroundColor: isEditMode
+                      ? selectedColor
+                      : originalSubscription.color ?? "#007AFF",
+                  }}
+                />
+              }
+            />
+
+            <PickerField
+              label={t("design.icon")}
+              value={selectedIcon}
+              displayValue={
+                getIconById(
+                  isEditMode
+                    ? selectedIcon
+                    : originalSubscription.icon ?? "play"
+                )?.name || t("design.selectIconTitle")
+              }
+              isEditMode={isEditMode}
+              onPress={onNavigateToIconSelection}
+              hasValue={!!selectedIcon}
+              leftIcon={(() => {
+                const iconId = isEditMode
+                  ? selectedIcon
+                  : originalSubscription.icon ?? "play";
+                const icon = getIconById(iconId);
+                if (icon) {
+                  const IconComponent = icon.Icon;
+                  return <IconComponent size={24} color={icon.color} />;
+                }
+                return null;
+              })()}
+              noMarginBottom
+            />
           </SectionCard>
 
           {/* 요금 정보 섹션 */}
@@ -358,6 +416,18 @@ const SubDetailScreen = (props: SubDetailScreenProps) => {
         onSelect={(value) => updateEditData("paymentMethod", value)}
         onClose={() => toggleModal("showPaymentMethodModal", false)}
         closeText={t("common.close")}
+      />
+
+      {/* 색상 선택 모달 */}
+      <ColorSelectionModal
+        visible={showColorModal}
+        selectedColor={selectedColor}
+        customColorInput={customColorInput}
+        onColorSelect={(value) => updateEditData("selectedColor", value)}
+        onCustomColorChange={(value) =>
+          updateEditData("customColorInput", value)
+        }
+        onClose={() => toggleModal("showColorModal", false)}
       />
     </Container>
   );

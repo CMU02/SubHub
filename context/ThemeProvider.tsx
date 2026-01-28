@@ -10,12 +10,14 @@ import {
 } from "react";
 import { useColorScheme } from "react-native";
 
-type ThemePreference = "light" | "dark" | "system";
+export type ThemePreference = "light" | "dark" | "system";
 interface ThemeContextProps {
   theme: Colors;
   isDark: boolean;
+  themePreference: ThemePreference;
   toggleTheme: () => void;
   setTheme: (isDark: boolean) => void;
+  setThemePreference: (preference: ThemePreference) => void;
 }
 interface ThemeProviderProps {
   children: ReactNode;
@@ -69,23 +71,31 @@ export default function ThemeProvider({
 
   // Toggle between light and dark (ignores system preference)
   const toggleTheme = () => {
-    const newTheme = isDark ? "dark" : "light";
+    const newTheme = isDark ? "light" : "dark";
     setThemePreference(newTheme);
     saveThemePreference(newTheme);
   };
 
   // Set specific theme
   const setTheme = (shouldBeDark: boolean) => {
-    const newTheme = isDark ? "dark" : "light";
+    const newTheme = shouldBeDark ? "dark" : "light";
     setThemePreference(newTheme);
     saveThemePreference(newTheme);
+  };
+
+  // Set theme preference (light, dark, system)
+  const handleSetThemePreference = (preference: ThemePreference) => {
+    setThemePreference(preference);
+    saveThemePreference(preference);
   };
 
   const contextValue: ThemeContextProps = {
     theme,
     isDark,
+    themePreference,
     toggleTheme,
     setTheme,
+    setThemePreference: handleSetThemePreference,
   };
 
   // Don't render children until theme is load

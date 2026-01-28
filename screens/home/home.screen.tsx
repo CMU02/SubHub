@@ -8,9 +8,9 @@ import { MainStackList } from "../../navigations/MainStack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCallback } from "react";
 import { useSubscriptions } from "../../hooks/useSubscriptions";
+import { useTranslation } from "../../hooks/useTranslation";
 import { HomeScreenProps } from "../../types/screens/home";
 import Header from "../../components/home/Header";
-import AdBanner from "../../components/AdBanner";
 import ExpenseDashboard from "../../components/home/ExpenseDashboard";
 import SubscriptionCard from "../../components/home/SubscriptionCard";
 import FloatingActionButton from "../../components/home/FloatingActionButton";
@@ -18,30 +18,44 @@ import AddMethodBottomSheet from "../../components/home/AddMethodBottomSheet";
 import LoadingView from "../../components/home/LoadingView";
 import ErrorView from "../../components/home/ErrorView";
 import EmptyState from "../../components/EmptyState";
+import AIPhotoLimitModal from "../../components/AIPhotoLimitModal";
+import ConfirmModal from "../../components/ConfirmModal";
+import AdBanner from "../../components/AdBanner";
 
 // 화면 크기 가져오기
 const { height: HEIGHT } = Dimensions.get("window");
 
 // 반응형 레이아웃 상수
-const _listPaddingVertical = _spacing * 1.67; // 20px → 반응형
-const _listPaddingHorizontal = _spacing * 1.33; // 16px → 반응형
-const _contentPaddingBottom = HEIGHT * 0.12; // 100px → 화면 높이의 12%
+const _listPaddingVertical = _spacing * 1.67;
+const _listPaddingHorizontal = _spacing * 1.33;
+const _contentPaddingBottom = HEIGHT * 0.12;
 
-const Container = styled(View)`
+const Container = styled(View)<{ backgroundColor: string }>`
   flex: 1;
+  background-color: ${(props) => props.backgroundColor};
 `;
 
 const HomeScreen = ({
   handleFabPress,
-  handleSelectBulkImport,
   handleSelectCamera,
   handleSelectManual,
   changeShowAddMethodSheet,
   showAddMethodSheet,
+  aiPhotoCount,
+  aiPhotoMaxCount,
+  showLimitModal,
+  onCloseLimitModal,
+  onWatchAd,
+  onModalManualInput,
+  isAdLoading,
+  canWatchAd,
+  dailyAdCount,
+  maxDailyAdCount,
 }: HomeScreenProps) => {
   const theme = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   const {
     subscriptions,
@@ -50,21 +64,24 @@ const HomeScreen = ({
     error,
     loadSubscriptions,
     handleRefresh,
-    handleDeleteSubscription,
+    deleteModal,
+    openDeleteModal,
+    closeDeleteModal,
+    confirmDeleteSubscription,
+    resultModal,
+    closeResultModal,
   } = useSubscriptions();
 
-  /**
-   * 화면이 포커스 될 때마다 구독 목록 새로고침
-   */
+  const hasNoSubscriptions = subscriptions.length !== 0;
+
   useFocusEffect(
     useCallback(() => {
       loadSubscriptions();
-    }, [loadSubscriptions])
+    }, [loadSubscriptions]),
   );
 
-  // 로딩 상태
   if (loading) return <LoadingView backgroundColor={theme.bg} />;
-  // 오류 상태
+
   if (error) {
     return (
       <ErrorView
@@ -77,12 +94,11 @@ const HomeScreen = ({
   }
 
   return (
-    <Container>
+    <Container backgroundColor={theme.bg}>
       <Header />
-      {/* <AdBanner /> */}
-      {/* 구독이 있을 때만 ExpendDashboard 표시 */}
-      {subscriptions && <ExpenseDashboard subscriptions={subscriptions} />}
-      {!subscriptions ? (
+      <AdBanner />
+      {hasNoSubscriptions && <ExpenseDashboard subscriptions={subscriptions} />}
+      {!hasNoSubscriptions ? (
         <EmptyState
           type="no-subscriptions"
           onChooseAddSubscription={handleFabPress}
@@ -105,7 +121,7 @@ const HomeScreen = ({
                   subscriptionId: item.id,
                 });
               }}
-              onDelete={() => handleDeleteSubscription(item)}
+              onDelete={() => openDeleteModal(item)}
             />
           )}
           contentContainerStyle={{ paddingBottom: _contentPaddingBottom }}
@@ -116,18 +132,75 @@ const HomeScreen = ({
           }}
         />
       )}
-      <FloatingActionButton
-        onPress={handleFabPress}
-        bottom={20 + insets.bottom}
-      />
-      {/* 구독 추가 방법 선택 바텀 시트 */}
+      {hasNoSubscriptions && (
+        <FloatingActionButton
+          onPress={handleFabPress}
+          bottom={20 + insets.bottom}
+        />
+      )}
+
       <AddMethodBottomSheet
         visible={showAddMethodSheet}
         onClose={changeShowAddMethodSheet}
-        onSelectBulkImport={handleSelectBulkImport}
         onSelectCamera={handleSelectCamera}
         onSelectManual={handleSelectManual}
+        aiPhotoCount={aiPhotoCount}
+        aiPhotoMaxCount={aiPhotoMaxCount}
       />
+
+      <AIPhotoLimitModal
+        visible={showLimitModal}
+        onClose={onCloseLimitModal}
+        onWatchAd={onWatchAd}
+        onManualInput={onModalManualInput}
+        isAdLoading={isAdLoading}
+        canWatchAd={canWatchAd}
+        dailyAdCount={dailyAdCount}
+        maxDailyAdCount={maxDailyAdCount}
+      />
+
+      {/* 구독 삭제 확인 모달 */}
+      <ConfirmModal
+        visible={deleteModal.visible}
+        title={t("subscription.deleteTitle")}
+        message={t("subscription.deleteMessage", {
+          serviceName: deleteModal.subscription?.serviceName || "",
+        })}
+        buttons={[
+          {
+            text: t("common.cancel"),
+            onPress: closeDeleteModal,
+            style: "cancel",
+          },
+          {
+            text: t("common.delete"),
+            onPress: confirmDeleteSubscription,
+            style: "destructive",
+          },
+        ]}
+        onClose={closeDeleteModal}
+      />
+
+      {/* 결과 알림 모달 */}
+      {resultModal.visible && (
+        <ConfirmModal
+          visible={resultModal.visible}
+          title={
+            resultModal.type === "success"
+              ? t("common.success")
+              : t("common.error")
+          }
+          message={resultModal.message ? t(resultModal.message) : ""}
+          buttons={[
+            {
+              text: t("common.ok"),
+              onPress: closeResultModal,
+              style: "default",
+            },
+          ]}
+          onClose={closeResultModal}
+        />
+      )}
     </Container>
   );
 };

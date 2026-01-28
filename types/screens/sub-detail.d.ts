@@ -71,4 +71,5 @@ export interface SubDetailScreenProps {
 
   proceedWithSave: () => Promise<void>;
   handleCancel: () => void;
+  onNavigateToIconSelection: () => void;
 }

@@ -11,21 +11,18 @@
     "appName": "SubHub",
     "loading": "読み込み中...",
     "confirm": "確認",
-    "close": "閉じる"
+    "close": "閉じる",
+    "info": "お知らせ"
+  },
+  "subscription": {
+    "deleteTitle": "サブスクリプション削除",
+    "deleteMessage": "{{serviceName}}を削除しますか？",
+    "deleteSuccess": "サブスクリプションが削除されました",
+    "deleteError": "サブスクリプションの削除に失敗しました"
   },
   "start": {
     "subtitle": "すべてのサブスクリプションを一箇所で管理",
     "startButton": "始める"
-  },
-  "auth": {
-    "loginScreen": {
-      "welcome": "SubHubへようこそ",
-      "subtitle": "すべてのサブスクリプションを一箇所で管理",
-      "startButton": "始める",
-      "tos": "利用規約",
-      "privacyPolicy": "プライバシーポリシー",
-      "agreementText": "開始することで、{{tos}}と{{privacyPolicy}}に同意したものとみなされます"
-    }
   },
   "dashboard": {
     "title": "マイサブスクリプション",
@@ -54,7 +51,7 @@
     "ocrFailureMessage": "認識に失敗しました。手動で入力しますか？",
     "ocrFailureManualInput": "手動で入力",
     "ocrFailureRetry": "再試行",
-    "cameraGuideTitle": "レシートを鮮明に撮影してください",
+    "cameraGuideTitle": "サブスクリプションレシートを鮮明に撮影してください",
     "cameraGuideSubtitle": "明るい場所で、文字がぶれないようにピントを合わせてください。",
     "serviceName": "サービス名",
     "serviceNamePlaceholder": "Netflix、YouTube Premium",
@@ -127,8 +124,7 @@
     "subscriptionDetail": "サブスクリプション詳細",
     "privacyPolicy": "プライバシーポリシー",
     "termsOfService": "利用規約",
-    "privacyIntro": "プライバシーのご案内",
-    "bulkReview": "サブスクリプション確認"
+    "upcomingPayments": "支払い予定"
   },
   "settings": {
     "title": "設定",
@@ -139,7 +135,6 @@
     "themeLight": "ライト",
     "themeDark": "ダーク",
     "themeSystem": "システム",
-    "logout": "ログアウト",
     "deleteAccount": "アカウント削除",
     "deleteAccountConfirmTitle": "アカウントを削除しますか？",
     "deleteAccountConfirmMessage": "すべてのサブスクリプションデータが完全に削除され、この操作は元に戻せません。",
@@ -147,7 +142,6 @@
     "deleteAccountError": "アカウントの削除に失敗しました",
     "about": "について",
     "version": "バージョン {{version}}",
-    "account": "アカウント",
     "profile": "プロフィール",
     "nickname": "ニックネーム",
     "nicknamePlaceholder": "ニックネームを入力",
@@ -222,46 +216,26 @@
       "action": "サブスクリプションを追加"
     }
   },
-  "bulkImport": {
-    "privacyTitle": "口座連携なしで安全に",
-    "privacySubtitle": "決済メッセージや履歴のスクリーンショットをアップロードしてください。\n金融情報は保存されず、サブスクリプション情報のみが分析されます。",
-    "selectScreenshots": "スクリーンショットを読み込む（複数可）",
-    "analyzing": "画像を分析中...",
-    "analyzingProgress": "{{current}} / {{total}} 分析中...",
-    "reviewTitle": "サブスクリプション確認",
-    "saveButton": "{{count}}個のサブスクリプションを保存",
-    "saveButton_plural": "{{count}}個のサブスクリプションを保存",
-    "emptyState": "認識されたサブスクリプションがありません",
-    "emptyStateDescription": "認識されたサブスクリプション情報がありません。\n手動で入力してサブスクリプションを追加してください。",
-    "manualInput": "手動で入力",
-    "editSubscription": "サブスクリプション情報を編集",
-    "deleteSubscription": "削除",
-    "recognitionFailed": "認識失敗",
-    "saveSuccess": "{{count}}個のサブスクリプションが追加されました",
-    "saveSuccess_plural": "{{count}}個のサブスクリプションが追加されました",
-    "savePartialSuccess": "{{saved}}個のサブスクリプションが追加されました（{{failed}}個失敗）",
-    "savePartialSuccess_plural": "{{saved}}個のサブスクリプションが追加されました（{{failed}}個失敗）",
-    "saveFailed": "保存に失敗しました。もう一度お試しください",
-    "retryButton": "再試行",
-    "maxImagesExceeded": "最大10枚まで選択できます",
-    "memoryInsufficient": "メモリ不足により一部の画像を処理できませんでした",
-    "partialProcessingFailed": "一部の画像の処理に失敗しました",
-    "networkError": "ネットワーク接続を確認してください",
-    "processingTakingLong": "処理に時間がかかっています。しばらくお待ちください...",
-    "cancelConfirm": "キャンセルしますか？",
-    "saving": "保存中...",
-    "savingProgress": "{{current}} / {{total}} 保存中...",
-    "validationError": "一部の項目にエラーがあります",
-    "validationErrorMessage": "サービス名と有効な金額を入力してください",
-    "serviceNamePlaceholder": "Netflix、YouTube Premium",
-    "pricePlaceholder": "990"
-  },
   "addMethod": {
     "title": "サブスクリプション追加方法",
-    "bulkImport": "スクリーンショットから取り込む",
-    "bulkImportBadge": "推奨",
-    "camera": "写真を撮影",
+    "camera": "AI写真スキャン",
     "manual": "手動で入力"
+  },
+  "aiPhoto": {
+    "remainingCount": "AIスキャン回数",
+    "countDisplay": "{{current}} / {{max}}",
+    "watchAd": "広告を見てチャージ",
+    "noCountTitle": "AIスキャン回数切れ",
+    "noCountMessage": "AI写真スキャン回数を使い切りました。\n広告を視聴するか、手動で入力してください。",
+    "watchAdButton": "広告を見てチャージ",
+    "manualInputButton": "手動で入力",
+    "adLoadingError": "広告を読み込み中です。しばらくしてからお試しください。",
+    "adRewardReceived": "スキャン回数がチャージされました！",
+    "weeklyResetInfo": "毎週自動的にチャージされます",
+    "dailyAdRemaining": "本日の広告",
+    "dailyAdAvailable": "本日の広告視聴可能回数",
+    "dailyAdComplete": "本日の広告視聴完了",
+    "dailyAdLimitReached": "本日の広告視聴回数を使い切りました。"
   },
   "icons": {
     "crown": "王冠",
@@ -345,8 +319,15 @@
     "section2Intro": "アプリは以下の目的でカメラ権限を使用します：",
     "section2Purpose": "サブスクリプションサービスのロゴ撮影および登録",
     "section2Promise1": "カメラで撮影された画像はデバイス内にのみ保存されます",
-    "section2Promise2": "撮影された画像は外部サーバーに送信されません",
-    "section2Promise3": "ユーザーが明示的に許可した場合にのみカメラにアクセスします",
+    "section2Promise2": "撮影した画像はサービス提供のため一時的にサーバーおよび人工知能分析サービス（例：OpenAI API）に送信され処理される場合があります。処理過程で画像はサービス提供に必要な時間のみ利用され、その後は当社サーバーに保存されません",
+    "section2Promise3": "撮影された画像は広告・マーケティング等の他の目的で利用されず、関連法令で許可される範囲を超えて第三者に提供されません",
+    "section2Promise4": "ユーザーが明示的に許可した場合にのみカメラにアクセスします",
+    "section2ThirdPartyTitle": "個人情報の第三者提供",
+    "section2ThirdPartyProvider": "提供先：OpenAI OpCo, LLC",
+    "section2ThirdPartyPurpose": "提供目的：撮影画像に対する人工知能分析（テキスト抽出、内容認識等）サービス提供",
+    "section2ThirdPartyItems": "提供項目：撮影された画像（および該当画像から生成されたテキスト等サービス提供に必要な最小限の情報）",
+    "section2ThirdPartyRetention": "保有および利用期間：分析処理完了後即座に削除され、当社は該当画像を別途保存しません",
+    "section2ThirdPartyNote": "備考：OpenAIは提供目的範囲内でのみ情報を処理し、広告・プロファイリング等の他の目的で利用しません",
     "section3Title": "3. ユーザーの権利",
     "section3Intro": "ユーザーはいつでも以下の権利を行使できます：",
     "section3Right1": "アプリ削除によるすべてのデータ削除",
@@ -360,5 +341,20 @@
   },
   "ocr": {
     "disclaimer": "※ OCR認識結果は画像品質により精度が異なる場合があります。サービス名や料金が正確でない場合は手動で修正してください。"
+  },
+  "upcomingPayments": {
+    "title": "支払い予定",
+    "subtitle": "7日以内に支払い予定のサブスクリプション",
+    "notificationToggle": "支払い通知を受け取る",
+    "emptyTitle": "予定された支払いはありません",
+    "emptyDescription": "7日以内に支払い予定のサブスクリプションはありません",
+    "permissionDenied": "通知権限が拒否されました。設定で権限を許可してください。",
+    "notificationEnabled": "支払い通知が有効になりました",
+    "notificationDisabled": "支払い通知が無効になりました",
+    "dDay": "D-Day",
+    "daysLater": "日後",
+    "dateFormat": "{{month}}月{{day}}日",
+    "testNotification": "🔔 テスト通知を送信",
+    "testNotificationSent": "テスト通知が送信されました"
   }
 }

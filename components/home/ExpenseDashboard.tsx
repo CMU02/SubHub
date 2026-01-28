@@ -25,7 +25,7 @@ import Animated, {
 import * as Network from "expo-network";
 import styled from "styled-components";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Ionicons } from "@expo/vector-icons";
+import { CloudOff } from "lucide-react-native";
 import { _spacing, _borderRadius, clampedSize } from "../../utils/responsive";
 import { useColors } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
@@ -366,11 +366,7 @@ export default function ExpenseDashboard({
         }}
       >
         <NetworkErrorContainer>
-          <Ionicons
-            name="cloud-offline-outline"
-            size={32}
-            color={theme.textSecondary}
-          />
+          <CloudOff size={32} color={theme.textSecondary} />
           <NetworkErrorText textColor={theme.textSecondary}>
             {t("expenseDashboard.networkRequired")}
           </NetworkErrorText>

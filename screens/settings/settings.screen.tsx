@@ -9,6 +9,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  ActivityIndicator,
 } from "react-native";
 import { _borderRadius, _spacing } from "../../utils/responsive";
 import { styled } from "styled-components";
@@ -19,9 +20,19 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { useColors } from "../../context/ThemeProvider";
+import { ThemePreference } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import { SettingsScreenProps } from "../../types/screens/settings";
-import { Ionicons } from "@expo/vector-icons";
+import {
+  User,
+  ChevronRight,
+  Shield,
+  Camera,
+  Play,
+  Sun,
+  Moon,
+  Smartphone,
+} from "lucide-react-native";
 import LanguageSelector from "../../components/LanguageSelector";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -42,8 +53,9 @@ const _handleBarWidth = WIDTH * 0.1; // 40px → 반응형
 const _inputPadding = _spacing * 1.33; // 16px → 반응형
 const _inputBorderRadius = _borderRadius * 0.75; // 12px → 반응형
 
-const Container = styled(ScrollView)`
+const Container = styled(ScrollView)<{ backgroundColor: string }>`
   flex: 1;
+  background-color: ${(props) => props.backgroundColor};
   padding: ${_containerPadding}px;
 `;
 
@@ -142,6 +154,112 @@ const ModalButtonText = styled(Text)`
   font-family: "Paperlogy-SemiBold";
 `;
 
+// AI 촬영 횟수 섹션 스타일
+const AIPhotoCard = styled(View)<{ theme: any }>`
+  padding: ${_menuButtonPadding}px;
+  border-radius: ${_menuButtonBorderRadius}px;
+  background-color: ${(props) => props.theme.surface};
+`;
+
+const AIPhotoHeader = styled(View)`
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: ${_spacing}px;
+`;
+
+const AIPhotoInfo = styled(View)`
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+`;
+
+const AIPhotoCount = styled(Text)`
+  font-size: 24px;
+  font-family: "Paperlogy-Bold";
+`;
+
+const AIPhotoLabel = styled(Text)`
+  font-size: 14px;
+  font-family: "Paperlogy-Regular";
+`;
+
+const WeeklyResetInfo = styled(Text)`
+  font-size: 11px;
+  font-family: "Paperlogy-Regular";
+  margin-top: 4px;
+`;
+
+const WatchAdButton = styled(TouchableOpacity)<{ theme: any }>`
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: ${_spacing}px;
+  border-radius: ${_inputBorderRadius}px;
+  background-color: ${(props) => props.theme.primary};
+  gap: 8px;
+`;
+
+const WatchAdButtonText = styled(Text)`
+  font-size: 14px;
+  font-family: "Paperlogy-SemiBold";
+  color: #ffffff;
+`;
+
+const AdLimitInfo = styled(View)<{ theme: any }>`
+  background-color: ${(props) => props.theme.surface};
+  border-radius: ${_inputBorderRadius}px;
+  padding: ${_spacing * 0.75}px ${_spacing}px;
+  border-width: 1px;
+  border-color: ${(props) => props.theme.border};
+  align-items: center;
+  min-width: 80px;
+`;
+
+const AdLimitText = styled(Text)<{ theme: any }>`
+  font-family: Paperlogy-Medium;
+  font-size: 13px;
+  color: ${(props) => props.theme.textSecondary};
+  text-align: center;
+`;
+
+const AdLimitCount = styled(Text)<{ theme: any }>`
+  font-family: Paperlogy-Bold;
+  font-size: 15px;
+  color: ${(props) => props.theme.primary};
+  text-align: center;
+  margin-top: 2px;
+`;
+
+// 테마 선택 스타일
+const ThemeOptionsContainer = styled(View)<{ theme: any }>`
+  flex-direction: row;
+  background-color: ${(props) => props.theme.surface};
+  border-radius: ${_menuButtonBorderRadius}px;
+  padding: 4px;
+`;
+
+const ThemeOption = styled(TouchableOpacity)<{
+  isSelected: boolean;
+  theme: any;
+}>`
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: ${_spacing}px;
+  border-radius: ${_menuButtonBorderRadius - 4}px;
+  background-color: ${(props) =>
+    props.isSelected ? props.theme.primary : "transparent"};
+  gap: 6px;
+`;
+
+const ThemeOptionText = styled(Text)<{ isSelected: boolean; theme: any }>`
+  font-size: 14px;
+  font-family: Paperlogy-Medium;
+  color: ${(props) => (props.isSelected ? "#FFFFFF" : props.theme.text)};
+`;
+
 const SettingsScreen = ({
   handleCloseModal,
   handleOpenModal,
@@ -150,6 +268,16 @@ const SettingsScreen = ({
   nickname,
   tempNickname,
   handleTempNickname,
+  aiPhotoCount,
+  aiPhotoMaxCount,
+  isAdLoaded,
+  isAdLoading,
+  onWatchAd,
+  canWatchAd,
+  dailyAdCount,
+  maxDailyAdCount,
+  themePreference,
+  onThemeChange,
 }: SettingsScreenProps) => {
   const theme = useColors();
   const { t } = useTranslation();
@@ -171,7 +299,7 @@ const SettingsScreen = ({
   };
 
   return (
-    <Container>
+    <Container backgroundColor={theme.bg}>
       {/* 프로필 섹션 */}
       <Section entering={FadeIn.duration(400).delay(50)}>
         <SectionTitle style={{ color: theme.textSecondary }}>
@@ -186,7 +314,7 @@ const SettingsScreen = ({
           activeOpacity={1}
         >
           <MenuButtonContent>
-            <Ionicons name="person-outline" size={24} color={theme.text} />
+            <User size={24} color={theme.text} />
             <View>
               <MenuText style={{ color: theme.textSecondary }}>
                 {t("settings.nickname")}
@@ -196,7 +324,7 @@ const SettingsScreen = ({
               </NicknameText>
             </View>
           </MenuButtonContent>
-          <Ionicons name="chevron-forward" size={20} color={theme.muted} />
+          <ChevronRight size={20} color={theme.muted} />
         </MenuButton>
       </Section>
 
@@ -206,6 +334,122 @@ const SettingsScreen = ({
           {t("settings.language")}
         </SectionTitle>
         <LanguageSelector />
+      </Section>
+
+      {/* 테마 설정 섹션 */}
+      <Section entering={FadeIn.duration(400).delay(112)}>
+        <SectionTitle style={{ color: theme.textSecondary }}>
+          {t("settings.theme")}
+        </SectionTitle>
+        <ThemeOptionsContainer theme={theme}>
+          <ThemeOption
+            theme={theme}
+            isSelected={themePreference === "light"}
+            onPress={() => onThemeChange("light")}
+            activeOpacity={0.7}
+          >
+            <Sun
+              size={18}
+              color={themePreference === "light" ? "#FFFFFF" : theme.text}
+            />
+            <ThemeOptionText
+              theme={theme}
+              isSelected={themePreference === "light"}
+            >
+              {t("settings.themeLight")}
+            </ThemeOptionText>
+          </ThemeOption>
+          <ThemeOption
+            theme={theme}
+            isSelected={themePreference === "dark"}
+            onPress={() => onThemeChange("dark")}
+            activeOpacity={0.7}
+          >
+            <Moon
+              size={18}
+              color={themePreference === "dark" ? "#FFFFFF" : theme.text}
+            />
+            <ThemeOptionText
+              theme={theme}
+              isSelected={themePreference === "dark"}
+            >
+              {t("settings.themeDark")}
+            </ThemeOptionText>
+          </ThemeOption>
+          <ThemeOption
+            theme={theme}
+            isSelected={themePreference === "system"}
+            onPress={() => onThemeChange("system")}
+            activeOpacity={0.7}
+          >
+            <Smartphone
+              size={18}
+              color={themePreference === "system" ? "#FFFFFF" : theme.text}
+            />
+            <ThemeOptionText
+              theme={theme}
+              isSelected={themePreference === "system"}
+            >
+              {t("settings.themeSystem")}
+            </ThemeOptionText>
+          </ThemeOption>
+        </ThemeOptionsContainer>
+      </Section>
+
+      {/* AI 촬영 횟수 섹션 */}
+      <Section entering={FadeIn.duration(400).delay(125)}>
+        <SectionTitle style={{ color: theme.textSecondary }}>
+          {t("aiPhoto.remainingCount")}
+        </SectionTitle>
+        <AIPhotoCard theme={theme}>
+          <AIPhotoHeader>
+            <AIPhotoInfo>
+              <Camera size={24} color={theme.primary} />
+              <View>
+                <AIPhotoCount style={{ color: theme.text }}>
+                  {aiPhotoCount} / {aiPhotoMaxCount}
+                </AIPhotoCount>
+                <AIPhotoLabel style={{ color: theme.textSecondary }}>
+                  {t("aiPhoto.remainingCount")}
+                </AIPhotoLabel>
+                <WeeklyResetInfo style={{ color: theme.muted }}>
+                  {t("aiPhoto.weeklyResetInfo")}
+                </WeeklyResetInfo>
+              </View>
+            </AIPhotoInfo>
+
+            {/* 일일 광고 시청 제한 정보를 헤더 우측에 배치 */}
+            <AdLimitInfo theme={theme}>
+              <AdLimitText theme={theme}>
+                {t("aiPhoto.dailyAdRemaining")}
+              </AdLimitText>
+              <AdLimitCount theme={theme}>
+                {maxDailyAdCount - dailyAdCount} / {maxDailyAdCount}
+              </AdLimitCount>
+            </AdLimitInfo>
+          </AIPhotoHeader>
+
+          <WatchAdButton
+            theme={theme}
+            onPress={onWatchAd}
+            disabled={isAdLoading || !isAdLoaded || !canWatchAd}
+            activeOpacity={0.8}
+            style={{ opacity: isAdLoaded && canWatchAd ? 1 : 0.6 }}
+          >
+            {isAdLoading ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <>
+                <Play size={16} color="#FFFFFF" fill="#FFFFFF" />
+                <WatchAdButtonText>
+                  {canWatchAd
+                    ? t("aiPhoto.watchAd")
+                    : t("aiPhoto.dailyAdComplete")}
+                </WatchAdButtonText>
+              </>
+            )}
+          </WatchAdButton>
+        </AIPhotoCard>
       </Section>
 
       {/* 정보 섹션 */}
@@ -222,12 +466,12 @@ const SettingsScreen = ({
           activeOpacity={1}
         >
           <MenuButtonContent>
-            <Ionicons name="shield-outline" size={24} color={theme.text} />
+            <Shield size={24} color={theme.text} />
             <MenuText style={{ color: theme.text }}>
               {t("settings.privacyPolicy")}
             </MenuText>
           </MenuButtonContent>
-          <Ionicons name="chevron-forward" size={20} color={theme.muted} />
+          <ChevronRight size={20} color={theme.muted} />
         </MenuButton>
       </Section>
 

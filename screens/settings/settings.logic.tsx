@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { Alert } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import SettingsScreen from "./settings.screen";
 import { useTranslation } from "../../hooks/useTranslation";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Alert } from "react-native";
+import { useAIPhoto } from "../../context/AIPhotoProvider";
+import { useTheme, ThemePreference } from "../../context/ThemeProvider";
 
 const NICKNAME_KEY = "@subhub_nickname";
 
@@ -12,6 +14,45 @@ const SettingsLogic = () => {
   const [modalVisible, setModalVisible] = useState(false);
 
   const { t } = useTranslation();
+
+  // 테마 Context 사용
+  const { themePreference, setThemePreference } = useTheme();
+
+  // AI 촬영 Context 사용 (전역 상태)
+  const {
+    count,
+    maxCount,
+    incrementCount,
+    canWatchAd,
+    dailyAdCount,
+    maxDailyAdCount,
+    isAdLoaded,
+    isAdLoading,
+    showAd,
+  } = useAIPhoto();
+
+  // 테마 변경 핸들러
+  const handleThemeChange = (preference: ThemePreference) => {
+    setThemePreference(preference);
+  };
+
+  // 광고 시청 핸들러
+  const handleWatchAd = async () => {
+    if (!canWatchAd) {
+      Alert.alert(t("common.info"), t("aiPhoto.dailyAdLimitReached"));
+      return;
+    }
+
+    if (!isAdLoaded) {
+      Alert.alert(t("common.error"), t("aiPhoto.adLoadingError"));
+      return;
+    }
+
+    await showAd(() => {
+      incrementCount();
+      Alert.alert(t("common.success"), t("aiPhoto.adRewardReceived"));
+    });
+  };
 
   // 모달 열기
   const handleOpenModal = () => {
@@ -66,6 +107,16 @@ const SettingsLogic = () => {
       modalVisible={modalVisible}
       nickname={nickname}
       tempNickname={tempNickname}
+      aiPhotoCount={count}
+      aiPhotoMaxCount={maxCount}
+      isAdLoaded={isAdLoaded}
+      isAdLoading={isAdLoading}
+      onWatchAd={handleWatchAd}
+      canWatchAd={canWatchAd}
+      dailyAdCount={dailyAdCount}
+      maxDailyAdCount={maxDailyAdCount}
+      themePreference={themePreference}
+      onThemeChange={handleThemeChange}
     />
   );
 };
