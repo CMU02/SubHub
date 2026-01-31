@@ -123,7 +123,8 @@
     "subscriptionDetail": "Subscription Detail",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "upcomingPayments": "Upcoming Payments"
+    "upcomingPayments": "Upcoming Payments",
+    "analytics": "Analytics"
   },
   "settings": {
     "title": "Settings",
@@ -355,5 +356,16 @@
     "dateFormat": "{{month}}/{{day}}",
     "testNotification": "🔔 Send Test Notification",
     "testNotificationSent": "Test notification sent"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "subtitle": "View your subscription spending at a glance",
+    "monthlyTotal": "Monthly Total",
+    "yearlyTotal": "Yearly Total",
+    "categoryBreakdown": "Spending by Category",
+    "monthlyTrend": "Monthly Spending Trend",
+    "total": "Total",
+    "noData": "No data available",
+    "monthSuffix": ""
   }
 }

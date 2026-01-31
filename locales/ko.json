@@ -123,7 +123,8 @@
     "subscriptionDetail": "구독 상세",
     "privacyPolicy": "개인정보 처리방침",
     "termsOfService": "이용약관",
-    "upcomingPayments": "결제 예정"
+    "upcomingPayments": "결제 예정",
+    "analytics": "분석 및 통계"
   },
   "settings": {
     "title": "설정",
@@ -355,5 +356,16 @@
     "dateFormat": "{{month}}월 {{day}}일",
     "testNotification": "🔔 테스트 알림 보내기",
     "testNotificationSent": "테스트 알림이 전송되었습니다"
+  },
+  "analytics": {
+    "title": "분석 및 통계",
+    "subtitle": "구독 지출 현황을 한눈에 확인하세요",
+    "monthlyTotal": "월간 총 지출",
+    "yearlyTotal": "연간 총 지출",
+    "categoryBreakdown": "카테고리별 지출",
+    "monthlyTrend": "월별 지출 추이",
+    "total": "총",
+    "noData": "데이터가 없습니다",
+    "monthSuffix": "월"
   }
 }

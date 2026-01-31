@@ -124,7 +124,8 @@
     "subscriptionDetail": "サブスクリプション詳細",
     "privacyPolicy": "プライバシーポリシー",
     "termsOfService": "利用規約",
-    "upcomingPayments": "支払い予定"
+    "upcomingPayments": "支払い予定",
+    "analytics": "分析と統計"
   },
   "settings": {
     "title": "設定",
@@ -356,5 +357,16 @@
     "dateFormat": "{{month}}月{{day}}日",
     "testNotification": "🔔 テスト通知を送信",
     "testNotificationSent": "テスト通知が送信されました"
+  },
+  "analytics": {
+    "title": "分析と統計",
+    "subtitle": "サブスクリプション支出を一目で確認",
+    "monthlyTotal": "月間総支出",
+    "yearlyTotal": "年間総支出",
+    "categoryBreakdown": "カテゴリー別支出",
+    "monthlyTrend": "月別支出推移",
+    "total": "合計",
+    "noData": "データがありません",
+    "monthSuffix": "月"
   }
 }
