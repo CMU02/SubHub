@@ -7,7 +7,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { useColors } from "../../context/ThemeProvider";
 import { MainStackList } from "../../navigations/MainStack";
-import { Bell, Settings } from "lucide-react-native";
+import { Bell, Settings, BarChart3 } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "../../hooks/useTranslation";
 
@@ -93,6 +93,10 @@ export default function Header() {
     navigation.navigate("UpcomingPayments");
   };
 
+  const goToAnalytics = () => {
+    navigation.navigate("Analytics");
+  };
+
   return (
     <Container
       style={{
@@ -107,6 +111,9 @@ export default function Header() {
           </Greeting>
           <Username style={{ color: theme.text }}>{nickname}</Username>
         </GreetingSection>
+        <Button onPress={goToAnalytics}>
+          <BarChart3 size={24} color={theme.text} />
+        </Button>
         <Button onPress={goToUpcomingPayments}>
           <Bell size={24} color={theme.text} />
         </Button>
