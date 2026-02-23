@@ -69,6 +69,7 @@ export default function MainStack() {
     <Stack.Navigator
       initialRouteName="Home"
       screenOptions={({ route }) => ({
+        animation: "ios_from_right",
         headerShown: false,
         headerTitle: getHeader(route.name),
         headerTitleStyle: {
