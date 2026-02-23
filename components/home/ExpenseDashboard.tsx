@@ -14,14 +14,14 @@
  * @requirements 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 5.1, 5.2
  */
 
-import React, { useState, useEffect, useMemo } from "react";
-import { View, Text, TouchableOpacity, Dimensions } from "react-native";
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSequence,
-  withTiming,
-} from "react-native-reanimated";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Dimensions,
+  Animated,
+} from "react-native";
 import * as Network from "expo-network";
 import styled from "styled-components";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -220,17 +220,12 @@ export default function ExpenseDashboard({
   };
 
   // 상태 관리
-  const [currencyMode, setCurrencyMode] = useState<CurrencyMode>(
-    getDefaultCurrency()
-  );
+  const [currencyMode, setCurrencyMode] =
+    useState<CurrencyMode>(getDefaultCurrency());
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
 
-  // Reanimated 애니메이션 값
-  const fadeOpacity = useSharedValue(1);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: fadeOpacity.value,
-  }));
+  // 페이드 애니메이션 값
+  const fadeOpacity = useRef(new Animated.Value(1)).current;
 
   // ============================================================================
   // 사용자 설정 지속성 (Requirements: 6.1, 6.2, 6.3, 6.4, 6.5)
@@ -267,11 +262,19 @@ export default function ExpenseDashboard({
 
   // 통화 모드 변경 시 저장
   const handleCurrencyChange = async (newCurrency: CurrencyMode) => {
-    // Reanimated 애니메이션 효과
-    fadeOpacity.value = withSequence(
-      withTiming(0.3, { duration: 150 }),
-      withTiming(1, { duration: 150 })
-    );
+    // 페이드 애니메이션 효과
+    Animated.sequence([
+      Animated.timing(fadeOpacity, {
+        toValue: 0.3,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+      Animated.timing(fadeOpacity, {
+        toValue: 1,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ]).start();
 
     setCurrencyMode(newCurrency);
 
@@ -280,30 +283,38 @@ export default function ExpenseDashboard({
     } catch (error) {
       console.error(
         "[ExpenseDashboard] Failed to save currency preference:",
-        error
+        error,
       );
     }
   };
 
   // 청구 주기 변경 시 저장
   const handleBillingCycleChange = async (newCycle: BillingCycle) => {
-    // Reanimated 애니메이션 효과
-    fadeOpacity.value = withSequence(
-      withTiming(0.3, { duration: 150 }),
-      withTiming(1, { duration: 150 })
-    );
+    // 페이드 애니메이션 효과
+    Animated.sequence([
+      Animated.timing(fadeOpacity, {
+        toValue: 0.3,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+      Animated.timing(fadeOpacity, {
+        toValue: 1,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ]).start();
 
     setBillingCycle(newCycle);
 
     try {
       await AsyncStorage.setItem(
         STORAGE_KEYS.BILLING_CYCLE_PREFERENCE,
-        newCycle
+        newCycle,
       );
     } catch (error) {
       console.error(
         "[ExpenseDashboard] Failed to save billing cycle preference:",
-        error
+        error,
       );
     }
   };
@@ -319,7 +330,7 @@ export default function ExpenseDashboard({
         sub.price !== undefined &&
         sub.price !== null &&
         typeof sub.price === "number" &&
-        sub.price >= 0
+        sub.price >= 0,
     );
 
     // 빈 구독 목록 처리 (Requirements: 5.1)
@@ -454,7 +465,7 @@ export default function ExpenseDashboard({
           // 로딩 스켈레톤 (Requirements: 5.2)
           <LoadingSkeleton style={{ backgroundColor: theme.border }} />
         ) : (
-          <Animated.View style={animatedStyle}>
+          <Animated.View style={{ opacity: fadeOpacity }}>
             <AmountText
               textColor={theme.text}
               accessibilityLabel={t("expenseDashboard.totalExpense", {
