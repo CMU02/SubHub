@@ -4,10 +4,11 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import FontLoader from "./components/FontLoader";
 import LocalizationProvider from "./context/LocalizationProvider";
-import ThemeProvider from "./context/ThemeProvider";
+import ThemeProvider, { useTheme } from "./context/ThemeProvider";
 import ToastProvider from "./context/ToastProvider";
 import { AIPhotoProvider } from "./context/AIPhotoProvider";
 import AppNaviContainer from "./navigations/AppNaviContainer";
+import { StatusBar } from "expo-status-bar";
 
 // QueryClient 인스턴스 생성
 const queryClient = new QueryClient({
@@ -22,6 +23,22 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// ThemeProvider 내부에서 isDark를 읽어야 하므로 별도 컴포넌트로 분리
+function ThemedApp() {
+  const { isDark } = useTheme();
+
+  return (
+    <>
+      <StatusBar style={isDark ? "light" : "dark"} />
+      <ToastProvider>
+        <AIPhotoProvider>
+          <AppNaviContainer />
+        </AIPhotoProvider>
+      </ToastProvider>
+    </>
+  );
+}
 
 export default function App() {
   useEffect(() => {
@@ -44,11 +61,7 @@ export default function App() {
         <SafeAreaProvider>
           <LocalizationProvider>
             <ThemeProvider>
-              <ToastProvider>
-                <AIPhotoProvider>
-                  <AppNaviContainer />
-                </AIPhotoProvider>
-              </ToastProvider>
+              <ThemedApp />
             </ThemeProvider>
           </LocalizationProvider>
         </SafeAreaProvider>

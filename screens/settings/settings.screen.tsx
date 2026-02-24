@@ -1,4 +1,5 @@
 import {
+  Animated,
   Dimensions,
   KeyboardAvoidingView,
   Modal,
@@ -11,16 +12,9 @@ import {
   View,
   ActivityIndicator,
 } from "react-native";
+import { useRef } from "react";
 import { _borderRadius, _spacing } from "../../utils/responsive";
 import { styled } from "styled-components";
-import Animated, {
-  FadeIn,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from "react-native-reanimated";
-import { useColors } from "../../context/ThemeProvider";
-import { ThemePreference } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
 import { SettingsScreenProps } from "../../types/screens/settings";
 import {
@@ -37,6 +31,9 @@ import LanguageSelector from "../../components/LanguageSelector";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../../navigations/MainStack";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useColors } from "../../context/ThemeProvider";
+import { ThemePreference } from "../../context/ThemeProvider";
 
 // 화면 크기 가져오기
 const { width: WIDTH } = Dimensions.get("window");
@@ -59,7 +56,7 @@ const Container = styled(ScrollView)<{ backgroundColor: string }>`
   padding: ${_containerPadding}px;
 `;
 
-const Section = styled(Animated.View)`
+const Section = styled(View)`
   margin-top: ${_sectionMarginTop}px;
 `;
 
@@ -172,6 +169,8 @@ const AIPhotoInfo = styled(View)`
   flex-direction: row;
   align-items: center;
   gap: 12px;
+  flex: 1;
+  margin-right: 12px;
 `;
 
 const AIPhotoCount = styled(Text)`
@@ -188,6 +187,7 @@ const WeeklyResetInfo = styled(Text)`
   font-size: 11px;
   font-family: "Paperlogy-Regular";
   margin-top: 4px;
+  margin-bottom: ${_spacing}px;
 `;
 
 const WatchAdButton = styled(TouchableOpacity)<{ theme: any }>`
@@ -213,7 +213,7 @@ const AdLimitInfo = styled(View)<{ theme: any }>`
   border-width: 1px;
   border-color: ${(props) => props.theme.border};
   align-items: center;
-  min-width: 80px;
+  flex-shrink: 0;
 `;
 
 const AdLimitText = styled(Text)<{ theme: any }>`
@@ -282,32 +282,45 @@ const SettingsScreen = ({
   const theme = useColors();
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  const insets = useSafeAreaInsets();
 
   // 메뉴 버튼 터치 애니메이션 (부드럽게)
-  const menuScale = useSharedValue(1);
-
-  const menuAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: menuScale.value }],
-  }));
+  const menuScale = useRef(new Animated.Value(1)).current;
 
   const handleMenuPressIn = () => {
-    menuScale.value = withSpring(0.98, { damping: 20, stiffness: 300 });
+    Animated.spring(menuScale, {
+      toValue: 0.98,
+      damping: 20,
+      stiffness: 300,
+      useNativeDriver: true,
+    }).start();
   };
 
   const handleMenuPressOut = () => {
-    menuScale.value = withSpring(1, { damping: 20, stiffness: 300 });
+    Animated.spring(menuScale, {
+      toValue: 1,
+      damping: 20,
+      stiffness: 300,
+      useNativeDriver: true,
+    }).start();
   };
 
   return (
-    <Container backgroundColor={theme.bg}>
+    <Container
+      backgroundColor={theme.bg}
+      contentContainerStyle={{ paddingBottom: insets.bottom + _spacing * 3 }}
+    >
       {/* 프로필 섹션 */}
-      <Section entering={FadeIn.duration(400).delay(50)}>
+      <Section>
         <SectionTitle style={{ color: theme.textSecondary }}>
           {t("settings.profile")}
         </SectionTitle>
         <MenuButton
           theme={theme}
-          style={[menuAnimatedStyle, { backgroundColor: theme.surface }]}
+          style={[
+            { transform: [{ scale: menuScale }] },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={handleOpenModal}
           onPressIn={handleMenuPressIn}
           onPressOut={handleMenuPressOut}
@@ -329,7 +342,7 @@ const SettingsScreen = ({
       </Section>
 
       {/* 언어 설정 섹션 */}
-      <Section entering={FadeIn.duration(400).delay(100)}>
+      <Section>
         <SectionTitle style={{ color: theme.textSecondary }}>
           {t("settings.language")}
         </SectionTitle>
@@ -337,7 +350,7 @@ const SettingsScreen = ({
       </Section>
 
       {/* 테마 설정 섹션 */}
-      <Section entering={FadeIn.duration(400).delay(112)}>
+      <Section>
         <SectionTitle style={{ color: theme.textSecondary }}>
           {t("settings.theme")}
         </SectionTitle>
@@ -397,7 +410,7 @@ const SettingsScreen = ({
       </Section>
 
       {/* AI 촬영 횟수 섹션 */}
-      <Section entering={FadeIn.duration(400).delay(125)}>
+      <Section>
         <SectionTitle style={{ color: theme.textSecondary }}>
           {t("aiPhoto.remainingCount")}
         </SectionTitle>
@@ -412,9 +425,6 @@ const SettingsScreen = ({
                 <AIPhotoLabel style={{ color: theme.textSecondary }}>
                   {t("aiPhoto.remainingCount")}
                 </AIPhotoLabel>
-                <WeeklyResetInfo style={{ color: theme.muted }}>
-                  {t("aiPhoto.weeklyResetInfo")}
-                </WeeklyResetInfo>
               </View>
             </AIPhotoInfo>
 
@@ -428,6 +438,10 @@ const SettingsScreen = ({
               </AdLimitCount>
             </AdLimitInfo>
           </AIPhotoHeader>
+
+          <WeeklyResetInfo style={{ color: theme.muted }}>
+            {t("aiPhoto.weeklyResetInfo")}
+          </WeeklyResetInfo>
 
           <WatchAdButton
             theme={theme}
@@ -453,13 +467,16 @@ const SettingsScreen = ({
       </Section>
 
       {/* 정보 섹션 */}
-      <Section entering={FadeIn.duration(400).delay(150)}>
+      <Section>
         <SectionTitle style={{ color: theme.textSecondary }}>
           {t("settings.about")}
         </SectionTitle>
         <MenuButton
           theme={theme}
-          style={[menuAnimatedStyle, { backgroundColor: theme.surface }]}
+          style={[
+            { transform: [{ scale: menuScale }] },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => navigation.navigate("PrivacyPolicy")}
           onPressIn={handleMenuPressIn}
           onPressOut={handleMenuPressOut}

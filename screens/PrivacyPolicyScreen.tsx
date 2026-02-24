@@ -11,7 +11,6 @@ const Container = styled(View)`
 
 const Content = styled(ScrollView)`
   flex: 1;
-  padding: ${_spacing * 1.67}px;
 `;
 
 const Section = styled(View)`
@@ -76,7 +75,12 @@ export default function PrivacyPolicyScreen() {
 
   return (
     <Container style={{ backgroundColor: theme.bg }}>
-      <Content contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}>
+      <Content
+        contentContainerStyle={{
+          padding: _spacing * 1.67,
+          paddingBottom: insets.bottom + _spacing * 3,
+        }}
+      >
         <EffectiveDate style={{ color: theme.textSecondary }}>
           {t("privacyPolicy.effectiveDate")}
         </EffectiveDate>
