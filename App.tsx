@@ -6,7 +6,7 @@ import FontLoader from "./components/FontLoader";
 import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider, { useTheme } from "./context/ThemeProvider";
 import ToastProvider from "./context/ToastProvider";
-import { AIPhotoProvider } from "./context/AIPhotoProvider";
+import { useAIPhotoStore } from "./stores/useAIPhotoStore";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import { StatusBar } from "expo-status-bar";
 
@@ -28,13 +28,16 @@ const queryClient = new QueryClient({
 function ThemedApp() {
   const { isDark } = useTheme();
 
+  // Zustand AIPhoto store 초기화
+  useEffect(() => {
+    useAIPhotoStore.getState().initialize();
+  }, []);
+
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
       <ToastProvider>
-        <AIPhotoProvider>
-          <AppNaviContainer />
-        </AIPhotoProvider>
+        <AppNaviContainer />
       </ToastProvider>
     </>
   );

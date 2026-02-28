@@ -7,10 +7,11 @@ import * as Notifications from "expo-notifications";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { Subscription } from "../types/Subscription";
+import { STORAGE_KEYS } from "../constants/storageKeys";
 
 // 알림 설정 저장 키
-const NOTIFICATION_SETTINGS_KEY = "@subhub_notification_settings";
-const SCHEDULED_NOTIFICATIONS_KEY = "@subhub_scheduled_notifications";
+const NOTIFICATION_SETTINGS_KEY = STORAGE_KEYS.NOTIFICATION_SETTINGS;
+const SCHEDULED_NOTIFICATIONS_KEY = STORAGE_KEYS.SCHEDULED_NOTIFICATIONS;
 
 // 알림 기본 설정
 const DEFAULT_NOTIFICATION_DAYS_BEFORE = 1; // 결제일 1일 전 알림
@@ -143,6 +144,7 @@ export const getNextPaymentDate = (subscription: Subscription): Date | null => {
   if (!subscription.paymentDate) return null;
 
   const today = new Date();
+  today.setHours(0, 0, 0, 0); // 날짜 비교 시 시간 제거
   const currentYear = today.getFullYear();
   const currentMonth = today.getMonth();
   const paymentDay = subscription.paymentDate;

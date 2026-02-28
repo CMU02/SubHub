@@ -4,6 +4,7 @@ import {
   UpdateSubscriptionInput,
 } from "../types/Subscription";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { STORAGE_KEYS } from "../constants/storageKeys";
 
 /**
  * 서비스 응답 타입
@@ -17,7 +18,7 @@ interface ServiceResponse<T> {
 /**
  * AsyncStorage 키 상수
  */
-const STORAGE_KEY = "@subhub_subscriptions";
+const STORAGE_KEY = STORAGE_KEYS.SUBSCRIPTIONS;
 
 /**
  * UUID 생성 함수
@@ -46,7 +47,7 @@ const getAllSubscriptionsFromStorage = async (): Promise<Subscription[]> => {
  * AsyncStorage에 구독 목록 저장
  */
 const saveAllSubscriptionsToStorage = async (
-  subscriptions: Subscription[]
+  subscriptions: Subscription[],
 ): Promise<void> => {
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(subscriptions));
@@ -62,7 +63,7 @@ const saveAllSubscriptionsToStorage = async (
  * @returns 생성된 구독 정보
  */
 export const createSubscription = async (
-  data: CreateSubscriptionInput
+  data: CreateSubscriptionInput,
 ): Promise<ServiceResponse<Subscription>> => {
   try {
     const subscriptions = await getAllSubscriptionsFromStorage();
@@ -107,7 +108,7 @@ export const createSubscription = async (
  * @returns 구독 정보 배열
  */
 export const getSubscriptions = async (
-  _forceRefresh: boolean = false
+  _forceRefresh: boolean = false,
 ): Promise<ServiceResponse<Subscription[]>> => {
   try {
     const subscriptions = await getAllSubscriptionsFromStorage();
@@ -131,7 +132,7 @@ export const getSubscriptions = async (
  * @returns 구독 정보
  */
 export const getSubscriptionById = async (
-  id: string
+  id: string,
 ): Promise<ServiceResponse<Subscription>> => {
   try {
     const subscriptions = await getAllSubscriptionsFromStorage();
@@ -165,7 +166,7 @@ export const getSubscriptionById = async (
  */
 export const updateSubscription = async (
   id: string,
-  data: UpdateSubscriptionInput
+  data: UpdateSubscriptionInput,
 ): Promise<ServiceResponse<Subscription>> => {
   try {
     const subscriptions = await getAllSubscriptionsFromStorage();
@@ -206,7 +207,7 @@ export const updateSubscription = async (
  * @returns 삭제 성공 여부
  */
 export const deleteSubscription = async (
-  id: string
+  id: string,
 ): Promise<ServiceResponse<void>> => {
   try {
     const subscriptions = await getAllSubscriptionsFromStorage();

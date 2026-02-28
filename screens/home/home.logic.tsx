@@ -4,7 +4,7 @@ import HomeScreen from "./home.screen";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../../navigations/MainStack";
-import { useAIPhoto } from "../../context/AIPhotoProvider";
+import { useAIPhotoStore } from "../../stores/useAIPhotoStore";
 import { useTranslation } from "../../hooks/useTranslation";
 
 const HomeLogic = () => {
@@ -16,7 +16,7 @@ const HomeLogic = () => {
   // 광고 시청 후 카메라 이동 플래그
   const shouldNavigateToCameraRef = useRef(false);
 
-  // AI 촬영 Context 사용 (전역 상태)
+  // AI 촬영 Zustand store 사용 (전역 상태)
   const {
     count,
     maxCount,
@@ -28,7 +28,7 @@ const HomeLogic = () => {
     isAdLoaded,
     isAdLoading,
     showAd,
-  } = useAIPhoto();
+  } = useAIPhotoStore();
 
   const changeShowAddMethodSheet = () => {
     setShowAddMethodSheet(false);

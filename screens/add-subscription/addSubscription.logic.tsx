@@ -6,7 +6,7 @@ import { Alert } from "react-native";
 import { MainStackList } from "../../navigations/MainStack";
 import { createSubscription } from "../../services/subscriptionService";
 import { useTranslation } from "../../hooks/useTranslation";
-import { useAIPhoto } from "../../context/AIPhotoProvider";
+import { useAIPhotoStore } from "../../stores/useAIPhotoStore";
 import AddSubscriptionScreen from "./addSubscription.screen";
 import {
   AddSubscriptionState,
@@ -14,6 +14,12 @@ import {
   AddSubscriptionModalState,
   SelectOption,
 } from "../../types/screens/add-subscription";
+import {
+  getCategories,
+  getCurrencies,
+  getBillingCycles,
+  getPaymentMethods,
+} from "../../utils/subscriptionOptions";
 
 const AddSubscriptionLogic = () => {
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
@@ -21,7 +27,7 @@ const AddSubscriptionLogic = () => {
   const { t } = useTranslation();
 
   // AI 촬영 횟수 관리
-  const { decrementCount } = useAIPhoto();
+  const { decrementCount } = useAIPhotoStore();
 
   // AI 촬영에서 왔는지 여부
   const isFromAICapture = route.params?.fromAICapture === true;
@@ -81,48 +87,11 @@ const AddSubscriptionLogic = () => {
     [],
   );
 
-  // 선택 옵션들
-  const currencies: SelectOption[] = [
-    { value: "KRW", label: t("addSubscription.currencies.KRW") },
-    { value: "USD", label: t("addSubscription.currencies.USD") },
-    { value: "EUR", label: t("addSubscription.currencies.EUR") },
-    { value: "JPY", label: t("addSubscription.currencies.JPY") },
-  ];
-
-  const categories: SelectOption[] = [
-    { value: "streaming", label: t("addSubscription.categories.streaming") },
-    { value: "music", label: t("addSubscription.categories.music") },
-    { value: "cloud", label: t("addSubscription.categories.cloud") },
-    {
-      value: "productivity",
-      label: t("addSubscription.categories.productivity"),
-    },
-    { value: "shopping", label: t("addSubscription.categories.shopping") },
-    { value: "other", label: t("addSubscription.categories.other") },
-  ];
-
-  const billingCycles: SelectOption[] = [
-    { value: "monthly", label: t("addSubscription.cycles.monthly") },
-    { value: "yearly", label: t("addSubscription.cycles.yearly") },
-    { value: "weekly", label: t("addSubscription.cycles.weekly") },
-  ];
-
-  const paymentMethods: SelectOption[] = [
-    {
-      value: "credit_card",
-      label: t("addSubscription.paymentMethods.credit_card"),
-    },
-    {
-      value: "debit_card",
-      label: t("addSubscription.paymentMethods.debit_card"),
-    },
-    {
-      value: "bank_transfer",
-      label: t("addSubscription.paymentMethods.bank_transfer"),
-    },
-    { value: "mobile", label: t("addSubscription.paymentMethods.mobile") },
-    { value: "other", label: t("addSubscription.paymentMethods.other") },
-  ];
+  // 선택 옵션들 (subscriptionOptions.ts 유틸 활용)
+  const currencies = getCurrencies(t);
+  const categories = getCategories(t);
+  const billingCycles = getBillingCycles(t);
+  const paymentMethods = getPaymentMethods(t);
 
   // 라벨 가져오기 헬퍼 함수
   const getCurrencyLabel = useCallback(
