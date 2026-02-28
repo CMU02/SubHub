@@ -7,7 +7,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../../navigations/MainStack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCallback } from "react";
-import { useSubscriptions } from "../../hooks/useSubscriptions";
+import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { useTranslation } from "../../hooks/useTranslation";
 import { HomeScreenProps } from "../../types/screens/home";
 import Header from "../../components/home/Header";
@@ -70,7 +70,7 @@ const HomeScreen = ({
     confirmDeleteSubscription,
     resultModal,
     closeResultModal,
-  } = useSubscriptions();
+  } = useSubscriptionStore();
 
   const hasNoSubscriptions = subscriptions.length !== 0;
 
