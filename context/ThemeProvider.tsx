@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { useColorScheme } from "react-native";
+import { STORAGE_KEYS } from "../constants/storageKeys";
 
 export type ThemePreference = "light" | "dark" | "system";
 interface ThemeContextProps {
@@ -25,7 +26,7 @@ interface ThemeProviderProps {
 }
 
 const ThemeContext = createContext<ThemeContextProps | undefined>(undefined);
-const THEME_STORAGE_KEY = "@subhub_theme_preference";
+const THEME_STORAGE_KEY = STORAGE_KEYS.THEME_PREFERENCE;
 
 export default function ThemeProvider({
   children,
@@ -58,7 +59,7 @@ export default function ThemeProvider({
     };
 
     loadThemePreference();
-  });
+  }, []);
 
   // Save Theme Preference to storage
   const saveThemePreference = async (preference: ThemePreference) => {

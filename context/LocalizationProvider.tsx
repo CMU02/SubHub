@@ -14,6 +14,7 @@ import {
   defaultLocale,
   TranslationKeys,
 } from "../locales";
+import { STORAGE_KEYS } from "../constants/storageKeys";
 
 // LocalizationContext 타입 정의
 interface LocalizationContextProps {
@@ -28,10 +29,10 @@ interface LocalizationProviderProps {
 }
 
 const LocalizationContext = createContext<LocalizationContextProps | undefined>(
-  undefined
+  undefined,
 );
 
-const LOCALE_STORAGE_KEY = "@subhub_locale_preference";
+const LOCALE_STORAGE_KEY = STORAGE_KEYS.LOCALE_PREFERENCE;
 
 export default function LocalizationProvider({
   children,
@@ -119,7 +120,7 @@ export default function LocalizationProvider({
       if (typeof translation !== "string") {
         if (__DEV__) {
           console.warn(
-            `번역 키 누락: "${key}" (언어: ${locale}), 영어로 폴백합니다.`
+            `번역 키 누락: "${key}" (언어: ${locale}), 영어로 폴백합니다.`,
           );
         }
 
@@ -155,7 +156,7 @@ export default function LocalizationProvider({
           const placeholder = `{{${paramKey}}}`;
           translation = translation.replace(
             new RegExp(placeholder, "g"),
-            params[paramKey]
+            params[paramKey],
           );
         });
       }
@@ -189,7 +190,7 @@ export const useLocalization = (): LocalizationContextProps => {
   const context = useContext(LocalizationContext);
   if (context === undefined) {
     throw new Error(
-      "useLocalization must be used within a LocalizationProvider"
+      "useLocalization must be used within a LocalizationProvider",
     );
   }
   return context;
