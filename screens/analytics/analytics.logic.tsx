@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import AnalyticsScreen from "./analytics.screen";
-import { useSubscriptions } from "../../hooks/useSubscriptions";
+import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
 import { useLocalization } from "../../context/LocalizationProvider";
 import { CategoryExpense, MonthlyExpense } from "../../types/screens/analytics";
@@ -41,7 +41,7 @@ const AnalyticsLogic = () => {
     refreshing,
     loadSubscriptions,
     handleRefresh,
-  } = useSubscriptions();
+  } = useSubscriptionStore();
 
   // 언어에 따른 기본 통화 결정
   const getDefaultCurrency = (): CurrencyMode => {

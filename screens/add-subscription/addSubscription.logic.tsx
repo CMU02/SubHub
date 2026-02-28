@@ -6,7 +6,7 @@ import { Alert } from "react-native";
 import { MainStackList } from "../../navigations/MainStack";
 import { createSubscription } from "../../services/subscriptionService";
 import { useTranslation } from "../../hooks/useTranslation";
-import { useAIPhoto } from "../../context/AIPhotoProvider";
+import { useAIPhotoStore } from "../../stores/useAIPhotoStore";
 import AddSubscriptionScreen from "./addSubscription.screen";
 import {
   AddSubscriptionState,
@@ -21,7 +21,7 @@ const AddSubscriptionLogic = () => {
   const { t } = useTranslation();
 
   // AI 촬영 횟수 관리
-  const { decrementCount } = useAIPhoto();
+  const { decrementCount } = useAIPhotoStore();
 
   // AI 촬영에서 왔는지 여부
   const isFromAICapture = route.params?.fromAICapture === true;

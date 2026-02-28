@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../../navigations/MainStack";
 import { useTranslation } from "../../hooks/useTranslation";
+import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { getSubscriptions } from "../../services/subscriptionService";
 import {
   getUpcomingPayments,
@@ -28,9 +29,9 @@ const UpcomingPaymentsLogic = () => {
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const { t } = useTranslation();
 
-  const [upcomingPayments, setUpcomingPayments] = useState<
-    UpcomingPaymentItem[]
-  >([]);
+  // Zustand store에서 구독 데이터 사용
+  const { subscriptions, loadSubscriptions } = useSubscriptionStore();
+
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [notificationEnabled, setNotificationEnabled] = useState(false);
@@ -42,20 +43,10 @@ const UpcomingPaymentsLogic = () => {
     messageKey: "",
   });
 
-  /**
-   * 결제 예정 목록 로드
-   */
-  const loadUpcomingPayments = useCallback(async () => {
-    try {
-      const response = await getSubscriptions();
-      if (response.success && response.data) {
-        const upcoming = getUpcomingPayments(response.data, DAYS_AHEAD);
-        setUpcomingPayments(upcoming);
-      }
-    } catch (error) {
-      console.error("결제 예정 목록 로드 오류:", error);
-    }
-  }, []);
+  // store의 구독 데이터로 결제 예정 목록 계산
+  const upcomingPayments = useMemo<UpcomingPaymentItem[]>(() => {
+    return getUpcomingPayments(subscriptions, DAYS_AHEAD);
+  }, [subscriptions]);
 
   /**
    * 알림 설정 로드
@@ -75,20 +66,20 @@ const UpcomingPaymentsLogic = () => {
   useEffect(() => {
     const initializeData = async () => {
       setIsLoading(true);
-      await Promise.all([loadUpcomingPayments(), loadNotificationSettings()]);
+      await Promise.all([loadSubscriptions(), loadNotificationSettings()]);
       setIsLoading(false);
     };
 
     initializeData();
-  }, [loadUpcomingPayments, loadNotificationSettings]);
+  }, [loadSubscriptions, loadNotificationSettings]);
 
   /**
    * 화면 포커스 시 데이터 새로고침
    */
   useFocusEffect(
     useCallback(() => {
-      loadUpcomingPayments();
-    }, [loadUpcomingPayments]),
+      loadSubscriptions();
+    }, [loadSubscriptions]),
   );
 
   /**
@@ -96,9 +87,9 @@ const UpcomingPaymentsLogic = () => {
    */
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
-    await loadUpcomingPayments();
+    await loadSubscriptions();
     setIsRefreshing(false);
-  }, [loadUpcomingPayments]);
+  }, [loadSubscriptions]);
 
   /**
    * 결과 모달 닫기
