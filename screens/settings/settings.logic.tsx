@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import SettingsScreen from "./settings.screen";
 import { useTranslation } from "../../hooks/useTranslation";
-import { useAIPhoto } from "../../context/AIPhotoProvider";
+import { useAIPhotoStore } from "../../stores/useAIPhotoStore";
+import { useSettingsStore } from "../../stores/useSettingsStore";
 import { useTheme, ThemePreference } from "../../context/ThemeProvider";
 
-const NICKNAME_KEY = "@subhub_nickname";
-
 const SettingsLogic = () => {
-  const [nickname, setNickname] = useState("");
   const [tempNickname, setTempNickname] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -18,7 +15,10 @@ const SettingsLogic = () => {
   // 테마 Context 사용
   const { themePreference, setThemePreference } = useTheme();
 
-  // AI 촬영 Context 사용 (전역 상태)
+  // 닉네임 Zustand store 사용
+  const { nickname, loadNickname, saveNickname } = useSettingsStore();
+
+  // AI 촬영 Zustand store 사용
   const {
     count,
     maxCount,
@@ -29,7 +29,7 @@ const SettingsLogic = () => {
     isAdLoaded,
     isAdLoading,
     showAd,
-  } = useAIPhoto();
+  } = useAIPhotoStore();
 
   // 테마 변경 핸들러
   const handleThemeChange = (preference: ThemePreference) => {
@@ -72,8 +72,7 @@ const SettingsLogic = () => {
   // 닉네임 저장
   const handleSaveNickname = async () => {
     try {
-      await AsyncStorage.setItem(NICKNAME_KEY, tempNickname);
-      setNickname(tempNickname);
+      await saveNickname(tempNickname);
       setModalVisible(false);
       Alert.alert(t("common.success"), t("settings.nicknameUpdated"));
     } catch (error) {
@@ -84,19 +83,8 @@ const SettingsLogic = () => {
 
   // 닉네임 불러오기
   useEffect(() => {
-    const loadNickname = async () => {
-      try {
-        const savedNickname = await AsyncStorage.getItem(NICKNAME_KEY);
-        if (savedNickname) {
-          setNickname(savedNickname);
-        }
-      } catch (error) {
-        console.error("닉네임 불러오기 오류:", error);
-      }
-    };
-
     loadNickname();
-  }, []);
+  }, [loadNickname]);
 
   return (
     <SettingsScreen
