@@ -7,12 +7,13 @@
 import { create } from "zustand";
 import StorageCache from "../services/storageCache";
 import RewardedAdService, { AdState } from "../services/rewardedAdService";
+import { STORAGE_KEYS } from "../constants/storageKeys";
 
 // 저장소 키
-const AI_PHOTO_COUNT_KEY = "@subhub_ai_photo_count";
-const AD_REWARD_COUNT_KEY = "@subhub_ad_reward_count";
-const AD_REWARD_DATE_KEY = "@subhub_ad_reward_date";
-const LAST_RESET_DATE_KEY = "@subhub_last_reset_date";
+const AI_PHOTO_COUNT_KEY = STORAGE_KEYS.AI_PHOTO_COUNT;
+const AD_REWARD_COUNT_KEY = STORAGE_KEYS.AD_REWARD_COUNT;
+const AD_REWARD_DATE_KEY = STORAGE_KEYS.AD_REWARD_DATE;
+const LAST_RESET_DATE_KEY = STORAGE_KEYS.LAST_RESET_DATE;
 
 // 상수
 const MAX_AI_PHOTO_COUNT = 3;

@@ -5,8 +5,9 @@
  */
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { STORAGE_KEYS } from "../constants/storageKeys";
 
-const NICKNAME_KEY = "@subhub_nickname";
+const NICKNAME_KEY = STORAGE_KEYS.NICKNAME;
 
 interface SettingsState {
   nickname: string;
