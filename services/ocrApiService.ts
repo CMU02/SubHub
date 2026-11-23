@@ -95,7 +95,9 @@ export const analyzeImageWithOCR = async (
     // 서버 응답을 클라이언트 형식으로 변환
     const serverResponse: ServerOCRResponse = response.data;
 
-    console.log(serverResponse);
+    if (__DEV__) {
+      console.log("[OCRApiService] 서버 응답:", serverResponse);
+    }
 
     // 성공 여부 확인 (code가 200이면 성공)
     const isSuccess = serverResponse.code === 200;
@@ -142,7 +144,16 @@ export const analyzeImageWithOCR = async (
       return result;
     }
   } catch (error) {
-    console.error("[OCRApiService] 에러 객체:", error);
+    // 요청 설정·응답 본문이 담긴 에러 객체 전체는 개발 모드에서만 출력
+    if (__DEV__) {
+      console.error("[OCRApiService] 에러 객체:", error);
+    } else if (axios.isAxiosError(error)) {
+      console.error(
+        "[OCRApiService] 요청 실패:",
+        error.code,
+        error.response?.status,
+      );
+    }
 
     if (axios.isAxiosError(error)) {
       if (error.code === "ECONNABORTED") {
