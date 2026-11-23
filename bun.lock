@@ -16,6 +16,7 @@
         "@react-navigation/native": "^7.1.17",
         "@react-navigation/native-stack": "^7.3.26",
         "@sentry/react-native": "~7.2.0",
+        "@subhub/shared": "workspace:*",
         "@tanstack/react-query": "^5.90.15",
         "axios": "^1.21.1",
         "expo": "~54.0.38",
@@ -52,6 +53,10 @@
         "eslint-plugin-react-hooks": "^6.1.1",
         "typescript": "~5.9.2",
       },
+    },
+    "packages/shared": {
+      "name": "@subhub/shared",
+      "version": "1.0.0",
     },
   },
   "trustedDependencies": [
@@ -458,6 +463,8 @@
     "@sinonjs/fake-timers": ["@sinonjs/fake-timers@10.3.0", "", { "dependencies": { "@sinonjs/commons": "^3.0.0" } }, "sha512-V4BG07kuYSUkTCSBHG8G8TNhM+F19jXFWnQtzj+we8DrkpSBCee9Z3Ms8yiGer/dlmhe35/Xdgyo3/0rQKg7YA=="],
 
     "@subhub/app": ["@subhub/app@workspace:app"],
+
+    "@subhub/shared": ["@subhub/shared@workspace:packages/shared"],
 
     "@tanstack/query-core": ["@tanstack/query-core@5.108.3", "", {}, "sha512-Lh8fyLDlHOdZXfUB+G1M5bKxfQ1Y0/mfydFP+pMjFKweAU4OUiC4MyIBTcW7Ck+Iwt6K3/pzvADrJi2Dc1lwuQ=="],
 
