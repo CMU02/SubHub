@@ -1,0 +1,24 @@
+{
+  "name": "subhub",
+  "private": true,
+  "packageManager": "bun@1.4.2",
+  "workspaces": [
+    "app",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13"
+  },
+  "overrides": {
+    "postcss": "^8.5.33"
+  },
+  "trustedDependencies": [
+    "@sentry/cli"
+  ]
+}
