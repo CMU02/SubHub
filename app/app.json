@@ -133,6 +133,7 @@
       [
         "expo-localization"
       ],
+      "./plugins/withPodsMinDeploymentTarget",
       [
         "@sentry/react-native/expo",
         {
