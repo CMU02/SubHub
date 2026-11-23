@@ -1,6 +1,6 @@
 import { Dimensions, Text, TouchableOpacity, View } from "react-native";
 import styled from "styled-components";
-import { Calendar, Clock, Trash2 } from "lucide-react-native";
+import { Calendar, Clock, LayoutGrid, Trash2 } from "lucide-react-native";
 import { Subscription } from "../../types/Subscription";
 import { getBillingCycleKey } from "../../utils/subscriptionHelpers";
 import { useTheme } from "../../context/ThemeProvider";
@@ -208,7 +208,7 @@ export default function SubscriptionCard({
                 const IconComponent = icon.Icon;
                 return <IconComponent size={32} color="white" />;
               }
-              return <Apps size={32} color="white" />;
+              return <LayoutGrid size={32} color="white" />;
             })()}
           </IconContainer>
           {subscription.category && (
