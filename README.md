@@ -65,7 +65,7 @@ bun install
 ### 루트 명령
 
 ```bash
-# 전체 패키지 개발 서버 실행
+# web·server 개발 서버 실행 (앱은 `cd app && bun run start`로 따로 실행)
 bun run dev
 
 # 전체 빌드
@@ -101,7 +101,6 @@ SubHub/
 ├── server/          # @subhub/server - Hono 기반 Cloudflare Workers API (OCR 등)
 ├── packages/
 │   └── shared/      # @subhub/shared - 공용 타입(OCR API 요청/응답), 빌드 없이 TS 소스 그대로 사용
-├── docs/            # 문서
 ├── package.json     # 워크스페이스, Turborepo 스크립트, bun 전역 설정
 ├── turbo.json       # Turborepo 파이프라인
 └── bunfig.toml      # bun 설정 (hoisted linker)
