@@ -211,16 +211,7 @@ export default function CameraCapture() {
    */
   const handleSelectFromGallery = async () => {
     try {
-      // 갤러리 권한 요청
-      const permissionResult =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-      if (!permissionResult.granted) {
-        Alert.alert(t("common.error"), "갤러리 접근 권한이 필요합니다.");
-        return;
-      }
-
-      // 이미지 선택
+      // 시스템 사진 선택기는 별도 사진첩 권한 없이 선택한 이미지에만 접근함
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"], // MediaTypeOptions.Images 대신 배열 사용
         allowsEditing: true,
