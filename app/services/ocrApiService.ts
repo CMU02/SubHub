@@ -1,4 +1,5 @@
 import axios from "axios";
+import type { OcrAnalysisData, ServerOcrResponse } from "@subhub/shared";
 import { resizeImageForOCR } from "../utils/imageUtils";
 
 /**
@@ -19,14 +20,7 @@ const API_BASE_URL = getApiBaseUrl();
 export interface OCRApiResponse {
   success: boolean;
   message: string;
-  data?: {
-    serviceName: string;
-    price: number;
-    currency: string;
-    billingCycle: string;
-    category: string;
-    confidence: number;
-  };
+  data?: OcrAnalysisData;
 }
 
 /**
@@ -36,22 +30,6 @@ interface FormDataFile {
   uri: string;
   type: string;
   name: string;
-}
-
-/**
- * 서버 OCR API 응답 타입 (실제 서버 응답 구조)
- */
-interface ServerOCRResponse {
-  code: number;
-  message: string;
-  data?: {
-    serviceName: string;
-    price: number;
-    currency: string;
-    billingCycle: string;
-    category: string;
-    confidence: number;
-  };
 }
 
 /**
@@ -93,7 +71,7 @@ export const analyzeImageWithOCR = async (
     );
 
     // 서버 응답을 클라이언트 형식으로 변환
-    const serverResponse: ServerOCRResponse = response.data;
+    const serverResponse: ServerOcrResponse = response.data;
 
     if (__DEV__) {
       console.log("[OCRApiService] 서버 응답:", serverResponse);

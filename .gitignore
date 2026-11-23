@@ -40,8 +40,8 @@ yarn-error.*
 *.tsbuildinfo
 
 # generated native folders
-/ios
-/android
+/app/ios
+/app/android
 
 # Superpowers
 /docs
@@ -63,3 +63,8 @@ GoogleService-Info.plist
 .claude/settings.local.json
 .impeccable/config.local.json
 .claude/skills/impeccable/scripts/bin/
+
+# Monorepo build outputs
+.turbo/
+.next/
+.wrangler/

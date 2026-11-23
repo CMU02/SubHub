@@ -49,6 +49,8 @@ SubHub는 여러분의 모든 구독 서비스를 한눈에 관리할 수 있는
 
 ## 🚀 빠른 시작
 
+SubHub는 bun workspaces + Turborepo 기반 모노레포입니다.
+
 ### 개발 환경 설정
 
 ```bash
@@ -56,60 +58,75 @@ SubHub는 여러분의 모든 구독 서비스를 한눈에 관리할 수 있는
 git clone <repository-url>
 cd SubHub
 
-# 의존성 설치
+# 의존성 설치 (루트에서 한 번, lock 파일은 루트 bun.lock 하나)
 bun install
-
-# iOS 의존성 설치 (iOS 개발 시)
-cd ios && pod install && cd ..
-
-# 개발 서버 시작
-bun start
 ```
 
-### 플랫폼별 실행
+### 루트 명령
 
 ```bash
+# web·server 개발 서버 실행 (앱은 `cd app && bun run start`로 따로 실행)
+bun run dev
+
+# 전체 빌드
+bun run build
+
+# 전체 타입 검사
+bun run typecheck
+```
+
+### 앱 실행
+
+```bash
+cd app
+
+# 개발 서버 시작
+bun run start
+
 # iOS 시뮬레이터에서 실행
 bun run ios
 
 # Android 에뮬레이터에서 실행
 bun run android
-
-# 웹 브라우저에서 실행 (제한적 지원)
-bun run web
 ```
+
+네이티브 폴더(`app/ios`, `app/android`)는 `expo prebuild`로 생성되며 git에서 제외됩니다.
 
 ## 📁 프로젝트 구조
 
 ```
 SubHub/
+├── app/             # @subhub/app - Expo(React Native) 모바일 앱
+├── web/             # @subhub/web - Next.js 웹사이트
+├── server/          # @subhub/server - Hono 기반 Cloudflare Workers API (OCR 등)
+├── packages/
+│   └── shared/      # @subhub/shared - 공용 타입(OCR API 요청/응답), 빌드 없이 TS 소스 그대로 사용
+├── package.json     # 워크스페이스, Turborepo 스크립트, bun 전역 설정
+├── turbo.json       # Turborepo 파이프라인
+└── bunfig.toml      # bun 설정 (hoisted linker)
+```
+
+### app/ 내부 구조
+
+```
+app/
 ├── assets/          # 정적 리소스 (이미지, 폰트)
 ├── components/      # 재사용 가능한 UI 컴포넌트
-│   ├── camera-capture/  # 카메라 촬영 관련
-│   ├── form-components/ # 폼 입력 컴포넌트
-│   └── home/            # 홈 화면 컴포넌트
 ├── context/         # React Context (테마, AI 촬영, 다국어 등)
 ├── hooks/           # 커스텀 훅 (구독, 환율, OCR 등)
 ├── locales/         # 다국어 지원 (ko, en, ja)
 ├── navigations/     # 네비게이션 설정
 ├── screens/         # 화면 컴포넌트
-│   ├── add-subscription/  # 구독 추가
-│   ├── home/              # 홈 화면
-│   ├── settings/          # 설정
-│   ├── sub-detail/        # 구독 상세
-│   └── upcoming-payments/ # 결제 예정
-├── services/        # 비즈니스 로직
-│   ├── exchangeRateService.ts  # 환율 서비스
-│   ├── notificationService.ts  # 알림 서비스
-│   ├── ocrApiService.ts        # OCR API 서비스
-│   ├── rewardedAdService.ts    # 보상형 광고 서비스
-│   ├── storageCache.ts         # 스토리지 캐시
-│   └── subscriptionService.ts  # 구독 관리 서비스
+├── services/        # 비즈니스 로직 (환율, 알림, OCR API, 보상형 광고 등)
 ├── types/           # TypeScript 타입 정의
-├── utils/           # 유틸리티 함수
-├── android/         # Android 네이티브 코드
-└── ios/             # iOS 네이티브 코드
+└── utils/           # 유틸리티 함수
 ```
+
+## 🚢 배포
+
+- **앱 (EAS)**: `app/` 폴더에서 `eas build`를 실행합니다. expo.dev의 GitHub 연동 빌드를 쓴다면 기준 폴더를 `app/`으로 설정하세요.
+- **웹 (Vercel)**: 프로젝트 설정의 Root Directory를 `web`으로 지정합니다.
+- **서버 (Cloudflare)**: `server/` 폴더에서 `wrangler deploy`를 실행합니다. Worker 이름은 `subhub-server`입니다.
 
 ## 🎨 주요 기능 상세
 
