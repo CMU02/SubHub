@@ -85,8 +85,8 @@ export const analyzeImageWithOCR = async (
       formData,
       {
         timeout: 30000, // 30초 타임아웃
+        // Content-Type은 지정하지 않음: RN 네이티브 네트워킹이 boundary 포함 헤더를 설정
         headers: {
-          "Content-Type": "multipart/form-data",
           Accept: "application/json",
         },
       },
