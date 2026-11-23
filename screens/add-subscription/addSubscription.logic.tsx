@@ -6,7 +6,6 @@ import { Alert } from "react-native";
 import { MainStackList } from "../../navigations/MainStack";
 import { createSubscription } from "../../services/subscriptionService";
 import { useTranslation } from "../../hooks/useTranslation";
-import { useAIPhotoStore } from "../../stores/useAIPhotoStore";
 import AddSubscriptionScreen from "./addSubscription.screen";
 import {
   AddSubscriptionState,
@@ -25,9 +24,6 @@ const AddSubscriptionLogic = () => {
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const route = useRoute<RouteProp<MainStackList, "AddSubscription">>();
   const { t } = useTranslation();
-
-  // AI 촬영 횟수 관리
-  const { decrementCount } = useAIPhotoStore();
 
   // AI 촬영에서 왔는지 여부
   const isFromAICapture = route.params?.fromAICapture === true;
@@ -188,16 +184,12 @@ const AddSubscriptionLogic = () => {
       });
 
       if (!response.success) {
-        // 오류 상태 처리 - AI 촬영 횟수 감소하지 않음
         Alert.alert(t("common.error"), response.error || t("errors.generic"));
         setState((prev) => ({ ...prev, isLoading: false }));
         return;
       }
 
-      // AI 촬영에서 왔고 구독 추가 성공 시 촬영 횟수 감소
-      if (isFromAICapture) {
-        await decrementCount();
-      }
+      // AI 촬영 횟수는 CameraCapture에서 OCR 성공 시점에 차감됨
 
       // 성공 시 Home 화면으로 네비게이션
       Alert.alert(t("common.success"), t("toast.subscriptionAdded"), [
@@ -214,7 +206,7 @@ const AddSubscriptionLogic = () => {
     } finally {
       setState((prev) => ({ ...prev, isLoading: false }));
     }
-  }, [editData, validateForm, t, navigation, isFromAICapture, decrementCount]);
+  }, [editData, validateForm, t, navigation]);
 
   // 아이콘 선택 화면으로 이동
   const onNavigateToIconSelection = useCallback(() => {

@@ -13,6 +13,7 @@ import { useTranslation } from "../hooks/useTranslation";
 import OCRFailureModal from "../components/OCRFailureModal";
 import OCRLoadingModal from "../components/OCRLoadingModal";
 import { useOCRMutation, isOCRSuccess } from "../hooks/useOCRMutation";
+import { useAIPhotoStore } from "../stores/useAIPhotoStore";
 
 const Container = styled(View)`
   flex: 1;
@@ -114,11 +115,22 @@ export default function CameraCapture() {
    * @param imageUri 처리할 이미지 URI
    */
   const processImageWithOCR = async (imageUri: string) => {
+    // AI 촬영 횟수 확인 (홈 진입 시점뿐 아니라 매 OCR 요청 전에 검사)
+    if (!useAIPhotoStore.getState().hasRemainingCount) {
+      Alert.alert(t("aiPhoto.noCountTitle"), t("aiPhoto.noCountMessage"), [
+        { text: t("common.ok"), onPress: () => navigation.goBack() },
+      ]);
+      return;
+    }
+
     try {
       const result = await ocrMutation.mutateAsync(imageUri);
 
       if (isOCRSuccess(result)) {
         const { serviceName, price, currency, category } = result.data;
+
+        // OCR 성공 시점에 횟수 차감 (구독 저장 여부와 무관)
+        await useAIPhotoStore.getState().decrementCount();
 
         // 성공 - AddSubscription 화면으로 이동 (AI 촬영 플래그 포함)
         navigation.navigate("AddSubscription", {
