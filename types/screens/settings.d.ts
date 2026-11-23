@@ -32,4 +32,8 @@ export interface SettingsScreenProps {
   // 테마 관련
   themePreference: ThemePreference;
   onThemeChange: (preference: ThemePreference) => void;
+
+  // 광고 개인정보 보호 옵션 (EEA/영국, 미국 규제 주 사용자에게만 표시)
+  showAdPrivacyOptions: boolean;
+  onOpenAdPrivacyOptions: () => void;
 }

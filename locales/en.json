@@ -146,7 +146,9 @@
     "nickname": "Nickname",
     "nicknamePlaceholder": "Enter your nickname",
     "nicknameUpdated": "Nickname updated",
-    "privacyPolicy": "Privacy Policy"
+    "privacyPolicy": "Privacy Policy",
+    "adPrivacyOptions": "Ad Privacy Choices",
+    "adPrivacyOptionsError": "Couldn't load privacy choices. Please try again later."
   },
   "subscriptionDetails": {
     "serviceName": "Service Name",

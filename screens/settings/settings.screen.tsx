@@ -21,6 +21,7 @@ import {
   User,
   ChevronRight,
   Shield,
+  ShieldCheck,
   Camera,
   Play,
   Sun,
@@ -278,6 +279,8 @@ const SettingsScreen = ({
   maxDailyAdCount,
   themePreference,
   onThemeChange,
+  showAdPrivacyOptions,
+  onOpenAdPrivacyOptions,
 }: SettingsScreenProps) => {
   const theme = useColors();
   const { t } = useTranslation();
@@ -490,6 +493,27 @@ const SettingsScreen = ({
           </MenuButtonContent>
           <ChevronRight size={20} color={theme.muted} />
         </MenuButton>
+        {showAdPrivacyOptions && (
+          <MenuButton
+            theme={theme}
+            style={[
+              { transform: [{ scale: menuScale }] },
+              { backgroundColor: theme.surface, marginTop: _spacing * 0.67 },
+            ]}
+            onPress={onOpenAdPrivacyOptions}
+            onPressIn={handleMenuPressIn}
+            onPressOut={handleMenuPressOut}
+            activeOpacity={1}
+          >
+            <MenuButtonContent>
+              <ShieldCheck size={24} color={theme.text} />
+              <MenuText style={{ color: theme.text }}>
+                {t("settings.adPrivacyOptions")}
+              </MenuText>
+            </MenuButtonContent>
+            <ChevronRight size={20} color={theme.muted} />
+          </MenuButton>
+        )}
       </Section>
 
       {/* 닉네임 변경 바텀시트 */}

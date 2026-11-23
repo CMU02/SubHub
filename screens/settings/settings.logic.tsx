@@ -5,6 +5,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 import { useAIPhotoStore } from "../../stores/useAIPhotoStore";
 import { useSettingsStore } from "../../stores/useSettingsStore";
 import { useTheme, ThemePreference } from "../../context/ThemeProvider";
+import AdsConsentService from "../../services/adsConsentService";
 
 const SettingsLogic = () => {
   const [tempNickname, setTempNickname] = useState("");
@@ -30,6 +31,28 @@ const SettingsLogic = () => {
     isAdLoading,
     showAd,
   } = useAIPhotoStore();
+
+  // 광고 개인정보 보호 옵션 표시 여부 (동의 정보 갱신 시 다시 확인)
+  const [showAdPrivacyOptions, setShowAdPrivacyOptions] = useState(
+    AdsConsentService.isPrivacyOptionsRequired(),
+  );
+
+  useEffect(
+    () =>
+      AdsConsentService.subscribe(() => {
+        setShowAdPrivacyOptions(AdsConsentService.isPrivacyOptionsRequired());
+      }),
+    [],
+  );
+
+  const handleOpenAdPrivacyOptions = async () => {
+    try {
+      await AdsConsentService.showPrivacyOptionsForm();
+    } catch (error) {
+      console.error("[Settings] 광고 개인정보 보호 옵션 표시 실패:", error);
+      Alert.alert(t("common.error"), t("settings.adPrivacyOptionsError"));
+    }
+  };
 
   // 테마 변경 핸들러
   const handleThemeChange = (preference: ThemePreference) => {
@@ -105,6 +128,8 @@ const SettingsLogic = () => {
       maxDailyAdCount={maxDailyAdCount}
       themePreference={themePreference}
       onThemeChange={handleThemeChange}
+      showAdPrivacyOptions={showAdPrivacyOptions}
+      onOpenAdPrivacyOptions={handleOpenAdPrivacyOptions}
     />
   );
 };

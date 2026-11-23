@@ -146,7 +146,9 @@
     "nickname": "닉네임",
     "nicknamePlaceholder": "닉네임을 입력하세요",
     "nicknameUpdated": "닉네임이 변경되었습니다",
-    "privacyPolicy": "개인정보처리방침"
+    "privacyPolicy": "개인정보처리방침",
+    "adPrivacyOptions": "광고 개인정보 보호 옵션",
+    "adPrivacyOptionsError": "개인정보 보호 옵션을 불러오지 못했습니다. 잠시 후 다시 시도해주세요."
   },
   "subscriptionDetails": {
     "serviceName": "서비스 이름",

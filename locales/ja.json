@@ -147,7 +147,9 @@
     "nickname": "ニックネーム",
     "nicknamePlaceholder": "ニックネームを入力",
     "nicknameUpdated": "ニックネームが更新されました",
-    "privacyPolicy": "プライバシーポリシー"
+    "privacyPolicy": "プライバシーポリシー",
+    "adPrivacyOptions": "広告のプライバシー設定",
+    "adPrivacyOptionsError": "プライバシー設定を読み込めませんでした。しばらくしてから再度お試しください。"
   },
   "subscriptionDetails": {
     "serviceName": "サービス名",

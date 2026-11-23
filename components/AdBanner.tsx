@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View, Platform } from "react-native";
 import styled from "styled-components";
 import {
@@ -6,6 +6,7 @@ import {
   BannerAdSize,
   TestIds,
 } from "react-native-google-mobile-ads";
+import AdsConsentService from "../services/adsConsentService";
 
 const BannerContainer = styled(View)`
   width: 100%;
@@ -30,7 +31,17 @@ export default function AdBanner({
   size = BannerAdSize.ANCHORED_ADAPTIVE_BANNER,
 }: AdBannerProps) {
   const [adLoaded, setAdLoaded] = useState(false);
+  const [canRequestAds, setCanRequestAds] = useState(
+    AdsConsentService.canRequestAds(),
+  );
   const bannerRef = useRef<BannerAd>(null);
+
+  // 동의(UMP) 완료 전에는 광고를 요청하지 않음
+  useEffect(() => AdsConsentService.subscribe(setCanRequestAds), []);
+
+  if (!canRequestAds) {
+    return null;
+  }
 
   return (
     <BannerContainer style={{ height: adLoaded ? "auto" : 0 }}>
@@ -38,9 +49,6 @@ export default function AdBanner({
         ref={bannerRef}
         unitId={adUnitId}
         size={size}
-        requestOptions={{
-          requestNonPersonalizedAdsOnly: false,
-        }}
         onAdLoaded={() => {
           setAdLoaded(true);
         }}

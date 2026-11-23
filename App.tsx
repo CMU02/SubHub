@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import mobileAds from "react-native-google-mobile-ads";
+import AdsConsentService from "./services/adsConsentService";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import FontLoader from "./components/FontLoader";
@@ -45,17 +45,8 @@ function ThemedApp() {
 
 export default function App() {
   useEffect(() => {
-    // Google Mobile Ads 초기화
-    mobileAds()
-      .initialize()
-      .then((adapterStatuses) => {
-        if (__DEV__) {
-          console.log("[AdMob] 초기화 완료:", adapterStatuses);
-        }
-      })
-      .catch((error) => {
-        console.error("[AdMob] 초기화 실패:", error);
-      });
+    // 광고 동의(UMP) 수집 후 허용된 경우에만 Google Mobile Ads 초기화
+    AdsConsentService.initialize();
   }, []);
 
   return (

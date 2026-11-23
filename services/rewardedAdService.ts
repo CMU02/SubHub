@@ -9,6 +9,7 @@ import {
   AdEventType,
   TestIds,
 } from "react-native-google-mobile-ads";
+import AdsConsentService from "./adsConsentService";
 
 // 광고 단위 ID
 const AD_UNIT_ID = __DEV__
@@ -107,8 +108,17 @@ class RewardedAdService {
       unsubscribeError,
     ];
 
-    // 초기 로드
-    this.loadAd();
+    // 초기 로드: 광고 동의(UMP) 완료 후 광고 요청이 허용되면 로드
+    if (AdsConsentService.canRequestAds()) {
+      this.loadAd();
+    } else {
+      const unsubscribeConsent = AdsConsentService.subscribe((canRequest) => {
+        if (canRequest) {
+          unsubscribeConsent();
+          this.loadAd();
+        }
+      });
+    }
   }
 
   /**
@@ -116,6 +126,7 @@ class RewardedAdService {
    */
   loadAd(): void {
     if (!this.ad || this.isLoading || this.isLoaded) return;
+    if (!AdsConsentService.canRequestAds()) return;
 
     this.isLoading = true;
     this.notifyListeners();
