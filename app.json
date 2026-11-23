@@ -40,8 +40,12 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      ["expo-font"],
-      ["expo-dev-client"],
+      [
+        "expo-font"
+      ],
+      [
+        "expo-dev-client"
+      ],
       [
         "expo-camera",
         {
@@ -126,7 +130,16 @@
           ]
         }
       ],
-      ["expo-localization"]
+      [
+        "expo-localization"
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "note": "organization/project/authToken은 SENTRY_ORG, SENTRY_PROJECT, SENTRY_AUTH_TOKEN 환경변수로 설정"
+        }
+      ]
     ],
     "extra": {
       "eas": {

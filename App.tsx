@@ -9,6 +9,18 @@ import ToastProvider from "./context/ToastProvider";
 import { useAIPhotoStore } from "./stores/useAIPhotoStore";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import { StatusBar } from "expo-status-bar";
+import * as Sentry from "@sentry/react-native";
+
+// Sentry 오류 수집 (DSN이 설정된 릴리스 빌드에서만 활성화)
+// - 개인정보 보호: 기본 PII 전송 끔, 세션 리플레이·성능 추적 미사용
+const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
+Sentry.init({
+  dsn: SENTRY_DSN,
+  enabled: !!SENTRY_DSN && !__DEV__,
+  environment: __DEV__ ? "development" : "production",
+  sendDefaultPii: false,
+  tracesSampleRate: 0,
+});
 
 // QueryClient 인스턴스 생성
 const queryClient = new QueryClient({
@@ -43,7 +55,7 @@ function ThemedApp() {
   );
 }
 
-export default function App() {
+function App() {
   useEffect(() => {
     // 광고 동의(UMP) 수집 후 허용된 경우에만 Google Mobile Ads 초기화
     AdsConsentService.initialize();
@@ -63,3 +75,5 @@ export default function App() {
     </QueryClientProvider>
   );
 }
+
+export default Sentry.wrap(App);

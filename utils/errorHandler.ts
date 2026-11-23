@@ -1,3 +1,5 @@
+import * as Sentry from "@sentry/react-native";
+
 /**
  * 에러 타입 정의
  */
@@ -258,25 +260,24 @@ export const logError = (error: any, context?: string): void => {
 };
 
 /**
- * 서버로 에러 로그 전송
+ * Sentry로 에러 로그 전송
+ * - 원본 에러 객체·사용자 입력 등 개인정보가 담길 수 있는 값은 보내지 않는다
  */
-export const sendErrorLog = async (
+export const sendErrorLog = (
   error: any,
   eventName: string,
   screenName?: string,
-  extraData?: any
-): Promise<void> => {
+): void => {
   try {
-    // 동적 import로 순환 참조 방지
-    const { logError: sendLogError } = await import("./logger");
-
     // Error 객체가 아닌 경우 Error 객체로 변환
     const errorObj = error instanceof Error ? error : new Error(String(error));
 
-    sendLogError(eventName, errorObj, screenName, {
-      errorType: detectErrorType(error),
-      originalError: error,
-      ...extraData,
+    Sentry.captureException(errorObj, {
+      tags: {
+        eventName,
+        screenName: screenName ?? "unknown",
+        errorType: detectErrorType(error),
+      },
     });
   } catch (logSendError) {
     // 로그 전송 실패 시 콘솔에만 기록
