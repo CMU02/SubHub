@@ -1,4 +1,7 @@
+import "./global.css";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { HeroUINativeProvider, type HeroUINativeConfig } from "heroui-native";
 import AdsConsentService from "./services/adsConsentService";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -9,6 +12,7 @@ import ToastProvider from "./context/ToastProvider";
 import { useAIPhotoStore } from "./stores/useAIPhotoStore";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import { StatusBar } from "expo-status-bar";
+import { LogBox } from "react-native";
 import * as Sentry from "@sentry/react-native";
 
 // Sentry 오류 수집 (DSN이 설정된 릴리스 빌드에서만 활성화)
@@ -36,6 +40,19 @@ const queryClient = new QueryClient({
   },
 });
 
+// 개발 빌드에서는 UMP 동의 폼이 없어 매번 실패 로그가 뜨므로 화면 경고만 숨김 (콘솔에는 남음)
+if (__DEV__) LogBox.ignoreLogs(["[AdsConsent]"]);
+
+// HeroUI Native 전역 설정
+// - 글자 크기 접근성 설정은 따르되 레이아웃이 무너지지 않도록 1.5배로 제한
+// - 토스트는 기존 ToastProvider가 담당하므로 v2 토스트로 교체하기 전까지 끔
+const heroConfig: HeroUINativeConfig = {
+  textProps: { maxFontSizeMultiplier: 1.5 },
+  textInputProps: { maxFontSizeMultiplier: 1.5 },
+  toast: false,
+  devInfo: { stylingPrinciples: false },
+};
+
 // ThemeProvider 내부에서 isDark를 읽어야 하므로 별도 컴포넌트로 분리
 function ThemedApp() {
   const { isDark } = useTheme();
@@ -62,17 +79,21 @@ function App() {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <FontLoader>
-        <SafeAreaProvider>
-          <LocalizationProvider>
-            <ThemeProvider>
-              <ThemedApp />
-            </ThemeProvider>
-          </LocalizationProvider>
-        </SafeAreaProvider>
-      </FontLoader>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <FontLoader>
+          <SafeAreaProvider>
+            <LocalizationProvider>
+              <ThemeProvider>
+                <HeroUINativeProvider config={heroConfig}>
+                  <ThemedApp />
+                </HeroUINativeProvider>
+              </ThemeProvider>
+            </LocalizationProvider>
+          </SafeAreaProvider>
+        </FontLoader>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
 

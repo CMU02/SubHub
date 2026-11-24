@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useColorScheme } from "react-native";
 import { STORAGE_KEYS } from "../constants/storageKeys";
+import { Uniwind } from "uniwind";
 
 export type ThemePreference = "light" | "dark" | "system";
 interface ThemeContextProps {
@@ -60,6 +61,11 @@ export default function ThemeProvider({
 
     loadThemePreference();
   }, []);
+
+  // Uniwind(v2 화면·HeroUI) 테마를 같은 설정으로 맞춤. "system"이면 기기 설정을 따름
+  useEffect(() => {
+    if (!isLoading) Uniwind.setTheme(themePreference);
+  }, [themePreference, isLoading]);
 
   // Save Theme Preference to storage
   const saveThemePreference = async (preference: ThemePreference) => {
