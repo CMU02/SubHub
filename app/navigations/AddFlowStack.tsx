@@ -20,11 +20,11 @@ export default function AddFlowStack() {
   // iOS 시트 안의 메뉴(카테고리·통화·결제 수단)는 시트 안에 그림 (SelectMenu 참고)
   const navigator = (
       <Stack.Navigator
-        screenOptions={(props) => ({
-          ...screenOptions(props),
+        screenOptions={{
+          ...screenOptions,
           // iOS: 각 화면이 38 모서리 바탕을 직접 그림 (MainStack 참고)
           contentStyle: { backgroundColor: "transparent" },
-        })}
+        }}
       >
         <Stack.Screen name="AddForm" component={AddSubscription} initialParams={route.params} />
         <Stack.Screen name="IconSelection" component={IconSelection} />

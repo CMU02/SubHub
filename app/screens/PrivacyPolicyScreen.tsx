@@ -1,234 +1,143 @@
-import { View, Text, ScrollView } from "react-native";
+// 개인정보처리방침 v2 (Figma settings-privacy). 설정 탭 스택에 쌓여 하단 탭 바가 보임
+// - 머리: iOS 유리 내비게이션 바(뒤로 원 + 가운데 제목) / Android M3 탑 앱 바(← + 제목)
+// - 본문: 20 여백, 시행일(Footnote ink-3) → 머리말 → 항목마다 제목(Headline ink) + 본문(Body Reading 16/26 ink)
+//   카메라 약속은 체크(ink-2), 나머지 목록은 점(ink-3). 문의처는 surface 카드
+// - 법률 문서라 본문은 합니다체를 그대로 둠 (DESIGN.md 해요체 규칙의 예외)
+import { useEffect, useRef, type ReactNode } from "react";
+import { Platform, ScrollView, Text, View } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Check } from "lucide-react-native";
 import { useBottomContentPadding } from "../navigations/tabBarInset";
-import styled from "styled-components";
-import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
-import { _spacing, _borderRadius } from "../utils/responsive";
+import NavBar from "../components/v2/NavBar";
+import TopAppBar from "../components/v2/TopAppBar";
+import { useTokenColors } from "../components/v2/useTokenColors";
 
-const Container = styled(View)`
-  flex: 1;
-`;
+const IS_ANDROID = Platform.OS === "android";
 
-const Content = styled(ScrollView)`
-  flex: 1;
-`;
+// 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그 (screens/settings/devSample.ts)
+const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./settings/devSample").DEV_SCROLL_TO_END : false;
 
-const Section = styled(View)`
-  margin-bottom: ${_spacing * 2}px;
-`;
+function Heading({ children }: { children: string }) {
+  return (
+    <Text className="type-headline text-ink mt-8 mb-2" accessibilityRole="header">
+      {children}
+    </Text>
+  );
+}
 
-const SectionTitle = styled(Text)`
-  font-size: 18px;
-  font-family: "Paperlogy-Bold";
-  margin-bottom: ${_spacing}px;
-`;
+function Paragraph({ children }: { children: string }) {
+  // 한글은 어절 단위로 줄을 바꿈 (iOS)
+  return (
+    <Text className="type-body-reading text-ink" lineBreakStrategyIOS="hangul-word">
+      {children}
+    </Text>
+  );
+}
 
-const SectionContent = styled(Text)`
-  font-size: 15px;
-  font-family: "Paperlogy-Regular";
-  line-height: 24px;
-`;
+/** 목록 한 줄: 앞쪽 표시(체크 또는 점) + 본문. 표시는 첫 줄 가운데에 맞춤 */
+function Item({ mark, children }: { mark: ReactNode; children: string }) {
+  return (
+    <View className="flex-row gap-2.5 mt-2">
+      <View className="w-4 h-[26px] items-center justify-center" importantForAccessibility="no">
+        {mark}
+      </View>
+      <Text className="type-body-reading text-ink flex-1" lineBreakStrategyIOS="hangul-word">
+        {children}
+      </Text>
+    </View>
+  );
+}
 
-const ListItem = styled(View)`
-  flex-direction: row;
-  align-items: flex-start;
-  margin-top: ${_spacing * 0.5}px;
-`;
-
-const Bullet = styled(Text)`
-  font-size: 15px;
-  font-family: "Paperlogy-Regular";
-  margin-right: 8px;
-`;
-
-const ListText = styled(Text)`
-  font-size: 15px;
-  font-family: "Paperlogy-Regular";
-  flex: 1;
-  line-height: 22px;
-`;
-
-const EffectiveDate = styled(Text)`
-  font-size: 13px;
-  font-family: "Paperlogy-Regular";
-  margin-bottom: ${_spacing * 2}px;
-  opacity: 0.7;
-`;
-
-const ContactInfo = styled(View)`
-  background-color: rgba(0, 0, 0, 0.05);
-  border-radius: ${_borderRadius * 0.5}px;
-  padding: ${_spacing}px;
-  margin-top: ${_spacing}px;
-`;
-
-const ContactText = styled(Text)`
-  font-size: 14px;
-  font-family: "Paperlogy-Regular";
-  line-height: 22px;
-`;
+const Dot = () => <View className="size-1 rounded-full bg-ink-3" />;
 
 export default function PrivacyPolicyScreen() {
-  const theme = useColors();
+  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   // 설정 탭 스택 안에 있어 하단 탭 바가 보이므로 그만큼 비움
-  const bottomPadding = useBottomContentPadding(_spacing * 3);
+  const bottomPadding = useBottomContentPadding(32);
   const { t } = useTranslation();
+  const { ink2 } = useTokenColors();
+  const title = t("settings.privacyPolicy");
+  const goBack = () => {
+    if (navigation.canGoBack()) navigation.goBack();
+  };
+  const check = <Check size={16} strokeWidth={2} color={ink2} />;
+  const p = (key: string) => t(`privacyPolicy.${key}`);
+  const scrollRef = useRef<ScrollView>(null);
+  useEffect(() => {
+    if (!DEV_SCROLL_TO_END) return;
+    const id = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 600);
+    return () => clearTimeout(id);
+  }, []);
 
   return (
-    <Container style={{ backgroundColor: theme.bg }}>
-      <Content
-        contentContainerStyle={{
-          padding: _spacing * 1.67,
-          paddingBottom: bottomPadding,
-        }}
-      >
-        <EffectiveDate style={{ color: theme.textSecondary }}>
-          {t("privacyPolicy.effectiveDate")}
-        </EffectiveDate>
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+      {IS_ANDROID ? (
+        <TopAppBar title={title} navigation={{ kind: "back", label: t("common.back"), onPress: goBack }} />
+      ) : (
+        <View className="pt-1 pb-1">
+          <NavBar title={title} leading={{ kind: "back", label: t("common.back"), onPress: goBack }} />
+        </View>
+      )}
 
-        <SectionContent
-          style={{ color: theme.text, marginBottom: _spacing * 2 }}
-        >
-          {t("privacyPolicy.intro")}
-        </SectionContent>
+      <ScrollView
+        ref={scrollRef}
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: bottomPadding }}
+      >
+        <Text className="type-footnote text-ink-3">{p("effectiveDate")}</Text>
+        <View className="mt-3">
+          <Paragraph>{p("intro")}</Paragraph>
+        </View>
 
         {/* 1. 개인정보 수집 안내 */}
-        <Section>
-          <SectionTitle style={{ color: theme.text }}>
-            {t("privacyPolicy.section1Title")}
-          </SectionTitle>
-          <SectionContent style={{ color: theme.text }}>
-            {t("privacyPolicy.section1Content")}
-          </SectionContent>
-        </Section>
+        <Heading>{p("section1Title")}</Heading>
+        <Paragraph>{p("section1Content")}</Paragraph>
 
-        {/* 2. 카메라 권한 사용 안내 */}
-        <Section>
-          <SectionTitle style={{ color: theme.text }}>
-            {t("privacyPolicy.section2Title")}
-          </SectionTitle>
-          <SectionContent style={{ color: theme.text }}>
-            {t("privacyPolicy.section2Intro")}
-          </SectionContent>
-          <ListItem>
-            <Bullet style={{ color: theme.primary }}>✓</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section2Purpose")}
-            </ListText>
-          </ListItem>
-          <ListItem>
-            <Bullet style={{ color: theme.primary }}>✓</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section2Promise1")}
-            </ListText>
-          </ListItem>
-          <ListItem>
-            <Bullet style={{ color: theme.primary }}>✓</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section2Promise2")}
-            </ListText>
-          </ListItem>
-          <ListItem>
-            <Bullet style={{ color: theme.primary }}>✓</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section2Promise3")}
-            </ListText>
-          </ListItem>
-          <ListItem>
-            <Bullet style={{ color: theme.primary }}>✓</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section2Promise4")}
-            </ListText>
-          </ListItem>
-        </Section>
+        {/* 2. 카메라 및 사진 접근 안내 */}
+        <Heading>{p("section2Title")}</Heading>
+        <Paragraph>{p("section2Intro")}</Paragraph>
+        <Item mark={check}>{p("section2Purpose")}</Item>
+        <Item mark={check}>{p("section2Promise1")}</Item>
+        <Item mark={check}>{p("section2Promise2")}</Item>
+        <Item mark={check}>{p("section2Promise3")}</Item>
+        <Item mark={check}>{p("section2Promise4")}</Item>
 
-        {/* 2-1. 개인정보의 제3자 제공 */}
-        <Section>
-          <SectionTitle style={{ color: theme.text }}>
-            {t("privacyPolicy.section2ThirdPartyTitle")}
-          </SectionTitle>
-          <ListItem>
-            <Bullet style={{ color: theme.text }}>•</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section2ThirdPartyProvider")}
-            </ListText>
-          </ListItem>
-          <ListItem>
-            <Bullet style={{ color: theme.text }}>•</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section2ThirdPartyPurpose")}
-            </ListText>
-          </ListItem>
-          <ListItem>
-            <Bullet style={{ color: theme.text }}>•</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section2ThirdPartyItems")}
-            </ListText>
-          </ListItem>
-          <ListItem>
-            <Bullet style={{ color: theme.text }}>•</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section2ThirdPartyRetention")}
-            </ListText>
-          </ListItem>
-          <ListItem>
-            <Bullet style={{ color: theme.text }}>•</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section2ThirdPartyNote")}
-            </ListText>
-          </ListItem>
-        </Section>
+        {/* 개인정보의 제3자 제공 */}
+        <Text className="type-callout-strong text-ink mt-5 mb-0.5" accessibilityRole="header">
+          {p("section2ThirdPartyTitle")}
+        </Text>
+        <Item mark={<Dot />}>{p("section2ThirdPartyProvider")}</Item>
+        <Item mark={<Dot />}>{p("section2ThirdPartyPurpose")}</Item>
+        <Item mark={<Dot />}>{p("section2ThirdPartyItems")}</Item>
+        <Item mark={<Dot />}>{p("section2ThirdPartyRetention")}</Item>
+        <Item mark={<Dot />}>{p("section2ThirdPartyNote")}</Item>
 
         {/* 3. 사용자의 권리 */}
-        <Section>
-          <SectionTitle style={{ color: theme.text }}>
-            {t("privacyPolicy.section3Title")}
-          </SectionTitle>
-          <SectionContent style={{ color: theme.text }}>
-            {t("privacyPolicy.section3Intro")}
-          </SectionContent>
-          <ListItem>
-            <Bullet style={{ color: theme.text }}>•</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section3Right1")}
-            </ListText>
-          </ListItem>
-          <ListItem>
-            <Bullet style={{ color: theme.text }}>•</Bullet>
-            <ListText style={{ color: theme.text }}>
-              {t("privacyPolicy.section3Right2")}
-            </ListText>
-          </ListItem>
-        </Section>
+        <Heading>{p("section3Title")}</Heading>
+        <Paragraph>{p("section3Intro")}</Paragraph>
+        <Item mark={<Dot />}>{p("section3Right1")}</Item>
+        <Item mark={<Dot />}>{p("section3Right2")}</Item>
 
         {/* 4. 문의 */}
-        <Section>
-          <SectionTitle style={{ color: theme.text }}>
-            {t("privacyPolicy.section4Title")}
-          </SectionTitle>
-          <SectionContent style={{ color: theme.text }}>
-            {t("privacyPolicy.section4Content")}
-          </SectionContent>
-          <ContactInfo style={{ backgroundColor: theme.surface }}>
-            <ContactText style={{ color: theme.text }}>
-              {t("privacyPolicy.developer")}: CMU02
-            </ContactText>
-            <ContactText style={{ color: theme.text }}>
-              {t("privacyPolicy.email")}: hyeonjun1968@naver.com
-            </ContactText>
-          </ContactInfo>
-        </Section>
+        <Heading>{p("section4Title")}</Heading>
+        <Paragraph>{p("section4Content")}</Paragraph>
+        <View className="mt-3 px-4 py-3.5 rounded-panel bg-surface gap-1">
+          <Text className="type-body text-ink" selectable>
+            {`${p("developer")}: CMU02`}
+          </Text>
+          <Text className="type-body text-ink" selectable>
+            {`${p("email")}: hyeonjun1968@naver.com`}
+          </Text>
+        </View>
 
         {/* 5. 개인정보처리방침의 변경 */}
-        <Section>
-          <SectionTitle style={{ color: theme.text }}>
-            {t("privacyPolicy.section5Title")}
-          </SectionTitle>
-          <SectionContent style={{ color: theme.text }}>
-            {t("privacyPolicy.section5Content")}
-          </SectionContent>
-        </Section>
-      </Content>
-    </Container>
+        <Heading>{p("section5Title")}</Heading>
+        <Paragraph>{p("section5Content")}</Paragraph>
+      </ScrollView>
+    </View>
   );
 }

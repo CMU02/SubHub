@@ -26,9 +26,6 @@ const UpcomingNav = createNativeStackNavigator<UpcomingStackList>();
 const AnalyticsNav = createNativeStackNavigator<AnalyticsStackList>();
 const SettingsNav = createNativeStackNavigator<SettingsStackList>();
 
-// v2 상세·아이콘 선택은 화면 안에 iOS 유리 내비게이션 바 / Android 앱 바를 직접 그림. 개인정보 처리방침은 v1 기본 헤더
-const SHOW_HEADER = { headerShown: true };
-
 export function HomeStack() {
   const screenOptions = useStackScreenOptions();
   const router = useTabEchoGuard<HomeStackList>();
@@ -78,7 +75,7 @@ export function SettingsStack() {
     <InTabProvider>
       <SettingsNav.Navigator screenOptions={screenOptions} UNSTABLE_router={router}>
         <SettingsNav.Screen name="SettingsRoot" component={Settings} />
-        <SettingsNav.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} options={SHOW_HEADER} />
+        <SettingsNav.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       </SettingsNav.Navigator>
     </InTabProvider>
   );

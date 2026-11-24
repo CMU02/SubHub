@@ -14,6 +14,8 @@ interface SettingsState {
 
   loadNickname: () => Promise<void>;
   saveNickname: (nickname: string) => Promise<void>;
+  /** 메모리 값만 처음 상태로 (모든 데이터 삭제 뒤. 저장소 키는 따로 지움) */
+  reset: () => void;
 }
 
 export const useSettingsStore = create<SettingsState>((set) => ({
@@ -39,4 +41,6 @@ export const useSettingsStore = create<SettingsState>((set) => ({
       throw error;
     }
   },
+
+  reset: () => set({ nickname: "" }),
 }));

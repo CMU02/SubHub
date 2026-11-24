@@ -1,580 +1,248 @@
-import {
-  Animated,
-  Dimensions,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  ActivityIndicator,
-} from "react-native";
-import { useRef } from "react";
-import { _borderRadius, _spacing } from "../../utils/responsive";
-import { styled } from "styled-components";
-import { useTranslation } from "../../hooks/useTranslation";
-import { SettingsScreenProps } from "../../types/screens/settings";
-import {
-  User,
-  ChevronRight,
-  Shield,
-  ShieldCheck,
-  Camera,
-  Play,
-  Sun,
-  Moon,
-  Smartphone,
-} from "lucide-react-native";
-import LanguageSelector from "../../components/LanguageSelector";
-import { useNavigation } from "@react-navigation/native";
-import type { SettingsStackList, TabStackNavigationProp } from "../../navigations/types";
+// 설정 v2 (Figma settings, DESIGN.md Layout → Tab screens, Lists, Selection)
+// 큰 제목(iOS) / 탑 앱 바(Android) "설정" 아래 섹션마다 머리(Callout Strong ink) + 묶음 목록
+// - 프로필: 닉네임 (iOS Push 행 값 / Android 두 줄 행) → 시트(iOS) / 대화상자(Android)
+// - 언어: English / 한국어 / 日本語 (iOS brand-ink 체크 / Android 라디오)
+// - 테마: 라이트 / 다크 / 시스템 (iOS 기본 세그먼트를 surface 카드에 / Android M3 segmented buttons)
+// - AI 촬영 횟수: AI 촬영 카드 (모두 남음 / 줄어듦 + 광고 보고 1회 더 받기)
+// - 정보: 버전, 개인정보처리방침, 광고 개인정보 보호 옵션(동의 대상 지역에서만)
+// - 맨 아래 따로 떨어진 위험 행 "모든 데이터 삭제" → 확인(iOS alert / Android dialog)
+import { useEffect, useRef, type ReactNode } from "react";
+import { Platform, ScrollView, View } from "react-native";
+import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
-import { useColors } from "../../context/ThemeProvider";
-import { ThemePreference } from "../../context/ThemeProvider";
+import { useTranslation } from "../../hooks/useTranslation";
+import type { ThemePreference } from "../../context/ThemeProvider";
+import type { SupportedLocale } from "../../locales";
+import TabHeader from "../../components/v2/TabHeader";
+import InlineTitleBar from "../../components/v2/InlineTitleBar";
+import SectionHeader from "../../components/v2/SectionHeader";
+import ListGroup from "../../components/v2/ListGroup";
+import { ChoiceRow, PushRow } from "../../components/v2/ListRow";
+import { DestructiveRow, InfoRow } from "../../components/v2/InfoRow";
+import Segmented from "../../components/v2/Segmented";
+import AIPhotoCard from "../../components/v2/AIPhotoCard";
+import NicknameEditor, { NICKNAME_MAX_LENGTH } from "../../components/v2/NicknameEditor";
+import ConfirmDialog from "../../components/v2/ConfirmDialog";
 
-// 화면 크기 가져오기
-const { width: WIDTH } = Dimensions.get("window");
+const IS_ANDROID = Platform.OS === "android";
 
-// 반응형 레이아웃 상수
-const _containerPadding = _spacing * 1.67; // 20px → 반응형
-const _sectionMarginTop = _spacing * 1.67; // 20px → 반응형
-const _sectionTitleMarginBottom = _spacing; // 12px → 반응형
-const _menuButtonPadding = _spacing * 1.33; // 16px → 반응형
-const _menuButtonBorderRadius = _borderRadius * 0.75; // 12px → 반응형
-const _modalBorderRadius = _borderRadius * 1.5; // 24px → 반응형
-const _modalPadding = _spacing * 2; // 24px → 반응형
-const _handleBarWidth = WIDTH * 0.1; // 40px → 반응형
-const _inputPadding = _spacing * 1.33; // 16px → 반응형
-const _inputBorderRadius = _borderRadius * 0.75; // 12px → 반응형
+// 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그 (screens/settings/devSample.ts)
+const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_TO_END : false;
 
-const Container = styled(ScrollView)<{ backgroundColor: string }>`
-  flex: 1;
-  background-color: ${(props) => props.backgroundColor};
-  padding: ${_containerPadding}px;
-`;
+// 언어 이름은 그 언어로 씀 (Figma)
+const LANGUAGES: { code: SupportedLocale; label: string }[] = [
+  { code: "en", label: "English" },
+  { code: "ko", label: "한국어" },
+  { code: "ja", label: "日本語" },
+];
 
-const Section = styled(View)`
-  margin-top: ${_sectionMarginTop}px;
-`;
-
-const SectionTitle = styled(Text)`
-  font-size: 16px;
-  font-family: "Paperlogy-SemiBold";
-  margin-bottom: ${_sectionTitleMarginBottom}px;
-  opacity: 0.6;
-`;
-
-const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
-
-const MenuButton = styled(AnimatedTouchable)<{ theme: any }>`
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding: ${_menuButtonPadding}px;
-  border-radius: ${_menuButtonBorderRadius}px;
-`;
-
-const MenuButtonContent = styled(View)`
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-`;
-
-const MenuText = styled(Text)`
-  font-size: 16px;
-  font-family: "Paperlogy-Regular";
-`;
-
-const NicknameText = styled(Text)`
-  font-size: 16px;
-  font-family: "Paperlogy-Medium";
-`;
-
-// 바텀시트 스타일
-const ModalOverlay = styled(Pressable)`
-  flex: 1;
-  background-color: rgba(0, 0, 0, 0.5);
-  justify-content: flex-end;
-`;
-
-const ModalContainer = styled(View)<{ theme: any }>`
-  width: 100%;
-  border-top-left-radius: ${_modalBorderRadius}px;
-  border-top-right-radius: ${_modalBorderRadius}px;
-  padding: ${_modalPadding}px;
-  padding-bottom: 40px;
-`;
-
-const HandleBar = styled(View)`
-  width: ${_handleBarWidth}px;
-  height: 4px;
-  background-color: rgba(128, 128, 128, 0.3);
-  border-radius: 2px;
-  align-self: center;
-  margin-bottom: ${_sectionMarginTop}px;
-`;
-
-const ModalTitle = styled(Text)`
-  font-size: 20px;
-  font-family: "Paperlogy-SemiBold";
-  margin-bottom: ${_sectionMarginTop}px;
-`;
-
-const ModalInput = styled(TextInput)<{ theme: any }>`
-  font-size: 17px;
-  font-family: "Paperlogy-Regular";
-  border-radius: ${_inputBorderRadius}px;
-  padding: ${_inputPadding}px;
-  margin-bottom: ${_modalPadding}px;
-  min-height: 52px;
-`;
-
-const ModalButtonContainer = styled(View)`
-  flex-direction: row;
-  gap: 10px;
-`;
-
-const ModalButton = styled(TouchableOpacity)`
-  flex: 1;
-  padding: ${_inputPadding}px ${_spacing}px;
-  border-radius: ${_inputBorderRadius}px;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-`;
-
-const ModalButtonText = styled(Text)`
-  font-size: 16px;
-  font-family: "Paperlogy-SemiBold";
-`;
-
-// AI 촬영 횟수 섹션 스타일
-const AIPhotoCard = styled(View)<{ theme: any }>`
-  padding: ${_menuButtonPadding}px;
-  border-radius: ${_menuButtonBorderRadius}px;
-  background-color: ${(props) => props.theme.surface};
-`;
-
-const AIPhotoHeader = styled(View)`
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: ${_spacing}px;
-`;
-
-const AIPhotoInfo = styled(View)`
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  margin-right: 12px;
-`;
-
-const AIPhotoCount = styled(Text)`
-  font-size: 24px;
-  font-family: "Paperlogy-Bold";
-`;
-
-const AIPhotoLabel = styled(Text)`
-  font-size: 14px;
-  font-family: "Paperlogy-Regular";
-`;
-
-const WeeklyResetInfo = styled(Text)`
-  font-size: 11px;
-  font-family: "Paperlogy-Regular";
-  margin-top: 4px;
-  margin-bottom: ${_spacing}px;
-`;
-
-const WatchAdButton = styled(TouchableOpacity)<{ theme: any }>`
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  padding: ${_spacing}px;
-  border-radius: ${_inputBorderRadius}px;
-  background-color: ${(props) => props.theme.primary};
-  gap: 8px;
-`;
-
-const WatchAdButtonText = styled(Text)`
-  font-size: 14px;
-  font-family: "Paperlogy-SemiBold";
-  color: #ffffff;
-`;
-
-const AdLimitInfo = styled(View)<{ theme: any }>`
-  background-color: ${(props) => props.theme.surface};
-  border-radius: ${_inputBorderRadius}px;
-  padding: ${_spacing * 0.75}px ${_spacing}px;
-  border-width: 1px;
-  border-color: ${(props) => props.theme.border};
-  align-items: center;
-  flex-shrink: 0;
-`;
-
-const AdLimitText = styled(Text)<{ theme: any }>`
-  font-family: Paperlogy-Medium;
-  font-size: 13px;
-  color: ${(props) => props.theme.textSecondary};
-  text-align: center;
-`;
-
-const AdLimitCount = styled(Text)<{ theme: any }>`
-  font-family: Paperlogy-Bold;
-  font-size: 15px;
-  color: ${(props) => props.theme.primary};
-  text-align: center;
-  margin-top: 2px;
-`;
-
-// 테마 선택 스타일
-const ThemeOptionsContainer = styled(View)<{ theme: any }>`
-  flex-direction: row;
-  background-color: ${(props) => props.theme.surface};
-  border-radius: ${_menuButtonBorderRadius}px;
-  padding: 4px;
-`;
-
-const ThemeOption = styled(TouchableOpacity)<{
-  isSelected: boolean;
-  theme: any;
-}>`
-  flex: 1;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  padding: ${_spacing}px;
-  border-radius: ${_menuButtonBorderRadius - 4}px;
-  background-color: ${(props) =>
-    props.isSelected ? props.theme.primary : "transparent"};
-  gap: 6px;
-`;
-
-const ThemeOptionText = styled(Text)<{ isSelected: boolean; theme: any }>`
-  font-size: 14px;
-  font-family: Paperlogy-Medium;
-  color: ${(props) => (props.isSelected ? "#FFFFFF" : props.theme.text)};
-`;
-
-const SettingsScreen = ({
-  handleCloseModal,
-  handleOpenModal,
-  handleSaveNickname,
-  modalVisible,
-  nickname,
-  tempNickname,
-  handleTempNickname,
-  aiPhotoCount,
-  aiPhotoMaxCount,
-  isAdLoaded,
-  isAdLoading,
-  onWatchAd,
-  canWatchAd,
-  dailyAdCount,
-  maxDailyAdCount,
-  themePreference,
-  onThemeChange,
-  showAdPrivacyOptions,
-  onOpenAdPrivacyOptions,
-}: SettingsScreenProps) => {
-  const theme = useColors();
-  const { t } = useTranslation();
-  const navigation = useNavigation<TabStackNavigationProp<SettingsStackList, "SettingsRoot">>();
-  // 화면이 하단 탭 바 아래까지 그려지므로 그만큼 비움 (맨 아래 개인정보 처리방침 행이 탭 바에 가리지 않게)
-  const bottomPadding = useBottomContentPadding(_spacing * 3);
-
-  // 메뉴 버튼 터치 애니메이션 (부드럽게)
-  const menuScale = useRef(new Animated.Value(1)).current;
-
-  const handleMenuPressIn = () => {
-    Animated.spring(menuScale, {
-      toValue: 0.98,
-      damping: 20,
-      stiffness: 300,
-      useNativeDriver: true,
-    }).start();
+export interface SettingsScreenProps {
+  nickname: string;
+  /** 닉네임이 비었을 때 보여 줄 이름 */
+  nicknameFallback: string;
+  nicknameEditor: {
+    open: boolean;
+    onOpen: () => void;
+    onCancel: () => void;
+    onSave: (nickname: string) => void;
   };
-
-  const handleMenuPressOut = () => {
-    Animated.spring(menuScale, {
-      toValue: 1,
-      damping: 20,
-      stiffness: 300,
-      useNativeDriver: true,
-    }).start();
+  locale: SupportedLocale;
+  onChangeLocale: (locale: SupportedLocale) => void;
+  themePreference: ThemePreference;
+  onChangeTheme: (preference: ThemePreference) => void;
+  aiPhoto: {
+    count: number;
+    maxCount: number;
+    refillsLeft: number;
+    onWatchAd: () => void;
   };
+  version: string;
+  onOpenPrivacyPolicy: () => void;
+  /** 광고 개인정보 보호 옵션 행 (동의 대상 지역에서만 보임) */
+  adPrivacy: { visible: boolean; onOpen: () => void };
+  deleteAll: {
+    open: boolean;
+    onAsk: () => void;
+    onOpenChange: (open: boolean) => void;
+    onConfirm: () => void;
+  };
+}
 
+/** 섹션: 머리 + 내용. 섹션 사이는 24 */
+function Section({ title, first, children }: { title: string; first?: boolean; children: ReactNode }) {
   return (
-    <Container
-      backgroundColor={theme.bg}
-      contentContainerStyle={{ paddingBottom: bottomPadding }}
-    >
-      {/* 프로필 섹션 */}
-      <Section>
-        <SectionTitle style={{ color: theme.textSecondary }}>
-          {t("settings.profile")}
-        </SectionTitle>
-        <MenuButton
-          theme={theme}
-          style={[
-            { transform: [{ scale: menuScale }] },
-            { backgroundColor: theme.surface },
-          ]}
-          onPress={handleOpenModal}
-          onPressIn={handleMenuPressIn}
-          onPressOut={handleMenuPressOut}
-          activeOpacity={1}
-        >
-          <MenuButtonContent>
-            <User size={24} color={theme.text} />
-            <View>
-              <MenuText style={{ color: theme.textSecondary }}>
-                {t("settings.nickname")}
-              </MenuText>
-              <NicknameText style={{ color: theme.text }}>
-                {nickname || t("settings.nicknamePlaceholder")}
-              </NicknameText>
-            </View>
-          </MenuButtonContent>
-          <ChevronRight size={20} color={theme.muted} />
-        </MenuButton>
+    <View className={first ? "ios:mt-8 android:mt-6" : "mt-6"}>
+      <SectionHeader title={title} />
+      {children}
+    </View>
+  );
+}
+
+export default function SettingsScreen(props: SettingsScreenProps) {
+  const insets = useSafeAreaInsets();
+  const bottomPadding = useBottomContentPadding(16);
+  const { t } = useTranslation();
+  const scrollY = useSharedValue(0);
+  const scrollRef = useRef<ScrollView>(null);
+  const animatedScrollRef = useRef<Animated.ScrollView>(null);
+  useEffect(() => {
+    if (!DEV_SCROLL_TO_END) return;
+    const id = setTimeout(() => {
+      scrollRef.current?.scrollToEnd({ animated: false });
+      animatedScrollRef.current?.scrollToEnd({ animated: false });
+    }, 600);
+    return () => clearTimeout(id);
+  }, []);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
+
+  const title = t("settings.title");
+  const themeOptions = [
+    { value: "light" as const, label: t("settings.themeLight") },
+    { value: "dark" as const, label: t("settings.themeDark") },
+    { value: "system" as const, label: t("settings.themeSystem") },
+  ];
+
+  const content = (
+    <>
+      <TabHeader title={title} />
+
+      <Section title={t("settings.profile")} first>
+        <ListGroup separatorInset="inset">
+          <PushRow
+            label={t("settings.nickname")}
+            value={props.nickname || props.nicknameFallback}
+            onPress={props.nicknameEditor.onOpen}
+            accessibilityHint={t("settings.nicknameEditHint")}
+          />
+        </ListGroup>
       </Section>
 
-      {/* 언어 설정 섹션 */}
-      <Section>
-        <SectionTitle style={{ color: theme.textSecondary }}>
-          {t("settings.language")}
-        </SectionTitle>
-        <LanguageSelector />
-      </Section>
-
-      {/* 테마 설정 섹션 */}
-      <Section>
-        <SectionTitle style={{ color: theme.textSecondary }}>
-          {t("settings.theme")}
-        </SectionTitle>
-        <ThemeOptionsContainer theme={theme}>
-          <ThemeOption
-            theme={theme}
-            isSelected={themePreference === "light"}
-            onPress={() => onThemeChange("light")}
-            activeOpacity={0.7}
-          >
-            <Sun
-              size={18}
-              color={themePreference === "light" ? "#FFFFFF" : theme.text}
+      <Section title={t("settings.language")}>
+        <ListGroup separatorInset="inset">
+          {LANGUAGES.map((lang) => (
+            <ChoiceRow
+              key={lang.code}
+              label={lang.label}
+              selected={props.locale === lang.code}
+              onPress={() => props.onChangeLocale(lang.code)}
+              groupLabel={t("settings.language")}
             />
-            <ThemeOptionText
-              theme={theme}
-              isSelected={themePreference === "light"}
-            >
-              {t("settings.themeLight")}
-            </ThemeOptionText>
-          </ThemeOption>
-          <ThemeOption
-            theme={theme}
-            isSelected={themePreference === "dark"}
-            onPress={() => onThemeChange("dark")}
-            activeOpacity={0.7}
-          >
-            <Moon
-              size={18}
-              color={themePreference === "dark" ? "#FFFFFF" : theme.text}
-            />
-            <ThemeOptionText
-              theme={theme}
-              isSelected={themePreference === "dark"}
-            >
-              {t("settings.themeDark")}
-            </ThemeOptionText>
-          </ThemeOption>
-          <ThemeOption
-            theme={theme}
-            isSelected={themePreference === "system"}
-            onPress={() => onThemeChange("system")}
-            activeOpacity={0.7}
-          >
-            <Smartphone
-              size={18}
-              color={themePreference === "system" ? "#FFFFFF" : theme.text}
-            />
-            <ThemeOptionText
-              theme={theme}
-              isSelected={themePreference === "system"}
-            >
-              {t("settings.themeSystem")}
-            </ThemeOptionText>
-          </ThemeOption>
-        </ThemeOptionsContainer>
+          ))}
+        </ListGroup>
       </Section>
 
-      {/* AI 촬영 횟수 섹션 */}
-      <Section>
-        <SectionTitle style={{ color: theme.textSecondary }}>
-          {t("aiPhoto.remainingCount")}
-        </SectionTitle>
-        <AIPhotoCard theme={theme}>
-          <AIPhotoHeader>
-            <AIPhotoInfo>
-              <Camera size={24} color={theme.primary} />
-              <View>
-                <AIPhotoCount style={{ color: theme.text }}>
-                  {aiPhotoCount} / {aiPhotoMaxCount}
-                </AIPhotoCount>
-                <AIPhotoLabel style={{ color: theme.textSecondary }}>
-                  {t("aiPhoto.remainingCount")}
-                </AIPhotoLabel>
-              </View>
-            </AIPhotoInfo>
-
-            {/* 일일 광고 시청 제한 정보를 헤더 우측에 배치 */}
-            <AdLimitInfo theme={theme}>
-              <AdLimitText theme={theme}>
-                {t("aiPhoto.dailyAdRemaining")}
-              </AdLimitText>
-              <AdLimitCount theme={theme}>
-                {maxDailyAdCount - dailyAdCount} / {maxDailyAdCount}
-              </AdLimitCount>
-            </AdLimitInfo>
-          </AIPhotoHeader>
-
-          <WeeklyResetInfo style={{ color: theme.muted }}>
-            {t("aiPhoto.weeklyResetInfo")}
-          </WeeklyResetInfo>
-
-          <WatchAdButton
-            theme={theme}
-            onPress={onWatchAd}
-            disabled={isAdLoading || !isAdLoaded || !canWatchAd}
-            activeOpacity={0.8}
-            style={{ opacity: isAdLoaded && canWatchAd ? 1 : 0.6 }}
-          >
-            {isAdLoading ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <>
-                <Play size={16} color="#FFFFFF" fill="#FFFFFF" />
-                <WatchAdButtonText>
-                  {canWatchAd
-                    ? t("aiPhoto.watchAd")
-                    : t("aiPhoto.dailyAdComplete")}
-                </WatchAdButtonText>
-              </>
-            )}
-          </WatchAdButton>
-        </AIPhotoCard>
-      </Section>
-
-      {/* 정보 섹션 */}
-      <Section>
-        <SectionTitle style={{ color: theme.textSecondary }}>
-          {t("settings.about")}
-        </SectionTitle>
-        <MenuButton
-          theme={theme}
-          style={[
-            { transform: [{ scale: menuScale }] },
-            { backgroundColor: theme.surface },
-          ]}
-          onPress={() => navigation.navigate("PrivacyPolicy")}
-          onPressIn={handleMenuPressIn}
-          onPressOut={handleMenuPressOut}
-          activeOpacity={1}
-        >
-          <MenuButtonContent>
-            <Shield size={24} color={theme.text} />
-            <MenuText style={{ color: theme.text }}>
-              {t("settings.privacyPolicy")}
-            </MenuText>
-          </MenuButtonContent>
-          <ChevronRight size={20} color={theme.muted} />
-        </MenuButton>
-        {showAdPrivacyOptions && (
-          <MenuButton
-            theme={theme}
-            style={[
-              { transform: [{ scale: menuScale }] },
-              { backgroundColor: theme.surface, marginTop: _spacing * 0.67 },
-            ]}
-            onPress={onOpenAdPrivacyOptions}
-            onPressIn={handleMenuPressIn}
-            onPressOut={handleMenuPressOut}
-            activeOpacity={1}
-          >
-            <MenuButtonContent>
-              <ShieldCheck size={24} color={theme.text} />
-              <MenuText style={{ color: theme.text }}>
-                {t("settings.adPrivacyOptions")}
-              </MenuText>
-            </MenuButtonContent>
-            <ChevronRight size={20} color={theme.muted} />
-          </MenuButton>
+      <Section title={t("settings.theme")}>
+        {IS_ANDROID ? (
+          <View className="px-4">
+            <Segmented
+              options={themeOptions}
+              value={props.themePreference}
+              onChange={props.onChangeTheme}
+              groupLabel={t("settings.theme")}
+            />
+          </View>
+        ) : (
+          // iOS: 기본 세그먼트를 surface 카드 안에 (Figma 카드 60, 안쪽 8)
+          <View className="mx-4 p-2 rounded-panel bg-surface">
+            <Segmented
+              options={themeOptions}
+              value={props.themePreference}
+              onChange={props.onChangeTheme}
+              groupLabel={t("settings.theme")}
+            />
+          </View>
         )}
       </Section>
 
-      {/* 닉네임 변경 바텀시트 */}
-      <Modal
-        visible={modalVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={handleCloseModal}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          style={{ flex: 1 }}
-        >
-          <ModalOverlay onPress={handleCloseModal}>
-            <Pressable onPress={(e) => e.stopPropagation()}>
-              <ModalContainer
-                theme={theme}
-                style={{ backgroundColor: theme.bg }}
-              >
-                <HandleBar />
-                <ModalTitle style={{ color: theme.text }}>
-                  {t("settings.nickname")}
-                </ModalTitle>
-                <ModalInput
-                  theme={theme}
-                  style={{
-                    backgroundColor: theme.surface,
-                    color: theme.text,
-                  }}
-                  value={tempNickname}
-                  onChangeText={handleTempNickname}
-                  placeholder={t("settings.nicknamePlaceholder")}
-                  placeholderTextColor={theme.muted}
-                  maxLength={20}
-                  autoFocus
-                />
-                <ModalButtonContainer>
-                  <ModalButton
-                    style={{ backgroundColor: theme.surface }}
-                    onPress={handleCloseModal}
-                  >
-                    <ModalButtonText style={{ color: theme.text }}>
-                      {t("common.cancel")}
-                    </ModalButtonText>
-                  </ModalButton>
-                  <ModalButton
-                    style={{ backgroundColor: theme.primary }}
-                    onPress={handleSaveNickname}
-                  >
-                    <ModalButtonText style={{ color: "#FFFFFF" }}>
-                      {t("common.save")}
-                    </ModalButtonText>
-                  </ModalButton>
-                </ModalButtonContainer>
-              </ModalContainer>
-            </Pressable>
-          </ModalOverlay>
-        </KeyboardAvoidingView>
-      </Modal>
-    </Container>
-  );
-};
+      <Section title={t("aiPhoto.remainingCount")}>
+        <AIPhotoCard
+          count={props.aiPhoto.count}
+          maxCount={props.aiPhoto.maxCount}
+          refillsLeft={props.aiPhoto.refillsLeft}
+          onWatchAd={props.aiPhoto.onWatchAd}
+        />
+      </Section>
 
-export default SettingsScreen;
+      <Section title={t("settings.about")}>
+        <ListGroup separatorInset="inset">
+          <InfoRow label={t("settings.version")} value={props.version} />
+          <PushRow label={t("settings.privacyPolicy")} onPress={props.onOpenPrivacyPolicy} />
+          {props.adPrivacy.visible ? (
+            <PushRow label={t("settings.adPrivacyOptions")} onPress={props.adPrivacy.onOpen} />
+          ) : null}
+        </ListGroup>
+      </Section>
+
+      {/* 위험 행은 다른 행과 떨어뜨려 따로 둠 */}
+      <View className="mt-8">
+        <ListGroup>
+          <DestructiveRow
+            label={t("settings.deleteAll")}
+            onPress={props.deleteAll.onAsk}
+            accessibilityHint={t("settings.deleteAllHint")}
+          />
+        </ListGroup>
+      </View>
+    </>
+  );
+
+  const contentContainerStyle = { paddingTop: insets.top, paddingBottom: bottomPadding };
+
+  return (
+    <View className="flex-1 bg-background">
+      {IS_ANDROID ? (
+        <>
+          <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={contentContainerStyle}>
+            {content}
+          </ScrollView>
+          {/* 스크롤된 내용이 상태 표시줄 글자와 겹치지 않도록 바탕색 띠를 덮음 */}
+          <View className="absolute top-0 left-0 right-0 bg-background" style={{ height: insets.top }} />
+        </>
+      ) : (
+        <>
+          <Animated.ScrollView
+            ref={animatedScrollRef}
+            showsVerticalScrollIndicator={false}
+            contentInsetAdjustmentBehavior="never"
+            contentContainerStyle={contentContainerStyle}
+            scrollEventThrottle={16}
+            onScroll={onScroll}
+          >
+            {content}
+          </Animated.ScrollView>
+          {/* 큰 제목이 가려지면 inline 제목, 상태 표시줄 자리는 늘 바탕색 */}
+          <InlineTitleBar title={title} topInset={insets.top} scrollY={scrollY} />
+        </>
+      )}
+
+      <NicknameEditor
+        visible={props.nicknameEditor.open}
+        initialValue={props.nickname}
+        onCancel={props.nicknameEditor.onCancel}
+        onSave={props.nicknameEditor.onSave}
+        labels={{
+          title: t("settings.nickname"),
+          placeholder: t("settings.nicknamePlaceholder"),
+          cancel: t("common.cancel"),
+          save: t("common.save"),
+          clear: t("settings.nicknameClear"),
+          hint: t("settings.nicknameHint", { max: String(NICKNAME_MAX_LENGTH) }),
+        }}
+      />
+
+      <ConfirmDialog
+        isOpen={props.deleteAll.open}
+        onOpenChange={props.deleteAll.onOpenChange}
+        title={t("settings.deleteAllTitle")}
+        message={t("settings.deleteAllMessage")}
+        cancelLabel={t("common.cancel")}
+        confirmLabel={t("common.delete")}
+        destructive
+        onConfirm={props.deleteAll.onConfirm}
+      />
+    </View>
+  );
+}

@@ -9,12 +9,26 @@ import type { MainTabList } from "./types";
 //   탭 첫 화면 위에 상세를 쌓아 두므로 뒤로·탭 다시 누르기도 실제와 같이 확인할 수 있음
 // - 구독 추가 흐름(screens/add-subscription/devSample.ts): 홈 위에 추가 시트를 띄움 (아이콘 선택은 그 안에 쌓음)
 // - 촬영 & 피드백(screens/camera-capture/devSample.ts): 홈 위에 사진 촬영 화면을 띄움
+// - 설정(screens/settings/devSample.ts): privacy면 설정 탭 스택에 개인정보처리방침을 쌓음
 const DEV_INITIAL_STATE: InitialState | undefined = (() => {
   if (!__DEV__) return undefined;
   // 촬영 & 피드백(screens/camera-capture/devSample.ts): 홈 위에 사진 촬영 화면을 쌓음
   const devCapture: typeof import("../screens/camera-capture/devSample") = require("../screens/camera-capture/devSample");
   if (devCapture.opensCamera(devCapture.DEV_CAPTURE_AT_LAUNCH)) {
     return { routes: [{ name: "MainTabs" }, { name: "CameraCapture" }] };
+  }
+  const devSettings: typeof import("../screens/settings/devSample") = require("../screens/settings/devSample");
+  if (devSettings.DEV_SETTINGS_AT_LAUNCH === "privacy") {
+    return {
+      routes: [
+        {
+          name: "MainTabs",
+          state: {
+            routes: [{ name: "Settings", state: { routes: [{ name: "SettingsRoot" }, { name: "PrivacyPolicy" }] } }],
+          },
+        },
+      ],
+    };
   }
   const devAdd: typeof import("../screens/add-subscription/devSample") = require("../screens/add-subscription/devSample");
   const addState = devAdd.DEV_ADD_AT_LAUNCH;
