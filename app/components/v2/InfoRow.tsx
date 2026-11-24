@@ -55,14 +55,17 @@ export function InfoRow({ label, value, note, swatch, accessibilityLabel }: Info
 interface DestructiveRowProps {
   label: string;
   onPress: () => void;
+  /** 누르면 무엇이 일어나는지 ("모든 구독과 설정을 지워요. 지우기 전에 한 번 더 물어봐요") */
+  accessibilityHint?: string;
 }
 
-export function DestructiveRow({ label, onPress }: DestructiveRowProps) {
+export function DestructiveRow({ label, onPress, accessibilityHint }: DestructiveRowProps) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
       android_ripple={{ color: "#0F172A1F" }}
       className="min-h-14 ios:min-h-[52px] justify-center px-4 py-2.5 ios:active:bg-surface-2"
     >

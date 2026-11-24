@@ -71,11 +71,13 @@ function DropArrow({ color }: { color: string }) {
 interface OutlinedTextFieldProps
   extends Pick<
     TextInputProps,
-    "keyboardType" | "maxLength" | "autoCapitalize" | "returnKeyType"
+    "keyboardType" | "maxLength" | "autoCapitalize" | "returnKeyType" | "autoFocus" | "onSubmitEditing"
   > {
   label: string;
   value: string;
   onChangeText: (text: string) => void;
+  /** 입력 칸 끝에 둘 요소 (지우기 버튼). 오류 아이콘보다 앞 */
+  trailing?: ReactNode;
   placeholder?: string;
   prefix?: string;
   /** 앞글자와 값 사이를 띄울지 ("₩ 13,500" 상세 수정 / "$20.00" 구독 추가 Figma) */
@@ -105,6 +107,7 @@ export function OutlinedTextField({
   ground = "background",
   supporting,
   containerClassName = "mx-4",
+  trailing,
   ...input
 }: OutlinedTextFieldProps) {
   const { danger } = useTokenColors();
@@ -143,6 +146,7 @@ export function OutlinedTextField({
           {...input}
         />
         {suffix && value ? <Text className="type-body text-ink flex-1">{suffix}</Text> : null}
+        {trailing}
         {error ? <CircleAlert size={22} color={danger} style={{ marginLeft: 4 }} /> : null}
         {resting ? null : <FloatingLabel text={label} state={state} ground={ground} />}
       </Pressable>
