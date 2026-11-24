@@ -35,9 +35,9 @@ SubHub는 여러분의 모든 구독 서비스를 한눈에 관리할 수 있는
 
 ## 🛠 기술 스택
 
-- **Framework**: React Native 0.81.5 + Expo 54.0.30
-- **Language**: TypeScript 5.9.2 (strict mode)
-- **React**: React 19.1.0 + React Compiler
+- **Framework**: React Native 0.88.1 + Expo SDK 58 (58.0.26)
+- **Language**: TypeScript 6.0.3 (strict mode)
+- **React**: React 19.3.0 + React Compiler
 - **UI/UX**: Uniwind (Tailwind CSS v4) + HeroUI Native, React Navigation 7.x
 - **Animation**: React Native Reanimated 4.x
 - **OCR**: OpenAI Vision API (Cloudflare Workers 서버 기반)
