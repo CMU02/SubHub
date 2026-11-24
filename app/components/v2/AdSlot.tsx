@@ -9,7 +9,7 @@ import AdsConsentService from "../../services/adsConsentService";
 const AD_UNIT_ID = __DEV__
   ? TestIds.BANNER
   : (Platform.select({
-      ios: "ca-app-pub-8997458763895605~5482008497",
+      ios: "ca-app-pub-8997458763895605/5156088323",
       android: "ca-app-pub-8997458763895605/3287316968",
     }) as string);
 
