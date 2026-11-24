@@ -43,12 +43,12 @@ export type RouteStopKind =
   | "clusterCompact" // 먼 묶음, 한 줄 라벨
   | "dot"; // 라벨 없는 점
 
-export interface RouteStop {
+export interface RouteStop<P extends RoutePayment = RoutePayment> {
   kind: RouteStopKind;
   /** 위치 계산에 쓴 날짜 (묶음은 평균) */
   day: number;
   x: number;
-  members: RoutePayment[];
+  members: P[];
   /** 라벨이 있으면 위·아래 */
   side?: Side;
   /** 라벨 상자 왼쪽 끝 (트랙 좌표, 카드 안쪽으로 맞춤) */
@@ -56,16 +56,16 @@ export interface RouteStop {
   labelWidth?: number;
 }
 
-export interface RouteOrigin {
+export interface RouteOrigin<P extends RoutePayment = RoutePayment> {
   /** 오늘(D-0)·내일(D-1) 결제. 비어 있으면 그냥 오늘 점 */
-  members: RoutePayment[];
+  members: P[];
   isToday: boolean;
   side: Side;
 }
 
-export interface RouteLayout {
-  origin: RouteOrigin;
-  stops: RouteStop[];
+export interface RouteLayout<P extends RoutePayment = RoutePayment> {
+  origin: RouteOrigin<P>;
+  stops: RouteStop<P>[];
   /** 점으로 줄인 결제 수 ("+n개 더") */
   moreCount: number;
   /** 창 안 결제 수 ("n개 정류장") */
@@ -93,8 +93,8 @@ const defaultMeasure = (text: string): number =>
 const mean = (values: number[]): number =>
   values.reduce((a, b) => a + b, 0) / values.length;
 
-const groupByGap = (payments: RoutePayment[], gap: number): RoutePayment[][] => {
-  const groups: RoutePayment[][] = [];
+const groupByGap = <P extends RoutePayment>(payments: P[], gap: number): P[][] => {
+  const groups: P[][] = [];
   for (const p of payments) {
     const last = groups[groups.length - 1];
     if (last && p.daysUntil - last[last.length - 1].daysUntil < gap) last.push(p);
@@ -114,10 +114,10 @@ const overlaps = (a: Box, b: Box): boolean =>
   a.left < b.right + LABEL_CLEARANCE &&
   b.left < a.right + LABEL_CLEARANCE;
 
-export const layoutRoute = (
-  payments: readonly RoutePayment[],
+export const layoutRoute = <P extends RoutePayment>(
+  payments: readonly P[],
   { trackWidth, measureFarLabel = defaultMeasure }: RouteLayoutOptions,
-): RouteLayout => {
+): RouteLayout<P> => {
   const inWindow = payments
     .filter((p) => p.daysUntil >= 0 && p.daysUntil < ROUTE_WINDOW_DAYS)
     .sort((a, b) => a.daysUntil - b.daysUntil || b.amountKrw - a.amountKrw);
@@ -133,7 +133,7 @@ export const layoutRoute = (
 
   // 2. 날짜 간격으로 묶은 뒤, 픽셀로 아직 닿는 원을 한 번 더 묶음
   let groups = groupByGap(rest, CLUSTER_GAP_DAYS);
-  const merged: RoutePayment[][] = [];
+  const merged: P[][] = [];
   for (const g of groups) {
     const prev = merged[merged.length - 1];
     if (prev) {
@@ -153,7 +153,7 @@ export const layoutRoute = (
   const dense = inWindow.length >= DENSE_STOP_COUNT;
   let moreCount = 0;
 
-  const stops: RouteStop[] = groups.map((members) => {
+  const stops: RouteStop<P>[] = groups.map((members) => {
     const day = mean(members.map((p) => p.daysUntil));
     const x = stopX(day, trackWidth);
     const isNear = members[0].daysUntil <= NEAR_DAYS;
@@ -174,8 +174,9 @@ export const layoutRoute = (
   }
   let nextSide: Side = originMembers.length ? "below" : "above";
 
-  const boxFor = (stop: RouteStop): Box => {
-    const tier = stop.kind === "far" ? "far" : "near";
+  const boxFor = (stop: RouteStop<P>): Box => {
+    // 먼 묶음(clusterCompact)은 한 줄 라벨이라 먼 라벨과 같은 높이에 놓이므로 같은 층으로 비교
+    const tier = stop.kind === "far" || stop.kind === "clusterCompact" ? "far" : "near";
     const width =
       stop.kind === "far"
         ? measureFarLabel(shortName(stop.members[0].name))
@@ -187,7 +188,7 @@ export const layoutRoute = (
     return { left, right: left + width, tier };
   };
 
-  const result: RouteStop[] = [];
+  const result: RouteStop<P>[] = [];
   for (const stop of stops) {
     if (stop.kind === "dot") {
       result.push(stop);
@@ -204,8 +205,8 @@ export const layoutRoute = (
       nextSide = side === "above" ? "below" : "above";
       continue;
     }
-    if (stop.kind === "far") {
-      // 먼 라벨은 둘 다 막히면 점으로 (+n개 더에는 세지 않음: 노선에 그대로 보임)
+    if (stop.kind === "far" || stop.kind === "clusterCompact") {
+      // 먼 라벨(먼 묶음 포함)은 둘 다 막히면 점으로 (+n개 더에는 세지 않음: 노선에 그대로 보임)
       result.push({ ...stop, kind: "dot" });
       continue;
     }

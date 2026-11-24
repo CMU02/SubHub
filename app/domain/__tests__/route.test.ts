@@ -97,10 +97,40 @@ test("라벨은 같은 줄에서 겹치지 않음 (무작위 30개 시나리오)
     const labeled = stops.filter((s) => s.side);
     for (const a of labeled) for (const b of labeled) {
       if (a === b || a.side !== b.side) continue;
-      const tier = (s: typeof a) => (s.kind === "far" ? "far" : "near");
+      // 먼 묶음(clusterCompact) 한 줄 라벨은 먼 라벨과 같은 높이에 그려짐
+      const tier = (s: typeof a) => (s.kind === "far" || s.kind === "clusterCompact" ? "far" : "near");
       if (tier(a) !== tier(b)) continue;
       const apart = a.labelLeft! + a.labelWidth! + 10 <= b.labelLeft! || b.labelLeft! + b.labelWidth! + 10 <= a.labelLeft!;
       expect(apart).toBe(true);
     }
   }
+});
+
+describe("먼 묶음 라벨은 먼 라벨과 겹치지 않음 (렌더에서 발견한 버그)", () => {
+  // 먼 묶음 한 줄 라벨은 먼 라벨과 같은 높이(선에서 14)에 그려짐
+  const layout = layoutRoute(
+    [
+      pay("Apple Music", 3, 10900), pay("Google One", 3, 2400),
+      pay("Microsoft 365", 15, 8900), pay("Dropbox", 16, 15000),
+      pay("Nintendo", 20), pay("도메인", 23), pay("이름이 긴 구독", 27),
+    ],
+    { trackWidth: W },
+  );
+  const band = (kind: string) => (kind === "far" || kind === "clusterCompact" ? "far" : "near");
+
+  test("먼 묶음이 생김", () => {
+    expect(layout.stops.some((s) => s.kind === "clusterCompact")).toBe(true);
+  });
+
+  test("같은 쪽·같은 높이의 라벨 상자는 서로 겹치지 않음", () => {
+    const labeled = layout.stops.filter((s) => s.side && s.kind !== "dot");
+    for (const a of labeled) {
+      for (const b of labeled) {
+        if (a === b || a.side !== b.side || band(a.kind) !== band(b.kind)) continue;
+        const aRight = a.labelLeft! + a.labelWidth!;
+        const bRight = b.labelLeft! + b.labelWidth!;
+        expect(a.labelLeft! >= bRight || b.labelLeft! >= aRight).toBe(true);
+      }
+    }
+  });
 });
