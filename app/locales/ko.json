@@ -16,9 +16,9 @@
   },
   "subscription": {
     "deleteTitle": "구독 삭제",
-    "deleteMessage": "{{serviceName}} 구독을 삭제하시겠습니까?",
-    "deleteSuccess": "구독이 삭제되었습니다",
-    "deleteError": "구독 삭제에 실패했습니다"
+    "deleteMessage": "{{serviceName}} 구독을 삭제할까요?",
+    "deleteSuccess": "구독을 삭제했어요",
+    "deleteError": "구독 삭제에 실패했어요"
   },
   "start": {
     "subtitle": "모든 구독을 한 곳에서 관리하세요",
@@ -29,12 +29,12 @@
     "totalCost": "월 총액: {{amount}}",
     "nextPayment": "다음 결제일: {{date}}",
     "addSubscriptionButton": "구독 추가",
-    "emptyState": "아직 구독이 없습니다",
+    "emptyState": "아직 구독이 없어요",
     "emptyStateDescription": "구독을 추가하여 관리를 시작하세요",
     "subscriptionCount": "{{count}}개의 구독",
     "greeting": {
       "morning": "좋은 아침이에요.",
-      "afternoon": "좋은 오후에요.",
+      "afternoon": "좋은 오후예요.",
       "evening": "좋은 저녁이에요."
     },
     "defaultUser": "사용자",
@@ -52,7 +52,7 @@
     "ocrFailureManualInput": "직접 입력",
     "ocrFailureRetry": "다시 시도",
     "cameraGuideTitle": "구독 영수증을 선명하게 촬영해 주세요",
-    "cameraGuideSubtitle": "밝은 곳에서, 글자가 흔들리지 않게 초점을 맞춰주세요.",
+    "cameraGuideSubtitle": "밝은 곳에서, 글자가 흔들리지 않게 초점을 맞춰 주세요.",
     "serviceName": "서비스 이름",
     "serviceNamePlaceholder": "Netflix, 유튜브 프리미엄",
     "amount": "금액",
@@ -108,13 +108,13 @@
   },
   "permissions": {
     "cameraTitle": "카메라 권한 필요",
-    "cameraBody": "{{appName}}에서 구독 정보를 스캔하려면 카메라 접근 권한이 필요합니다",
-    "galleryTitle": "사진 접근 권한이 필요합니다",
-    "galleryMessage": "사진 접근 권한이 필요합니다. 설정에서 권한을 허용해주세요",
-    "galleryBody": "{{appName}}에서 이미지를 선택하려면 사진 라이브러리 접근 권한이 필요합니다",
+    "cameraBody": "{{appName}}에서 구독 정보를 스캔하려면 카메라 접근 권한이 필요해요",
+    "galleryTitle": "사진 접근 권한이 필요해요",
+    "galleryMessage": "사진 접근 권한이 필요해요. 설정에서 권한을 허용해 주세요",
+    "galleryBody": "{{appName}}에서 이미지를 선택하려면 사진 라이브러리 접근 권한이 필요해요",
     "goToSettings": "설정으로 이동",
     "openSettings": "설정 열기",
-    "permissionDenied": "권한이 거부되었습니다"
+    "permissionDenied": "권한이 거부되었어요"
   },
   "navigation": {
     "home": "메인",
@@ -136,19 +136,19 @@
     "themeDark": "다크",
     "themeSystem": "시스템",
     "deleteAccount": "계정 삭제",
-    "deleteAccountConfirmTitle": "계정을 삭제하시겠습니까?",
-    "deleteAccountConfirmMessage": "모든 구독 데이터가 영구적으로 삭제되며, 이 작업은 되돌릴 수 없습니다.",
-    "deleteAccountSuccess": "계정이 삭제되었습니다",
-    "deleteAccountError": "계정 삭제에 실패했습니다",
+    "deleteAccountConfirmTitle": "계정을 삭제할까요?",
+    "deleteAccountConfirmMessage": "모든 구독 데이터가 영구적으로 삭제되며, 이 작업은 되돌릴 수 없어요.",
+    "deleteAccountSuccess": "계정을 삭제했어요",
+    "deleteAccountError": "계정 삭제에 실패했어요",
     "about": "정보",
     "version": "버전 {{version}}",
     "profile": "프로필",
     "nickname": "닉네임",
     "nicknamePlaceholder": "닉네임을 입력하세요",
-    "nicknameUpdated": "닉네임이 변경되었습니다",
+    "nicknameUpdated": "닉네임을 변경했어요",
     "privacyPolicy": "개인정보처리방침",
     "adPrivacyOptions": "광고 개인정보 보호 옵션",
-    "adPrivacyOptionsError": "개인정보 보호 옵션을 불러오지 못했습니다. 잠시 후 다시 시도해주세요."
+    "adPrivacyOptionsError": "개인정보 보호 옵션을 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
   },
   "subscriptionDetails": {
     "serviceName": "서비스 이름",
@@ -159,7 +159,7 @@
     "notes": "메모",
     "edit": "구독 수정",
     "delete": "구독 삭제",
-    "deleteConfirm": "이 구독을 삭제하시겠습니까?",
+    "deleteConfirm": "이 구독을 삭제할까요?",
     "cycleOptions": {
       "monthly": "월간",
       "yearly": "연간",
@@ -173,48 +173,48 @@
     "editButton": "구독 수정",
     "saveButton": "저장",
     "cancelButton": "취소",
-    "loadingError": "구독 정보를 불러올 수 없습니다",
-    "saveSuccess": "구독 정보가 수정되었습니다",
-    "saveError": "구독 정보 수정에 실패했습니다",
-    "confirmCancel": "변경사항을 취소하시겠습니까?",
-    "unsavedChanges": "저장하지 않은 변경사항이 있습니다",
+    "loadingError": "구독 정보를 불러올 수 없어요",
+    "saveSuccess": "구독 정보를 수정했어요",
+    "saveError": "구독 정보 수정에 실패했어요",
+    "confirmCancel": "변경사항을 취소할까요?",
+    "unsavedChanges": "저장하지 않은 변경사항이 있어요",
     "retry": "다시 시도",
     "gallery": "갤러리",
     "removeImage": "제거",
     "removeImageConfirm": "이미지 제거",
-    "removeImageMessage": "이미지를 제거하시겠습니까?",
-    "galleryPermissionError": "갤러리 접근 권한이 필요합니다.",
-    "imagePickError": "이미지를 선택하는 중 오류가 발생했습니다.",
-    "imageUploadError": "이미지 업로드에 실패했습니다. 기존 이미지를 유지하고 저장하시겠습니까?",
-    "imageUploadNetworkError": "네트워크 오류로 이미지 업로드에 실패했습니다.",
+    "removeImageMessage": "이미지를 제거할까요?",
+    "galleryPermissionError": "갤러리 접근 권한이 필요해요.",
+    "imagePickError": "이미지를 선택하는 중 오류가 발생했어요.",
+    "imageUploadError": "이미지 업로드에 실패했어요. 기존 이미지를 유지하고 저장할까요?",
+    "imageUploadNetworkError": "네트워크 오류로 이미지 업로드에 실패했어요.",
     "saveWithoutImage": "이미지 없이 저장",
-    "networkError": "네트워크 오류가 발생했습니다. 연결을 확인하고 다시 시도해주세요.",
-    "unauthorizedAccess": "이 구독에 접근할 권한이 없습니다.",
-    "unauthorizedUpdate": "이 구독을 수정할 권한이 없습니다.",
+    "networkError": "네트워크 오류가 발생했어요. 연결을 확인하고 다시 시도해 주세요.",
+    "unauthorizedAccess": "이 구독에 접근할 권한이 없어요.",
+    "unauthorizedUpdate": "이 구독을 수정할 권한이 없어요.",
     "validation": {
-      "serviceNameRequired": "서비스 이름을 입력해주세요.",
-      "serviceNameTooLong": "서비스 이름은 50자 이하여야 합니다.",
-      "invalidPrice": "유효한 금액을 입력해주세요. (0보다 큰 숫자)",
-      "invalidPaymentDate": "결제일은 1-31 사이의 숫자여야 합니다."
+      "serviceNameRequired": "서비스 이름을 입력해 주세요.",
+      "serviceNameTooLong": "서비스 이름은 50자 이하여야 해요.",
+      "invalidPrice": "유효한 금액을 입력해 주세요. (0보다 큰 숫자)",
+      "invalidPaymentDate": "결제일은 1-31 사이의 숫자여야 해요."
     }
   },
   "errors": {
-    "generic": "문제가 발생했습니다. 다시 시도해주세요.",
-    "network": "네트워크 오류. 연결을 확인해주세요.",
-    "auth": "인증 실패. 다시 시도해주세요.",
-    "notFound": "찾을 수 없습니다",
-    "unauthorized": "권한이 없습니다"
+    "generic": "문제가 발생했어요. 다시 시도해 주세요.",
+    "network": "네트워크 오류. 연결을 확인해 주세요.",
+    "auth": "인증 실패. 다시 시도해 주세요.",
+    "notFound": "찾을 수 없어요",
+    "unauthorized": "권한이 없어요"
   },
   "toast": {
-    "subscriptionAdded": "구독이 추가되었습니다",
-    "subscriptionUpdated": "구독이 수정되었습니다",
-    "subscriptionDeleted": "구독이 삭제되었습니다",
-    "changesSaved": "변경사항이 저장되었습니다"
+    "subscriptionAdded": "구독을 추가했어요",
+    "subscriptionUpdated": "구독을 수정했어요",
+    "subscriptionDeleted": "구독을 삭제했어요",
+    "changesSaved": "변경사항을 저장했어요"
   },
   "emptyState": {
     "noSubscriptions": {
-      "title": "구독 서비스가 없습니다",
-      "subtitle": "첫 번째 구독 서비스를 추가해보세요",
+      "title": "구독 서비스가 없어요",
+      "subtitle": "첫 번째 구독 서비스를 추가해 보세요",
       "action": "구독 추가하기"
     }
   },
@@ -228,16 +228,16 @@
     "countDisplay": "{{current}} / {{max}}",
     "watchAd": "광고 보고 충전하기",
     "noCountTitle": "AI 촬영 횟수 소진",
-    "noCountMessage": "AI 사진 촬영 횟수가 모두 소진되었습니다.\n광고를 시청하거나 직접 입력해주세요.",
+    "noCountMessage": "AI 사진 촬영 횟수가 모두 소진되었어요.\n광고를 시청하거나 직접 입력해 주세요.",
     "watchAdButton": "광고 보고 충전",
     "manualInputButton": "직접 입력하기",
-    "adLoadingError": "광고를 불러오는 중입니다. 잠시 후 다시 시도해주세요.",
-    "adRewardReceived": "촬영 횟수가 충전되었습니다!",
-    "weeklyResetInfo": "일주일마다 자동으로 충전됩니다",
+    "adLoadingError": "광고를 불러오는 중이에요. 잠시 후 다시 시도해 주세요.",
+    "adRewardReceived": "촬영 횟수를 충전했어요!",
+    "weeklyResetInfo": "일주일마다 자동으로 충전돼요",
     "dailyAdRemaining": "오늘 광고 시청",
     "dailyAdAvailable": "오늘 광고 시청 가능 횟수",
     "dailyAdComplete": "오늘 광고 시청 완료",
-    "dailyAdLimitReached": "오늘 광고 시청 횟수를 모두 사용했습니다."
+    "dailyAdLimitReached": "오늘 광고 시청 횟수를 모두 사용했어요."
   },
   "icons": {
     "crown": "왕관",
@@ -282,7 +282,7 @@
     "viewMonthly": "월간 보기",
     "viewYearly": "연간 보기",
     "totalExpense": "총 지출: {{amount}}",
-    "networkRequired": "인터넷 연결이 필요합니다"
+    "networkRequired": "인터넷 연결이 필요해요"
   },
   "termsOfService": {
     "title": "이용약관",
@@ -342,22 +342,22 @@
     "section5Content": "본 개인정보처리방침은 법령 및 서비스 변경에 따라 수정될 수 있습니다. 변경 시 앱 내 공지를 통해 안내드립니다."
   },
   "ocr": {
-    "disclaimer": "※ OCR 인식 결과는 이미지 품질에 따라 정확도가 달라질 수 있습니다. 서비스 이름이나 요금이 정확하지 않을 경우 직접 수정해 주세요."
+    "disclaimer": "※ OCR 인식 결과는 이미지 품질에 따라 정확도가 달라질 수 있어요. 서비스 이름이나 요금이 정확하지 않을 경우 직접 수정해 주세요."
   },
   "upcomingPayments": {
     "title": "결제 예정",
     "subtitle": "7일 이내 결제 예정인 구독",
     "notificationToggle": "결제 알림 받기",
-    "emptyTitle": "예정된 결제가 없습니다",
-    "emptyDescription": "7일 이내 결제 예정인 구독이 없습니다",
-    "permissionDenied": "알림 권한이 거부되었습니다. 설정에서 권한을 허용해주세요.",
-    "notificationEnabled": "결제 알림이 활성화되었습니다",
-    "notificationDisabled": "결제 알림이 비활성화되었습니다",
+    "emptyTitle": "예정된 결제가 없어요",
+    "emptyDescription": "7일 이내 결제 예정인 구독이 없어요",
+    "permissionDenied": "알림 권한이 거부되었어요. 설정에서 권한을 허용해 주세요.",
+    "notificationEnabled": "결제 알림을 활성화했어요",
+    "notificationDisabled": "결제 알림을 비활성화했어요",
     "dDay": "D-Day",
     "daysLater": "일 후",
     "dateFormat": "{{month}}월 {{day}}일",
     "testNotification": "🔔 테스트 알림 보내기",
-    "testNotificationSent": "테스트 알림이 전송되었습니다"
+    "testNotificationSent": "테스트 알림을 전송했어요"
   },
   "analytics": {
     "title": "분석 및 통계",
@@ -367,7 +367,7 @@
     "categoryBreakdown": "카테고리별 지출",
     "monthlyTrend": "월별 지출 추이",
     "total": "총",
-    "noData": "데이터가 없습니다",
+    "noData": "데이터가 없어요",
     "monthSuffix": "월"
   }
 }
