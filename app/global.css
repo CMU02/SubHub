@@ -3,6 +3,9 @@
 @import 'uniwind';
 @import 'heroui-native/styles';
 
+/* HeroUI 내부 컴포넌트가 쓰는 유틸리티 클래스도 생성 (패키지는 저장소 루트 node_modules에 설치됨) */
+@source '../node_modules/heroui-native/lib';
+
 @theme {
   /* Paperlogy, one family per weight (React Native has no font fallback) */
   --font-normal: 'Paperlogy-Regular';
