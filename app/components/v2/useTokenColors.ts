@@ -14,6 +14,7 @@ const NAMES = [
   "--color-on-sub",
   "--color-on-light-tile",
   "--color-sub-gray",
+  "--color-on-brand-container",
 ] as const;
 
 export interface TokenColors {
@@ -29,6 +30,7 @@ export interface TokenColors {
   onSub: string;
   onLightTile: string;
   subGray: string;
+  onBrandContainer: string;
 }
 
 export function useTokenColors(): TokenColors {
@@ -46,5 +48,6 @@ export function useTokenColors(): TokenColors {
     onSub: v[9],
     onLightTile: v[10],
     subGray: v[11],
+    onBrandContainer: v[12],
   };
 }

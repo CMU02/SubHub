@@ -1,6 +1,7 @@
 // 탭 화면 머리 (DESIGN.md Layout → Tab screens): iOS는 큰 제목, Android는 M3 small top app bar,
 // 그 아래 요약 줄(Callout ink-2, 금액만 Callout Strong ink).
-// 요약 줄은 스크린 리더가 한 문장으로 읽음 ("이번 달 남은 결제 12,290원, 2건")
+// 요약 줄은 스크린 리더가 한 문장으로 읽음 ("이번 달 남은 결제 12,290원, 2건").
+// 합계에 외화가 들어가면 그 아래 환율 안내(Footnote ink-3, 4 아래)
 import { Platform, Text, View } from "react-native";
 import type { TemplatePart } from "../../utils/templateParts";
 import TopAppBar from "./TopAppBar";
@@ -12,6 +13,10 @@ interface TabHeaderProps {
   /** 요약 줄 조각. param이 있는 조각은 강조 */
   summary?: TemplatePart[];
   summaryA11y?: string;
+  /** 요약 줄 아래 환율 안내 ("환율 1,450원/$ 기준") */
+  note?: string;
+  /** Android에서 요약 줄을 앱 바(64) 바로 아래에 둠 (Figma 분석). 기본은 앱 바 안쪽으로 12 올림 (Figma 결제 예정) */
+  summaryBelowAppBar?: boolean;
   onLongPressTitle?: () => void;
 }
 
@@ -19,6 +24,8 @@ export default function TabHeader({
   title,
   summary,
   summaryA11y,
+  note,
+  summaryBelowAppBar = false,
   onLongPressTitle,
 }: TabHeaderProps) {
   return (
@@ -43,7 +50,11 @@ export default function TabHeader({
       {summary ? (
         // Android는 앱 바 아래쪽에 붙여 올림 (Figma: 앱 바 64 안쪽까지 요약 줄이 올라옴)
         <Text
-          className="type-callout text-ink-2 px-4 ios:mt-2.5 android:-mt-3"
+          className={
+            summaryBelowAppBar
+              ? "type-callout text-ink-2 px-4 ios:mt-2.5 android:mt-0"
+              : "type-callout text-ink-2 px-4 ios:mt-2.5 android:-mt-3"
+          }
           maxFontSizeMultiplier={1.5}
           accessible
           accessibilityLabel={summaryA11y}
@@ -57,6 +68,11 @@ export default function TabHeader({
               part.text
             ),
           )}
+        </Text>
+      ) : null}
+      {summary && note ? (
+        <Text className="type-footnote text-ink-3 px-4 mt-1" maxFontSizeMultiplier={1.5}>
+          {note}
         </Text>
       ) : null}
     </View>
