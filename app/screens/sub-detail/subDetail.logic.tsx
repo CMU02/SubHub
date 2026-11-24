@@ -1,465 +1,245 @@
-import { useCallback, useEffect, useState } from "react";
-import { Alert } from "react-native";
+// 구독 상세 v2: 보기 ↔ 수정 상태, 입력 검사, 저장·삭제 흐름
+// - 보기: 머리 카드(작은 노선) + 결제 정보·기본 정보 + 구독 삭제
+// - 수정: 같은 화면에서 폼으로 바뀜. iOS 취소/완료, Android ✕/저장. 오류가 보이면 확인 버튼을 막음
+// - 수정 중 뒤로(Android 뒤로 키, iOS 밀어서 뒤로)는 화면을 닫지 않고 수정만 취소
+// - 삭제 확인: iOS는 OS 액션 시트, Android는 M3 대화상자. 삭제 뒤 이전 화면으로 돌아가 토스트(v1)
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActionSheetIOS, Alert, BackHandler, Platform } from "react-native";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-
-import SubDetailScreen from "./subDetail.screen";
-import { Subscription } from "../../types/Subscription";
-import { useTheme } from "../../context/ThemeProvider";
+import { useCSSVariable } from "uniwind";
+import SubDetailScreen, { type DetailMenuKey } from "./subDetail.screen";
+import { useSubscriptionDetail } from "./useSubscriptionDetail";
 import { MainStackList } from "../../navigations/MainStack";
-import {
-  getSubscriptionById,
-  updateSubscription,
-} from "../../services/subscriptionService";
 import { useTranslation } from "../../hooks/useTranslation";
-import { getErrorInfo, ERROR_TYPES } from "./error/errorHandle";
+import { useTheme } from "../../context/ThemeProvider";
+import { useToast } from "../../context/ToastProvider";
 import {
-  DefaultState,
-  EditingData,
-  ModalState,
-  InputBorderColor,
-  ShadowStyle,
-} from "../../types/screens/sub-detail";
+  buildUpdateInput,
+  formFromSubscription,
+  hasErrors,
+  sanitizeDayInput,
+  sanitizePriceInput,
+  validateForm,
+  type FormErrors,
+  type SubscriptionForm,
+} from "../../domain/subscriptionForm";
+
+type DevSample = typeof import("./devSample");
+const dev: DevSample | null = __DEV__ ? require("./devSample") : null;
+
+const IS_IOS = Platform.OS === "ios";
+
+export type FormField = keyof SubscriptionForm;
+type ErrorField = keyof FormErrors;
 
 const SubDetailLogic = () => {
-  const { isDark, theme } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const route = useRoute<RouteProp<MainStackList, "SubscriptionDetail">>();
+  const { subscriptionId, selectedIconId } = route.params;
   const { t } = useTranslation();
+  const { isDark } = useTheme();
+  const toast = useToast();
+  const brandInk = useCSSVariable("--color-brand-ink") as string;
+  const data = useSubscriptionDetail(subscriptionId);
+  const { subscription } = data;
 
-  // Route params에서 subscriptionId 추출
-  const { subscriptionId } = route.params;
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<SubscriptionForm | null>(null);
+  // 사용자가 건드린 칸만 오류를 보여 줌. 저장을 누르면 모든 오류를 보여 줌
+  const [dirty, setDirty] = useState<ReadonlySet<ErrorField>>(new Set());
+  const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [openMenu, setOpenMenu] = useState<DetailMenuKey | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [colorOpen, setColorOpen] = useState(false);
+  const [customColor, setCustomColor] = useState("");
 
-  // 기본 state 정의
-  const [state, setState] = useState<DefaultState>({
-    originalSubscription: null,
-    isEditMode: false,
-    isLoading: true,
-    isSaving: false,
-  });
-
-  // 편집 중인 데이터
-  const [editData, setEditData] = useState<EditingData>({
-    serviceName: "",
-    category: "",
-    customCategory: "",
-    price: "",
-    currency: "KRW",
-    billingCycle: "monthly",
-    paymentDate: "1",
-    paymentMethod: "",
-    selectedColor: "#007AFF",
-    selectedIcon: "play",
-    customColorInput: "",
-  });
-
-  // 모달 상태
-  const [modalState, setModalState] = useState<ModalState>({
-    showCategoryModal: false,
-    showCurrencyModal: false,
-    showBillingCycleModal: false,
-    showPaymentMethodModal: false,
-    showColorModal: false,
-  });
-
-  // 에러 상태
-  const [loadError, setLoadError] = useState<string | null>(null);
-
-  // 포커스 상태 관리
-  const [focusedField, setFocusedField] = useState<string>("");
-
-  // IconSelection에서 돌아올 때 선택된 아이콘 업데이트
-  useEffect(() => {
-    if (route.params?.selectedIconId) {
-      setEditData((prev) => ({
-        ...prev,
-        selectedIcon: route.params.selectedIconId!,
-      }));
-    }
-  }, [route.params?.selectedIconId]);
-
-  // 구독 데이터를 편집 상태에 매핑하는 헬퍼 함수
-  const mapSubscriptionToEditData = (
-    subscription: Subscription
-  ): EditingData => ({
-    serviceName: subscription.serviceName,
-    category: subscription.category ?? "",
-    customCategory: "",
-    price: subscription.price.toString(),
-    currency: subscription.currency,
-    billingCycle: subscription.billingCycle,
-    paymentDate: subscription.paymentDate?.toString() ?? "1",
-    paymentMethod: subscription.paymentMethod ?? "",
-    selectedColor: subscription.color ?? "#007AFF",
-    selectedIcon: subscription.icon ?? "play",
-    customColorInput: "",
-  });
-
-  // 에러 처리 핸들러
-  const handleLoadError = useCallback(
-    (errorMessage: string) => {
-      const errorInfo = getErrorInfo(errorMessage);
-
-      // 에러 메시지 설정
-      setLoadError(t(errorInfo.messageKey));
-
-      // 액션에 따른 처리
-      if (errorInfo.action === "goBack") {
-        Alert.alert(
-          t("common.error"),
-          t("subscriptionDetail.unauthorizedAccess"),
-          [{ text: t("common.ok"), onPress: () => navigation.goBack() }]
-        );
-      }
-    },
-    [t, navigation]
+  const errors = form ? validateForm(form) : {};
+  const shownErrors: FormErrors = Object.fromEntries(
+    Object.entries(errors).filter(([field]) => submitted || dirty.has(field as ErrorField)),
   );
 
-  // 구독 정보 로드
-  const loadSubscription = useCallback(async () => {
-    setState((prev) => ({ ...prev, isLoading: true }));
-    setLoadError(null);
+  const startEdit = useCallback(() => {
+    if (!subscription) return;
+    setForm(formFromSubscription(subscription));
+    setDirty(new Set());
+    setSubmitted(false);
+    setEditing(true);
+  }, [subscription]);
 
+  const cancelEdit = useCallback(() => {
+    setEditing(false);
+    setOpenMenu(null);
+    setForm(null);
+  }, []);
+
+  const update = useCallback(<K extends FormField>(field: K, value: SubscriptionForm[K]) => {
+    setForm((prev) => (prev ? { ...prev, [field]: value } : prev));
+    if (field === "serviceName" || field === "price" || field === "paymentDate") {
+      setDirty((prev) => new Set(prev).add(field as ErrorField));
+    }
+  }, []);
+
+  const changePrice = (text: string) => {
+    if (!form) return;
+    update("price", sanitizePriceInput(text, form.currency));
+  };
+
+  const changeCurrency = (currency: string) => {
+    if (!form) return;
+    // 원·엔으로 바꾸면 소수점 아래를 버림
+    setForm({ ...form, currency, price: sanitizePriceInput(form.price, currency) });
+  };
+
+  const changeDay = (text: string) => update("paymentDate", sanitizeDayInput(text));
+
+  // 아이콘 선택 화면에서 돌아오면 고른 아이콘을 폼에 반영
+  // (반영한 뒤 파라미터를 지워, 취소 후 같은 아이콘을 다시 골라도 반영되게 함)
+  useEffect(() => {
+    if (!selectedIconId) return;
+    setForm((prev) => (prev ? { ...prev, icon: selectedIconId } : prev));
+    navigation.setParams({ selectedIconId: undefined });
+  }, [selectedIconId, navigation]);
+
+  const save = async () => {
+    if (!form || !subscription || saving) return;
+    if (hasErrors(errors)) {
+      setSubmitted(true);
+      return;
+    }
+    setSaving(true);
     try {
-      const result = await getSubscriptionById(subscriptionId);
-
-      // 실패 또는 데이터 없음 처리
-      if (!result.success || !result.data) {
-        const errorMessage = result.error ?? "";
-        handleLoadError(errorMessage);
+      const updated = await data.save(buildUpdateInput(form, subscription));
+      if (!updated) {
+        Alert.alert(t("common.error"), t("detail.saveError"));
         return;
       }
-
-      // 성공: 원본 데이터 저장 및 편집 데이터 초기화
-      setState((prev) => ({
-        ...prev,
-        originalSubscription: result.data!,
-      }));
-      setEditData(mapSubscriptionToEditData(result.data));
+      cancelEdit();
+      toast.showSuccess(t("detail.saved"));
     } catch (error) {
-      // 예외 처리: 네트워크 오류 등
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
-      const errorInfo = getErrorInfo(errorMessage);
-
-      // 네트워크 오류 감지 (navigator.onLine 체크 포함)
-      const isNetworkError =
-        errorInfo.type === ERROR_TYPES.NETWORK ||
-        (typeof navigator !== "undefined" && !navigator.onLine);
-
-      setLoadError(
-        t(isNetworkError ? "errors.network" : "subscriptionDetail.loadingError")
-      );
+      console.error("구독 저장 오류:", error);
+      Alert.alert(t("common.error"), t("detail.saveError"));
     } finally {
-      setState((prev) => ({ ...prev, isLoading: false }));
+      setSaving(false);
     }
-  }, [subscriptionId, handleLoadError, t]);
-
-  // 그림자 스타일 헬퍼 함수
-  const getShadowStyle = useCallback((): ShadowStyle => {
-    const baseStyle = {
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 2 },
-      shadowRadius: 8,
-    };
-
-    return isDark
-      ? { ...baseStyle, shadowOpacity: 0.3, elevation: 5 }
-      : { ...baseStyle, shadowOpacity: 0.1, elevation: 3 };
-  }, [isDark]);
-
-  // 입력 필드 border 색상 헬퍼 함수
-  const getInputBorderColor = useCallback(
-    (fieldName: string): InputBorderColor => {
-      if (focusedField === fieldName) return "#007AFF";
-      return isDark ? "#2C2C2E" : "#F5F5F5";
-    },
-    [focusedField, isDark]
-  );
-
-  // 카테고리 번역 가져오기
-  const getCategoryLabel = (categoryValue: string): string => {
-    if (!categoryValue) return "-";
-    return t(`addSubscription.categories.${categoryValue}`) || categoryValue;
   };
 
-  // 통화 번역 가져오기
-  const getCurrencyLabel = (currencyValue: string): string => {
-    return t(`addSubscription.currencies.${currencyValue}`) || currencyValue;
-  };
+  const goBack = useCallback(() => {
+    if (navigation.canGoBack()) navigation.goBack();
+    else navigation.navigate("MainTabs");
+  }, [navigation]);
 
-  // 결제 주기 번역 가져오기
-  const getCycleLabel = (cycleValue: string): string => {
-    return t(`addSubscription.cycles.${cycleValue}`) || cycleValue;
-  };
-
-  // 결제 수단 번역 가져오기
-  const getPaymentMethodLabel = (methodValue: string): string => {
-    if (!methodValue) return "-";
-    return t(`addSubscription.paymentMethods.${methodValue}`) || methodValue;
-  };
-
-  // 가격 포맷팅 (쉼표 추가)
-  const formatPrice = (priceValue: number): string => {
-    return priceValue.toLocaleString();
-  };
-
-  // 가격 입력 핸들러 (숫자만 입력, 쉼표 포맷팅)
-  const handlePriceChange = (text: string) => {
-    // 숫자만 추출
-    const numericValue = text.replace(/[^0-9]/g, "");
-    setEditData((prev) => ({ ...prev, price: numericValue }));
-  };
-
-  // 편집 모드 진입
-  const enterEditMode = () => {
-    const { originalSubscription } = state;
-    if (!originalSubscription) return;
-
-    // 원본 데이터를 편집 데이터에 복사
-    setEditData(mapSubscriptionToEditData(originalSubscription));
-
-    // 편집 모드로 전환
-    setState((prev) => ({ ...prev, isEditMode: true }));
-  };
-
-  // 유효성 검증 함수
-  const validateForm = (): boolean => {
-    const { serviceName, price, paymentDate } = editData;
-    const trimmedName = serviceName.trim();
-
-    // 서비스 이름 검증 (1-50자)
-    if (!trimmedName) {
-      Alert.alert(
-        t("common.error"),
-        t("subscriptionDetail.validation.serviceNameRequired")
-      );
-      return false;
-    }
-
-    if (trimmedName.length > 50) {
-      Alert.alert(
-        t("common.error"),
-        t("subscriptionDetail.validation.serviceNameTooLong")
-      );
-      return false;
-    }
-
-    // 가격 검증 (0보다 큰 숫자)
-    const priceNumber = parseFloat(price.replace(/,/g, ""));
-    if (isNaN(priceNumber) || priceNumber <= 0) {
-      Alert.alert(
-        t("common.error"),
-        t("subscriptionDetail.validation.invalidPrice")
-      );
-      return false;
-    }
-
-    // 결제일 검증 (1-31 범위)
-    if (paymentDate) {
-      const dateNumber = parseInt(paymentDate, 10);
-      if (isNaN(dateNumber) || dateNumber < 1 || dateNumber > 31) {
-        Alert.alert(
-          t("common.error"),
-          t("subscriptionDetail.validation.invalidPaymentDate")
-        );
-        return false;
-      }
-    }
-
-    return true;
-  };
-
-  // 편집 데이터를 업데이트 입력 형식으로 변환
-  const buildUpdatePayload = () => {
-    const {
-      serviceName,
-      category,
-      customCategory,
-      price,
-      currency,
-      billingCycle,
-      paymentDate,
-      paymentMethod,
-      selectedColor,
-      selectedIcon,
-    } = editData;
-
-    // 카테고리 값 결정 (기타인 경우 커스텀 카테고리 사용)
-    const finalCategory =
-      category === "other" && customCategory
-        ? customCategory
-        : category || undefined;
-
-    return {
-      serviceName: serviceName.trim(),
-      category: finalCategory,
-      price: parseFloat(price.replace(/,/g, "")),
-      currency,
-      billingCycle,
-      paymentDate: paymentDate ? parseInt(paymentDate, 10) : undefined,
-      paymentMethod: paymentMethod || undefined,
-      color: selectedColor,
-      icon: selectedIcon,
-    };
-  };
-
-  // 저장 에러 처리
-  const handleSaveError = (errorMessage: string) => {
-    const errorInfo = getErrorInfo(errorMessage);
-
-    // 권한 오류 처리
-    if (
-      errorInfo.type === ERROR_TYPES.UNAUTHORIZED ||
-      errorInfo.type === ERROR_TYPES.PERMISSION
-    ) {
-      Alert.alert(
-        t("common.error"),
-        t("subscriptionDetail.unauthorizedUpdate"),
-        [
-          {
-            text: t("common.ok"),
-            onPress: () => {
-              setState((prev) => ({ ...prev, isSaving: false }));
-              navigation.goBack();
-            },
-          },
-        ]
-      );
+  const confirmDelete = useCallback(async () => {
+    setDeleteOpen(false);
+    if (!subscription) return;
+    const ok = await data.remove();
+    if (!ok) {
+      Alert.alert(t("common.error"), t("detail.deleteError"));
       return;
     }
+    toast.showSuccess(t("detail.deleted"));
+    goBack();
+  }, [subscription, data, t, toast, goBack]);
 
-    // 네트워크 오류 처리 - 재시도 옵션 제공
-    if (errorInfo.type === ERROR_TYPES.NETWORK) {
-      Alert.alert(t("common.error"), t("subscriptionDetail.networkError"), [
-        {
-          text: t("common.cancel"),
-          style: "cancel",
-          onPress: () => setState((prev) => ({ ...prev, isSaving: false })),
-        },
-        {
-          text: t("subscriptionDetail.retry"),
-          onPress: proceedWithSave,
-        },
-      ]);
+  const askDelete = useCallback(() => {
+    if (!subscription) return;
+    if (!IS_IOS) {
+      setDeleteOpen(true);
       return;
     }
-
-    // 기타 오류
-    Alert.alert(
-      t("common.error"),
-      errorMessage || t("subscriptionDetail.saveError"),
-      [
-        {
-          text: t("common.ok"),
-          onPress: () => setState((prev) => ({ ...prev, isSaving: false })),
-        },
-      ]
+    // iOS: 아래에서 올라오는 OS 액션 시트 (Figma detail-delete-ios). 취소는 brand-ink, 삭제는 OS 위험 색
+    ActionSheetIOS.showActionSheetWithOptions(
+      {
+        title: t("detail.deleteTitle", { name: subscription.serviceName }),
+        message: t("detail.deleteMessage"),
+        options: [t("detail.delete"), t("detail.cancel")],
+        destructiveButtonIndex: 0,
+        cancelButtonIndex: 1,
+        tintColor: brandInk,
+        userInterfaceStyle: isDark ? "dark" : "light",
+      },
+      (index) => {
+        if (index === 0) confirmDelete();
+      },
     );
-  };
+  }, [subscription, t, brandInk, isDark, confirmDelete]);
 
-  // 실제 저장 로직
-  const proceedWithSave = async () => {
-    try {
-      const payload = buildUpdatePayload();
-      const result = await updateSubscription(subscriptionId, payload);
-
-      if (!result.success) {
-        handleSaveError(result.error ?? "");
-        return;
-      }
-
-      // 저장 성공
-      setState((prev) => ({
-        ...prev,
-        originalSubscription: result.data!,
-        isEditMode: false,
-        isSaving: false,
-      }));
-
-      Alert.alert(t("common.success"), t("subscriptionDetail.saveSuccess"));
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
-      handleSaveError(errorMessage);
-    }
-  };
-
-  // 저장 함수
-  const handleSave = async () => {
-    if (!validateForm()) return;
-
-    setState((prev) => ({ ...prev, isSaving: true }));
-
-    try {
-      await proceedWithSave();
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
-      handleSaveError(errorMessage);
-    }
-  };
-
-  // 취소 함수
-  const handleCancel = () => {
-    const { originalSubscription } = state;
-    if (!originalSubscription) return;
-
-    // 원본 데이터로 복원
-    setEditData(mapSubscriptionToEditData(originalSubscription));
-
-    // 읽기 모드로 전환
-    setState((prev) => ({ ...prev, isEditMode: false }));
-  };
-
-  // 아이콘 선택 화면으로 이동
-  const onNavigateToIconSelection = useCallback(() => {
-    navigation.navigate("IconSelection", {
-      selectedIconId: editData.selectedIcon,
-    });
-  }, [navigation, editData.selectedIcon]);
-
-  // 초기 로드
+  // 수정 중에는 밀어서 뒤로를 막고(iOS), 뒤로 키는 수정 취소로 바꿈(Android).
+  // 뒤로 키는 화면이 스택 맨 아래여도 앱이 닫히지 않도록 BackHandler로 먼저 받음
   useEffect(() => {
-    loadSubscription();
-  }, [loadSubscription]);
-
-  // 헤더 타이틀 업데이트
-  useEffect(() => {
-    const { isEditMode } = state;
-
-    navigation.setOptions({
-      headerTitle: isEditMode
-        ? t("subscriptionDetail.editTitle")
-        : t("subscriptionDetail.title"),
+    navigation.setOptions({ gestureEnabled: !editing });
+    if (!editing) return;
+    const removeListener = navigation.addListener("beforeRemove", (e) => {
+      e.preventDefault();
+      cancelEdit();
     });
-  }, [state.isEditMode, navigation, t]);
+    const backHandler = BackHandler.addEventListener("hardwareBackPress", () => {
+      cancelEdit();
+      return true;
+    });
+    return () => {
+      removeListener();
+      backHandler.remove();
+    };
+  }, [navigation, editing, cancelEdit]);
+
+  // 개발 샘플: 앱을 켤 때 정한 상태(수정·수정 오류·삭제 확인)로 한 번 엶
+  const launchAppliedRef = useRef(false);
+  useEffect(() => {
+    if (launchAppliedRef.current || data.status !== "ready" || !subscription) return;
+    launchAppliedRef.current = true;
+    if (data.initialMode === "edit" || data.initialMode === "error" || data.initialMode === "menu") {
+      const initial = formFromSubscription(subscription);
+      setForm(data.initialMode === "error" ? { ...initial, price: "0" } : initial);
+      setDirty(new Set(data.initialMode === "error" ? (["price"] as ErrorField[]) : []));
+      setEditing(true);
+      // 다시 그려지며 effect가 정리돼도 한 번은 열리도록 타이머를 지우지 않음 (개발 전용)
+      if (data.initialMode === "menu") setTimeout(() => setOpenMenu("category"), 800);
+    } else if (data.initialMode === "delete") {
+      setTimeout(askDelete, 600);
+    }
+  }, [data.status, data.initialMode, subscription, askDelete]);
+
+  // 개발 빌드: 제목을 길게 누르면 다음 샘플
+  const devCycleSample =
+    dev && dev.isDevId(subscriptionId)
+      ? () => navigation.setParams({ subscriptionId: dev.nextDevSampleId(subscriptionId) })
+      : undefined;
 
   return (
     <SubDetailScreen
-      state={state}
-      editData={editData}
-      modalState={modalState}
-      loadError={loadError}
-      focusedField={focusedField}
-      setEditData={setEditData}
-      setModalState={setModalState}
-      setFocusedField={setFocusedField}
-      getShadowStyle={getShadowStyle}
-      getInputBorderColor={getInputBorderColor}
-      loadSubscription={loadSubscription}
-      getCategoryLabel={getCategoryLabel}
-      getCurrencyLabel={getCurrencyLabel}
-      getCycleLabel={getCycleLabel}
-      getPaymentMethodLable={getPaymentMethodLabel}
-      formatPrice={formatPrice}
-      handlePriceChange={handlePriceChange}
-      enterEditMode={enterEditMode}
-      validateForm={validateForm}
-      handleSave={handleSave}
-      proceedWithSave={proceedWithSave}
-      handleCancel={handleCancel}
-      onNavigateToIconSelection={onNavigateToIconSelection}
+      data={data}
+      editing={editing}
+      form={form}
+      errors={shownErrors}
+      saveDisabled={saving || Object.keys(shownErrors).length > 0}
+      openMenu={openMenu}
+      onOpenMenuChange={setOpenMenu}
+      onBack={goBack}
+      onEdit={startEdit}
+      onCancelEdit={cancelEdit}
+      onSave={save}
+      onDelete={askDelete}
+      onChangeName={(text) => update("serviceName", text)}
+      onChangeCategory={(value) => update("category", value)}
+      onChangeCurrency={changeCurrency}
+      onChangePrice={changePrice}
+      onChangeCycle={(value) => update("billingCycle", value)}
+      onChangeDay={changeDay}
+      onChangeWeekday={(value) => update("paymentWeekday", value)}
+      onChangePaymentMethod={(value) => update("paymentMethod", value)}
+      onOpenIcon={() => form && navigation.navigate("IconSelection", { selectedIconId: form.icon })}
+      colorModal={{
+        visible: colorOpen,
+        open: () => setColorOpen(true),
+        close: () => setColorOpen(false),
+        custom: customColor,
+        onCustomChange: setCustomColor,
+        onSelect: (color) => update("color", color),
+      }}
+      deleteDialog={{ open: deleteOpen, onOpenChange: setDeleteOpen, onConfirm: confirmDelete }}
+      onLongPressTitle={devCycleSample}
     />
   );
 };

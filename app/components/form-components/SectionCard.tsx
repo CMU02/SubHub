@@ -3,7 +3,15 @@ import { styled } from "styled-components";
 import { useTheme } from "../../context/ThemeProvider";
 import { _borderRadius, _spacing } from "../../utils/responsive";
 import { ReactNode } from "react";
-import { ShadowStyle } from "../../types/screens/sub-detail";
+
+// 카드 그림자 (v1 상세 화면 타입이 지워져 여기로 옮김)
+type ShadowStyle = {
+  shadowColor: string;
+  shadowOffset: { width: number; height: number };
+  shadowOpacity: number;
+  shadowRadius: number;
+  elevation: number;
+};
 
 const _sectionPadding = _spacing * 1.67;
 const _sectionMarginBottom = _spacing * 1.33;

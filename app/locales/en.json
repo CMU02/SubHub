@@ -455,5 +455,58 @@
       "weekdays": "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
       "a11yRow": "{{name}}, {{detail}}, {{amount}}"
     }
+  },
+  "detail": {
+    "title": "Subscription",
+    "editTitle": "Edit Subscription",
+    "back": "Back",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "done": "Done",
+    "save": "Save",
+    "close": "Close",
+    "whenNext": "{{when}} · Next {{date}} ({{dday}})",
+    "whenToday": "{{when}} · {{today}}",
+    "dateShort": "{{monthShort}} {{day}}",
+    "dateLong": "{{monthShort}} {{day}}, {{year}}",
+    "beyond": "{{dday}} · {{date}}",
+    "notSet": "Not set",
+    "notSetPick": "None",
+    "paymentDay": "Payment day",
+    "paymentDayMonthly": "Monthly payment day",
+    "paymentDayYearly": "Yearly payment day",
+    "paymentWeekday": "Payment weekday",
+    "dayValue": "Day {{day}}",
+    "dayPlaceholder": "1–31",
+    "delete": "Delete Subscription",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteMessage": "It will be removed from this device and can't be undone.",
+    "deleteConfirm": "Delete",
+    "deleted": "Subscription deleted",
+    "saved": "Subscription updated",
+    "saveError": "Couldn't update the subscription. Please try again.",
+    "deleteError": "Couldn't delete the subscription. Please try again.",
+    "loadError": "Couldn't load this subscription",
+    "notFound": "Subscription not found. It may have been deleted.",
+    "retry": "Try again",
+    "errors": {
+      "serviceNameRequired": "Enter a service name",
+      "serviceNameTooLong": "Service name can be up to 50 characters",
+      "priceInvalid": "Enter a valid amount",
+      "pricePositive": "Enter an amount greater than 0",
+      "paymentDateRange": "Enter a day from 1 to 31"
+    },
+    "a11y": {
+      "header": "{{name}}, {{category}}, {{amount}}",
+      "krw": "{{amount}} won",
+      "usd": "{{amount}} dollars",
+      "eur": "{{amount}} euros",
+      "jpy": "{{amount}} yen",
+      "converted": "about {{amount}} won",
+      "routeNext": "Payment route, {{days}} days from today to the next payment on {{date}}",
+      "routeToday": "Payment route, payment due today",
+      "error": "Error: {{message}}",
+      "colorValue": "Color {{hex}}"
+    }
   }
 }

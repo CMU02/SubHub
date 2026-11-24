@@ -455,5 +455,58 @@
       "weekdays": "일요일,월요일,화요일,수요일,목요일,금요일,토요일",
       "a11yRow": "{{name}}, {{detail}}, {{amount}}"
     }
+  },
+  "detail": {
+    "title": "구독 상세",
+    "editTitle": "구독 수정",
+    "back": "뒤로",
+    "edit": "편집",
+    "cancel": "취소",
+    "done": "완료",
+    "save": "저장",
+    "close": "닫기",
+    "whenNext": "{{when}} · 다음 결제 {{date}} ({{dday}})",
+    "whenToday": "{{when}} · {{today}}",
+    "dateShort": "{{month}}월 {{day}}일",
+    "dateLong": "{{year}}년 {{month}}월 {{day}}일",
+    "beyond": "{{dday}} · {{date}}",
+    "notSet": "미입력",
+    "notSetPick": "선택 안 함",
+    "paymentDay": "결제일",
+    "paymentDayMonthly": "매월 결제일",
+    "paymentDayYearly": "매년 결제일",
+    "paymentWeekday": "결제 요일",
+    "dayValue": "{{day}}일",
+    "dayPlaceholder": "1~31",
+    "delete": "구독 삭제",
+    "deleteTitle": "{{name}} 구독을 삭제할까요?",
+    "deleteMessage": "이 기기에서 삭제되며 되돌릴 수 없어요.",
+    "deleteConfirm": "삭제",
+    "deleted": "구독을 삭제했어요",
+    "saved": "구독을 수정했어요",
+    "saveError": "구독을 수정하지 못했어요. 다시 시도해 주세요.",
+    "deleteError": "구독을 삭제하지 못했어요. 다시 시도해 주세요.",
+    "loadError": "구독 정보를 불러오지 못했어요",
+    "notFound": "구독을 찾을 수 없어요. 이미 삭제됐을 수 있어요.",
+    "retry": "다시 시도",
+    "errors": {
+      "serviceNameRequired": "서비스 이름을 입력해 주세요",
+      "serviceNameTooLong": "서비스 이름은 50자까지 입력할 수 있어요",
+      "priceInvalid": "유효한 금액을 입력해 주세요",
+      "pricePositive": "0보다 큰 금액을 입력해 주세요",
+      "paymentDateRange": "1~31 사이의 날짜를 입력해 주세요"
+    },
+    "a11y": {
+      "header": "{{name}}, {{category}}, {{amount}}",
+      "krw": "{{amount}}원",
+      "usd": "{{amount}}달러",
+      "eur": "{{amount}}유로",
+      "jpy": "{{amount}}엔",
+      "converted": "약 {{amount}}원",
+      "routeNext": "결제 노선, 오늘부터 다음 결제 {{date}}까지 {{days}}일",
+      "routeToday": "결제 노선, 오늘 결제",
+      "error": "오류: {{message}}",
+      "colorValue": "색상 {{hex}}"
+    }
   }
 }

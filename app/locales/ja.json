@@ -456,5 +456,58 @@
       "weekdays": "日曜日,月曜日,火曜日,水曜日,木曜日,金曜日,土曜日",
       "a11yRow": "{{name}}、{{detail}}、{{amount}}"
     }
+  },
+  "detail": {
+    "title": "サブスク詳細",
+    "editTitle": "サブスクを編集",
+    "back": "戻る",
+    "edit": "編集",
+    "cancel": "キャンセル",
+    "done": "完了",
+    "save": "保存",
+    "close": "閉じる",
+    "whenNext": "{{when}} · 次回 {{date}} ({{dday}})",
+    "whenToday": "{{when}} · {{today}}",
+    "dateShort": "{{month}}月{{day}}日",
+    "dateLong": "{{year}}年{{month}}月{{day}}日",
+    "beyond": "{{dday}} · {{date}}",
+    "notSet": "未入力",
+    "notSetPick": "選択なし",
+    "paymentDay": "支払日",
+    "paymentDayMonthly": "毎月の支払日",
+    "paymentDayYearly": "毎年の支払日",
+    "paymentWeekday": "支払曜日",
+    "dayValue": "{{day}}日",
+    "dayPlaceholder": "1〜31",
+    "delete": "サブスクを削除",
+    "deleteTitle": "{{name}}を削除しますか？",
+    "deleteMessage": "この端末から削除され、元に戻せません。",
+    "deleteConfirm": "削除",
+    "deleted": "サブスクを削除しました",
+    "saved": "サブスクを更新しました",
+    "saveError": "サブスクを更新できませんでした。もう一度お試しください。",
+    "deleteError": "サブスクを削除できませんでした。もう一度お試しください。",
+    "loadError": "サブスク情報を読み込めませんでした",
+    "notFound": "サブスクが見つかりません。すでに削除された可能性があります。",
+    "retry": "再試行",
+    "errors": {
+      "serviceNameRequired": "サービス名を入力してください",
+      "serviceNameTooLong": "サービス名は50文字まで入力できます",
+      "priceInvalid": "有効な金額を入力してください",
+      "pricePositive": "0より大きい金額を入力してください",
+      "paymentDateRange": "1〜31の日付を入力してください"
+    },
+    "a11y": {
+      "header": "{{name}}、{{category}}、{{amount}}",
+      "krw": "{{amount}}ウォン",
+      "usd": "{{amount}}ドル",
+      "eur": "{{amount}}ユーロ",
+      "jpy": "{{amount}}円",
+      "converted": "約{{amount}}ウォン",
+      "routeNext": "支払いルート、今日から次回の支払い{{date}}まで{{days}}日",
+      "routeToday": "支払いルート、今日支払い",
+      "error": "エラー: {{message}}",
+      "colorValue": "色 {{hex}}"
+    }
   }
 }

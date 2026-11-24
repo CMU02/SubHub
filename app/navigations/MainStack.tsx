@@ -34,6 +34,14 @@ export type MainStackList = {
 
 const Stack = createNativeStackNavigator<MainStackList>();
 
+// 개발 빌드에서 앱을 켤 때 상세 샘플을 바로 여는 확인용 값 (screens/sub-detail/devSample.ts). 릴리스에서는 항상 탭에서 시작
+const devDetail: typeof import("../screens/sub-detail/devSample") | null = __DEV__
+  ? require("../screens/sub-detail/devSample")
+  : null;
+const DEV_DETAIL_ID: string | null = devDetail?.DEV_DETAIL_AT_LAUNCH
+  ? devDetail.devSampleId(devDetail.DEV_DETAIL_AT_LAUNCH.sample)
+  : null;
+
 export default function MainStack() {
   const theme = useColors();
   const { t } = useTranslation();
@@ -53,7 +61,7 @@ export default function MainStack() {
 
   return (
     <Stack.Navigator
-      initialRouteName="MainTabs"
+      initialRouteName={DEV_DETAIL_ID ? "SubscriptionDetail" : "MainTabs"}
       screenOptions={({ route }) => ({
         animation: "ios_from_right",
         headerShown: false,
@@ -77,12 +85,11 @@ export default function MainStack() {
           headerShown: true,
         }}
       />
+      {/* v2 상세는 화면 안에 iOS 유리 내비게이션 바 / Android 앱 바를 직접 그림 */}
       <Stack.Screen
         name="SubscriptionDetail"
         component={SubDetail}
-        options={{
-          headerShown: true,
-        }}
+        initialParams={DEV_DETAIL_ID ? { subscriptionId: DEV_DETAIL_ID } : undefined}
       />
       <Stack.Screen
         name="IconSelection"
