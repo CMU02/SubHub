@@ -20,6 +20,8 @@ const DISC_CLEARANCE = 0; // 원끼리 닿는(겹치는) 경우에만 합침
 const LABEL_CLEARANCE = 10;
 const NEAR_LABEL_WIDTH = 150;
 const COMPACT_LABEL_WIDTH = 190;
+/** "새 정류장" 캡션 폭 (Caption Strong 12, 한글 4자 + 공백) */
+export const NEW_CAPTION_WIDTH = 56;
 
 export interface RoutePayment {
   id: string;
@@ -54,6 +56,11 @@ export interface RouteStop<P extends RoutePayment = RoutePayment> {
   /** 라벨 상자 왼쪽 끝 (트랙 좌표, 카드 안쪽으로 맞춤) */
   labelLeft?: number;
   labelWidth?: number;
+  /**
+   * 새 정류장 캡션을 이름 옆 한 줄로 붙임 ("Notion 새 정류장").
+   * 두 줄(이름 아래 캡션)로는 양쪽이 다 막혔을 때만. 새 정류장은 점으로 줄이지 않기 위함
+   */
+  newInline?: boolean;
 }
 
 export interface RouteOrigin<P extends RoutePayment = RoutePayment> {
@@ -107,10 +114,12 @@ interface Box {
   left: number;
   right: number;
   tier: "near" | "far";
+  /** 새 정류장의 먼 라벨: 이름 아래(바깥)에 "새 정류장" 한 줄이 더 붙어 가까운 라벨 층까지 내려옴 */
+  tall?: boolean;
 }
 
 const overlaps = (a: Box, b: Box): boolean =>
-  a.tier === b.tier &&
+  (a.tier === b.tier || !!a.tall || !!b.tall) &&
   a.left < b.right + LABEL_CLEARANCE &&
   b.left < a.right + LABEL_CLEARANCE;
 
@@ -157,7 +166,8 @@ export const layoutRoute = <P extends RoutePayment>(
     const day = mean(members.map((p) => p.daysUntil));
     const x = stopX(day, trackWidth);
     const isNear = members[0].daysUntil <= NEAR_DAYS;
-    if (dense && !isNear) {
+    // 방금 추가한 정류장은 점으로 줄이지 않음 ("새 정류장" 글자가 있어야 함)
+    if (dense && !isNear && !members.some((p) => p.isNew)) {
       moreCount += members.length;
       return { kind: "dot", day, x, members };
     }
@@ -177,15 +187,16 @@ export const layoutRoute = <P extends RoutePayment>(
   const boxFor = (stop: RouteStop<P>): Box => {
     // 먼 묶음(clusterCompact)은 한 줄 라벨이라 먼 라벨과 같은 높이에 놓이므로 같은 층으로 비교
     const tier = stop.kind === "far" || stop.kind === "clusterCompact" ? "far" : "near";
+    const tall = stop.kind === "far" && !!stop.members[0].isNew;
     const width =
       stop.kind === "far"
-        ? measureFarLabel(shortName(stop.members[0].name))
+        ? Math.max(measureFarLabel(shortName(stop.members[0].name)), tall ? NEW_CAPTION_WIDTH : 0)
         : stop.kind === "clusterCompact"
           ? COMPACT_LABEL_WIDTH
           : NEAR_LABEL_WIDTH;
     const preferred = stop.kind === "far" ? stop.x - width / 2 : stop.x - DISC / 2;
     const left = Math.min(Math.max(preferred, 0), trackWidth - width);
-    return { left, right: left + width, tier };
+    return { left, right: left + width, tier, tall };
   };
 
   const result: RouteStop<P>[] = [];
@@ -204,6 +215,20 @@ export const layoutRoute = <P extends RoutePayment>(
       result.push({ ...stop, side, labelLeft: box.left, labelWidth: box.right - box.left });
       nextSide = side === "above" ? "below" : "above";
       continue;
+    }
+    if (box.tall) {
+      // 새 정류장: 두 줄이 막히면 한 줄(이름 + 캡션)로 다시 시도
+      const name = measureFarLabel(shortName(stop.members[0].name));
+      const width = name + 4 + NEW_CAPTION_WIDTH;
+      const left = Math.min(Math.max(stop.x - width / 2, 0), trackWidth - width);
+      const inline: Box = { left, right: left + width, tier: "far" };
+      const inlineSide = sides.find((s) => !placed.some((p) => p.side === s && overlaps(p, inline)));
+      if (inlineSide) {
+        placed.push({ ...inline, side: inlineSide });
+        result.push({ ...stop, side: inlineSide, labelLeft: left, labelWidth: width, newInline: true });
+        nextSide = inlineSide === "above" ? "below" : "above";
+        continue;
+      }
     }
     if (stop.kind === "far" || stop.kind === "clusterCompact") {
       // 먼 라벨(먼 묶음 포함)은 둘 다 막히면 점으로 (+n개 더에는 세지 않음: 노선에 그대로 보임)

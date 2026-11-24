@@ -4,6 +4,9 @@
 import { useEffect, useRef } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from "react-native-reanimated";
+import { useNoticeStore } from "../../stores/useNoticeStore";
+import { SNACKBAR_LIFT } from "../../components/v2/NoticeHost";
 import { ANDROID_NAV_BAR, useBottomContentPadding } from "../../navigations/tabBarInset";
 import { useTranslation } from "../../hooks/useTranslation";
 import type { HomeData } from "./useHomeData";
@@ -23,7 +26,7 @@ import ListGroup from "../../components/v2/ListGroup";
 import SubscriptionRow from "../../components/v2/SubscriptionRow";
 import Button from "../../components/v2/Button";
 import AddMethodSheet from "../../components/v2/AddMethodSheet";
-import AIPhotoLimitModal from "../../components/AIPhotoLimitModal";
+import AIPhotoLimitSheet from "../../components/v2/AIPhotoLimitSheet";
 
 const IS_ANDROID = Platform.OS === "android";
 
@@ -52,10 +55,11 @@ interface HomeScreenProps {
   onCloseLimitModal: () => void;
   onWatchAd: () => void;
   onModalManualInput: () => void;
+  onLimitSheetClosed: () => void;
   isAdLoading: boolean;
   canWatchAd: boolean;
-  dailyAdCount: number;
-  maxDailyAdCount: number;
+  nextResetDate: Date | null;
+  aiPhotoMaxCount: number;
 }
 
 type T = (key: string, params?: Record<string, string>) => string;
@@ -85,16 +89,36 @@ export default function HomeScreen({
   onCloseLimitModal,
   onWatchAd,
   onModalManualInput,
+  onLimitSheetClosed,
   isAdLoading,
   canWatchAd,
-  dailyAdCount,
-  maxDailyAdCount,
+  nextResetDate,
+  aiPhotoMaxCount,
 }: HomeScreenProps) {
   const insets = useSafeAreaInsets();
   const bottomPadding = useBottomContentPadding(FAB_CLEARANCE);
   const { t } = useTranslation();
   const { model, today, rates, ready, error, retry, devCycleSample } = data;
   const scrollRef = useRef<ScrollView>(null);
+
+  const reduceMotion = useReducedMotion();
+
+  // 구독을 추가하고 돌아오면 노선도(새 정류장)가 보이도록 맨 위로 (분석 탭에서 추가해 스크롤된 홈으로 올 수 있음)
+  useEffect(() => {
+    if (data.newSubscriptionId) scrollRef.current?.scrollTo({ y: 0, animated: !reduceMotion });
+  }, [data.newSubscriptionId, reduceMotion]);
+
+  // Android: Snackbar가 떠 있는 동안 FAB를 그 위로 올림 (M3)
+  const snackbarShown = useNoticeStore((s) => s.current != null);
+  const fabStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: withTiming(snackbarShown ? -SNACKBAR_LIFT : 0, {
+          duration: reduceMotion ? 0 : 240,
+        }),
+      },
+    ],
+  }));
 
   useEffect(() => {
     if (DEV_SCROLL_TO_END && ready) {
@@ -231,9 +255,12 @@ export default function HomeScreen({
       />
 
       {IS_ANDROID ? (
-        <View className="absolute right-4" style={{ bottom: insets.bottom + ANDROID_NAV_BAR + 16 }}>
+        <Animated.View
+          className="absolute right-4"
+          style={[{ bottom: insets.bottom + ANDROID_NAV_BAR + 16 }, fabStyle]}
+        >
           <Fab onPress={handleFabPress} accessibilityLabel={addLabel} />
-        </View>
+        </Animated.View>
       ) : null}
 
       <AddMethodSheet
@@ -245,15 +272,16 @@ export default function HomeScreen({
         aiPhotoCount={aiPhotoCount}
       />
 
-      <AIPhotoLimitModal
+      <AIPhotoLimitSheet
         visible={showLimitModal}
         onClose={onCloseLimitModal}
+        onClosed={onLimitSheetClosed}
         onWatchAd={onWatchAd}
         onManualInput={onModalManualInput}
         isAdLoading={isAdLoading}
         canWatchAd={canWatchAd}
-        dailyAdCount={dailyAdCount}
-        maxDailyAdCount={maxDailyAdCount}
+        nextResetDate={nextResetDate}
+        refillCount={aiPhotoMaxCount}
       />
     </View>
   );

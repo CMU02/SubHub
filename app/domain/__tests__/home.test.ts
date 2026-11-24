@@ -147,4 +147,12 @@ describe("buildHomeModel 경계", () => {
     expect(m.payments.find((p) => p.name === "iCloud+")?.changed).toBe(true);
     expect(m.payments.find((p) => p.name === "Netflix")?.changed).toBe(false);
   });
+
+  test("새 정류장은 방금 추가한 구독의 가장 가까운 결제 한 번만", () => {
+    const m = buildHomeModel(FIGMA, { today: TODAY, rates: RATES, newIds: new Set(["ChatGPT Plus"]) });
+    expect(m.payments.filter((p) => p.isNew).map((p) => p.name)).toEqual(["ChatGPT Plus"]);
+    const weekly = sub("주간 신문", 1000, 0, { billingCycle: "weekly", paymentWeekday: 3 });
+    const w = buildHomeModel([weekly], { today: TODAY, rates: RATES, newIds: new Set(["주간 신문"]) });
+    expect(w.payments.map((p) => !!p.isNew)).toEqual([true, false, false, false]);
+  });
 });

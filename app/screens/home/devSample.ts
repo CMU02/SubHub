@@ -8,10 +8,12 @@ import { create } from "zustand";
 import type { Subscription } from "../../types/Subscription";
 import type { ExchangeRates } from "../../types/Currency";
 
-export type DevHomeSampleName = "default" | "changed" | "today" | "dense" | "empty" | "edge";
+export type DevHomeSampleName = "default" | "changed" | "today" | "dense" | "empty" | "edge" | "completion";
 
-/** 앱을 켤 때 바로 보여 줄 샘플. 평소에는 null(실제 데이터) */
-const AT_LAUNCH: DevHomeSampleName | null = null;
+/** 앱을 켤 때 바로 보여 줄 샘플. 평소에는 null(실제 데이터). 추가 완료 화면은 camera-capture/devSample.ts의 스위치가 "completion"으로 켬 */
+const AT_LAUNCH: DevHomeSampleName | null = __DEV__
+  ? (require("../camera-capture/devSample").devHomeSampleAtLaunch() as DevHomeSampleName | null)
+  : null;
 /** true면 샘플을 실제 오늘 날짜 기준으로 보여 줌 (기본은 Figma 기준일로 고정) */
 const USE_REAL_CLOCK = false;
 /** true면 화면을 그린 뒤 맨 아래로 스크롤 (탭 바가 마지막 행을 가리지 않는지 확인용) */
@@ -23,6 +25,8 @@ export interface DevHomeSample {
   today: Date;
   rates: ExchangeRates;
   changedIds: ReadonlySet<string>;
+  /** 새 정류장으로 보여 줄 구독 id (추가 완료 화면) */
+  newId?: string;
 }
 
 // Figma 시안 기준: 환율 1,450원/$
@@ -128,6 +132,9 @@ const build = (name: DevHomeSampleName): DevHomeSample => {
       return { ...base, subscriptions: DENSE, today: day(11, 23) };
     case "empty":
       return { ...base, subscriptions: [], today: day(11, 23) };
+    case "completion":
+      // Figma add completion: 기본 6개 중 ChatGPT Plus를 방금 추가한 상태
+      return { ...base, subscriptions: FIGMA_SIX, today: day(11, 23), newId: "dev-chatgpt" };
     case "edge":
       return {
         ...base,
@@ -146,6 +153,7 @@ const ORDER: (DevHomeSampleName | null)[] = [
   "dense",
   "empty",
   "edge",
+  "completion",
 ];
 
 interface DevSampleState {

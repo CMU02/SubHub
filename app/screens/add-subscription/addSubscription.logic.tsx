@@ -1,7 +1,7 @@
 // 구독 추가 v2: 폼 상태, 입력 검사, 저장 흐름
 // - 사진 촬영(CameraCapture)이 넘긴 값으로 시작하면 실제로 채운 칸에만 "AI로 채움". 그 칸을 고치면 표시를 지움
 // - 오류는 건드린 칸만 보여 주고, [추가]/[저장]을 누르면 모두 보여 줌 (버튼은 막지 않음: Figma add-form-error)
-// - 저장: 구독을 만들고 → 알림이 켜져 있으면 결제 알림 예약 → 목록 새로 읽기 → 토스트 → 홈 탭으로 돌아감
+// - 저장: 구독을 만들고 → 알림이 켜져 있으면 결제 알림 예약 → 목록 새로 읽기 → 확인 알림 → 홈 탭으로 돌아가 새 정류장 표시
 // - iOS 시트는 고친 내용이 있으면 밀어서 닫기를 막음 ([취소]로만 닫힘)
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
@@ -10,7 +10,8 @@ import AddSubscriptionScreen, { type AddMenuKey } from "./addSubscription.screen
 import type { AddFlowNavigationProp, AddFlowStackList } from "../../navigations/types";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
-import { useToast } from "../../context/ToastProvider";
+import { showNotice } from "../../stores/useNoticeStore";
+import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
 import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { createSubscription } from "../../services/subscriptionService";
 import { schedulePaymentNotification } from "../../services/notificationService";
@@ -55,7 +56,6 @@ const AddSubscriptionLogic = () => {
   const route = useRoute<RouteProp<AddFlowStackList, "AddForm">>();
   const params = route.params ?? {};
   const { t } = useTranslation();
-  const toast = useToast();
   const loadSubscriptions = useSubscriptionStore((s) => s.loadSubscriptions);
   const { rates: liveRates } = useExchangeRate();
 
@@ -141,11 +141,16 @@ const AddSubscriptionLogic = () => {
     navigation.goBack();
   }, [navigation]);
 
-  const finish = useCallback(() => {
-    toast.showSuccess(t("toast.subscriptionAdded"));
-    // 시트·사진 촬영 화면을 모두 꺼내고 홈 탭을 엶
-    navigation.popTo("MainTabs", { screen: "Home" });
-  }, [navigation, t, toast]);
+  const finish = useCallback(
+    (newSubscriptionId: string | null) => {
+      // 홈 노선도가 방금 추가한 구독을 "새 정류장"으로 보여 줌 (홈을 떠나면 지움)
+      if (newSubscriptionId) useAddCompletionStore.getState().markAdded(newSubscriptionId);
+      showNotice(t("toast.subscriptionAdded"));
+      // 시트·사진 촬영 화면을 모두 꺼내고 홈 탭을 엶
+      navigation.popTo("MainTabs", { screen: "Home" });
+    },
+    [navigation, t],
+  );
 
   const save = async () => {
     if (savingRef.current) return;
@@ -156,7 +161,7 @@ const AddSubscriptionLogic = () => {
     }
     // 개발 상태로 연 폼은 실제로 저장하지 않음
     if (devState) {
-      finish();
+      finish(null);
       return;
     }
     savingRef.current = true;
@@ -174,7 +179,7 @@ const AddSubscriptionLogic = () => {
         console.error("결제 알림 예약 오류:", error);
       }
       loadSubscriptions();
-      finish();
+      finish(result.data.id);
     } catch (error) {
       console.error("구독 추가 오류:", error);
       Alert.alert(t("common.error"), t("addForm.saveError"));

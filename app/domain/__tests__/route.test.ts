@@ -134,3 +134,48 @@ describe("먼 묶음 라벨은 먼 라벨과 겹치지 않음 (렌더에서 발�
     }
   });
 });
+
+describe("새 정류장 (Figma add completion)", () => {
+  // 먼 라벨 아래(바깥)에 "새 정류장" 한 줄이 붙어 가까운 라벨 높이까지 내려옴
+  const payments = [
+    pay("쿠팡 와우", 2, 7890), pay("iCloud+", 5, 4400),
+    pay("Netflix", 12, 13500), pay("YouTube Premium", 19, 14900),
+    pay("Spotify", 25, 11990), { ...pay("ChatGPT Plus", 28, 29000), isNew: true },
+  ];
+  const layout = layoutRoute(payments, { trackWidth: W });
+
+  test("Figma처럼 ChatGPT는 아래쪽 먼 라벨, 위치는 실제 날짜", () => {
+    const chat = layout.stops.find((s) => s.members[0].name === "ChatGPT Plus")!;
+    expect([chat.kind, chat.side]).toEqual(["far", "below"]);
+    expect(chat.x).toBeCloseTo(stopX(28, W));
+    expect(chat.labelWidth!).toBeGreaterThanOrEqual(56);
+    expect(chat.labelLeft! + chat.labelWidth!).toBeLessThanOrEqual(W);
+  });
+
+  test("두 줄 라벨은 같은 쪽 가까운 라벨과도 겹치지 않음", () => {
+    // D-5 가까운 라벨(아래, 폭 150)과 D-8 새 정류장이 같은 쪽을 다투는 경우
+    const l = layoutRoute(
+      [pay("쿠팡 와우", 2), pay("iCloud+", 5), { ...pay("Notion", 8), isNew: true }],
+      { trackWidth: W },
+    );
+    const near = l.stops.find((s) => s.members[0].name === "iCloud+")!;
+    const fresh = l.stops.find((s) => s.members[0].name === "Notion")!;
+    expect(fresh.x).toBeCloseTo(stopX(8, W));
+    // 두 줄로는 양쪽이 막혀 한 줄("Notion 새 정류장")로 붙음. 점으로 줄지 않음
+    expect([fresh.kind, fresh.newInline]).toEqual(["far", true]);
+    if (fresh.side === near.side) {
+      const nearRight = near.labelLeft! + near.labelWidth!;
+      expect(fresh.labelLeft! >= nearRight + 10 || fresh.labelLeft! + fresh.labelWidth! + 10 <= near.labelLeft!).toBe(true);
+    }
+  });
+});
+
+test("촘촘해도 새 정류장은 점으로 줄지 않음", () => {
+  const many = Array.from({ length: 12 }, (_, i) => pay(`S${i}`, 2 + i * 2));
+  many[10] = { ...many[10], isNew: true }; // D-22
+  const l = layoutRoute(many, { trackWidth: W });
+  const fresh = l.stops.find((s) => s.members.some((m) => m.isNew))!;
+  expect(fresh.kind).not.toBe("dot");
+  expect(fresh.side).toBeDefined();
+});
+

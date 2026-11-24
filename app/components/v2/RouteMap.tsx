@@ -97,14 +97,19 @@ export default function RouteMap({
     const upcoming = [...payments]
       .filter((p) => p.daysUntil >= 0 && p.daysUntil < ROUTE_WINDOW_DAYS)
       .sort((a, b) => a.daysUntil - b.daysUntil);
-    const stops = upcoming.slice(0, 5).map((p) =>
-      p.daysUntil === 0
+    // 방금 추가한 정류장은 다섯 개 안에 없어도 함께 읽음
+    const fresh = upcoming.find((p) => p.isNew);
+    const read = upcoming.slice(0, 5);
+    if (fresh && !read.includes(fresh)) read.push(fresh);
+    const stops = read.map((p) =>
+      (p.isNew ? `${t("home.route.new")}, ` : "") +
+      (p.daysUntil === 0
         ? t("home.route.a11yToday", { name: p.name, amount: formatMoney(p.price, p.currency) })
         : t("home.route.a11yIn", {
             name: p.name,
             days: String(p.daysUntil),
             amount: formatMoney(p.price, p.currency),
-          }),
+          })),
     );
     return [t("home.route.a11ySummary", { count: String(upcoming.length) }), ...stops].join(" ");
   }, [payments, t]);
@@ -271,14 +276,15 @@ function OriginView<P extends RouteMapPayment>({
     );
   }
   const changed = members.some((m) => m.changed);
-  const size = discSize({ kind: "origin", changed });
+  const isNew = members.some((m) => m.isNew);
+  const size = discSize({ kind: "origin", changed, isNew });
   const headline = origin.isToday
     ? t("home.route.todayPayment")
     : t("home.route.dDay", { days: "1" });
   return (
     <>
       <View className="absolute" style={{ left: x - size / 2, top: MID - size / 2 }}>
-        <StopDisc kind="origin" colors={colorsOf(members, subGray)} changed={changed} />
+        <StopDisc kind="origin" colors={colorsOf(members, subGray)} changed={changed} isNew={isNew} />
       </View>
       <Stem x={x} top={MID - NEAR_GAP} height={NEAR_GAP - size / 2} />
       <NearLabel
@@ -288,6 +294,7 @@ function OriginView<P extends RouteMapPayment>({
         headline={headline}
         members={members}
         changed={changed}
+        isNew={isNew}
       />
     </>
   );
@@ -340,6 +347,7 @@ function StopView<P extends RouteMapPayment>({
           headline={headline}
           members={stop.members}
           changed={changed}
+          isNew={isNew}
         />
       </>
     );
@@ -369,6 +377,12 @@ function StopView<P extends RouteMapPayment>({
             count: String(stop.members.length - 1),
             amount: formatKrw(sum(stop.members)),
           })}
+          {isNew ? (
+            <Text className="type-caption-strong text-brand-ink">
+              {" · "}
+              {t("home.route.new")}
+            </Text>
+          ) : null}
         </Text>
       </>
     );
@@ -376,6 +390,49 @@ function StopView<P extends RouteMapPayment>({
 
   // far: 짧은 이름을 정류장 가운데에 (트랙 끝에서는 안쪽으로 밀린 상자 가운데)
   const center = left + labelWidth / 2;
+  if (isNew) {
+    // 새 정류장: 이름 + brand-ink "새 정류장". 보통은 이름 바깥쪽(선에서 먼 쪽)에 한 줄 더, 막히면 이름 옆
+    const caption = (
+      <Text {...FIXED} className="type-caption-strong text-brand-ink">
+        {t("home.route.new")}
+      </Text>
+    );
+    const name = shortName(stop.members[0].name);
+    if (stop.newInline) {
+      return (
+        <>
+          {disc}
+          <Text
+            {...FIXED}
+            numberOfLines={1}
+            className="absolute type-caption text-ink-2 text-center"
+            style={{ left: center - Math.max(FAR_BOX, labelWidth) / 2, width: Math.max(FAR_BOX, labelWidth), top }}
+          >
+            {name} {caption}
+          </Text>
+        </>
+      );
+    }
+    return (
+      <>
+        {disc}
+        <View
+          className="absolute items-center"
+          style={{
+            left: center - FAR_BOX / 2,
+            width: FAR_BOX,
+            top: above ? top - FAR_LABEL_HEIGHT : top,
+          }}
+        >
+          {above ? caption : null}
+          <Text {...FIXED} numberOfLines={1} className="type-caption text-ink-2">
+            {name}
+          </Text>
+          {above ? null : caption}
+        </View>
+      </>
+    );
+  }
   return (
     <>
       {disc}
@@ -398,6 +455,7 @@ function NearLabel({
   headline,
   members,
   changed,
+  isNew = false,
 }: {
   left: number;
   width: number;
@@ -405,6 +463,7 @@ function NearLabel({
   headline: string;
   members: RouteMapPayment[];
   changed: boolean;
+  isNew?: boolean;
 }) {
   const { t } = useTranslation();
   const [first] = members;
@@ -432,6 +491,11 @@ function NearLabel({
         {changed ? (
           <Text {...FIXED} className="type-caption-strong text-changed-ink mt-1">
             {t("home.route.changed")}
+          </Text>
+        ) : null}
+        {isNew ? (
+          <Text {...FIXED} className="type-caption-strong text-brand-ink mt-1">
+            {t("home.route.new")}
           </Text>
         ) : null}
       </View>

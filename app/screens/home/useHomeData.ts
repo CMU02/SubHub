@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
+import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
 import { FALLBACK_RATES } from "../../types/Currency";
 import { startOfDay } from "../../domain/billing";
@@ -24,6 +25,8 @@ export interface HomeData {
   ready: boolean;
   error: string | null;
   retry: () => void;
+  /** 방금 추가한 구독 id (노선도의 새 정류장). 없으면 null */
+  newSubscriptionId: string | null;
   /** 개발 빌드에서 샘플 상태를 바꾸는 함수 (릴리스에서는 undefined) */
   devCycleSample?: () => void;
 }
@@ -38,6 +41,7 @@ export function useHomeData(): HomeData {
   const [ready, setReady] = useState(false);
   const [today, setToday] = useState(() => startOfDay(new Date()));
   const dev = useDevHomeSample();
+  const justAddedId = useAddCompletionStore((s) => s.newSubscriptionId);
 
   // 화면에 돌아올 때마다 다시 읽고, 자정이 지났으면 오늘을 바꿈
   useFocusEffect(
@@ -54,10 +58,15 @@ export function useHomeData(): HomeData {
   const usedToday = sample?.today ?? today;
   const source = sample?.subscriptions ?? subscriptions;
   const changedIds = sample?.changedIds;
+  const newSubscriptionId = sample ? (sample.newId ?? null) : justAddedId;
+  const newIds = useMemo(
+    () => (newSubscriptionId ? new Set([newSubscriptionId]) : undefined),
+    [newSubscriptionId],
+  );
 
   const model = useMemo(
-    () => buildHomeModel(source, { today: usedToday, rates: usedRates, changedIds }),
-    [source, usedToday, usedRates, changedIds],
+    () => buildHomeModel(source, { today: usedToday, rates: usedRates, changedIds, newIds }),
+    [source, usedToday, usedRates, changedIds, newIds],
   );
 
   return {
@@ -69,6 +78,7 @@ export function useHomeData(): HomeData {
     retry: () => {
       loadSubscriptions();
     },
+    newSubscriptionId,
     devCycleSample: __DEV__ ? dev.cycle : undefined,
   };
 }

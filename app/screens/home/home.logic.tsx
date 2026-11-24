@@ -1,6 +1,8 @@
 import HomeScreen from "./home.screen";
 import { useHomeData } from "./useHomeData";
-import { useNavigation } from "@react-navigation/native";
+import { useCallback } from "react";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
 import type { HomeStackList, TabStackNavigationProp } from "../../navigations/types";
 import { useAddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 
@@ -9,6 +11,11 @@ const HomeLogic = () => {
   const data = useHomeData();
   // 추가 버튼(iOS 상단 + / Android FAB) → 추가 방법 시트 → AI 사진 촬영 또는 직접 입력 (분석 탭과 공용)
   const add = useAddSubscriptionFlow();
+
+  // 새 정류장 표시는 추가를 마치고 돌아온 이 순간만: 홈을 떠나면(상세·다른 탭·추가 흐름) 지움
+  useFocusEffect(
+    useCallback(() => () => useAddCompletionStore.getState().clear(), []),
+  );
 
   /** 구독 행 → 상세 (홈 탭 스택에 쌓여 탭 바가 보임) */
   const handleOpenSubscription = (subscriptionId: string) => {
@@ -36,10 +43,11 @@ const HomeLogic = () => {
       onCloseLimitModal={add.closeLimitModal}
       onWatchAd={add.watchAdAndNavigate}
       onModalManualInput={add.modalManualInput}
+      onLimitSheetClosed={add.onLimitSheetClosed}
       isAdLoading={add.isAdLoading}
       canWatchAd={add.canWatchAd}
-      dailyAdCount={add.dailyAdCount}
-      maxDailyAdCount={add.maxDailyAdCount}
+      nextResetDate={add.nextResetDate}
+      aiPhotoMaxCount={add.aiPhotoMaxCount}
     />
   );
 };
