@@ -1,0 +1,204 @@
+// 분석 화면 데이터 모델: 월 환산 원화 기준 비싼 순 순위(구독별·카테고리별), 비율·누적 비율, 70% 울타리, 한 줄 인사이트.
+// 화면과 무관한 순수 함수 (DESIGN.md Components → Analytics Ranking)
+import type { Subscription } from "../types/Subscription";
+import type { ExchangeRates } from "../types/Currency";
+import { normalizeBillingCycle, toMonthlyAmount, type SubscriptionBillingCycle } from "./billing";
+import { toKrw } from "./money";
+import { cumulativePercents, largestRemainderPercents } from "./shares";
+import { CATEGORY_VALUES } from "../utils/subscriptionOptions";
+
+/** 울타리를 치는 누적 비율 (%) */
+export const FENCE_PERCENT = 70;
+/** 인사이트가 "상위 n개"로 말하는 최대 개수. 이보다 많아야 70%에 닿으면 상위 이만큼의 비율을 말함 */
+export const INSIGHT_MAX_TOP = 3;
+
+const FALLBACK_COLOR = "#8E8E93";
+/** 카테고리가 비어 있으면 "기타"로 묶음 */
+export const OTHER_CATEGORY = "other";
+
+/** 순위 행의 한 구독 (카테고리 행이면 그 카테고리에 든 구독들) */
+export interface RankMember {
+  id: string;
+  name: string;
+  color: string;
+  monthlyKrw: number;
+}
+
+interface RankBase {
+  key: string;
+  /** 월 환산 원화 (반올림 전, 정렬·비율 계산용) */
+  monthlyKrw: number;
+  /** 화면에 보이는 비율 (최대잉여 반올림, 합 100) */
+  share: number;
+  /** 화면에 보이는 비율을 앞에서부터 더한 값 */
+  cumulative: number;
+  /** 막대 길이: 이 행 금액 ÷ 가장 큰 행 금액 (0~1). 첫 행은 늘 1 */
+  barRatio: number;
+  /** 링·막대 조각 순서 (금액 큰 순) */
+  members: RankMember[];
+}
+
+export interface SubscriptionRank extends RankBase {
+  subscription: Subscription;
+  currency: string;
+  cycle: SubscriptionBillingCycle;
+  /** 원래 통화의 월 환산 금액 */
+  monthlyPrice: number;
+}
+
+export interface CategoryRank extends RankBase {
+  /** 알려진 카테고리면 CATEGORY_VALUES 값, 직접 입력한 카테고리면 입력값 그대로 */
+  category: string;
+  known: boolean;
+}
+
+export interface Insight {
+  /** "상위 n개"의 n */
+  count: number;
+  /** 상위 n개의 누적 비율 (화면에 보이는 값) */
+  percent: number;
+  /** n개가 70%에 닿았는지. false면 분포가 고르게 퍼진 경우의 대체 문장 */
+  reachesFence: boolean;
+}
+
+export interface Ranking<T extends RankBase> {
+  items: T[];
+  /** 이 행 다음에 "여기까지 70%" 울타리. 없으면 null (마지막 행이거나 합계가 0) */
+  fenceIndex: number | null;
+  insight: Insight | null;
+}
+
+export interface AnalyticsModel {
+  count: number;
+  /** 월 환산 합계 (원, 반올림) */
+  monthlyKrw: number;
+  yearlyKrw: number;
+  /** 합계에 들어간 원화 외 통화 (FX 안내용) */
+  foreignCurrencies: string[];
+  bySubscription: Ranking<SubscriptionRank>;
+  byCategory: Ranking<CategoryRank>;
+}
+
+const validPrice = (sub: Subscription): boolean =>
+  typeof sub.price === "number" && Number.isFinite(sub.price) && sub.price >= 0;
+
+/** 금액 큰 순. 같으면 이름, 그다음 key 순으로 늘 같은 순서 */
+const byAmountDesc = <T extends { monthlyKrw: number; key: string }>(
+  name: (item: T) => string,
+) => (a: T, b: T): number =>
+  b.monthlyKrw - a.monthlyKrw ||
+  (name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0) ||
+  (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+
+/** 저장된 카테고리를 묶음 기준으로: 알려진 값은 소문자 키, 빈 값은 기타, 나머지는 입력값 그대로 */
+export const normalizeCategory = (category: string | undefined): { key: string; known: boolean } => {
+  const trimmed = category?.trim() ?? "";
+  if (!trimmed) return { key: OTHER_CATEGORY, known: true };
+  const lower = trimmed.toLowerCase();
+  return (CATEGORY_VALUES as readonly string[]).includes(lower)
+    ? { key: lower, known: true }
+    : { key: trimmed, known: false };
+};
+
+/**
+ * 울타리 위치: 화면에 보이는 누적 비율이 처음 70% 이상이 되는 행.
+ * 마지막 행이면 가를 것이 없으므로 없음. 합계가 0이어도 없음
+ */
+export const findFenceIndex = (cumulative: readonly number[], total: number): number | null => {
+  if (total <= 0) return null;
+  const index = cumulative.findIndex((c) => c >= FENCE_PERCENT);
+  return index >= 0 && index < cumulative.length - 1 ? index : null;
+};
+
+/**
+ * 인사이트 입력값.
+ * - 상위 3개 이내가 70%에 닿고 그 뒤에 행이 남아 있으면: "상위 n개가 지출의 n%예요"
+ * - 그렇지 않으면(고르게 퍼졌거나 행이 적음): 상위 min(3, 전체−1)개가 차지하는 비율을 그대로 말함
+ * - 행이 1개 이하거나 합계가 0이면 말할 것이 없으므로 null
+ */
+export const buildInsight = (
+  cumulative: readonly number[],
+  fenceIndex: number | null,
+  total: number,
+): Insight | null => {
+  if (total <= 0 || cumulative.length < 2) return null;
+  if (fenceIndex != null && fenceIndex + 1 <= INSIGHT_MAX_TOP) {
+    return { count: fenceIndex + 1, percent: cumulative[fenceIndex], reachesFence: true };
+  }
+  const count = Math.min(INSIGHT_MAX_TOP, cumulative.length - 1);
+  return { count, percent: cumulative[count - 1], reachesFence: false };
+};
+
+/** 정렬된 금액 목록 → 비율·누적·막대 길이·울타리·인사이트 */
+const rank = <T extends RankBase>(
+  sorted: Omit<T, "share" | "cumulative" | "barRatio">[],
+): Ranking<T> => {
+  const amounts = sorted.map((item) => item.monthlyKrw);
+  const total = amounts.reduce((sum, v) => sum + v, 0);
+  const max = amounts.length ? Math.max(...amounts) : 0;
+  const shares = largestRemainderPercents(amounts);
+  const cumulative = cumulativePercents(shares);
+  const items = sorted.map(
+    (item, i) =>
+      ({
+        ...item,
+        share: shares[i],
+        cumulative: cumulative[i],
+        barRatio: max > 0 ? item.monthlyKrw / max : 0,
+      }) as T,
+  );
+  const fenceIndex = findFenceIndex(cumulative, total);
+  return { items, fenceIndex, insight: buildInsight(cumulative, fenceIndex, total) };
+};
+
+export interface BuildAnalyticsOptions {
+  rates: ExchangeRates;
+}
+
+export const buildAnalyticsModel = (
+  subscriptions: readonly Subscription[],
+  { rates }: BuildAnalyticsOptions,
+): AnalyticsModel => {
+  const subs = subscriptions.filter(validPrice);
+
+  const subRows = subs
+    .map((sub) => {
+      const currency = (sub.currency || "KRW").toUpperCase();
+      const monthlyKrw = toMonthlyAmount(toKrw(sub.price, currency, rates), sub.billingCycle);
+      return {
+        key: sub.id,
+        subscription: sub,
+        currency,
+        cycle: normalizeBillingCycle(sub.billingCycle),
+        monthlyPrice: toMonthlyAmount(sub.price, sub.billingCycle),
+        monthlyKrw,
+        members: [
+          { id: sub.id, name: sub.serviceName, color: sub.color || FALLBACK_COLOR, monthlyKrw },
+        ],
+      };
+    })
+    .sort(byAmountDesc((row) => row.subscription.serviceName));
+
+  // 카테고리별: 금액 순으로 정렬된 구독을 차례로 담으므로 각 카테고리의 구독도 금액 순
+  const groups = new Map<string, Omit<CategoryRank, "share" | "cumulative" | "barRatio">>();
+  for (const row of subRows) {
+    const { key, known } = normalizeCategory(row.subscription.category);
+    const group = groups.get(key) ?? { key, category: key, known, monthlyKrw: 0, members: [] };
+    group.monthlyKrw += row.monthlyKrw;
+    group.members.push(row.members[0]);
+    groups.set(key, group);
+  }
+  const categoryRows = [...groups.values()].sort(byAmountDesc((row) => row.category));
+
+  // 표시 금액과 맞도록 월 합계를 원 단위로 반올림한 뒤 연간은 그 12배 (홈과 같은 규칙)
+  const monthlyKrw = Math.round(subRows.reduce((sum, r) => sum + r.monthlyKrw, 0));
+
+  return {
+    count: subs.length,
+    monthlyKrw,
+    yearlyKrw: monthlyKrw * 12,
+    foreignCurrencies: [...new Set(subRows.map((r) => r.currency).filter((c) => c !== "KRW"))],
+    bySubscription: rank<SubscriptionRank>(subRows),
+    byCategory: rank<CategoryRank>(categoryRows),
+  };
+};
