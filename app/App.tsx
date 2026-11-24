@@ -8,7 +8,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import FontLoader from "./components/FontLoader";
 import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider, { useTheme } from "./context/ThemeProvider";
-import ToastProvider from "./context/ToastProvider";
+import NoticeHost from "./components/v2/NoticeHost";
 import { useAIPhotoStore } from "./stores/useAIPhotoStore";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import { StatusBar } from "expo-status-bar";
@@ -45,7 +45,7 @@ if (__DEV__) LogBox.ignoreLogs(["[AdsConsent]"]);
 
 // HeroUI Native 전역 설정
 // - 글자 크기 접근성 설정은 따르되 레이아웃이 무너지지 않도록 1.5배로 제한
-// - 토스트는 기존 ToastProvider가 담당하므로 v2 토스트로 교체하기 전까지 끔
+// - 확인 알림은 v2 NoticeHost(iOS Notice / Android Snackbar)가 담당하므로 HeroUI 토스트는 끔
 const heroConfig: HeroUINativeConfig = {
   textProps: { maxFontSizeMultiplier: 1.5 },
   textInputProps: { maxFontSizeMultiplier: 1.5 },
@@ -65,9 +65,9 @@ function ThemedApp() {
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
-      <ToastProvider>
-        <AppNaviContainer />
-      </ToastProvider>
+      <AppNaviContainer />
+      {/* 확인 알림 ("구독을 추가했어요"): 화면 위, 탭 바 바로 위에 뜸 */}
+      <NoticeHost />
     </>
   );
 }

@@ -2,7 +2,7 @@
 // - 보기: 머리 카드(작은 노선) + 결제 정보·기본 정보 + 구독 삭제
 // - 수정: 같은 화면에서 폼으로 바뀜. iOS 취소/완료, Android ✕/저장. 오류가 보이면 확인 버튼을 막음
 // - 수정 중 뒤로(Android 뒤로 키)는 화면을 닫지 않고 수정만 취소. iOS는 수정 중 밀어서 뒤로를 막음
-// - 삭제 확인: iOS는 OS 액션 시트, Android는 M3 대화상자. 삭제 뒤 상세를 연 탭 스택의 이전 화면으로 돌아가 토스트(v1)
+// - 삭제 확인: iOS는 OS 액션 시트, Android는 M3 대화상자. 삭제 뒤 상세를 연 탭 스택의 이전 화면으로 돌아가 확인 알림(Notice/Snackbar)
 // - 홈·결제 예정·분석 탭 스택 안에 쌓여 하단 탭 바가 보임 (navigations/TabStacks.tsx)
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionSheetIOS, Alert, BackHandler, Platform } from "react-native";
@@ -13,7 +13,7 @@ import { useSubscriptionDetail } from "./useSubscriptionDetail";
 import type { DetailStackList, TabStackNavigationProp } from "../../navigations/types";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useTheme } from "../../context/ThemeProvider";
-import { useToast } from "../../context/ToastProvider";
+import { showNotice } from "../../stores/useNoticeStore";
 import {
   buildUpdateInput,
   formFromSubscription,
@@ -39,7 +39,6 @@ const SubDetailLogic = () => {
   const { subscriptionId, selectedIconId } = route.params;
   const { t } = useTranslation();
   const { isDark } = useTheme();
-  const toast = useToast();
   const brandInk = useCSSVariable("--color-brand-ink") as string;
   const data = useSubscriptionDetail(subscriptionId);
   const { subscription } = data;
@@ -115,7 +114,7 @@ const SubDetailLogic = () => {
         return;
       }
       cancelEdit();
-      toast.showSuccess(t("detail.saved"));
+      showNotice(t("detail.saved"));
     } catch (error) {
       console.error("구독 저장 오류:", error);
       Alert.alert(t("common.error"), t("detail.saveError"));
@@ -137,9 +136,9 @@ const SubDetailLogic = () => {
       Alert.alert(t("common.error"), t("detail.deleteError"));
       return;
     }
-    toast.showSuccess(t("detail.deleted"));
+    showNotice(t("detail.deleted"));
     goBack();
-  }, [subscription, data, t, toast, goBack]);
+  }, [subscription, data, t, goBack]);
 
   const askDelete = useCallback(() => {
     if (!subscription) return;
