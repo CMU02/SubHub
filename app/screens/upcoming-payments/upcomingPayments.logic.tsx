@@ -25,7 +25,7 @@ const UpcomingPaymentsLogic = () => {
   const navigation = useNavigation<TabStackNavigationProp<UpcomingStackList, "UpcomingRoot">>();
   const data = useUpcomingData();
   const reminder = useReminder(data.sample);
-  const { subscriptions, today, rates, sample } = data;
+  const { subscriptions, today, rates, display, sample } = data;
 
   const initialView = useCallback(
     (): ViewState => ({
@@ -42,13 +42,13 @@ const UpcomingPaymentsLogic = () => {
   }, [sample]); // 샘플이 바뀔 때만 (자정에 오늘이 바뀌어도 보던 달은 그대로)
 
   const payments = useMemo(
-    () => getMonthPayments(subscriptions, view.month, { today, rates }),
-    [subscriptions, view.month, today, rates],
+    () => getMonthPayments(subscriptions, view.month, { today, rates, display }),
+    [subscriptions, view.month, today, rates, display],
   );
   const paymentsByDay = useMemo(() => groupByDay(payments), [payments]);
   const summary = useMemo(
-    () => summarizeMonth(payments, view.month, today),
-    [payments, view.month, today],
+    () => summarizeMonth(payments, view.month, today, display),
+    [payments, view.month, today, display],
   );
   const selected = view.selected ?? defaultSelectedDate(payments, view.month, today);
   const selectedPayments = paymentsByDay.get(dayKey(selected)) ?? [];
@@ -82,6 +82,7 @@ const UpcomingPaymentsLogic = () => {
       paymentsByDay={paymentsByDay}
       selectedPayments={selectedPayments}
       summary={summary}
+      display={display}
       ready={data.ready}
       error={data.error}
       onRetry={data.retry}

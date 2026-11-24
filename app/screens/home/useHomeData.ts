@@ -1,9 +1,10 @@
-// 홈 화면 데이터: 저장된 구독 + 환율 → domain/home.ts 모델
+// 홈 화면 데이터: 저장된 구독 + 환율 + 표시 통화(설정 → 통화) → domain/home.ts 모델
 import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
+import { useDisplayCurrency } from "../../stores/useSettingsStore";
 import { FALLBACK_RATES } from "../../types/Currency";
 import { startOfDay } from "../../domain/billing";
 import { buildHomeModel, type HomeModel } from "../../domain/home";
@@ -38,6 +39,7 @@ export function useHomeData(): HomeData {
   const error = useSubscriptionStore((s) => s.error);
   const loadSubscriptions = useSubscriptionStore((s) => s.loadSubscriptions);
   const { rates } = useExchangeRate();
+  const { displayCurrency, loaded: currencyLoaded } = useDisplayCurrency();
   const [ready, setReady] = useState(false);
   const [today, setToday] = useState(() => startOfDay(new Date()));
   const dev = useDevHomeSample();
@@ -65,15 +67,23 @@ export function useHomeData(): HomeData {
   );
 
   const model = useMemo(
-    () => buildHomeModel(source, { today: usedToday, rates: usedRates, changedIds, newIds }),
-    [source, usedToday, usedRates, changedIds, newIds],
+    () =>
+      buildHomeModel(source, {
+        today: usedToday,
+        rates: usedRates,
+        display: displayCurrency,
+        changedIds,
+        newIds,
+      }),
+    [source, usedToday, usedRates, displayCurrency, changedIds, newIds],
   );
 
   return {
     model,
     today: usedToday,
     rates: usedRates,
-    ready: ready || sample != null,
+    // 저장된 표시 통화를 읽기 전에는 합계를 원화로 잠깐 보여 주지 않게 기다림
+    ready: (ready && currencyLoaded) || sample != null,
     error: sample ? null : error,
     retry: () => {
       loadSubscriptions();

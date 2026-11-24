@@ -17,6 +17,8 @@ import {
 } from "../../services/notificationService";
 import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
+import { useDisplayCurrency } from "../../stores/useSettingsStore";
+import type { DisplayCurrency } from "../../domain/money";
 import { startOfDay } from "../../domain/billing";
 import { hasUnseenPriceChange } from "../../domain/priceChange";
 
@@ -32,6 +34,8 @@ export interface DetailData {
   subscription: Subscription | null;
   today: Date;
   rates: ExchangeRates;
+  /** 환산 줄·환율 안내의 통화 (설정 → 통화) */
+  display: DisplayCurrency;
   reload: () => void;
   /** 저장. 실패하면 null */
   save: (input: UpdateSubscriptionInput) => Promise<Subscription | null>;
@@ -46,6 +50,7 @@ export function useSubscriptionDetail(subscriptionId: string): DetailData {
   const devSubscription = dev?.useDevDetailStore((s) => s.subscriptions[subscriptionId]) ?? null;
   const loadSubscriptions = useSubscriptionStore((s) => s.loadSubscriptions);
   const { rates } = useExchangeRate();
+  const { displayCurrency } = useDisplayCurrency();
 
   // 화면을 여는 동안 오늘은 고정 (렌더마다 새 Date를 만들지 않게)
   const [realToday] = useState(() => startOfDay(new Date()));
@@ -151,6 +156,7 @@ export function useSubscriptionDetail(subscriptionId: string): DetailData {
     subscription,
     today: isDev && dev ? dev.DEV_TODAY : realToday,
     rates: isDev && dev ? dev.DEV_RATES : (rates ?? FALLBACK_RATES),
+    display: displayCurrency,
     reload: () => {
       load();
     },

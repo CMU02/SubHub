@@ -1,4 +1,4 @@
-// 합계 블록 (DESIGN.md "Total Block"): ₩ 표시(Title ink-3) + 합계(Display 52 ink),
+// 합계 블록 (DESIGN.md "Total Block"): 통화 표시 ₩·$·¥(Title ink-3) + 합계(Display 52 ink),
 // 아래 요약 줄(Callout ink-2, 숫자만 Callout Strong ink), 필요하면 환율 안내(Footnote ink-3).
 // 스크린 리더는 블록 전체를 한 문장으로 읽음 ("11월 구독료 81,680원, 구독 6개")
 import { Text, View } from "react-native";

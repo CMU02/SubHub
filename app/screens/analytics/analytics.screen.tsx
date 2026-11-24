@@ -15,7 +15,8 @@ import {
   type Ranking,
   type SubscriptionRank,
 } from "../../domain/analytics";
-import { formatKrw, formatMoney, formatNumber } from "../../domain/money";
+import { formatMoney, type DisplayCurrency } from "../../domain/money";
+import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
 import { templateParts } from "../../utils/templateParts";
 import { andParticle, subjectParticle } from "../../utils/koreanParticle";
 import TabHeader from "../../components/v2/TabHeader";
@@ -90,11 +91,11 @@ const insightText = (
     : t("analytics.insightCategoryTop", { count, percent });
 };
 
-/** 금액 아래 줄: 외화면 "≈ ₩29,000", 연간·주간이면 원래 결제 금액 "연 ₩240,000" */
-const subscriptionSubLines = (item: SubscriptionRank, t: T): string[] => {
+/** 금액 아래 줄: 표시 통화와 다르면 "≈ ₩29,000"(월 환산), 연간·주간이면 원래 결제 금액 "연 ₩240,000" */
+const subscriptionSubLines = (item: SubscriptionRank, display: DisplayCurrency, t: T): string[] => {
   const lines: string[] = [];
-  if (item.currency !== "KRW") {
-    lines.push(t("home.list.converted", { amount: formatKrw(item.monthlyKrw) }));
+  if (item.currency !== display) {
+    lines.push(t("home.list.converted", { amount: formatMoney(item.monthly, display) }));
   }
   if (item.cycle !== "monthly") {
     const amount = formatMoney(item.subscription.price, item.currency);
@@ -135,28 +136,22 @@ export default function AnalyticsScreen({
   const hasData = ready && !error && model.count > 0;
   const isEmpty = ready && !error && model.count === 0;
 
-  // 요약 줄: 이번 달 금액만 강조, 연간은 ink-2
-  const monthly = formatKrw(model.monthlyKrw);
-  const yearly = formatKrw(model.yearlyKrw);
+  // 요약 줄: 이번 달 금액만 강조, 연간은 ink-2. 금액은 표시 통화(설정 → 통화)
+  const display = model.display;
+  const monthly = formatMoney(model.monthly, display);
+  const yearly = formatMoney(model.yearly, display);
   const summaryParts = hasData
     ? templateParts(t("analytics.summary"), { monthly, yearly }).map((part) =>
         part.param === "monthly" ? part : { text: part.text },
       )
     : undefined;
   const summaryA11y = t("analytics.summaryA11y", {
-    monthly: formatNumber(model.monthlyKrw),
-    yearly: formatNumber(model.yearlyKrw),
+    monthly: spokenMoney(model.monthly, display, t),
+    yearly: spokenMoney(model.yearly, display, t),
   });
 
-  // 외화가 합계에 들어가면 환율 안내 (홈과 같은 문구)
-  const fxParts: string[] = [];
-  if (model.foreignCurrencies.some((c) => c !== "JPY")) {
-    fxParts.push(t("home.fxUsd", { rate: formatNumber(rates.USD_KRW) }));
-  }
-  if (model.foreignCurrencies.includes("JPY")) {
-    fxParts.push(t("home.fxJpy", { rate: formatNumber(rates.USD_KRW / rates.USD_JPY, 2) }));
-  }
-  const fxNote = fxParts.length ? t("home.fxNote", { rates: fxParts.join(" · ") }) : undefined;
+  // 표시 통화와 다른 통화가 합계에 들어가면 쓴 환율 안내 (홈과 같은 문구)
+  const fxNote = totalsFxNote(model, rates, t);
 
   const ranking = view === "subscription" ? model.bySubscription : model.byCategory;
   const insight = hasData ? insightText(view, ranking, t, locale) : undefined;
@@ -174,7 +169,7 @@ export default function AnalyticsScreen({
               key={item.key}
               name={sub.serviceName}
               amount={formatMoney(item.monthlyPrice, item.currency)}
-              subLines={subscriptionSubLines(item, t)}
+              subLines={subscriptionSubLines(item, display, t)}
               colors={item.members.map((m) => m.color)}
               segments={item.members.map((m) => ({ color: m.color, weight: 1 }))}
               barRatio={item.barRatio}
@@ -183,7 +178,7 @@ export default function AnalyticsScreen({
               onPress={() => onOpenSubscription(sub.id)}
               accessibilityLabel={t("analytics.rowA11y", {
                 name: sub.serviceName,
-                amount: formatNumber(item.monthlyKrw),
+                amount: spokenMoney(item.monthly, display, t),
                 share: String(item.share),
                 cumulative: String(item.cumulative),
               })}
@@ -198,16 +193,16 @@ export default function AnalyticsScreen({
               key={item.key}
               name={name}
               countLabel={countText(count, t)}
-              amount={formatKrw(item.monthlyKrw)}
+              amount={formatMoney(item.monthly, display)}
               colors={item.members.map((m) => m.color)}
-              segments={item.members.map((m) => ({ color: m.color, weight: m.monthlyKrw }))}
+              segments={item.members.map((m) => ({ color: m.color, weight: m.monthly }))}
               barRatio={item.barRatio}
               {...percentParams(item.share, item.cumulative)}
               topRule={i > 0 && i - 1 !== ranking.fenceIndex}
               accessibilityLabel={t("analytics.categoryRowA11y", {
                 name,
                 count: String(count),
-                amount: formatNumber(item.monthlyKrw),
+                amount: spokenMoney(item.monthly, display, t),
                 share: String(item.share),
                 cumulative: String(item.cumulative),
               })}

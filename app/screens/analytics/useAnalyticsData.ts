@@ -1,8 +1,9 @@
-// 분석 화면 데이터: 저장된 구독 + 환율 → domain/analytics.ts 모델 (개발 빌드에서는 샘플로 바꿔 볼 수 있음)
+// 분석 화면 데이터: 저장된 구독 + 환율 + 표시 통화 → domain/analytics.ts 모델 (개발 빌드에서는 샘플로 바꿔 볼 수 있음)
 import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
+import { useDisplayCurrency } from "../../stores/useSettingsStore";
 import { FALLBACK_RATES, type ExchangeRates } from "../../types/Currency";
 import { buildAnalyticsModel, type AnalyticsModel } from "../../domain/analytics";
 
@@ -30,6 +31,7 @@ export function useAnalyticsData(): AnalyticsData {
   const error = useSubscriptionStore((s) => s.error);
   const loadSubscriptions = useSubscriptionStore((s) => s.loadSubscriptions);
   const { rates } = useExchangeRate();
+  const { displayCurrency, loaded: currencyLoaded } = useDisplayCurrency();
   const [ready, setReady] = useState(false);
   const dev = useDevAnalyticsSample();
 
@@ -46,14 +48,14 @@ export function useAnalyticsData(): AnalyticsData {
   const source = sample?.subscriptions ?? subscriptions;
 
   const model = useMemo(
-    () => buildAnalyticsModel(source, { rates: usedRates }),
-    [source, usedRates],
+    () => buildAnalyticsModel(source, { rates: usedRates, display: displayCurrency }),
+    [source, usedRates, displayCurrency],
   );
 
   return {
     model,
     rates: usedRates,
-    ready: ready || sample != null,
+    ready: (ready && currencyLoaded) || sample != null,
     error: sample ? null : error,
     retry: () => {
       loadSubscriptions();

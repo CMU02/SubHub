@@ -1,10 +1,11 @@
 // 설정 화면의 상태와 동작
 // - 닉네임: 시트/대화상자에서 고친 값을 저장하고 확인 알림 ("닉네임을 변경했어요")
 // - 언어·테마: 고르면 바로 저장·적용
+// - 통화(표시 통화): 시트에서 고르면 바로 저장하고 시트를 닫음. 홈·결제 예정·분석·상세가 스토어를 보고 다시 그려짐
 // - AI 촬영: 보상형 광고를 보면 1회 더 (오늘 받을 수 있는 횟수 안에서). 받으면 확인 알림
 // - 광고 개인정보 보호 옵션: 동의 대상 지역에서만 행을 보이고, 누르면 UMP 양식을 엶
 // - 모든 데이터 삭제: 확인 뒤 예약 알림을 취소하고 구독·설정 키를 지운 다음(domain/dataReset.ts),
-//   화면 상태도 처음 켠 것처럼 되돌림 (구독 비움, 닉네임 비움, 테마 시스템, 언어 기기 언어)
+//   화면 상태도 처음 켠 것처럼 되돌림 (구독 비움, 닉네임 비움, 통화 원화, 테마 시스템, 언어 기기 언어)
 // 실패는 OS 알림(Alert)으로, 성공 확인은 v2 Notice/Snackbar로 알림 (구독 상세와 같은 방식)
 import { useCallback, useEffect, useState } from "react";
 import { Alert } from "react-native";
@@ -24,6 +25,7 @@ import { showNotice } from "../../stores/useNoticeStore";
 import AdsConsentService from "../../services/adsConsentService";
 import { wipeLocalData } from "../../domain/dataReset";
 import { translations, type SupportedLocale } from "../../locales";
+import type { DisplayCurrency } from "../../domain/money";
 
 // 개발 빌드: 앱을 켤 때 볼 설정 상태 (screens/settings/devSample.ts). 릴리스에서는 항상 null
 type DevSample = typeof import("./devSample");
@@ -91,6 +93,22 @@ const SettingsLogic = () => {
       Alert.alert(t("common.error"), t("settings.adPrivacyOptionsError"));
     }
   }, [t]);
+
+  // 표시 통화 (DEV_DISPLAY_CURRENCY로 덮어쓴 동안에는 스토어가 메모리에서만 바꿈)
+  const displayCurrency = useSettingsStore((s) => s.displayCurrency);
+  const saveDisplayCurrency = useSettingsStore((s) => s.saveDisplayCurrency);
+  const [currencyOpen, setCurrencyOpen] = useState(DEV_STATE === "currency");
+  const handleSelectCurrency = useCallback(
+    (next: DisplayCurrency) => {
+      setCurrencyOpen(false);
+      if (next === displayCurrency) return;
+      saveDisplayCurrency(next).catch((error) => {
+        console.error("통화 변경 실패:", error);
+        Alert.alert(t("common.error"), t("errors.generic"));
+      });
+    },
+    [displayCurrency, saveDisplayCurrency, t],
+  );
 
   // 언어
   const handleChangeLocale = useCallback(
@@ -169,6 +187,13 @@ const SettingsLogic = () => {
       }}
       locale={locale}
       onChangeLocale={handleChangeLocale}
+      currency={{
+        value: displayCurrency,
+        pickerOpen: currencyOpen,
+        onOpen: () => setCurrencyOpen(true),
+        onClose: () => setCurrencyOpen(false),
+        onSelect: handleSelectCurrency,
+      }}
       themePreference={themePreference}
       onChangeTheme={setThemePreference}
       aiPhoto={{ count: aiCount, maxCount, refillsLeft, onWatchAd: handleWatchAd }}

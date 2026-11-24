@@ -10,6 +10,7 @@ import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider, { useTheme } from "./context/ThemeProvider";
 import NoticeHost from "./components/v2/NoticeHost";
 import { useAIPhotoStore } from "./stores/useAIPhotoStore";
+import { useSettingsStore } from "./stores/useSettingsStore";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import { StatusBar } from "expo-status-bar";
 import { LogBox } from "react-native";
@@ -57,9 +58,10 @@ const heroConfig: HeroUINativeConfig = {
 function ThemedApp() {
   const { isDark } = useTheme();
 
-  // Zustand AIPhoto store 초기화
+  // Zustand AIPhoto store 초기화, 저장된 표시 통화(설정 → 통화) 읽기
   useEffect(() => {
     useAIPhotoStore.getState().initialize();
+    useSettingsStore.getState().loadDisplayCurrency();
   }, []);
 
   return (

@@ -17,7 +17,8 @@ import { createSubscription } from "../../services/subscriptionService";
 import { schedulePaymentNotification } from "../../services/notificationService";
 import { FALLBACK_RATES } from "../../types/Currency";
 import { startOfDay } from "../../domain/billing";
-import { formatKrw, toKrw } from "../../domain/money";
+import { convertMoney, formatMoney } from "../../domain/money";
+import { useDisplayCurrency } from "../../stores/useSettingsStore";
 import { fxNoteFor } from "../../utils/subscriptionLabels";
 import {
   buildCreateInput,
@@ -58,6 +59,7 @@ const AddSubscriptionLogic = () => {
   const { t } = useTranslation();
   const loadSubscriptions = useSubscriptionStore((s) => s.loadSubscriptions);
   const { rates: liveRates } = useExchangeRate();
+  const { displayCurrency } = useDisplayCurrency();
 
   // 개발 상태(screens/add-subscription/devSample.ts)로 열었는지. 이렇게 연 폼은 저장소·알림을 건드리지 않음
   const [devState] = useState(() => dev?.takeLaunchState() ?? null);
@@ -189,12 +191,14 @@ const AddSubscriptionLogic = () => {
     }
   };
 
+  // 요금 아래 환산 힌트: 고른 통화가 표시 통화(설정 → 통화)와 다를 때만 "≈ ₩29,000"
   const price = parsePriceInput(form.price);
-  const foreign = form.currency !== "KRW";
+  const converted =
+    form.currency !== displayCurrency && price != null && price > 0
+      ? convertMoney(price, form.currency, displayCurrency, rates)
+      : null;
   const convertedLabel =
-    foreign && price != null && price > 0
-      ? t("home.list.converted", { amount: formatKrw(toKrw(price, form.currency, rates)) })
-      : undefined;
+    converted != null ? t("home.list.converted", { amount: formatMoney(converted, displayCurrency) }) : undefined;
 
   return (
     <AddSubscriptionScreen
@@ -203,7 +207,7 @@ const AddSubscriptionLogic = () => {
       aiFilled={aiFilled}
       showAiBanner={params.fromAICapture === true}
       convertedLabel={convertedLabel}
-      fxNote={fxNoteFor(form.currency, rates, t)}
+      fxNote={fxNoteFor(form.currency, displayCurrency, rates, t)}
       saving={saving}
       openMenu={openMenu}
       onOpenMenuChange={setOpenMenu}

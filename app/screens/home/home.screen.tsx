@@ -11,7 +11,8 @@ import { ANDROID_NAV_BAR, useBottomContentPadding } from "../../navigations/tabB
 import { useTranslation } from "../../hooks/useTranslation";
 import type { HomeData } from "./useHomeData";
 import type { HomeRow } from "../../domain/home";
-import { formatKrw, formatMoney, formatNumber } from "../../domain/money";
+import { currencySymbol, formatFigure, formatMoney } from "../../domain/money";
+import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
 import { templateParts } from "../../utils/templateParts";
 import { billingWhenLabel } from "../../utils/billingLabel";
 import { CATEGORY_VALUES } from "../../utils/subscriptionOptions";
@@ -132,27 +133,21 @@ export default function HomeScreen({
   const title = ready ? t("home.title", { month, count: String(model.count) }) : "";
   const isEmpty = ready && !error && model.count === 0;
 
-  // 요약 줄: 연간 · (오늘 결제 | 다음 결제까지 n일)
-  const yearly = formatKrw(model.yearlyKrw);
+  // 요약 줄: 연간 · (오늘 결제 | 다음 결제까지 n일). 금액은 표시 통화(설정 → 통화)
+  const display = model.display;
+  const yearly = formatMoney(model.yearly, display);
   const summary =
     model.count === 0 || model.nextDays == null
       ? templateParts(t("home.summaryYearly"), { yearly })
       : model.nextDays === 0
-        ? templateParts(t("home.summaryToday"), { yearly, today: formatKrw(model.todayKrw) })
+        ? templateParts(t("home.summaryToday"), { yearly, today: formatMoney(model.todayTotal, display) })
         : templateParts(t("home.summaryNext"), {
             yearly,
             days: t("home.daysValue", { days: String(model.nextDays) }),
           });
 
-  // 외화가 합계에 들어가면 환율 안내
-  const fxParts: string[] = [];
-  if (model.foreignCurrencies.some((c) => c !== "JPY")) {
-    fxParts.push(t("home.fxUsd", { rate: formatNumber(rates.USD_KRW) }));
-  }
-  if (model.foreignCurrencies.includes("JPY")) {
-    fxParts.push(t("home.fxJpy", { rate: formatNumber(rates.USD_KRW / rates.USD_JPY, 2) }));
-  }
-  const fxNote = fxParts.length ? t("home.fxNote", { rates: fxParts.join(" · ") }) : undefined;
+  // 표시 통화와 다른 통화가 합계에 들어가면 쓴 환율 안내 ("환율 $1 = ₩1,450 기준")
+  const fxNote = totalsFxNote(model, rates, t);
 
   const addLabel = t("home.add");
 
@@ -180,12 +175,13 @@ export default function HomeScreen({
 
         {ready ? (
           <TotalBlock
-            figure={formatNumber(model.monthlyKrw)}
+            figure={formatFigure(model.monthly, display)}
+            currencyMark={currencySymbol(display) ?? undefined}
             summary={summary}
             fxNote={fxNote}
             accessibilityLabel={t("home.totalA11y", {
               month,
-              amount: formatNumber(model.monthlyKrw),
+              amount: spokenMoney(model.monthly, display, t),
               count: String(model.count),
             })}
           />
@@ -199,6 +195,7 @@ export default function HomeScreen({
         ) : ready ? (
           <RouteMap
             payments={model.payments}
+            display={display}
             today={today}
             empty={isEmpty}
             onCapture={handleSelectCamera}
@@ -216,9 +213,10 @@ export default function HomeScreen({
               {model.rows.map((row) => {
                 const sub = row.subscription;
                 const amount = formatMoney(sub.price, sub.currency || "KRW");
+                // 원래 통화가 표시 통화와 다를 때만 "≈ 표시 통화" 줄 (같거나 환율이 없으면 null)
                 const converted =
-                  row.convertedKrw != null
-                    ? t("home.list.converted", { amount: formatKrw(row.convertedKrw) })
+                  row.converted != null
+                    ? t("home.list.converted", { amount: formatMoney(row.converted, display) })
                     : undefined;
                 const detail = rowDetail(row, t);
                 const changedLabel = row.changed ? t("home.route.changed") : undefined;

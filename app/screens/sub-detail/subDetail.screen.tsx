@@ -14,12 +14,11 @@ import type { SubscriptionForm, FormErrors } from "../../domain/subscriptionForm
 import { daysBetween, getNextPaymentDate, normalizeBillingCycle, type Weekday } from "../../domain/billing";
 import type { SubscriptionBillingCycle } from "../../domain/billing";
 import {
+  convertMoney,
   currencyDecimals,
   currencySymbol,
-  formatKrw,
   formatMoney,
-  formatNumber,
-  toKrw,
+  type DisplayCurrency,
 } from "../../domain/money";
 import {
   categoryLabel,
@@ -27,6 +26,7 @@ import {
   fxNoteFor,
   isKnownValue as known,
   methodLabel,
+  spokenMoney,
 } from "../../utils/subscriptionLabels";
 import { ROUTE_WINDOW_DAYS } from "../../domain/route";
 import { formatPriceInput } from "../../domain/subscriptionForm";
@@ -105,15 +105,16 @@ const dateLabel = (date: Date, today: Date, t: T): string => {
   return t(date.getFullYear() === today.getFullYear() ? "detail.dateShort" : "detail.dateLong", params);
 };
 
-/** 금액 접근성 문장: "13,500원" / "20달러, 약 29,000원" */
-const amountA11y = (price: number, currency: string, convertedKrw: number | null, t: T): string => {
-  const unit = currency.toLowerCase();
-  const amount = formatNumber(price, currencyDecimals(currency));
-  const main = ["krw", "usd", "eur", "jpy"].includes(unit)
-    ? t(`detail.a11y.${unit}`, { amount })
-    : formatMoney(price, currency);
-  return convertedKrw != null
-    ? `${main}, ${t("detail.a11y.converted", { amount: formatNumber(Math.round(convertedKrw)) })}`
+/** 금액 접근성 문장: "13,500원" / "20.00달러, 약 29,000원" (환산은 표시 통화) */
+const amountA11y = (
+  price: number,
+  currency: string,
+  converted: { amount: number; currency: DisplayCurrency } | null,
+  t: T,
+): string => {
+  const main = spokenMoney(price, currency, t);
+  return converted != null
+    ? `${main}, ${t("detail.a11y.converted", { amount: spokenMoney(converted.amount, converted.currency, t) })}`
     : main;
 };
 
@@ -150,10 +151,21 @@ function CountdownLine({ parts, accent }: { parts: TemplatePart[]; accent: strin
 
 // ---------- 머리 카드 ----------
 
-function HeaderCard({ sub, today, rates }: { sub: Subscription; today: Date; rates: DetailData["rates"] }) {
+function HeaderCard({
+  sub,
+  today,
+  rates,
+  display,
+}: {
+  sub: Subscription;
+  today: Date;
+  rates: DetailData["rates"];
+  display: DisplayCurrency;
+}) {
   const { t } = useTranslation();
   const currency = (sub.currency || "KRW").toUpperCase();
-  const convertedKrw = currency === "KRW" ? null : toKrw(sub.price, currency, rates);
+  // 원래 통화가 표시 통화와 다를 때만 환산 줄 (환율이 없으면 숨김)
+  const convertedAmount = currency === display ? null : convertMoney(sub.price, currency, display, rates);
   const amount = formatMoney(sub.price, currency);
   const category = categoryLabel(sub.category, t);
   const cycle = normalizeBillingCycle(sub.billingCycle);
@@ -182,7 +194,12 @@ function HeaderCard({ sub, today, rates }: { sub: Subscription; today: Date; rat
         accessibilityLabel={t("detail.a11y.header", {
           name: sub.serviceName,
           category: category || t("detail.notSet"),
-          amount: amountA11y(sub.price, currency, convertedKrw, t),
+          amount: amountA11y(
+            sub.price,
+            currency,
+            convertedAmount != null ? { amount: convertedAmount, currency: display } : null,
+            t,
+          ),
         })}
       >
         <IconTile size="lg" color={sub.color} icon={sub.icon} />
@@ -197,9 +214,9 @@ function HeaderCard({ sub, today, rates }: { sub: Subscription; today: Date; rat
           <Text className="type-title text-ink text-right" maxFontSizeMultiplier={1.2}>
             {amount}
           </Text>
-          {convertedKrw != null ? (
+          {convertedAmount != null ? (
             <Text className="type-footnote text-ink-2 text-right">
-              {t("home.list.converted", { amount: formatKrw(convertedKrw) })}
+              {t("home.list.converted", { amount: formatMoney(convertedAmount, display) })}
             </Text>
           ) : null}
         </View>
@@ -248,7 +265,7 @@ function ViewBody({ data, onDelete }: { data: DetailData; onDelete: () => void }
   const hasDay = cycle === "weekly" || !!sub.paymentDate;
   return (
     <>
-      <HeaderCard sub={sub} today={data.today} rates={data.rates} />
+      <HeaderCard sub={sub} today={data.today} rates={data.rates} display={data.display} />
 
       <GroupTitle title={t("addSubscription.paymentInfo")} first />
       <ListGroup separatorInset="text">
@@ -258,7 +275,7 @@ function ViewBody({ data, onDelete }: { data: DetailData; onDelete: () => void }
         <InfoRow
           label={t("addSubscription.currency")}
           value={currencyLabel(currency, t)}
-          note={fxNoteFor(currency, data.rates, t)}
+          note={fxNoteFor(currency, data.display, data.rates, t)}
         />
       </ListGroup>
 

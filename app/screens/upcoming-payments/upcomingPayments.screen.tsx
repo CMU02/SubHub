@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { useTranslation } from "../../hooks/useTranslation";
 import { daysBetween } from "../../domain/billing";
-import { formatKrw, formatMoney, formatNumber } from "../../domain/money";
+import { formatMoney, type DisplayCurrency } from "../../domain/money";
+import { spokenMoney } from "../../utils/subscriptionLabels";
 import {
   paymentStatus,
   type CalendarPayment,
@@ -58,6 +59,8 @@ interface UpcomingPaymentsScreenProps {
   paymentsByDay: ReadonlyMap<string, readonly CalendarPayment[]>;
   selectedPayments: readonly CalendarPayment[];
   summary: MonthSummary;
+  /** 합계·환산 줄의 통화 (설정 → 통화) */
+  display: DisplayCurrency;
   ready: boolean;
   error: string | null;
   onRetry: () => void;
@@ -76,6 +79,7 @@ export default function UpcomingPaymentsScreen({
   paymentsByDay,
   selectedPayments,
   summary,
+  display,
   ready,
   error,
   onRetry,
@@ -122,13 +126,13 @@ export default function UpcomingPaymentsScreen({
   const summaryParts = ready
     ? templateParts(t(SUMMARY_KEY[summary.period]), {
         month: monthName,
-        amount: formatKrw(summary.totalKrw),
+        amount: formatMoney(summary.total, display),
         count: countText(summary.count),
       }).map((part) => (part.param === "amount" ? part : { text: part.text }))
     : undefined;
   const summaryA11y = t(SUMMARY_A11Y_KEY[summary.period], {
     month: monthName,
-    amount: formatNumber(summary.totalKrw),
+    amount: spokenMoney(summary.total, display, t),
     count: countText(summary.count),
   });
 
@@ -169,10 +173,11 @@ export default function UpcomingPaymentsScreen({
       status: t(STATUS_KEY[paymentStatus(p.daysUntil)]),
     });
     const amount = formatMoney(p.price, p.currency);
+    // 원래 통화가 표시 통화와 같거나 환율이 없으면 환산 줄을 숨김
     const converted =
-      p.currency.toUpperCase() === "KRW"
+      p.currency.toUpperCase() === display || p.amount == null
         ? undefined
-        : t("home.list.converted", { amount: formatKrw(p.amountKrw) });
+        : t("home.list.converted", { amount: formatMoney(p.amount, display) });
     return {
       id: p.id,
       name: p.name,

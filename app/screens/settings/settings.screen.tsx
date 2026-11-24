@@ -2,6 +2,7 @@
 // 큰 제목(iOS) / 탑 앱 바(Android) "설정" 아래 섹션마다 머리(Callout Strong ink) + 묶음 목록
 // - 프로필: 닉네임 (iOS Push 행 값 / Android 두 줄 행) → 시트(iOS) / 대화상자(Android)
 // - 언어: English / 한국어 / 日本語 (iOS brand-ink 체크 / Android 라디오)
+// - 통화: "표시 통화 · 원 (₩)" 행 → 시트에서 원 / 달러 / 엔 고르기 (언어와 같은 체크·라디오 행)
 // - 테마: 라이트 / 다크 / 시스템 (iOS 기본 세그먼트를 surface 카드에 / Android M3 segmented buttons)
 // - AI 촬영 횟수: AI 촬영 카드 (모두 남음 / 줄어듦 + 광고 보고 1회 더 받기)
 // - 정보: 버전, 개인정보처리방침, 광고 개인정보 보호 옵션(동의 대상 지역에서만)
@@ -24,6 +25,8 @@ import Segmented from "../../components/v2/Segmented";
 import AIPhotoCard from "../../components/v2/AIPhotoCard";
 import NicknameEditor, { NICKNAME_MAX_LENGTH } from "../../components/v2/NicknameEditor";
 import ConfirmDialog from "../../components/v2/ConfirmDialog";
+import CurrencyPicker from "../../components/v2/CurrencyPicker";
+import type { DisplayCurrency } from "../../domain/money";
 
 const IS_ANDROID = Platform.OS === "android";
 
@@ -49,6 +52,14 @@ export interface SettingsScreenProps {
   };
   locale: SupportedLocale;
   onChangeLocale: (locale: SupportedLocale) => void;
+  /** 합계·환산 줄의 통화 */
+  currency: {
+    value: DisplayCurrency;
+    pickerOpen: boolean;
+    onOpen: () => void;
+    onClose: () => void;
+    onSelect: (currency: DisplayCurrency) => void;
+  };
   themePreference: ThemePreference;
   onChangeTheme: (preference: ThemePreference) => void;
   aiPhoto: {
@@ -131,6 +142,17 @@ export default function SettingsScreen(props: SettingsScreenProps) {
               groupLabel={t("settings.language")}
             />
           ))}
+        </ListGroup>
+      </Section>
+
+      <Section title={t("settings.currency")}>
+        <ListGroup separatorInset="inset">
+          <PushRow
+            label={t("settings.currencyRow")}
+            value={t(`settings.currencyOptions.${props.currency.value}`)}
+            onPress={props.currency.onOpen}
+            accessibilityHint={t("settings.currencyHint")}
+          />
         </ListGroup>
       </Section>
 
@@ -230,6 +252,19 @@ export default function SettingsScreen(props: SettingsScreenProps) {
           save: t("common.save"),
           clear: t("settings.nicknameClear"),
           hint: t("settings.nicknameHint", { max: String(NICKNAME_MAX_LENGTH) }),
+        }}
+      />
+
+      <CurrencyPicker
+        visible={props.currency.pickerOpen}
+        value={props.currency.value}
+        onSelect={props.currency.onSelect}
+        onClose={props.currency.onClose}
+        labels={{
+          title: t("settings.currency"),
+          close: t("common.close"),
+          footer: t("settings.currencyFooter"),
+          option: (code) => t(`settings.currencyOptions.${code}`),
         }}
       />
 

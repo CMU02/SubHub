@@ -1,7 +1,7 @@
 // 결제 노선도 카드 (DESIGN.md "Route Map", 시그니처)
 // 흰 surface 카드: 머리 줄 → 156 높이 트랙(6pt 민트 선, 오늘 점, 7·14·21·30일 눈금, 정류장) → 눈금 줄.
 // 정류장 위치·묶음·라벨 방향은 domain/route.ts(layoutRoute)가 정하고, 여기서는 그 결과만 그림
-import { useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import Svg, { Line } from "react-native-svg";
 import {
@@ -14,7 +14,7 @@ import {
   type RoutePayment,
   type RouteStop as RouteStopModel,
 } from "../../domain/route";
-import { formatKrw, formatMoney } from "../../domain/money";
+import { DEFAULT_DISPLAY_CURRENCY, formatMoney, type DisplayCurrency } from "../../domain/money";
 import { useTranslation } from "../../hooks/useTranslation";
 import Button from "./Button";
 import {
@@ -38,6 +38,8 @@ export interface RouteMapPayment extends RoutePayment {
 interface RouteMapProps {
   payments: RouteMapPayment[];
   today: Date;
+  /** 묶음 합계를 보여 줄 통화 (설정 → 통화). 각 결제의 amount가 이 통화 */
+  display?: DisplayCurrency;
   /** 구독이 하나도 없을 때: 점선 노선 + 추가 행동 */
   empty?: boolean;
   onCapture?: () => void;
@@ -67,11 +69,20 @@ const colorsOf = (members: RoutePayment[], subGray: string): string[] => {
   return [members[0].color, members.length >= 3 ? subGray : members[1].color];
 };
 
-const sum = (members: RoutePayment[]) => members.reduce((s, m) => s + m.amountKrw, 0);
+// 묶음 합계: 표시 통화로 환산한 금액만 더함 (환율이 없는 결제는 빠짐)
+const sum = (members: RoutePayment[]) => members.reduce((s, m) => s + (m.amount ?? 0), 0);
+
+// 묶음 합계의 통화. 정류장·라벨 컴포넌트가 깊이 있어 props 대신 context로 넘김
+const DisplayCurrencyContext = createContext<DisplayCurrency>(DEFAULT_DISPLAY_CURRENCY);
+const useSumLabel = () => {
+  const display = useContext(DisplayCurrencyContext);
+  return (members: RoutePayment[]) => formatMoney(sum(members), display);
+};
 
 export default function RouteMap({
   payments,
   today,
+  display = DEFAULT_DISPLAY_CURRENCY,
   empty = false,
   onCapture,
   onManual,
@@ -115,77 +126,79 @@ export default function RouteMap({
   }, [payments, t]);
 
   return (
-    <View className="mx-4 p-4 rounded-panel bg-surface">
-      {/* 머리 줄 */}
-      <View className="flex-row items-center justify-between">
-        <Text className="type-footnote-medium text-ink-2" numberOfLines={1}>
-          {t("home.route.title", { days: String(ROUTE_WINDOW_DAYS) })}
-        </Text>
-        <Text className="type-footnote-medium text-brand-ink">
-          {t("home.route.stops", { count: String(count) })}
-        </Text>
-      </View>
-
-      <View
-        className="mt-2"
-        onLayout={onLayout}
-        accessible
-        accessibilityLabel={empty ? t("home.route.a11yEmpty") : summary}
-      >
-        {width > 0 ? (
-          empty ? (
-            <EmptyTrack width={width} todayLabel={t("home.route.today")} />
-          ) : (
-            layout && <Track width={width} origin={layout.origin} stops={layout.stops} />
-          )
-        ) : (
-          <View style={{ height: empty ? EMPTY_TRACK_HEIGHT : TRACK_HEIGHT }} />
-        )}
-      </View>
-
-      {width > 0 ? (
-        <Scale
-          width={width}
-          endLabel={t("home.route.endDate", {
-            month: String(endDate.getMonth() + 1),
-            day: String(endDate.getDate()),
-          })}
-          dayLabel={(d) => t("home.route.scaleDay", { days: String(d) })}
-        />
-      ) : (
-        <View className="mt-2 h-5" />
-      )}
-
-      {!empty && layout && layout.moreCount > 0 ? (
-        <Pressable
-          onPress={onPressMore}
-          accessibilityRole="link"
-          accessibilityLabel={t("home.route.a11yMore", { count: String(layout.moreCount) })}
-          hitSlop={12}
-          className="self-end mt-2 active:opacity-60"
-        >
-          <Text className="type-footnote-medium text-brand-ink">
-            {t("home.route.more", { count: String(layout.moreCount) })}
+    <DisplayCurrencyContext.Provider value={display}>
+      <View className="mx-4 p-4 rounded-panel bg-surface">
+        {/* 머리 줄 */}
+        <View className="flex-row items-center justify-between">
+          <Text className="type-footnote-medium text-ink-2" numberOfLines={1}>
+            {t("home.route.title", { days: String(ROUTE_WINDOW_DAYS) })}
           </Text>
-        </Pressable>
-      ) : null}
-
-      {empty ? (
-        <View className="mt-2">
-          <Text className="type-headline text-ink">{t("home.route.emptyTitle")}</Text>
-          <Text className="type-callout text-ink-2 mt-1">{t("home.route.emptySubtitle")}</Text>
-          <View className="flex-row gap-2 mt-4">
-            <Button className="flex-1" label={t("home.capture")} onPress={() => onCapture?.()} />
-            <Button
-              className="flex-1"
-              variant="outline"
-              label={t("home.manual")}
-              onPress={() => onManual?.()}
-            />
-          </View>
+          <Text className="type-footnote-medium text-brand-ink">
+            {t("home.route.stops", { count: String(count) })}
+          </Text>
         </View>
-      ) : null}
-    </View>
+
+        <View
+          className="mt-2"
+          onLayout={onLayout}
+          accessible
+          accessibilityLabel={empty ? t("home.route.a11yEmpty") : summary}
+        >
+          {width > 0 ? (
+            empty ? (
+              <EmptyTrack width={width} todayLabel={t("home.route.today")} />
+            ) : (
+              layout && <Track width={width} origin={layout.origin} stops={layout.stops} />
+            )
+          ) : (
+            <View style={{ height: empty ? EMPTY_TRACK_HEIGHT : TRACK_HEIGHT }} />
+          )}
+        </View>
+
+        {width > 0 ? (
+          <Scale
+            width={width}
+            endLabel={t("home.route.endDate", {
+              month: String(endDate.getMonth() + 1),
+              day: String(endDate.getDate()),
+            })}
+            dayLabel={(d) => t("home.route.scaleDay", { days: String(d) })}
+          />
+        ) : (
+          <View className="mt-2 h-5" />
+        )}
+
+        {!empty && layout && layout.moreCount > 0 ? (
+          <Pressable
+            onPress={onPressMore}
+            accessibilityRole="link"
+            accessibilityLabel={t("home.route.a11yMore", { count: String(layout.moreCount) })}
+            hitSlop={12}
+            className="self-end mt-2 active:opacity-60"
+          >
+            <Text className="type-footnote-medium text-brand-ink">
+              {t("home.route.more", { count: String(layout.moreCount) })}
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {empty ? (
+          <View className="mt-2">
+            <Text className="type-headline text-ink">{t("home.route.emptyTitle")}</Text>
+            <Text className="type-callout text-ink-2 mt-1">{t("home.route.emptySubtitle")}</Text>
+            <View className="flex-row gap-2 mt-4">
+              <Button className="flex-1" label={t("home.capture")} onPress={() => onCapture?.()} />
+              <Button
+                className="flex-1"
+                variant="outline"
+                label={t("home.manual")}
+                onPress={() => onManual?.()}
+              />
+            </View>
+          </View>
+        ) : null}
+      </View>
+    </DisplayCurrencyContext.Provider>
   );
 }
 
@@ -309,6 +322,7 @@ function StopView<P extends RouteMapPayment>({
 }) {
   const tokens = useTokenColors();
   const { t } = useTranslation();
+  const sumLabel = useSumLabel();
   const changed = stop.members.some((m) => m.changed);
   const isNew = stop.members.some((m) => m.isNew);
   const kind = stop.kind === "dot" ? "dot" : "stop";
@@ -375,7 +389,7 @@ function StopView<P extends RouteMapPayment>({
           {t("home.route.groupDetail", {
             name: shortName(stop.members[0].name),
             count: String(stop.members.length - 1),
-            amount: formatKrw(sum(stop.members)),
+            amount: sumLabel(stop.members),
           })}
           {isNew ? (
             <Text className="type-caption-strong text-brand-ink">
@@ -466,13 +480,14 @@ function NearLabel({
   isNew?: boolean;
 }) {
   const { t } = useTranslation();
+  const sumLabel = useSumLabel();
   const [first] = members;
   const detail =
     members.length > 1
       ? t("home.route.groupDetail", {
           name: first.name,
           count: String(members.length - 1),
-          amount: formatKrw(sum(members)),
+          amount: sumLabel(members),
         })
       : t("home.route.nameAmount", {
           name: first.name,

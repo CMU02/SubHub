@@ -1,8 +1,10 @@
-// 결제 예정 화면 데이터: 저장된 구독 + 환율 + 오늘 (개발 빌드에서는 샘플로 바꿔 볼 수 있음)
+// 결제 예정 화면 데이터: 저장된 구독 + 환율 + 표시 통화 + 오늘 (개발 빌드에서는 샘플로 바꿔 볼 수 있음)
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
+import { useDisplayCurrency } from "../../stores/useSettingsStore";
+import type { DisplayCurrency } from "../../domain/money";
 import { FALLBACK_RATES, type ExchangeRates } from "../../types/Currency";
 import { startOfDay } from "../../domain/billing";
 import type { Subscription } from "../../types/Subscription";
@@ -20,6 +22,8 @@ export interface UpcomingData {
   subscriptions: readonly Subscription[];
   today: Date;
   rates: ExchangeRates;
+  /** 합계·환산 줄의 통화 (설정 → 통화) */
+  display: DisplayCurrency;
   /** 첫 불러오기가 끝났는지 (그 전에는 요약 줄을 비워 둠) */
   ready: boolean;
   error: string | null;
@@ -37,6 +41,7 @@ export function useUpcomingData(): UpcomingData {
   const error = useSubscriptionStore((s) => s.error);
   const loadSubscriptions = useSubscriptionStore((s) => s.loadSubscriptions);
   const { rates } = useExchangeRate();
+  const { displayCurrency, loaded: currencyLoaded } = useDisplayCurrency();
   const [ready, setReady] = useState(false);
   const [today, setToday] = useState(() => startOfDay(new Date()));
   const dev = useDevUpcomingSample();
@@ -56,7 +61,8 @@ export function useUpcomingData(): UpcomingData {
     today: sample?.today ?? today,
     // 외화는 환율을 받기 전까지 기본 환율로 계산해 합계가 ₩0으로 깜빡이지 않게 함
     rates: sample?.rates ?? rates ?? FALLBACK_RATES,
-    ready: ready || sample != null,
+    display: displayCurrency,
+    ready: (ready && currencyLoaded) || sample != null,
     error: sample ? null : error,
     retry: () => {
       loadSubscriptions();
