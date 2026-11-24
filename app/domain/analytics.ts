@@ -1,9 +1,9 @@
-// 분석 화면 데이터 모델: 월 환산 원화 기준 비싼 순 순위(구독별·카테고리별), 비율·누적 비율, 70% 울타리, 한 줄 인사이트.
+// 분석 화면 데이터 모델: 표시 통화로 환산한 월 금액 기준 비싼 순 순위(구독별·카테고리별), 비율·누적 비율, 70% 울타리, 한 줄 인사이트.
 // 화면과 무관한 순수 함수 (DESIGN.md Components → Analytics Ranking)
 import type { Subscription } from "../types/Subscription";
 import type { ExchangeRates } from "../types/Currency";
 import { normalizeBillingCycle, toMonthlyAmount, type SubscriptionBillingCycle } from "./billing";
-import { toKrw } from "./money";
+import { DEFAULT_DISPLAY_CURRENCY, convertMoney, roundMoney, type DisplayCurrency } from "./money";
 import { cumulativePercents, largestRemainderPercents } from "./shares";
 import { CATEGORY_VALUES } from "../utils/subscriptionOptions";
 
@@ -21,13 +21,13 @@ export interface RankMember {
   id: string;
   name: string;
   color: string;
-  monthlyKrw: number;
+  monthly: number;
 }
 
 interface RankBase {
   key: string;
-  /** 월 환산 원화 (반올림 전, 정렬·비율 계산용) */
-  monthlyKrw: number;
+  /** 표시 통화 월 환산 (반올림 전, 정렬·비율 계산용) */
+  monthly: number;
   /** 화면에 보이는 비율 (최대잉여 반올림, 합 100) */
   share: number;
   /** 화면에 보이는 비율을 앞에서부터 더한 값 */
@@ -70,11 +70,15 @@ export interface Ranking<T extends RankBase> {
 
 export interface AnalyticsModel {
   count: number;
-  /** 월 환산 합계 (원, 반올림) */
-  monthlyKrw: number;
-  yearlyKrw: number;
-  /** 합계에 들어간 원화 외 통화 (FX 안내용) */
+  /** 합계를 보여 주는 통화 */
+  display: DisplayCurrency;
+  /** 표시 통화 월 합계 (표시 통화 자릿수로 반올림) */
+  monthly: number;
+  yearly: number;
+  /** 합계에 들어간 표시 통화 외 통화 (FX 안내용) */
   foreignCurrencies: string[];
+  /** 환율이 없어 합계·순위에서 뺀 통화 */
+  excludedCurrencies: string[];
   bySubscription: Ranking<SubscriptionRank>;
   byCategory: Ranking<CategoryRank>;
 }
@@ -83,10 +87,10 @@ const validPrice = (sub: Subscription): boolean =>
   typeof sub.price === "number" && Number.isFinite(sub.price) && sub.price >= 0;
 
 /** 금액 큰 순. 같으면 이름, 그다음 key 순으로 늘 같은 순서 */
-const byAmountDesc = <T extends { monthlyKrw: number; key: string }>(
+const byAmountDesc = <T extends { monthly: number; key: string }>(
   name: (item: T) => string,
 ) => (a: T, b: T): number =>
-  b.monthlyKrw - a.monthlyKrw ||
+  b.monthly - a.monthly ||
   (name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0) ||
   (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
@@ -133,7 +137,7 @@ export const buildInsight = (
 const rank = <T extends RankBase>(
   sorted: Omit<T, "share" | "cumulative" | "barRatio">[],
 ): Ranking<T> => {
-  const amounts = sorted.map((item) => item.monthlyKrw);
+  const amounts = sorted.map((item) => item.monthly);
   const total = amounts.reduce((sum, v) => sum + v, 0);
   const max = amounts.length ? Math.max(...amounts) : 0;
   const shares = largestRemainderPercents(amounts);
@@ -144,7 +148,7 @@ const rank = <T extends RankBase>(
         ...item,
         share: shares[i],
         cumulative: cumulative[i],
-        barRatio: max > 0 ? item.monthlyKrw / max : 0,
+        barRatio: max > 0 ? item.monthly / max : 0,
       }) as T,
   );
   const fenceIndex = findFenceIndex(cumulative, total);
@@ -153,27 +157,33 @@ const rank = <T extends RankBase>(
 
 export interface BuildAnalyticsOptions {
   rates: ExchangeRates;
+  /** 합계·순위 금액의 통화. 생략하면 원화 (비율은 통화와 무관) */
+  display?: DisplayCurrency;
 }
 
 export const buildAnalyticsModel = (
   subscriptions: readonly Subscription[],
-  { rates }: BuildAnalyticsOptions,
+  { rates, display = DEFAULT_DISPLAY_CURRENCY }: BuildAnalyticsOptions,
 ): AnalyticsModel => {
   const subs = subscriptions.filter(validPrice);
+  const currencyOf = (sub: Subscription) => (sub.currency || "KRW").toUpperCase();
+  // 환율이 없는 통화의 구독은 금액을 비교할 수 없으므로 순위에서 뺌 (환율 안내에 따로 알림)
+  const convertible = (sub: Subscription) => convertMoney(1, currencyOf(sub), display, rates) != null;
 
   const subRows = subs
+    .filter(convertible)
     .map((sub) => {
-      const currency = (sub.currency || "KRW").toUpperCase();
-      const monthlyKrw = toMonthlyAmount(toKrw(sub.price, currency, rates), sub.billingCycle);
+      const currency = currencyOf(sub);
+      const monthly = toMonthlyAmount(convertMoney(sub.price, currency, display, rates) ?? 0, sub.billingCycle);
       return {
         key: sub.id,
         subscription: sub,
         currency,
         cycle: normalizeBillingCycle(sub.billingCycle),
         monthlyPrice: toMonthlyAmount(sub.price, sub.billingCycle),
-        monthlyKrw,
+        monthly,
         members: [
-          { id: sub.id, name: sub.serviceName, color: sub.color || FALLBACK_COLOR, monthlyKrw },
+          { id: sub.id, name: sub.serviceName, color: sub.color || FALLBACK_COLOR, monthly },
         ],
       };
     })
@@ -183,21 +193,24 @@ export const buildAnalyticsModel = (
   const groups = new Map<string, Omit<CategoryRank, "share" | "cumulative" | "barRatio">>();
   for (const row of subRows) {
     const { key, known } = normalizeCategory(row.subscription.category);
-    const group = groups.get(key) ?? { key, category: key, known, monthlyKrw: 0, members: [] };
-    group.monthlyKrw += row.monthlyKrw;
+    const group = groups.get(key) ?? { key, category: key, known, monthly: 0, members: [] };
+    group.monthly += row.monthly;
     group.members.push(row.members[0]);
     groups.set(key, group);
   }
   const categoryRows = [...groups.values()].sort(byAmountDesc((row) => row.category));
 
-  // 표시 금액과 맞도록 월 합계를 원 단위로 반올림한 뒤 연간은 그 12배 (홈과 같은 규칙)
-  const monthlyKrw = Math.round(subRows.reduce((sum, r) => sum + r.monthlyKrw, 0));
+  // 표시 금액과 맞도록 월 합계를 표시 통화 자릿수로 반올림한 뒤 연간은 그 12배 (홈과 같은 규칙)
+  const monthly = roundMoney(subRows.reduce((sum, r) => sum + r.monthly, 0), display);
+  const currencies = [...new Set(subs.map(currencyOf))].filter((c) => c !== display);
 
   return {
     count: subs.length,
-    monthlyKrw,
-    yearlyKrw: monthlyKrw * 12,
-    foreignCurrencies: [...new Set(subRows.map((r) => r.currency).filter((c) => c !== "KRW"))],
+    display,
+    monthly,
+    yearly: roundMoney(monthly * 12, display),
+    foreignCurrencies: currencies.filter((c) => convertMoney(1, c, display, rates) != null),
+    excludedCurrencies: currencies.filter((c) => convertMoney(1, c, display, rates) == null),
     bySubscription: rank<SubscriptionRank>(subRows),
     byCategory: rank<CategoryRank>(categoryRows),
   };

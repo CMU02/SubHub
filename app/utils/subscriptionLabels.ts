@@ -1,6 +1,6 @@
-// 구독 값 → 화면 문구 (상세·구독 추가 공용): 카테고리·통화·결제 수단 이름, 환율 안내
+// 구독 값 → 화면 문구 (상세·구독 추가·홈·분석 공용): 카테고리·통화·결제 수단 이름, 환율 안내, 금액 읽기
 import type { ExchangeRates } from "../types/Currency";
-import { formatNumber } from "../domain/money";
+import { formatFigure, formatMoney, fxPairs, type DisplayCurrency } from "../domain/money";
 import { CATEGORY_VALUES, CURRENCY_VALUES, PAYMENT_METHOD_VALUES } from "./subscriptionOptions";
 
 type T = (key: string, params?: Record<string, string>) => string;
@@ -22,12 +22,44 @@ export const currencyLabel = (code: string, t: T): string =>
 export const methodLabel = (value: string | undefined, t: T): string =>
   !value ? "" : isKnownValue(PAYMENT_METHOD_VALUES, value) ? t(`addSubscription.paymentMethods.${value}`) : value;
 
-/** 외화일 때 환율 안내 ("환율 1,450원/$ 기준"). 원화면 없음 */
-export const fxNoteFor = (currency: string, rates: ExchangeRates, t: T): string | undefined => {
-  if (currency === "KRW") return undefined;
-  const rate =
-    currency === "JPY"
-      ? t("home.fxJpy", { rate: formatNumber(rates.USD_KRW / rates.USD_JPY, 2) })
-      : t("home.fxUsd", { rate: formatNumber(rates.USD_KRW) });
-  return t("home.fxNote", { rates: rate });
+/** 금액 접근성 문장: "81,680원" / "56.33달러" / "1,500엔". 모르는 통화는 "5.00 GBP" */
+export const spokenMoney = (amount: number, currency: string, t: T): string => {
+  const unit = currency.toLowerCase();
+  return ["krw", "usd", "eur", "jpy"].includes(unit)
+    ? t(`detail.a11y.${unit}`, { amount: formatFigure(amount, currency) })
+    : formatMoney(amount, currency);
+};
+
+/**
+ * 구독 한 개의 환율 안내 (상세·구독 추가): 원래 통화가 표시 통화와 다를 때 "환율 $1 = ₩1,450 기준".
+ * 같으면 없음, 환율이 없으면 환산하지 않는다고 알림
+ */
+export const fxNoteFor = (
+  currency: string,
+  display: DisplayCurrency,
+  rates: ExchangeRates,
+  t: T,
+): string | undefined => {
+  if (currency.toUpperCase() === display) return undefined;
+  const pairs = fxPairs([currency], display, rates);
+  return pairs.length ? t("home.fxNote", { rates: pairs.join(" · ") }) : t("home.fxMissing");
+};
+
+/**
+ * 합계의 환율 안내 (홈·분석): 합계에 쓴 환율 쌍 + 환율이 없어 뺀 통화.
+ * 예: "환율 $1 = ₩1,450 · ¥100 = ₩967 기준"
+ */
+export const totalsFxNote = (
+  model: { foreignCurrencies: readonly string[]; excludedCurrencies: readonly string[]; display: DisplayCurrency },
+  rates: ExchangeRates,
+  t: T,
+): string | undefined => {
+  const pairs = fxPairs(model.foreignCurrencies, model.display, rates);
+  const lines = [
+    pairs.length ? t("home.fxNote", { rates: pairs.join(" · ") }) : null,
+    model.excludedCurrencies.length
+      ? t("home.fxExcluded", { currencies: model.excludedCurrencies.join(", ") })
+      : null,
+  ].filter((line): line is string => line != null);
+  return lines.length ? lines.join("\n") : undefined;
 };

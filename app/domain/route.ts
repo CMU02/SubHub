@@ -26,8 +26,8 @@ export const NEW_CAPTION_WIDTH = 56;
 export interface RoutePayment {
   id: string;
   name: string;
-  /** 합계 표시용 원화 금액 */
-  amountKrw: number;
+  /** 묶음 합계 표시용: 표시 통화로 환산한 금액. 환율이 없어 환산하지 못하면 null (합계에서 빠짐) */
+  amount: number | null;
   /** 구독 색 */
   color: string;
   /** 0 = 오늘 */
@@ -129,7 +129,7 @@ export const layoutRoute = <P extends RoutePayment>(
 ): RouteLayout<P> => {
   const inWindow = payments
     .filter((p) => p.daysUntil >= 0 && p.daysUntil < ROUTE_WINDOW_DAYS)
-    .sort((a, b) => a.daysUntil - b.daysUntil || b.amountKrw - a.amountKrw);
+    .sort((a, b) => a.daysUntil - b.daysUntil || (b.amount ?? 0) - (a.amount ?? 0));
 
   const x0 = stopX(0, trackWidth);
   const touchesOrigin = (x: number) => x - x0 < TODAY_DOT / 2 + DISC / 2 + DISC_CLEARANCE;

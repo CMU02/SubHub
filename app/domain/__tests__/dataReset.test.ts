@@ -10,11 +10,14 @@ describe("모든 데이터 삭제", () => {
     expect(WIPED_KEYS.filter((k) => KEPT_KEYS.includes(k))).toEqual([]);
   });
 
-  test("구독·닉네임·테마·언어·알림 설정을 지움", () => {
+  test("구독·닉네임·테마·언어·통화·알림 설정을 지움", () => {
     expect(WIPED_KEYS).toContain(STORAGE_KEYS.SUBSCRIPTIONS);
     expect(WIPED_KEYS).toContain(STORAGE_KEYS.NICKNAME);
     expect(WIPED_KEYS).toContain(STORAGE_KEYS.THEME_PREFERENCE);
     expect(WIPED_KEYS).toContain(STORAGE_KEYS.LOCALE_PREFERENCE);
+    expect(WIPED_KEYS).toContain(STORAGE_KEYS.CURRENCY_PREFERENCE);
+    // v1과 같은 키라 v1에서 고른 통화가 그대로 이어짐
+    expect(STORAGE_KEYS.CURRENCY_PREFERENCE).toBe("@subhub_currency_preference");
     expect(WIPED_KEYS).toContain(STORAGE_KEYS.NOTIFICATION_SETTINGS);
     expect(WIPED_KEYS).toContain(STORAGE_KEYS.SCHEDULED_NOTIFICATIONS);
   });

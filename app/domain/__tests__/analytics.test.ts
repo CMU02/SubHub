@@ -48,10 +48,10 @@ describe("구독별 (Figma 시안)", () => {
   const { items, fenceIndex, insight } = model.bySubscription;
 
   test("이번 달 ₩81,680 · 연간 ₩980,160, 홈 합계와 같음", () => {
-    expect(model.monthlyKrw).toBe(81680);
-    expect(model.yearlyKrw).toBe(980160);
+    expect(model.monthly).toBe(81680);
+    expect(model.yearly).toBe(980160);
     const home = buildHomeModel(FIGMA, { today: new Date(2026, 10, 23), rates: RATES });
-    expect(model.monthlyKrw).toBe(home.monthlyKrw);
+    expect(model.monthly).toBe(home.monthly);
     expect(model.foreignCurrencies).toEqual(["USD"]);
   });
 
@@ -71,7 +71,7 @@ describe("구독별 (Figma 시안)", () => {
   test("외화 행은 원래 통화 금액과 원화 환산을 함께 가짐", () => {
     expect(items[0].currency).toBe("USD");
     expect(items[0].monthlyPrice).toBe(20);
-    expect(items[0].monthlyKrw).toBe(29000);
+    expect(items[0].monthly).toBe(29000);
   });
 
   test("막대 길이는 가장 비싼 행 대비 (첫 행은 꽉 참)", () => {
@@ -97,7 +97,7 @@ describe("카테고리별 (Figma 시안)", () => {
       "shopping",
       "cloud",
     ]);
-    expect(items.map((i) => Math.round(i.monthlyKrw))).toEqual([29000, 28400, 11990, 7890, 4400]);
+    expect(items.map((i) => Math.round(i.monthly))).toEqual([29000, 28400, 11990, 7890, 4400]);
     expect(items.map((i) => i.share)).toEqual([35, 35, 15, 10, 5]);
     expect(items.map((i) => i.cumulative)).toEqual([35, 70, 85, 95, 100]);
   });
@@ -119,7 +119,7 @@ describe("경계", () => {
   test("구독이 없으면 빈 순위", () => {
     const model = build([]);
     expect(model.count).toBe(0);
-    expect(model.monthlyKrw).toBe(0);
+    expect(model.monthly).toBe(0);
     expect(model.bySubscription).toEqual({ items: [], fenceIndex: null, insight: null });
     expect(model.byCategory).toEqual({ items: [], fenceIndex: null, insight: null });
   });
@@ -178,7 +178,7 @@ describe("경계", () => {
   test("잘못된 금액(음수·NaN)은 빼고 셈", () => {
     const model = build([sub("a", -1, "music"), sub("b", Number.NaN, "music"), sub("c", 500, "music")]);
     expect(model.count).toBe(1);
-    expect(model.monthlyKrw).toBe(500);
+    expect(model.monthly).toBe(500);
   });
 
   test("연간·주간 결제는 월 환산 금액으로 순위를 매김", () => {
@@ -190,7 +190,7 @@ describe("경계", () => {
     expect(items.map((i) => i.key)).toEqual(["weekly", "yearly", "monthly"]);
     expect(items[1].monthlyPrice).toBe(10000);
     expect(items[1].cycle).toBe("yearly");
-    expect(items[0].monthlyKrw).toBeCloseTo(13000);
+    expect(items[0].monthly).toBeCloseTo(13000);
   });
 
   test("울타리는 보이는 누적 비율 기준 (정확한 값 69.6%도 70%로 보이면 그 행 다음)", () => {

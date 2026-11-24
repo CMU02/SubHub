@@ -3,8 +3,8 @@ import { dayRange, layoutRoute, stopX, type RoutePayment } from "../route";
 
 // iPhone 393pt: 카드 inset 16 + padding 16 → 트랙 폭 329
 const W = 329;
-const pay = (name: string, daysUntil: number, amountKrw = 10000): RoutePayment => ({
-  id: name, name, amountKrw, color: "#000", daysUntil,
+const pay = (name: string, daysUntil: number, amount = 10000): RoutePayment => ({
+  id: name, name, amount, color: "#000", daysUntil,
 });
 
 describe("기본 6개 (Figma Home default, 2026-11-23)", () => {
@@ -58,7 +58,7 @@ describe("촘촘한 13개 (Figma Home dense)", () => {
     const cluster = layout.stops[0];
     expect(cluster.kind).toBe("cluster");
     expect(dayRange(cluster.members)).toEqual({ min: 3, max: 6 });
-    expect(cluster.members.reduce((s, m) => s + m.amountKrw, 0)).toBe(33090);
+    expect(cluster.members.reduce((s, m) => s + (m.amount ?? 0), 0)).toBe(33090);
     expect(cluster.members[0].name).toBe("쿠팡 와우");
     expect(cluster.side).toBe("below");
   });

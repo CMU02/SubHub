@@ -87,7 +87,7 @@ describe("getMonthPayments", () => {
 
   test("달러 결제는 원화로 환산해 합계에 넣음", () => {
     const chatgpt = getMonthPayments(FIGMA, DEC, ctx).find((p) => p.name === "ChatGPT Plus");
-    expect(chatgpt?.amountKrw).toBe(29000);
+    expect(chatgpt?.amount).toBe(29000);
     expect(chatgpt?.price).toBe(20);
     expect(chatgpt?.currency).toBe("USD");
     expect(chatgpt?.daysUntil).toBe(28);
@@ -139,7 +139,7 @@ describe("getMonthPayments", () => {
 describe("summarizeMonth (요약 줄)", () => {
   test("이번 달: 오늘부터 남은 결제 ₩12,290 · 2건", () => {
     const summary = summarizeMonth(getMonthPayments(FIGMA, NOV, ctx), NOV, TODAY);
-    expect(summary).toEqual({ period: "current", totalKrw: 12290, count: 2 });
+    expect(summary).toEqual({ period: "current", total: 12290, count: 2 });
   });
 
   test("오늘 결제도 남은 결제에 넣음", () => {
@@ -149,18 +149,18 @@ describe("summarizeMonth (요약 줄)", () => {
       NOV,
       today,
     );
-    expect(summary).toEqual({ period: "current", totalKrw: 12290, count: 2 });
+    expect(summary).toEqual({ period: "current", total: 12290, count: 2 });
   });
 
   test("다음 달: 그 달 전체 ₩81,680 · 6건", () => {
     const summary = summarizeMonth(getMonthPayments(FIGMA, DEC, ctx), DEC, TODAY);
-    expect(summary).toEqual({ period: "future", totalKrw: 81680, count: 6 });
+    expect(summary).toEqual({ period: "future", total: 81680, count: 6 });
   });
 
   test("지난 달: 그 달 전체", () => {
     const oct = new Date(2026, 9, 1);
     const summary = summarizeMonth(getMonthPayments(FIGMA, oct, ctx), oct, TODAY);
-    expect(summary).toEqual({ period: "past", totalKrw: 81680, count: 6 });
+    expect(summary).toEqual({ period: "past", total: 81680, count: 6 });
   });
 
   test("monthPeriod는 해가 바뀌어도 달 차이로 판단", () => {

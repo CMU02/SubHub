@@ -9,7 +9,7 @@ import {
   toMonthlyAmount,
 } from "./billing";
 import { ROUTE_WINDOW_DAYS, type RoutePayment } from "./route";
-import { toKrw } from "./money";
+import { DEFAULT_DISPLAY_CURRENCY, convertMoney, roundMoney, type DisplayCurrency } from "./money";
 import { unseenPriceChangeIds } from "./priceChange";
 
 /** 노선도 정류장 하나 = 결제 한 번 (주간 결제는 30일 안에 여러 번 나옴) */
@@ -22,25 +22,29 @@ export interface HomePayment extends RoutePayment {
 
 export interface HomeRow {
   subscription: Subscription;
-  /** 월 환산 원화 (정렬·합계용) */
-  monthlyKrw: number;
-  /** 원화가 아니면 결제 금액의 원화 환산, 원화면 null */
-  convertedKrw: number | null;
+  /** 표시 통화로 환산한 월 금액 (정렬·합계용). 환율이 없으면 null */
+  monthly: number | null;
+  /** 원래 통화가 표시 통화와 다르면 결제 금액의 표시 통화 환산. 같거나 환산할 수 없으면 null */
+  converted: number | null;
   changed: boolean;
 }
 
 export interface HomeModel {
   count: number;
-  /** 월 환산 합계 (원) */
-  monthlyKrw: number;
-  yearlyKrw: number;
+  /** 합계를 보여 주는 통화 */
+  display: DisplayCurrency;
+  /** 표시 통화로 환산한 월 합계 (표시 통화 자릿수로 반올림) */
+  monthly: number;
+  yearly: number;
   /** 가장 가까운 결제까지 남은 일수. 결제일을 알 수 없으면 null */
   nextDays: number | null;
-  /** 오늘 결제 합계 (원). 오늘 결제가 없으면 0 */
-  todayKrw: number;
-  /** 합계에 들어간 원화 외 통화 (FX 안내용) */
+  /** 오늘 결제 합계 (표시 통화). 오늘 결제가 없으면 0 */
+  todayTotal: number;
+  /** 합계에 들어간 표시 통화 외 통화 (FX 안내용) */
   foreignCurrencies: string[];
-  /** 금액 순 (월 환산 원화 내림차순) */
+  /** 환율이 없어 합계에서 뺀 통화 */
+  excludedCurrencies: string[];
+  /** 금액 순 (표시 통화 월 금액 내림차순, 환산할 수 없는 구독은 맨 뒤) */
   rows: HomeRow[];
   /** 오늘부터 30일 안의 결제 */
   payments: HomePayment[];
@@ -49,6 +53,8 @@ export interface HomeModel {
 export interface BuildHomeOptions {
   today: Date;
   rates: ExchangeRates;
+  /** 합계를 보여 줄 통화. 생략하면 원화 */
+  display?: DisplayCurrency;
   /**
    * 요금이 바뀐 뒤 아직 확인하지 않은 구독 id.
    * 생략하면 저장된 요금 변경 기록(previousPrice·priceChangeSeen)으로 정함 (개발 샘플은 직접 넘김)
@@ -65,7 +71,7 @@ const validPrice = (sub: Subscription): boolean =>
 
 export const buildHomeModel = (
   subscriptions: readonly Subscription[],
-  { today, rates, changedIds, newIds }: BuildHomeOptions,
+  { today, rates, display = DEFAULT_DISPLAY_CURRENCY, changedIds, newIds }: BuildHomeOptions,
 ): HomeModel => {
   const base = startOfDay(today);
   const windowEnd = new Date(
@@ -76,27 +82,28 @@ export const buildHomeModel = (
   const subs = subscriptions.filter(validPrice);
   const changed = changedIds ?? unseenPriceChangeIds(subs);
 
+  const currencyOf = (sub: Subscription) => (sub.currency || "KRW").toUpperCase();
   const rows: HomeRow[] = subs
     .map((sub) => {
-      const paymentKrw = toKrw(sub.price, sub.currency || "KRW", rates);
+      const payment = convertMoney(sub.price, currencyOf(sub), display, rates);
       return {
         subscription: sub,
-        monthlyKrw: toMonthlyAmount(paymentKrw, sub.billingCycle),
-        convertedKrw: (sub.currency || "KRW").toUpperCase() === "KRW" ? null : paymentKrw,
+        monthly: payment == null ? null : toMonthlyAmount(payment, sub.billingCycle),
+        converted: currencyOf(sub) === display ? null : payment,
         changed: changed.has(sub.id),
       };
     })
-    .sort((a, b) => b.monthlyKrw - a.monthlyKrw);
+    .sort((a, b) => (b.monthly ?? -1) - (a.monthly ?? -1));
 
   const payments: HomePayment[] = subs.flatMap((sub) => {
-    const amountKrw = toKrw(sub.price, sub.currency || "KRW", rates);
+    const amount = convertMoney(sub.price, currencyOf(sub), display, rates);
     const isNew = newIds?.has(sub.id) ?? false;
     // 결제 날짜는 빠른 순이므로 첫 번째가 가장 가까운 결제 (주간 결제도 정류장 하나만 새 정류장)
     return getPaymentDatesInRange(sub, base, windowEnd).map((date, index) => ({
       id: `${sub.id}@${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`,
       subscriptionId: sub.id,
       name: sub.serviceName,
-      amountKrw,
+      amount,
       price: sub.price,
       currency: sub.currency || "KRW",
       color: sub.color || FALLBACK_COLOR,
@@ -106,21 +113,25 @@ export const buildHomeModel = (
     }));
   });
 
-  // 표시 금액과 맞도록 월 합계를 원 단위로 반올림한 뒤 연간은 그 12배
-  const monthlyKrw = Math.round(rows.reduce((sum, r) => sum + r.monthlyKrw, 0));
+  // 표시 금액과 맞도록 월 합계를 표시 통화 자릿수(원·엔 1, 달러 0.01)로 반올림한 뒤 연간은 그 12배
+  const monthly = roundMoney(rows.reduce((sum, r) => sum + (r.monthly ?? 0), 0), display);
+  const currencies = [...new Set(subs.map(currencyOf))].filter((c) => c !== display);
   const days = subs
     .map((sub) => getDaysUntilPayment(sub, base))
     .filter((d): d is number => d != null);
 
   return {
     count: subs.length,
-    monthlyKrw,
-    yearlyKrw: monthlyKrw * 12,
+    display,
+    monthly,
+    yearly: roundMoney(monthly * 12, display),
     nextDays: days.length ? Math.min(...days) : null,
-    todayKrw: payments.filter((p) => p.daysUntil === 0).reduce((s, p) => s + p.amountKrw, 0),
-    foreignCurrencies: [
-      ...new Set(subs.map((s) => (s.currency || "KRW").toUpperCase()).filter((c) => c !== "KRW")),
-    ],
+    todayTotal: roundMoney(
+      payments.filter((p) => p.daysUntil === 0).reduce((s, p) => s + (p.amount ?? 0), 0),
+      display,
+    ),
+    foreignCurrencies: currencies.filter((c) => convertMoney(1, c, display, rates) != null),
+    excludedCurrencies: currencies.filter((c) => convertMoney(1, c, display, rates) == null),
     rows,
     payments,
   };

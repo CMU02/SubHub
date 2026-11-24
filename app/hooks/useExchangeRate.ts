@@ -57,6 +57,11 @@ async function loadCachedRates(): Promise<ExchangeRates | null> {
       return null;
     }
 
+    // 유로 환율이 없는 예전 캐시는 새로 받음 (유로 구독을 환산하려면 필요)
+    if (typeof cache.rates.USD_EUR !== "number") {
+      return null;
+    }
+
     return cache.rates;
   } catch (error) {
     console.error("[useExchangeRate] Failed to load cached rates:", error);

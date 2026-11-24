@@ -3,7 +3,7 @@
 import type { Subscription } from "../types/Subscription";
 import type { ExchangeRates } from "../types/Currency";
 import { daysBetween, getPaymentDatesInRange, startOfDay } from "./billing";
-import { toKrw } from "./money";
+import { DEFAULT_DISPLAY_CURRENCY, convertMoney, roundMoney, type DisplayCurrency } from "./money";
 
 const FALLBACK_COLOR = "#8E8E93";
 
@@ -25,8 +25,8 @@ export interface CalendarPayment {
   /** 원래 통화의 결제 금액 */
   price: number;
   currency: string;
-  /** 원화 환산 (합계용) */
-  amountKrw: number;
+  /** 표시 통화 환산 (합계용). 환율이 없으면 null (합계에서 빠짐) */
+  amount: number | null;
   color: string;
   /** 오늘부터 남은 일수. 지난 결제는 음수 */
   daysUntil: number;
@@ -37,7 +37,7 @@ export type MonthPeriod = "current" | "future" | "past";
 
 export interface MonthSummary {
   period: MonthPeriod;
-  totalKrw: number;
+  total: number;
   count: number;
 }
 
@@ -115,7 +115,11 @@ const historyStart = (sub: Subscription): Date | null => {
 export const getMonthPayments = (
   subscriptions: readonly Subscription[],
   month: Date,
-  { today, rates }: { today: Date; rates: ExchangeRates },
+  {
+    today,
+    rates,
+    display = DEFAULT_DISPLAY_CURRENCY,
+  }: { today: Date; rates: ExchangeRates; display?: DisplayCurrency },
 ): CalendarPayment[] => {
   const base = startOfDay(today);
   const from = startOfMonth(month);
@@ -123,8 +127,8 @@ export const getMonthPayments = (
   return subscriptions
     .filter(validPrice)
     .flatMap((sub) => {
-      const currency = sub.currency || "KRW";
-      const amountKrw = toKrw(sub.price, currency, rates);
+      const currency = (sub.currency || "KRW").toUpperCase();
+      const amount = convertMoney(sub.price, currency, display, rates);
       const since = historyStart(sub);
       const rangeFrom = since && since > from ? since : from;
       return getPaymentDatesInRange(sub, rangeFrom, to).map<CalendarPayment>((date) => ({
@@ -135,12 +139,12 @@ export const getMonthPayments = (
         date,
         price: sub.price,
         currency,
-        amountKrw,
+        amount,
         color: sub.color || FALLBACK_COLOR,
         daysUntil: daysBetween(base, date),
       }));
     })
-    .sort((a, b) => a.date.getTime() - b.date.getTime() || b.amountKrw - a.amountKrw);
+    .sort((a, b) => a.date.getTime() - b.date.getTime() || (b.amount ?? 0) - (a.amount ?? 0));
 };
 
 /** 날짜 키별로 묶음 */
@@ -163,18 +167,19 @@ export const monthPeriod = (month: Date, today: Date): MonthPeriod => {
 
 /**
  * 요약 줄 합계. 이번 달은 오늘(포함)부터 남은 결제, 다른 달은 그 달 전체.
- * 표시 금액과 맞도록 원 단위로 반올림
+ * 표시 금액과 맞도록 표시 통화 자릿수로 반올림 (환율이 없는 결제는 금액에서 빠지고 건수에는 셈)
  */
 export const summarizeMonth = (
   payments: readonly CalendarPayment[],
   month: Date,
   today: Date,
+  display: DisplayCurrency = DEFAULT_DISPLAY_CURRENCY,
 ): MonthSummary => {
   const period = monthPeriod(month, today);
   const counted = period === "current" ? payments.filter((p) => p.daysUntil >= 0) : payments;
   return {
     period,
-    totalKrw: Math.round(counted.reduce((sum, p) => sum + p.amountKrw, 0)),
+    total: roundMoney(counted.reduce((sum, p) => sum + (p.amount ?? 0), 0), display),
     count: counted.length,
   };
 };

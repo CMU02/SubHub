@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { buildHomeModel } from "../home";
-import { formatKrw, formatMoney, formatNumber, toKrw } from "../money";
+import { convertMoney, formatKrw, formatMoney, formatNumber } from "../money";
 import { relativeLuminance, tileGlyphTone } from "../tileGlyph";
 import type { Subscription } from "../../types/Subscription";
 
@@ -56,9 +56,9 @@ describe("money", () => {
     expect(formatNumber(-0.2)).toBe("0");
   });
   test("원화 환산", () => {
-    expect(toKrw(20, "USD", RATES)).toBe(29000);
-    expect(toKrw(1500, "JPY", RATES)).toBe(14500);
-    expect(toKrw(7890, "KRW", RATES)).toBe(7890);
+    expect(convertMoney(20, "USD", "KRW", RATES)).toBe(29000);
+    expect(convertMoney(1500, "JPY", "KRW", RATES)).toBe(14500);
+    expect(convertMoney(7890, "KRW", "KRW", RATES)).toBe(7890);
   });
 });
 
@@ -85,10 +85,10 @@ describe("buildHomeModel (Figma default, 2026-11-23, 1,450원/$)", () => {
 
   test("이번 달 ₩81,680 · 연간 ₩980,160 · 다음 결제까지 2일", () => {
     expect(model.count).toBe(6);
-    expect(model.monthlyKrw).toBe(81680);
-    expect(model.yearlyKrw).toBe(980160);
+    expect(model.monthly).toBe(81680);
+    expect(model.yearly).toBe(980160);
     expect(model.nextDays).toBe(2);
-    expect(model.todayKrw).toBe(0);
+    expect(model.todayTotal).toBe(0);
     expect(model.foreignCurrencies).toEqual(["USD"]);
   });
 
@@ -96,8 +96,8 @@ describe("buildHomeModel (Figma default, 2026-11-23, 1,450원/$)", () => {
     expect(model.rows.map((r) => r.subscription.serviceName)).toEqual([
       "ChatGPT Plus", "YouTube Premium", "Netflix", "Spotify", "쿠팡 와우", "iCloud+",
     ]);
-    expect(model.rows[0].convertedKrw).toBe(29000);
-    expect(model.rows[1].convertedKrw).toBeNull();
+    expect(model.rows[0].converted).toBe(29000);
+    expect(model.rows[1].converted).toBeNull();
   });
 
   test("정류장은 실제 남은 일수", () => {
@@ -110,12 +110,12 @@ describe("buildHomeModel (Figma default, 2026-11-23, 1,450원/$)", () => {
 });
 
 describe("buildHomeModel 경계", () => {
-  test("오늘 결제는 todayKrw에 합산", () => {
+  test("오늘 결제는 todayTotal에 합산", () => {
     const m = buildHomeModel([sub("쿠팡 와우", 7890, 23), sub("Netflix", 13500, 5)], {
       today: TODAY, rates: RATES,
     });
     expect(m.nextDays).toBe(0);
-    expect(m.todayKrw).toBe(7890);
+    expect(m.todayTotal).toBe(7890);
   });
 
   test("주간 결제는 30일 안에 여러 정류장, 월 금액은 52/12배", () => {
@@ -125,20 +125,20 @@ describe("buildHomeModel 경계", () => {
     expect(m.payments.map((p) => p.daysUntil)).toEqual([2, 9, 16, 23]);
     expect(new Set(m.payments.map((p) => p.id)).size).toBe(4);
     expect(m.payments.every((p) => p.subscriptionId === "주간 신문")).toBe(true);
-    expect(m.monthlyKrw).toBe(Math.round((1000 * 52) / 12));
+    expect(m.monthly).toBe(Math.round((1000 * 52) / 12));
   });
 
   test("연간 결제는 12로 나눠 합산", () => {
     const m = buildHomeModel([sub("도메인", 24000, 10, { billingCycle: "yearly" })], {
       today: TODAY, rates: RATES,
     });
-    expect(m.monthlyKrw).toBe(2000);
-    expect(m.yearlyKrw).toBe(24000);
+    expect(m.monthly).toBe(2000);
+    expect(m.yearly).toBe(24000);
   });
 
   test("구독이 없으면 0과 null", () => {
     const m = buildHomeModel([], { today: TODAY, rates: RATES });
-    expect(m).toMatchObject({ count: 0, monthlyKrw: 0, yearlyKrw: 0, nextDays: null, rows: [], payments: [] });
+    expect(m).toMatchObject({ count: 0, monthly: 0, yearly: 0, nextDays: null, rows: [], payments: [] });
   });
 
   test("요금 변경 표시는 id로", () => {
