@@ -1,0 +1,34 @@
+// "AI로 채움" 출처 표시 (DESIGN.md Inputs → Provenance): sparkles + Caption Strong, brand-ink.
+// 사진(OCR)이 채운 칸 아래(Android) 또는 라벨 아래(iOS)에 붙임. 사용자가 그 칸을 고치면 사라짐
+import { Text, View } from "react-native";
+import { Sparkles } from "lucide-react-native";
+import { useTokenColors } from "./useTokenColors";
+
+interface ProvenanceTagProps {
+  label: string;
+  /** 화면 읽기 프로그램이 읽을 문장 ("사진에서 AI로 채운 값이에요"). 없으면 label */
+  accessibilityLabel?: string;
+}
+
+export default function ProvenanceTag({ label, accessibilityLabel }: ProvenanceTagProps) {
+  const { brandInk } = useTokenColors();
+  return (
+    <View
+      className="flex-row items-center gap-1"
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={accessibilityLabel ?? label}
+    >
+      <Sparkles size={13} strokeWidth={2.25} color={brandInk} />
+      {/* Android는 영문+한글이 섞인 짧은 글자의 끝 글자를 줄바꿈으로 떨어뜨리는 경우가 있어 한 줄·단순 줄바꿈으로 고정 */}
+      <Text
+        className="type-caption-strong text-brand-ink"
+        maxFontSizeMultiplier={1.4}
+        numberOfLines={1}
+        textBreakStrategy="simple"
+      >
+        {label}
+      </Text>
+    </View>
+  );
+}

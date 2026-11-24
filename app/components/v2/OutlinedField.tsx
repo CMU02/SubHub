@@ -4,7 +4,9 @@
 // - 오류: 2px danger 테두리 + danger 라벨 + 끝 경고 아이콘 + 아래 안내 줄(Caption danger)
 // - 비어 있으면 자리표시(ink-3)를 보여 줌 (오류 상태에서도)
 // 드롭다운(노출형 메뉴)은 같은 상자에 ▾를 붙이고 누르면 SelectMenu가 열림
-import { forwardRef, useRef, useState } from "react";
+// 바탕(ground): 라벨이 테두리 선을 끊을 때 쓰는 색. 상세는 bg, 구독 추가(M3 전체 화면 대화상자)는 surface
+// 아래 줄(supporting): 오류가 없을 때 상자 아래에 둘 내용 ("AI로 채움", "≈ ₩29,000")
+import { forwardRef, useRef, useState, type ReactNode } from "react";
 import {
   Pressable,
   Text,
@@ -32,9 +34,16 @@ const LABEL: Record<FieldState, string> = {
   error: "text-danger",
 };
 
-function FloatingLabel({ text, state }: { text: string; state: FieldState }) {
+export type FieldGround = "background" | "surface" | "surface-sheet";
+const GROUND: Record<FieldGround, string> = {
+  background: "bg-background",
+  surface: "bg-surface",
+  "surface-sheet": "bg-surface-sheet",
+};
+
+function FloatingLabel({ text, state, ground }: { text: string; state: FieldState; ground: FieldGround }) {
   return (
-    <View className="absolute -top-2 left-3 px-1 bg-background" pointerEvents="none">
+    <View className={`absolute -top-2 left-3 px-1 ${GROUND[ground]}`} pointerEvents="none">
       <Text className={`type-caption ${LABEL[state]}`} numberOfLines={1}>
         {text}
       </Text>
@@ -69,9 +78,17 @@ interface OutlinedTextFieldProps
   onChangeText: (text: string) => void;
   placeholder?: string;
   prefix?: string;
+  /** 앞글자와 값 사이를 띄울지 ("₩ 13,500" 상세 수정 / "$20.00" 구독 추가 Figma) */
+  prefixGap?: boolean;
+  /** 값 뒤 글자 ("일"). 값이 있을 때만 */
+  suffix?: string;
   error?: string;
   errorA11y?: string;
   onBlur?: () => void;
+  ground?: FieldGround;
+  supporting?: ReactNode;
+  /** 바깥 여백. 기본은 화면 끝에서 16 (Select.Trigger가 className을 덮어쓰므로 이름을 따로 둠) */
+  containerClassName?: string;
 }
 
 export function OutlinedTextField({
@@ -80,29 +97,36 @@ export function OutlinedTextField({
   onChangeText,
   placeholder,
   prefix,
+  prefixGap = true,
+  suffix,
   error,
   errorA11y,
   onBlur,
+  ground = "background",
+  supporting,
+  containerClassName = "mx-4",
   ...input
 }: OutlinedTextFieldProps) {
   const { danger } = useTokenColors();
   const inputRef = useRef<TextInput>(null);
   const [focused, setFocused] = useState(false);
   const state: FieldState = error ? "error" : focused ? "focused" : "rest";
+  // M3: 비어 있고 포커스·오류가 없으면 라벨이 상자 안에 쉼(자리표시 자리). 오류일 때는 라벨을 올리고 자리표시를 보여 줌
+  const resting = !value && !focused && !error && !prefix;
   return (
-    <View className="mx-4">
+    <View className={containerClassName}>
       {/* 상자 어디를 눌러도(라벨·₩ 포함) 입력 칸에 포커스 (M3) */}
       <Pressable
         onPress={() => inputRef.current?.focus()}
         accessible={false}
-        className={`h-14 rounded-chip flex-row items-center gap-1 ${BOX[state]}`}
+        className={`h-14 rounded-chip flex-row items-center ${BOX[state]}`}
       >
-        {prefix ? <Text className="type-body text-ink-2">{prefix}</Text> : null}
+        {prefix ? <Text className={`type-body text-ink-2 ${prefixGap ? "mr-1" : ""}`}>{prefix}</Text> : null}
         <TextInput
           ref={inputRef}
           value={value}
           onChangeText={onChangeText}
-          placeholder={placeholder}
+          placeholder={resting ? label : placeholder}
           accessibilityLabel={label}
           accessibilityHint={error ? errorA11y : undefined}
           onFocus={() => setFocused(true)}
@@ -110,7 +134,7 @@ export function OutlinedTextField({
             setFocused(false);
             onBlur?.();
           }}
-          className="type-body text-ink flex-1 h-full py-0 px-0"
+          className={`type-body text-ink h-full py-0 px-0 ${suffix && value ? "" : "flex-1"}`}
           placeholderTextColorClassName="accent-ink-3"
           selectionColorClassName="accent-brand-ink"
           cursorColorClassName="accent-brand-ink"
@@ -118,10 +142,11 @@ export function OutlinedTextField({
           underlineColorAndroidClassName="accent-transparent"
           {...input}
         />
-        {error ? <CircleAlert size={22} color={danger} /> : null}
-        <FloatingLabel text={label} state={state} />
+        {suffix && value ? <Text className="type-body text-ink flex-1">{suffix}</Text> : null}
+        {error ? <CircleAlert size={22} color={danger} style={{ marginLeft: 4 }} /> : null}
+        {resting ? null : <FloatingLabel text={label} state={state} ground={ground} />}
       </Pressable>
-      {error ? <SupportingText message={error} /> : null}
+      {error ? <SupportingText message={error} /> : supporting}
     </View>
   );
 }
@@ -132,35 +157,58 @@ interface OutlinedSelectFieldProps extends Omit<PressableProps, "children"> {
   placeholder?: string;
   /** 메뉴가 열려 있으면 포커스 테두리 */
   open?: boolean;
+  ground?: FieldGround;
+  supporting?: ReactNode;
+  /** 바깥 여백. 기본은 화면 끝에서 16 (Select.Trigger가 className을 덮어쓰므로 이름을 따로 둠) */
+  containerClassName?: string;
+  /** 읽어 줄 때 덧붙일 말 ("사진에서 AI로 채운 값이에요") */
+  accessibilityExtra?: string;
 }
 
 /** 노출형 드롭다운 필드. SelectMenu 트리거로 쓰므로 받은 Pressable props를 그대로 넘김 */
 export const OutlinedSelectField = forwardRef<ViewType, OutlinedSelectFieldProps>(
-  function OutlinedSelectField({ label, valueLabel, placeholder, open = false, ...pressable }, ref) {
+  function OutlinedSelectField(
+    {
+      label,
+      valueLabel,
+      placeholder,
+      open = false,
+      ground = "background",
+      supporting,
+      containerClassName = "mx-4",
+      accessibilityExtra,
+      ...pressable
+    },
+    ref,
+  ) {
     const { ink2 } = useTokenColors();
     const state: FieldState = open ? "focused" : "rest";
     const empty = !valueLabel;
     return (
-      <View className="mx-4">
+      <View className={containerClassName}>
         <Pressable
           ref={ref}
           accessibilityRole="button"
-          accessibilityLabel={`${label}, ${empty ? (placeholder ?? "") : valueLabel}`}
+          accessibilityLabel={[label, empty ? (placeholder ?? "") : valueLabel, accessibilityExtra]
+            .filter(Boolean)
+            .join(", ")}
           accessibilityState={{ expanded: open }}
           {...pressable}
           // Select.Trigger가 빈 className을 넘기므로 펼친 뒤에 둠
           className={`h-14 rounded-chip flex-row items-center gap-1 pr-3 ${BOX[state]}`}
         >
+          {/* M3: 비어 있고 닫혀 있으면 라벨이 상자 안에 쉼. 열리면 라벨이 테두리로 올라가고 자리표시를 보여 줌 */}
           <Text
             className={`type-body flex-1 ${empty ? "text-ink-3" : "text-ink"}`}
             numberOfLines={1}
           >
-            {empty ? (placeholder ?? label) : valueLabel}
+            {empty ? (open ? (placeholder ?? "") : label) : valueLabel}
           </Text>
           <DropArrow color={ink2} />
           {/* 비어 있으면 라벨이 자리표시 역할을 하므로 테두리 위에 올리지 않음 (M3) */}
-          {empty && !open ? null : <FloatingLabel text={label} state={state} />}
+          {empty && !open ? null : <FloatingLabel text={label} state={state} ground={ground} />}
         </Pressable>
+        {supporting}
       </View>
     );
   },

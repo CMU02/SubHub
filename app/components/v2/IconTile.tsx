@@ -5,6 +5,7 @@ import { LayoutGrid } from "lucide-react-native";
 import { getIconById } from "../Icons";
 import { FALLBACK_TILE_COLOR, tileGlyphTone } from "../../domain/tileGlyph";
 import { useTokenColors } from "./useTokenColors";
+import { useTranslation } from "../../hooks/useTranslation";
 
 interface IconTileProps {
   color?: string;
@@ -36,4 +37,14 @@ export default function IconTile({ color, icon, size = "md" }: IconTileProps) {
       )}
     </View>
   );
+}
+
+/** 아이콘 이름 (접근성 문장·보조 줄용, 언어별). 모르는 id는 영어 이름 또는 id 그대로 */
+export function useIconName(): (id: string) => string {
+  const { t } = useTranslation();
+  return (id: string) => {
+    const key = `design.iconNames.${id}`;
+    const name = t(key);
+    return name && name !== key ? name : (getIconById(id)?.name ?? id);
+  };
 }

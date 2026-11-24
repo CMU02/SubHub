@@ -4,6 +4,9 @@
 // - Picker: 고른 값(ink-2) + 위아래 꺾쇠(chevrons-up-down, Menu). 누르면 메뉴
 // - Nav: 다른 화면·시트로 가는 행. 값 자리에 타일·색 견본 + › 꺾쇠
 // - Error: 라벨이 danger, 끝 칸에 경고 아이콘, 행 아래 danger 안내 줄
+// - Segment: 라벨 + 오른쪽 기본 세그먼트(결제 주기 매월·매년·매주)
+// - Amount: 라벨 + 통화 알약(메뉴) + 오른쪽 금액 입력(Body Strong)과 원화 환산 줄
+// 사진(OCR)이 채운 칸은 라벨 아래에 "AI로 채움" 표시 (provenance)
 import { forwardRef, useRef, type ReactNode } from "react";
 import {
   Pressable,
@@ -15,16 +18,30 @@ import {
   type View as ViewType,
 } from "react-native";
 import { ChevronRight, ChevronsUpDown, CircleAlert } from "lucide-react-native";
+import ProvenanceTag from "./ProvenanceTag";
 import { useTokenColors } from "./useTokenColors";
 
 const ROW = "min-h-[52px] flex-row items-center gap-2 pl-4 pr-4 py-2.5";
 const NO_LINE_HEIGHT = { lineHeight: undefined };
 
-function Label({ text, error }: { text: string; error?: boolean }) {
-  return (
+/** "AI로 채움" 표시 문구 (화면에 보일 글자 + 읽어 줄 문장) */
+export interface Provenance {
+  label: string;
+  accessibilityLabel: string;
+}
+
+function Label({ text, error, provenance }: { text: string; error?: boolean; provenance?: Provenance }) {
+  const label = (
     <Text className={`type-body ${error ? "text-danger" : "text-ink"}`} numberOfLines={1}>
       {text}
     </Text>
+  );
+  if (!provenance || error) return label;
+  return (
+    <View className="gap-0.5">
+      {label}
+      <ProvenanceTag label={provenance.label} accessibilityLabel={provenance.accessibilityLabel} />
+    </View>
   );
 }
 
@@ -47,8 +64,16 @@ interface FormTextRowProps
   placeholder?: string;
   /** 값 앞 글자 (₩, $). 값이 있을 때만 붙임 */
   prefix?: string;
+  /** 값 뒤 글자 ("일"). 값이 있을 때만, 입력 칸 밖에 붙임 */
+  suffix?: string;
   error?: string;
   errorA11y?: string;
+  provenance?: Provenance;
+  /**
+   * column: 꺾쇠 칸(20)을 비워 값이 꺾쇠 행과 같은 끝에 옴 (상세 수정)
+   * edge: 값이 행 끝(16)까지 옴 (구독 추가 Figma). 오류 아이콘이 있을 때만 끝 칸을 씀
+   */
+  align?: "column" | "edge";
 }
 
 export function FormTextRow({
@@ -57,8 +82,11 @@ export function FormTextRow({
   onChangeText,
   placeholder,
   prefix,
+  suffix,
   error,
   errorA11y,
+  provenance,
+  align = "column",
   ...input
 }: FormTextRowProps) {
   const { danger } = useTokenColors();
@@ -67,7 +95,7 @@ export function FormTextRow({
     <View>
       {/* 행 어디를 눌러도(라벨 포함) 입력 칸에 포커스 */}
       <Pressable onPress={() => inputRef.current?.focus()} accessible={false} className={ROW}>
-        <Label text={label} error={!!error} />
+        <Label text={label} error={!!error} provenance={provenance} />
         <View className="flex-1 flex-row items-center justify-end min-w-0">
           <TextInput
             ref={inputRef}
@@ -85,10 +113,13 @@ export function FormTextRow({
             cursorColorClassName="accent-brand-ink"
             {...input}
           />
+          {suffix && value ? <Text className="type-body text-ink">{suffix}</Text> : null}
         </View>
-        <View className="w-5 items-end">
-          {error ? <CircleAlert size={20} color={danger} accessibilityElementsHidden /> : null}
-        </View>
+        {align === "column" || error ? (
+          <View className="w-5 items-end">
+            {error ? <CircleAlert size={20} color={danger} accessibilityElementsHidden /> : null}
+          </View>
+        ) : null}
       </Pressable>
       {error ? <ErrorLine message={error} /> : null}
     </View>
@@ -100,11 +131,12 @@ interface FormPickerRowProps extends Omit<PressableProps, "children"> {
   valueLabel: string;
   /** 값이 없을 때 (ink-3) */
   placeholder?: string;
+  provenance?: Provenance;
 }
 
 /** 메뉴를 여는 행. SelectMenu 트리거로 쓰므로 받은 Pressable props를 그대로 넘김 */
 export const FormPickerRow = forwardRef<ViewType, FormPickerRowProps>(function FormPickerRow(
-  { label, valueLabel, placeholder, ...pressable },
+  { label, valueLabel, placeholder, provenance, ...pressable },
   ref,
 ) {
   const { ink2 } = useTokenColors();
@@ -113,12 +145,14 @@ export const FormPickerRow = forwardRef<ViewType, FormPickerRowProps>(function F
     <Pressable
       ref={ref}
       accessibilityRole="button"
-      accessibilityLabel={`${label}, ${empty ? (placeholder ?? "") : valueLabel}`}
+      accessibilityLabel={[label, empty ? (placeholder ?? "") : valueLabel, provenance?.accessibilityLabel]
+        .filter(Boolean)
+        .join(", ")}
       {...pressable}
       // Select.Trigger가 빈 className을 넘기므로 펼친 뒤에 둠
       className={`${ROW} bg-surface active:bg-surface-2`}
     >
-      <Label text={label} />
+      <Label text={label} provenance={provenance} />
       <Text
         className={`type-body flex-1 text-right ${empty ? "text-ink-3" : "text-ink-2"}`}
         numberOfLines={1}
@@ -157,5 +191,121 @@ export function FormNavRow({ label, value, onPress, accessibilityLabel, accessib
         <ChevronRight size={18} strokeWidth={2.25} color={ink2} />
       </View>
     </Pressable>
+  );
+}
+
+interface FormSegmentRowProps {
+  label: string;
+  provenance?: Provenance;
+  /** 오른쪽 세그먼트 (components/v2/Segmented) */
+  children: ReactNode;
+}
+
+/** 라벨 + 오른쪽 기본 세그먼트 (결제 주기). 세그먼트는 행의 오른쪽 끝(16)까지 */
+export function FormSegmentRow({ label, provenance, children }: FormSegmentRowProps) {
+  return (
+    <View className="min-h-[52px] flex-row items-center gap-3 pl-4 pr-4 py-1.5">
+      <View className="flex-1 min-w-0">
+        <Label text={label} provenance={provenance} />
+      </View>
+      <View className="w-[204px]">{children}</View>
+    </View>
+  );
+}
+
+interface CurrencyPillProps extends Omit<PressableProps, "children"> {
+  code: string;
+  accessibilityLabel: string;
+}
+
+/** 요금 행 안의 통화 알약 (surface-2, "USD ⌃⌄"). SelectMenu 트리거로 씀 */
+export const CurrencyPill = forwardRef<ViewType, CurrencyPillProps>(function CurrencyPill(
+  { code, accessibilityLabel, ...pressable },
+  ref,
+) {
+  const { ink2 } = useTokenColors();
+  return (
+    <Pressable
+      ref={ref}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      hitSlop={6}
+      {...pressable}
+      className="h-8 pl-2.5 pr-2 rounded-thumb bg-surface-2 flex-row items-center gap-1 active:opacity-70"
+    >
+      <Text className="type-body-strong text-ink">{code}</Text>
+      <ChevronsUpDown size={14} strokeWidth={2.25} color={ink2} />
+    </Pressable>
+  );
+});
+
+interface FormAmountRowProps extends Pick<TextInputProps, "keyboardType" | "onBlur"> {
+  label: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  placeholder?: string;
+  prefix?: string;
+  /** 원화 환산 줄 ("≈ ₩29,000") */
+  converted?: string;
+  /** 통화 알약 (SelectMenu로 감싼 CurrencyPill) */
+  currency: ReactNode;
+  error?: string;
+  errorA11y?: string;
+  provenance?: Provenance;
+}
+
+/** 요금 행: 라벨 | 통화 알약 | 금액(Body Strong, 오른쪽 정렬) + 환산 줄 */
+export function FormAmountRow({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  prefix,
+  converted,
+  currency,
+  error,
+  errorA11y,
+  provenance,
+  ...input
+}: FormAmountRowProps) {
+  const { danger } = useTokenColors();
+  const inputRef = useRef<TextInput>(null);
+  return (
+    <View>
+      <Pressable onPress={() => inputRef.current?.focus()} accessible={false} className={ROW}>
+        <Label text={label} error={!!error} provenance={provenance} />
+        <View className="flex-1 flex-row items-center justify-end gap-3 min-w-0">
+          {currency}
+          {/* 금액 열은 내용 폭만큼만 (통화 알약이 금액 바로 앞에 붙도록) */}
+          <View className="items-end shrink min-w-16">
+            <TextInput
+              ref={inputRef}
+              value={prefix && value ? `${prefix}${value}` : value}
+              onChangeText={onChangeText}
+              placeholder={placeholder}
+              accessibilityLabel={label}
+              accessibilityHint={error ? errorA11y : undefined}
+              className="type-body-strong text-ink text-right py-0 min-w-16"
+              style={NO_LINE_HEIGHT}
+              placeholderTextColorClassName="accent-ink-3"
+              selectionColorClassName="accent-brand-ink"
+              cursorColorClassName="accent-brand-ink"
+              {...input}
+            />
+            {converted ? (
+              <Text className="type-footnote text-ink-2 text-right" numberOfLines={1}>
+                {converted}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+        {error ? (
+          <View className="w-5 items-end">
+            <CircleAlert size={20} color={danger} accessibilityElementsHidden />
+          </View>
+        ) : null}
+      </Pressable>
+      {error ? <ErrorLine message={error} /> : null}
+    </View>
   );
 }

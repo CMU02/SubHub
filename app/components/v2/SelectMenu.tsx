@@ -2,9 +2,12 @@
 // HeroUI Select 팝오버를 씀. 트리거 모양은 부르는 쪽이 그림 (iOS FormRow / Android 드롭다운 필드)
 // - iOS: 행 오른쪽 아래로 떠오르는 시스템 메뉴. surface-sheet + Liquid Glass 주변 그림자, 선택 항목 앞에 brand-ink 체크
 // - Android: 필드 바로 아래 같은 폭의 M3 메뉴. surface-2 + M3 Level 2, 선택 항목 뒤에 brand-ink 체크
-import type { ReactNode } from "react";
-import { Platform, Text, View } from "react-native";
-import { Select } from "heroui-native";
+// iOS 시트(구독 추가) 안에서는 메뉴를 그 시트 안의 PortalHost에 그림: HeroUI는 트리거 위치를 시트 기준으로 재는데
+// 기본 포털은 창 전체 기준이라 시트가 내려온 만큼(약 60pt) 메뉴가 위로 어긋남 (MenuHost 참고)
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { PortalHost, Select } from "heroui-native";
 import { Check } from "lucide-react-native";
 import { useTokenColors } from "./useTokenColors";
 
@@ -14,6 +17,34 @@ const IS_ANDROID = Platform.OS === "android";
 const MENU_SHADOW = IS_ANDROID
   ? { boxShadow: "0 1px 2px rgba(0,0,0,0.30), 0 2px 6px 2px rgba(0,0,0,0.15)" }
   : { boxShadow: "0 8px 24px rgba(15,23,42,0.10)" };
+
+const MenuHostContext = createContext<string | undefined>(undefined);
+
+/**
+ * 이 아래의 SelectMenu를 여기에 그림. 시트처럼 창 원점과 다른 곳에서 시작하는 화면의 뿌리에 둠
+ * HeroUI는 메뉴가 화면 밖으로 나가지 않게 창 높이와 안전 영역으로 경계를 잡으므로,
+ * 이 안에서는 안전 영역을 "시트 높이 기준"으로 바꿔 넘김 (아래 행의 메뉴가 시트 아래로 잘리지 않게)
+ */
+export function MenuHost({ name, children }: { name: string; children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const [hostHeight, setHostHeight] = useState(windowHeight);
+  const hostInsets = { ...insets, top: 0, bottom: insets.bottom + Math.max(0, windowHeight - hostHeight) };
+  return (
+    <MenuHostContext.Provider value={name}>
+      <View style={styles.fill} onLayout={(e) => setHostHeight(e.nativeEvent.layout.height)}>
+        {children}
+        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+          <SafeAreaInsetsContext.Provider value={hostInsets}>
+            <PortalHost name={name} />
+          </SafeAreaInsetsContext.Provider>
+        </View>
+      </View>
+    </MenuHostContext.Provider>
+  );
+}
+
+const styles = StyleSheet.create({ fill: { flex: 1 } });
 
 export interface SelectMenuOption<T extends string> {
   value: T;
@@ -39,6 +70,7 @@ export default function SelectMenu<T extends string>({
   children,
 }: SelectMenuProps<T>) {
   const { brandInk } = useTokenColors();
+  const hostName = useContext(MenuHostContext);
   const selected = options.find((o) => o.value === value);
   return (
     <Select
@@ -53,7 +85,7 @@ export default function SelectMenu<T extends string>({
       <Select.Trigger variant="unstyled" asChild>
         {children}
       </Select.Trigger>
-      <Select.Portal>
+      <Select.Portal hostName={hostName} disableFullWindowOverlay={hostName != null}>
         <Select.Overlay className="bg-transparent" />
         <Select.Content
           presentation="popover"

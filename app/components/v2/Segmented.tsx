@@ -18,7 +18,11 @@ interface SegmentedProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   className?: string;
+  /** 무엇을 고르는지 ("결제 주기"). 각 칸을 "결제 주기, 매월"로 읽어 줌 */
+  groupLabel?: string;
 }
+
+const optionA11y = (label: string, groupLabel?: string) => (groupLabel ? `${groupLabel}, ${label}` : label);
 
 // iOS 세그먼트 손잡이 그림자 (DESIGN.md Shadow Vocabulary → iOS native control shadow)
 const IOS_THUMB_SHADOW = {
@@ -28,7 +32,7 @@ const IOS_THUMB_SHADOW = {
   shadowRadius: 8,
 } as const;
 
-function IosSegmented<T extends string>({ options, value, onChange, className = "" }: SegmentedProps<T>) {
+function IosSegmented<T extends string>({ options, value, onChange, className = "", groupLabel }: SegmentedProps<T>) {
   return (
     <View className={`h-11 justify-center ${className}`}>
       <Tabs value={value} onValueChange={(v) => onChange(v as T)} variant="primary" className="gap-0">
@@ -39,7 +43,7 @@ function IosSegmented<T extends string>({ options, value, onChange, className = 
               key={option.value}
               value={option.value}
               className="flex-1 h-full px-2 py-0"
-              accessibilityLabel={option.label}
+              accessibilityLabel={optionA11y(option.label, groupLabel)}
             >
               {({ isSelected }) => (
                 <Tabs.Label
@@ -58,7 +62,13 @@ function IosSegmented<T extends string>({ options, value, onChange, className = 
   );
 }
 
-function AndroidSegmented<T extends string>({ options, value, onChange, className = "" }: SegmentedProps<T>) {
+function AndroidSegmented<T extends string>({
+  options,
+  value,
+  onChange,
+  className = "",
+  groupLabel,
+}: SegmentedProps<T>) {
   const { onBrandContainer } = useTokenColors();
   return (
     <View className={`h-12 justify-center ${className}`}>
@@ -80,7 +90,7 @@ function AndroidSegmented<T extends string>({ options, value, onChange, classNam
                 onPress={() => onChange(option.value)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
-                accessibilityLabel={option.label}
+                accessibilityLabel={optionA11y(option.label, groupLabel)}
                 android_ripple={{ color: "#0F172A1F" }}
                 className="flex-1 flex-row items-center justify-center gap-2 px-3"
               >
