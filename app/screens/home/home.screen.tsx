@@ -7,9 +7,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "../../hooks/useTranslation";
 import type { HomeData } from "./useHomeData";
 import type { HomeRow } from "../../domain/home";
-import { normalizeBillingCycle, resolveWeekday } from "../../domain/billing";
 import { formatKrw, formatMoney, formatNumber } from "../../domain/money";
 import { templateParts } from "../../utils/templateParts";
+import { billingWhenLabel } from "../../utils/billingLabel";
 import { CATEGORY_VALUES } from "../../utils/subscriptionOptions";
 import TopRow from "../../components/v2/TopRow";
 import TopAppBar from "../../components/v2/TopAppBar";
@@ -65,23 +65,7 @@ type T = (key: string, params?: Record<string, string>) => string;
 /** "매월 21일 · 생산성" */
 const rowDetail = (row: HomeRow, t: T): string => {
   const sub = row.subscription;
-  const cycle = normalizeBillingCycle(sub.billingCycle);
-  let when = t(`addSubscription.cycles.${cycle}`);
-  if (cycle === "weekly") {
-    const weekday = resolveWeekday(sub);
-    if (weekday != null) {
-      when = t("home.list.weekly", { weekday: t("home.list.weekdays").split(",")[weekday] });
-    }
-  } else if (sub.paymentDate) {
-    const created = new Date(sub.createdAt);
-    when =
-      cycle === "yearly" && !Number.isNaN(created.getTime())
-        ? t("home.list.yearly", {
-            month: String(created.getMonth() + 1),
-            day: String(sub.paymentDate),
-          })
-        : t("home.list.monthly", { day: String(sub.paymentDate) });
-  }
+  const when = billingWhenLabel(sub, t);
   const category = sub.category?.trim();
   if (!category) return when;
   const known = (CATEGORY_VALUES as readonly string[]).includes(category.toLowerCase());
