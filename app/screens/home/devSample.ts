@@ -26,9 +26,9 @@ export interface DevHomeSample {
 }
 
 // Figma 시안 기준: 환율 1,450원/$
-const RATES: ExchangeRates = { USD_KRW: 1450, USD_JPY: 150, lastUpdated: 0 };
+export const RATES: ExchangeRates = { USD_KRW: 1450, USD_JPY: 150, lastUpdated: 0 };
 
-const C = {
+export const C = {
   blue: "#007AFF",
   red: "#FF3B30",
   green: "#34C759",
@@ -40,7 +40,7 @@ const C = {
   yellow: "#FFD60A",
 };
 
-const sub = (
+export const sub = (
   id: string,
   serviceName: string,
   price: number,
@@ -65,7 +65,7 @@ const sub = (
 });
 
 // Figma Home default (2026-11-23 기준 D-2 쿠팡 와우, D-5 iCloud+ …)
-const FIGMA_SIX = [
+export const FIGMA_SIX = [
   sub("chatgpt", "ChatGPT Plus", 20, 21, C.teal, "sparkles", "productivity", "USD"),
   sub("youtube", "YouTube Premium", 14900, 12, C.pink, "play", "streaming"),
   sub("netflix", "Netflix", 13500, 5, C.red, "tv", "streaming"),

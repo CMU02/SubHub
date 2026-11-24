@@ -1,337 +1,292 @@
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  Switch,
-  RefreshControl,
-} from "react-native";
-import { styled } from "styled-components";
+// 결제 예정 v2 (DESIGN.md Layout → Tab screens, Components → Upcoming Calendar and Stop Card)
+// 큰 제목(iOS) / 탑 앱 바(Android) → 요약 줄(보고 있는 달을 따름) → 달력 카드 → 선택한 날의 정류장 카드 → 결제 알림 행
+import { useEffect, useRef } from "react";
+import { Platform, ScrollView, Text, View } from "react-native";
+import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Calendar, Bell, BellOff, CreditCard } from "lucide-react-native";
-import { useColors } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
-import { _spacing, _borderRadius } from "../../utils/responsive";
+import { daysBetween } from "../../domain/billing";
+import { formatKrw, formatMoney, formatNumber } from "../../domain/money";
 import {
-  UpcomingPaymentsScreenProps,
-  UpcomingPaymentItem,
-} from "../../types/screens/upcoming-payments";
-import Loading from "../../components/Loading";
-import { getIconById } from "../../components/Icons";
-import ConfirmModal from "../../components/ConfirmModal";
+  paymentStatus,
+  type CalendarPayment,
+  type MonthSummary,
+  type PaymentStatus,
+} from "../../domain/upcoming";
+import { templateParts } from "../../utils/templateParts";
+import { billingWhenLabel } from "../../utils/billingLabel";
+import TabHeader from "../../components/v2/TabHeader";
+import InlineTitleBar from "../../components/v2/InlineTitleBar";
+import MonthCalendar from "../../components/v2/MonthCalendar";
+import StopCard, { type StopCardRow } from "../../components/v2/StopCard";
+import ReminderRow from "../../components/v2/ReminderRow";
+import Button from "../../components/v2/Button";
+import type { ReminderState } from "./useReminder";
 
-// 반응형 레이아웃 상수
-const _containerPadding = _spacing * 1.33;
-const _cardPadding = _spacing * 1.33;
-const _cardBorderRadius = _borderRadius;
-const _cardMarginBottom = _spacing;
+const IS_ANDROID = Platform.OS === "android";
 
-const Container = styled(View)<{ backgroundColor: string }>`
-  flex: 1;
-  background-color: ${(props) => props.backgroundColor};
-`;
+// 스크롤 끝 여백 (DESIGN.md Platform frames). 두 플랫폼 모두 화면이 하단 탭 바 아래까지 그려짐
+// - iOS: 떠 있는 탭 바·홈 인디케이터를 비켜 120
+// - Android: M3 내비게이션 바(80) + 16 (FAB 없음)
+const IOS_BOTTOM_PADDING = 120;
+const ANDROID_NAV_BAR = 80;
 
-const Header = styled(View)`
-  padding: ${_containerPadding}px;
-  padding-bottom: ${_spacing}px;
-`;
+// 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그
+const DEV_SCROLL_TO_END: boolean = __DEV__
+  ? require("./devSample").DEV_SCROLL_TO_END
+  : false;
 
-const HeaderTitle = styled(Text)`
-  font-size: 24px;
-  font-family: Paperlogy-Bold;
-  margin-bottom: ${_spacing * 0.5}px;
-`;
-
-const HeaderSubtitle = styled(Text)`
-  font-size: 14px;
-  font-family: Paperlogy-Regular;
-`;
-
-const NotificationToggle = styled(View)`
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding: ${_cardPadding}px;
-  margin: 0 ${_containerPadding}px ${_spacing}px;
-  border-radius: ${_cardBorderRadius}px;
-`;
-
-const NotificationInfo = styled(View)`
-  flex-direction: row;
-  align-items: center;
-  gap: ${_spacing}px;
-`;
-
-const NotificationText = styled(Text)`
-  font-size: 15px;
-  font-family: Paperlogy-Medium;
-`;
-
-const ListContainer = styled(View)`
-  flex: 1;
-  padding: 0 ${_containerPadding}px;
-`;
-
-const PaymentCard = styled(TouchableOpacity)<{ theme: any }>`
-  flex-direction: row;
-  align-items: center;
-  padding: ${_cardPadding}px;
-  border-radius: ${_cardBorderRadius}px;
-  margin-bottom: ${_cardMarginBottom}px;
-  background-color: ${(props) => props.theme.surface};
-`;
-
-const IconContainer = styled(View)<{ bgColor: string }>`
-  width: 48px;
-  height: 48px;
-  border-radius: 24px;
-  align-items: center;
-  justify-content: center;
-  background-color: ${(props) => props.bgColor};
-`;
-
-const CardContent = styled(View)`
-  flex: 1;
-  margin-left: ${_spacing}px;
-`;
-
-const ServiceName = styled(Text)`
-  font-size: 16px;
-  font-family: Paperlogy-SemiBold;
-  margin-bottom: 4px;
-`;
-
-const PaymentInfo = styled(Text)`
-  font-size: 13px;
-  font-family: Paperlogy-Regular;
-`;
-
-const DaysContainer = styled(View)<{ urgent: boolean; theme: any }>`
-  align-items: center;
-  padding: ${_spacing * 0.75}px ${_spacing}px;
-  border-radius: ${_borderRadius * 0.5}px;
-  background-color: ${(props) =>
-    props.urgent ? props.theme.error + "20" : props.theme.primary + "20"};
-`;
-
-const DaysNumber = styled(Text)<{ urgent: boolean; theme: any }>`
-  font-size: 18px;
-  font-family: Paperlogy-Bold;
-  color: ${(props) => (props.urgent ? props.theme.error : props.theme.primary)};
-`;
-
-const DaysLabel = styled(Text)<{ urgent: boolean; theme: any }>`
-  font-size: 11px;
-  font-family: Paperlogy-Medium;
-  color: ${(props) => (props.urgent ? props.theme.error : props.theme.primary)};
-`;
-
-const EmptyContainer = styled(View)`
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  padding: ${_spacing * 4}px;
-`;
-
-const EmptyIconContainer = styled(View)<{ bgColor: string }>`
-  width: 100px;
-  height: 100px;
-  border-radius: 50px;
-  align-items: center;
-  justify-content: center;
-  background-color: ${(props) => props.bgColor};
-  margin-bottom: ${_spacing * 2}px;
-`;
-
-const EmptyTitle = styled(Text)`
-  font-size: 18px;
-  font-family: Paperlogy-SemiBold;
-  text-align: center;
-  margin-bottom: ${_spacing * 0.5}px;
-`;
-
-const EmptyDescription = styled(Text)`
-  font-size: 14px;
-  font-family: Paperlogy-Regular;
-  text-align: center;
-  line-height: 20px;
-`;
-
-const TestButton = styled(TouchableOpacity)<{ bgColor: string }>`
-  padding: ${_spacing}px ${_spacing * 1.5}px;
-  border-radius: ${_borderRadius * 0.5}px;
-  background-color: ${(props) => props.bgColor};
-  margin: 0 ${_containerPadding}px ${_spacing}px;
-  align-items: center;
-`;
-
-const TestButtonText = styled(Text)`
-  font-size: 14px;
-  font-family: Paperlogy-SemiBold;
-`;
-
-const UpcomingPaymentsScreen = ({
-  upcomingPayments,
-  isLoading,
-  onRefresh,
-  isRefreshing,
-  notificationEnabled,
-  onToggleNotification,
-  onSubscriptionPress,
-  resultModal,
-  onCloseResultModal,
-  onTestNotification,
-}: UpcomingPaymentsScreenProps) => {
-  const theme = useColors();
-  const { t } = useTranslation();
-  const { top } = useSafeAreaInsets();
-
-  const formatDate = (date: Date): string => {
-    const month = String(date.getMonth() + 1);
-    const day = String(date.getDate());
-    return t("upcomingPayments.dateFormat", { month, day });
-  };
-
-  const formatPrice = (price: number, currency: string): string => {
-    return `${price.toLocaleString()} ${currency}`;
-  };
-
-  const renderPaymentItem = ({ item }: { item: UpcomingPaymentItem }) => {
-    const { subscription, nextPaymentDate, daysUntil } = item;
-    const isUrgent = daysUntil <= 1;
-    const iconData = getIconById(subscription.icon || "creditcard");
-    const IconComponent = iconData?.Icon || CreditCard;
-
-    return (
-      <PaymentCard
-        theme={theme}
-        onPress={() => onSubscriptionPress(subscription.id)}
-        activeOpacity={0.7}
-      >
-        <IconContainer bgColor={subscription.color || theme.primary + "20"}>
-          <IconComponent
-            size={24}
-            color={subscription.color ? "#FFFFFF" : theme.primary}
-          />
-        </IconContainer>
-
-        <CardContent>
-          <ServiceName style={{ color: theme.text }}>
-            {subscription.serviceName}
-          </ServiceName>
-          <PaymentInfo style={{ color: theme.textSecondary }}>
-            {formatDate(nextPaymentDate)} ·{" "}
-            {formatPrice(subscription.price, subscription.currency)}
-          </PaymentInfo>
-        </CardContent>
-
-        <DaysContainer urgent={isUrgent} theme={theme}>
-          <DaysNumber urgent={isUrgent} theme={theme}>
-            {daysUntil === 0 ? t("upcomingPayments.dDay") : daysUntil}
-          </DaysNumber>
-          {daysUntil > 0 && (
-            <DaysLabel urgent={isUrgent} theme={theme}>
-              {t("upcomingPayments.daysLater")}
-            </DaysLabel>
-          )}
-        </DaysContainer>
-      </PaymentCard>
-    );
-  };
-
-  if (isLoading) {
-    return <Loading />;
-  }
-
-  return (
-    <Container backgroundColor={theme.bg} style={{ paddingTop: top }}>
-      <Header>
-        <HeaderTitle style={{ color: theme.text }}>
-          {t("upcomingPayments.title")}
-        </HeaderTitle>
-        <HeaderSubtitle style={{ color: theme.textSecondary }}>
-          {t("upcomingPayments.subtitle")}
-        </HeaderSubtitle>
-      </Header>
-
-      <NotificationToggle style={{ backgroundColor: theme.surface }}>
-        <NotificationInfo>
-          {notificationEnabled ? (
-            <Bell size={20} color={theme.primary} />
-          ) : (
-            <BellOff size={20} color={theme.muted} />
-          )}
-          <NotificationText style={{ color: theme.text }}>
-            {t("upcomingPayments.notificationToggle")}
-          </NotificationText>
-        </NotificationInfo>
-        <Switch
-          value={notificationEnabled}
-          onValueChange={onToggleNotification}
-          trackColor={{ false: theme.muted, true: theme.primary + "80" }}
-          thumbColor={notificationEnabled ? theme.primary : theme.surface}
-        />
-      </NotificationToggle>
-
-      {/* 테스트 알림 버튼 */}
-      {/* <TestButton bgColor={theme.primary + "20"} onPress={onTestNotification}>
-        <TestButtonText style={{ color: theme.primary }}>
-          {t("upcomingPayments.testNotification")}
-        </TestButtonText>
-      </TestButton> */}
-
-      <ListContainer>
-        {upcomingPayments.length === 0 ? (
-          <EmptyContainer>
-            <EmptyIconContainer bgColor={theme.muted + "20"}>
-              <Calendar size={48} color={theme.muted} />
-            </EmptyIconContainer>
-            <EmptyTitle style={{ color: theme.text }}>
-              {t("upcomingPayments.emptyTitle")}
-            </EmptyTitle>
-            <EmptyDescription style={{ color: theme.textSecondary }}>
-              {t("upcomingPayments.emptyDescription")}
-            </EmptyDescription>
-          </EmptyContainer>
-        ) : (
-          <FlatList
-            data={upcomingPayments}
-            keyExtractor={(item) => item.subscription.id}
-            renderItem={renderPaymentItem}
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={isRefreshing}
-                onRefresh={onRefresh}
-                tintColor={theme.primary}
-              />
-            }
-          />
-        )}
-      </ListContainer>
-
-      {/* 결과 알림 모달 */}
-      {resultModal.visible && (
-        <ConfirmModal
-          visible={resultModal.visible}
-          title={
-            resultModal.type === "success"
-              ? t("common.success")
-              : t("common.error")
-          }
-          message={resultModal.messageKey ? t(resultModal.messageKey) : ""}
-          buttons={[
-            {
-              text: t("common.ok"),
-              onPress: onCloseResultModal,
-              style: "default",
-            },
-          ]}
-          onClose={onCloseResultModal}
-        />
-      )}
-    </Container>
-  );
+const STATUS_KEY: Record<PaymentStatus, string> = {
+  past: "upcomingPayments.statusPast",
+  today: "upcomingPayments.statusToday",
+  soon: "upcomingPayments.statusSoon",
+  later: "upcomingPayments.statusLater",
 };
 
-export default UpcomingPaymentsScreen;
+const SUMMARY_KEY = {
+  current: "upcomingPayments.summaryCurrent",
+  future: "upcomingPayments.summaryFuture",
+  past: "upcomingPayments.summaryPast",
+} as const;
+
+const SUMMARY_A11Y_KEY = {
+  current: "upcomingPayments.summaryA11yCurrent",
+  future: "upcomingPayments.summaryA11yFuture",
+  past: "upcomingPayments.summaryA11yPast",
+} as const;
+
+interface UpcomingPaymentsScreenProps {
+  month: Date;
+  today: Date;
+  selected: Date;
+  paymentsByDay: ReadonlyMap<string, readonly CalendarPayment[]>;
+  selectedPayments: readonly CalendarPayment[];
+  summary: MonthSummary;
+  ready: boolean;
+  error: string | null;
+  onRetry: () => void;
+  onSelectDay: (date: Date) => void;
+  onPrevMonth: () => void;
+  onNextMonth: () => void;
+  onOpenSubscription: (subscriptionId: string) => void;
+  reminder: ReminderState;
+  onLongPressTitle?: () => void;
+}
+
+export default function UpcomingPaymentsScreen({
+  month,
+  today,
+  selected,
+  paymentsByDay,
+  selectedPayments,
+  summary,
+  ready,
+  error,
+  onRetry,
+  onSelectDay,
+  onPrevMonth,
+  onNextMonth,
+  onOpenSubscription,
+  reminder,
+  onLongPressTitle,
+}: UpcomingPaymentsScreenProps) {
+  const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
+  const scrollRef = useRef<ScrollView>(null);
+  const animatedScrollRef = useRef<Animated.ScrollView>(null);
+
+  useEffect(() => {
+    if (DEV_SCROLL_TO_END && ready) {
+      const id = setTimeout(() => {
+        scrollRef.current?.scrollToEnd({ animated: false });
+        animatedScrollRef.current?.scrollToEnd({ animated: false });
+      }, 600);
+      return () => clearTimeout(id);
+    }
+  }, [ready]);
+
+  const title = t("upcomingPayments.title");
+  const monthNames = t("home.monthNames").split(",");
+  const monthShort = t("upcomingPayments.monthShort").split(",");
+  const weekdaysShort = t("upcomingPayments.weekdaysShort").split(",");
+  const weekdays = t("home.list.weekdays").split(",");
+
+  const countText = (count: number) =>
+    t(count === 1 ? "upcomingPayments.countOne" : "upcomingPayments.count", {
+      count: String(count),
+    });
+
+  // 요약 줄: "이번 달 남은 결제 ₩12,290 · 2건" / "12월 결제 예정 ₩81,680 · 6건". 금액만 강조
+  const monthName = monthNames[month.getMonth()] ?? String(month.getMonth() + 1);
+  const summaryParts = ready
+    ? templateParts(t(SUMMARY_KEY[summary.period]), {
+        month: monthName,
+        amount: formatKrw(summary.totalKrw),
+        count: countText(summary.count),
+      }).map((part) => (part.param === "amount" ? part : { text: part.text }))
+    : undefined;
+  const summaryA11y = t(SUMMARY_A11Y_KEY[summary.period], {
+    month: monthName,
+    amount: formatNumber(summary.totalKrw),
+    count: countText(summary.count),
+  });
+
+  // 정류장 카드 머리: 날짜 + D-n(결제가 있는 오늘·앞날만) + n건
+  const days = daysBetween(today, selected);
+  const hasPayments = selectedPayments.length > 0;
+  const countdown =
+    hasPayments && days >= 0
+      ? days === 0
+        ? t("home.route.todayPayment")
+        : t("home.route.dDay", { days: String(days) })
+      : undefined;
+  const dateParams = {
+    month: String(selected.getMonth() + 1),
+    monthShort: monthShort[selected.getMonth()] ?? "",
+    monthName: monthNames[selected.getMonth()] ?? "",
+    day: String(selected.getDate()),
+  };
+  const headerA11y = [
+    t("upcomingPayments.dayA11y", { ...dateParams, weekday: weekdays[selected.getDay()] ?? "" }),
+    hasPayments && days > 0 ? t("upcomingPayments.a11yInDays", { days: String(days) }) : null,
+    hasPayments && days === 0 ? t("home.route.todayPayment") : null,
+    hasPayments
+      ? t(
+          selectedPayments.length === 1
+            ? "upcomingPayments.a11yPaymentsOne"
+            : "upcomingPayments.a11yPayments",
+          { count: String(selectedPayments.length) },
+        )
+      : t("upcomingPayments.emptyTitle"),
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const rows: StopCardRow[] = selectedPayments.map((p) => {
+    const detail = t("upcomingPayments.detail", {
+      when: billingWhenLabel(p.subscription, t),
+      status: t(STATUS_KEY[paymentStatus(p.daysUntil)]),
+    });
+    const amount = formatMoney(p.price, p.currency);
+    const converted =
+      p.currency.toUpperCase() === "KRW"
+        ? undefined
+        : t("home.list.converted", { amount: formatKrw(p.amountKrw) });
+    return {
+      id: p.id,
+      name: p.name,
+      detail,
+      amount,
+      converted,
+      color: p.color,
+      onPress: () => onOpenSubscription(p.subscriptionId),
+      accessibilityLabel: [t("home.list.a11yRow", { name: p.name, detail, amount }), converted]
+        .filter(Boolean)
+        .join(", "),
+    };
+  });
+
+  const content = (
+    <>
+      <TabHeader
+        title={title}
+        summary={summaryParts}
+        summaryA11y={summaryA11y}
+        onLongPressTitle={onLongPressTitle}
+      />
+
+      {error ? (
+        <View className="mx-4 mt-3 p-4 rounded-panel bg-surface gap-3">
+          <Text className="type-headline text-ink">{t("home.loadError")}</Text>
+          <Button variant="outline" label={t("home.retry")} onPress={onRetry} />
+        </View>
+      ) : null}
+
+      <View className="ios:mt-3 android:mt-4 gap-3">
+        <MonthCalendar
+          month={month}
+          today={today}
+          selected={selected}
+          paymentsByDay={paymentsByDay}
+          onSelect={onSelectDay}
+          onPrevMonth={onPrevMonth}
+          onNextMonth={onNextMonth}
+        />
+
+        <StopCard
+          dateLabel={t("upcomingPayments.dayHeader", {
+            ...dateParams,
+            weekday: weekdaysShort[selected.getDay()] ?? "",
+          })}
+          countdown={countdown}
+          countLabel={hasPayments ? countText(selectedPayments.length) : undefined}
+          headerA11y={headerA11y}
+          rows={rows}
+          emptyLabel={t("upcomingPayments.emptyTitle")}
+        />
+
+        <ReminderRow
+          title={t("upcomingPayments.notificationToggle")}
+          detail={t("upcomingPayments.reminderDetail")}
+          value={reminder.enabled}
+          onValueChange={reminder.toggle}
+          busy={reminder.busy}
+          denied={
+            reminder.denied
+              ? {
+                  message: t("upcomingPayments.deniedNotice"),
+                  actionLabel: t("upcomingPayments.openSettings"),
+                  onAction: reminder.openSettings,
+                }
+              : undefined
+          }
+        />
+      </View>
+    </>
+  );
+
+  const contentContainerStyle = {
+    paddingTop: insets.top,
+    paddingBottom: IS_ANDROID ? insets.bottom + ANDROID_NAV_BAR + 16 : IOS_BOTTOM_PADDING,
+  };
+
+  return (
+    <View className="flex-1 bg-background">
+      {IS_ANDROID ? (
+        <>
+          <ScrollView
+            ref={scrollRef}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={contentContainerStyle}
+          >
+            {content}
+          </ScrollView>
+          {/* 스크롤된 내용이 상태 표시줄 글자와 겹치지 않도록 바탕색 띠를 덮음 */}
+          <View
+            className="absolute top-0 left-0 right-0 bg-background"
+            style={{ height: insets.top }}
+          />
+        </>
+      ) : (
+        <>
+          <Animated.ScrollView
+            ref={animatedScrollRef}
+            showsVerticalScrollIndicator={false}
+            contentInsetAdjustmentBehavior="never"
+            contentContainerStyle={contentContainerStyle}
+            scrollEventThrottle={16}
+            onScroll={onScroll}
+          >
+            {content}
+          </Animated.ScrollView>
+          {/* 큰 제목이 가려지면 inline 제목, 상태 표시줄 자리는 늘 바탕색 */}
+          <InlineTitleBar title={title} topInset={insets.top} scrollY={scrollY} />
+        </>
+      )}
+    </View>
+  );
+}

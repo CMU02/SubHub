@@ -20,6 +20,10 @@ export type MainTabList = {
 
 const Tab = createNativeBottomTabNavigator<MainTabList>();
 
+// 개발 빌드에서 처음 열 탭을 바꿔 보는 확인용 값 (screens/upcoming-payments/devSample.ts). 릴리스에서는 항상 홈
+const INITIAL_TAB: keyof MainTabList =
+  (__DEV__ ? require("../screens/upcoming-payments/devSample").DEV_INITIAL_TAB : null) ?? "Home";
+
 // iOS는 SF Symbols, Android는 Material Symbols(Outlined) PNG
 // Android 기본 탭은 선택 상태에 다른 아이콘을 쓸 수 없어 한 가지 아이콘만 씀
 type TabIcon = Exclude<
@@ -52,6 +56,7 @@ export default function MainTabs() {
 
   return (
     <Tab.Navigator
+      initialRouteName={INITIAL_TAB}
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarIcon: ICONS[route.name],

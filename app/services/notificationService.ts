@@ -8,10 +8,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { Subscription } from "../types/Subscription";
 import { STORAGE_KEYS } from "../constants/storageKeys";
-import {
-  daysBetween,
-  getNextPaymentDate as computeNextPaymentDate,
-} from "../domain/billing";
+import { getNextPaymentDate as computeNextPaymentDate } from "../domain/billing";
 
 // 알림 설정 저장 키
 const NOTIFICATION_SETTINGS_KEY = STORAGE_KEYS.NOTIFICATION_SETTINGS;
@@ -48,26 +45,6 @@ Notifications.setNotificationHandler({
 });
 
 /**
- * 테스트 알림 즉시 발송 (개발용)
- */
-export const sendTestNotification = async (): Promise<boolean> => {
-  try {
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: "💳 테스트 알림",
-        body: "결제 예정 알림이 정상적으로 작동합니다!",
-        sound: true,
-      },
-      trigger: null, // 즉시 발송
-    });
-    return true;
-  } catch (error) {
-    console.error("[Notification] 테스트 알림 발송 오류:", error);
-    return false;
-  }
-};
-
-/**
  * 알림 권한 요청
  */
 export const requestNotificationPermission = async (): Promise<boolean> => {
@@ -99,6 +76,20 @@ export const requestNotificationPermission = async (): Promise<boolean> => {
     return true;
   } catch (error) {
     console.error("[Notification] 권한 요청 오류:", error);
+    return false;
+  }
+};
+
+/**
+ * 알림 권한이 지금 허용돼 있는지 (권한 창을 띄우지 않고 확인만)
+ * - 설정 앱에서 권한을 끄고 돌아온 경우를 알아채는 데 씀
+ */
+export const hasNotificationPermission = async (): Promise<boolean> => {
+  try {
+    const { status } = await Notifications.getPermissionsAsync();
+    return status === "granted";
+  } catch (error) {
+    console.error("[Notification] 권한 확인 오류:", error);
     return false;
   }
 };
@@ -311,36 +302,4 @@ const removeScheduledNotification = async (
   } catch (error) {
     console.error("[Notification] 스케줄 정보 삭제 오류:", error);
   }
-};
-
-/**
- * 결제 예정 구독 목록 가져오기 (N일 이내)
- */
-export const getUpcomingPayments = (
-  subscriptions: Subscription[],
-  daysAhead: number = 7,
-): Array<{
-  subscription: Subscription;
-  nextPaymentDate: Date;
-  daysUntil: number;
-}> => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const upcoming = subscriptions
-    .map((subscription) => {
-      const nextPaymentDate = getNextPaymentDate(subscription);
-      if (!nextPaymentDate) return null;
-
-      const daysUntil = daysBetween(today, nextPaymentDate);
-
-      if (daysUntil <= daysAhead && daysUntil >= 0) {
-        return { subscription, nextPaymentDate, daysUntil };
-      }
-      return null;
-    })
-    .filter((item): item is NonNullable<typeof item> => item !== null)
-    .sort((a, b) => a.daysUntil - b.daysUntil);
-
-  return upcoming;
 };
