@@ -1,466 +1,354 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  RefreshControl,
-  Dimensions,
-  TouchableOpacity,
-} from "react-native";
-import { styled } from "styled-components";
+// 분석 v2 (DESIGN.md Layout → Tab screens, Components → Analytics Ranking)
+// 큰 제목(iOS) / 탑 앱 바(Android) → 요약 줄 "이번 달 ₩81,680 · 연간 ₩980,160" (+ 환율 안내)
+// → 구독별 | 카테고리별 세그먼트 → 한 줄 인사이트 → "비싼 순 · n개" 카드(비율 막대, 누적 비율, 70% 울타리)
+// 구독이 없으면 빈 카드와 "구독 추가하기"
+import { Fragment, useEffect, useRef } from "react";
+import { Platform, ScrollView, Text, View } from "react-native";
+import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
-import { useCallback, useMemo } from "react";
-import { PieChart, BarChart } from "react-native-gifted-charts";
-import { TrendingUp, PieChartIcon, ChevronLeft } from "lucide-react-native";
-import { useColors } from "../../context/ThemeProvider";
 import { useTranslation } from "../../hooks/useTranslation";
-import { _spacing, _borderRadius } from "../../utils/responsive";
+import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
+import type { AnalyticsData } from "./useAnalyticsData";
 import {
-  AnalyticsScreenProps,
-  CategoryExpense,
-} from "../../types/screens/analytics";
-import Loading from "../../components/Loading";
+  type CategoryRank,
+  type Ranking,
+  type SubscriptionRank,
+} from "../../domain/analytics";
+import { formatKrw, formatMoney, formatNumber } from "../../domain/money";
+import { templateParts } from "../../utils/templateParts";
+import { andParticle, subjectParticle } from "../../utils/koreanParticle";
+import TabHeader from "../../components/v2/TabHeader";
+import InlineTitleBar from "../../components/v2/InlineTitleBar";
+import Segmented from "../../components/v2/Segmented";
+import InsightBanner from "../../components/v2/InsightBanner";
+import RankRow from "../../components/v2/RankRow";
+import CumulativeFence from "../../components/v2/CumulativeFence";
+import AnalyticsEmptyCard from "../../components/v2/AnalyticsEmptyCard";
+import Button from "../../components/v2/Button";
+import AddMethodBottomSheet from "../../components/home/AddMethodBottomSheet";
+import AIPhotoLimitModal from "../../components/AIPhotoLimitModal";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const IS_ANDROID = Platform.OS === "android";
 
-// 반응형 레이아웃 상수
-const _containerPadding = _spacing * 1.33;
-const _cardPadding = _spacing * 1.33;
-const _cardBorderRadius = _borderRadius;
-const _cardMarginBottom = _spacing * 1.5;
+// 스크롤 끝 여백 (DESIGN.md Platform frames). 두 플랫폼 모두 화면이 하단 탭 바 아래까지 그려짐
+// - iOS: 떠 있는 탭 바·홈 인디케이터를 비켜 120
+// - Android: M3 내비게이션 바(80) + 16 (FAB 없음)
+const IOS_BOTTOM_PADDING = 120;
+const ANDROID_NAV_BAR = 80;
 
-const Container = styled(View)<{ backgroundColor: string }>`
-  flex: 1;
-  background-color: ${(props) => props.backgroundColor};
-`;
+// 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그
+const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_TO_END : false;
 
-const Header = styled(View)`
-  padding: ${_containerPadding}px;
-  padding-bottom: ${_spacing}px;
-`;
+export type AnalyticsView = "subscription" | "category";
 
-const HeaderRow = styled(View)`
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: ${_spacing * 0.5}px;
-`;
+type T = (key: string, params?: Record<string, string>) => string;
 
-const BackButton = styled(TouchableOpacity)`
-  width: 44px;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  margin-left: -${_spacing}px;
-`;
+interface AnalyticsScreenProps {
+  data: AnalyticsData;
+  view: AnalyticsView;
+  onChangeView: (view: AnalyticsView) => void;
+  onOpenSubscription: (subscriptionId: string) => void;
+  add: AddSubscriptionFlow;
+}
 
-const HeaderTitle = styled(Text)`
-  font-size: 24px;
-  font-family: Paperlogy-Bold;
-  flex: 1;
-`;
+const categoryLabel = (item: CategoryRank, t: T): string =>
+  item.known ? t(`addSubscription.categories.${item.category}`) : item.category;
 
-const HeaderSubtitle = styled(Text)`
-  font-size: 14px;
-  font-family: Paperlogy-Regular;
-  margin-left: ${44 - _spacing}px;
-`;
+const countText = (count: number, t: T) =>
+  t(count === 1 ? "analytics.countOne" : "analytics.count", { count: String(count) });
 
-const ContentContainer = styled(ScrollView)`
-  flex: 1;
-  padding: 0 ${_containerPadding}px;
-`;
-
-const Card = styled(View)<{ bgColor: string }>`
-  background-color: ${(props) => props.bgColor};
-  border-radius: ${_cardBorderRadius}px;
-  padding: ${_cardPadding}px;
-  margin-bottom: ${_cardMarginBottom}px;
-`;
-
-const CardHeader = styled(View)`
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: ${_spacing}px;
-`;
-
-const CardTitle = styled(Text)`
-  font-size: 16px;
-  font-family: Paperlogy-SemiBold;
-  margin-left: ${_spacing * 0.75}px;
-`;
-
-const TotalContainer = styled(View)`
-  flex-direction: row;
-  justify-content: space-between;
-  margin-bottom: ${_spacing * 1.5}px;
-`;
-
-const TotalItem = styled(View)`
-  flex: 1;
-  align-items: center;
-`;
-
-const TotalLabel = styled(Text)`
-  font-size: 12px;
-  font-family: Paperlogy-Regular;
-  margin-bottom: 4px;
-`;
-
-const TotalAmount = styled(Text)`
-  font-size: 20px;
-  font-family: Paperlogy-Bold;
-`;
-
-const ChartContainer = styled(View)`
-  align-items: center;
-  margin-top: ${_spacing}px;
-  margin-bottom: ${_spacing}px;
-`;
-
-const LegendContainer = styled(View)`
-  margin-top: ${_spacing}px;
-`;
-
-const LegendItem = styled(View)`
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: ${_spacing * 0.75}px;
-`;
-
-const LegendColor = styled(View)<{ color: string }>`
-  width: 12px;
-  height: 12px;
-  border-radius: 6px;
-  background-color: ${(props) => props.color};
-  margin-right: ${_spacing * 0.75}px;
-`;
-
-const LegendText = styled(Text)`
-  flex: 1;
-  font-size: 13px;
-  font-family: Paperlogy-Regular;
-`;
-
-const LegendAmount = styled(Text)`
-  font-size: 13px;
-  font-family: Paperlogy-Medium;
-`;
-
-const LegendPercentage = styled(Text)`
-  font-size: 12px;
-  font-family: Paperlogy-Regular;
-  width: 45px;
-  text-align: right;
-`;
-
-const EmptyContainer = styled(View)`
-  align-items: center;
-  justify-content: center;
-  padding: ${_spacing * 4}px;
-`;
-
-const EmptyText = styled(Text)`
-  font-size: 14px;
-  font-family: Paperlogy-Regular;
-  text-align: center;
-`;
-
-// 바 차트 상단 라벨 컴포넌트 (성능 최적화를 위해 외부 분리)
-const BarTopLabel = ({
-  amount,
-  textColor,
-}: {
-  amount: number;
-  textColor: string;
-}) => (
-  <Text
-    style={{
-      color: textColor,
-      fontSize: 10,
-      fontFamily: "Paperlogy-Regular",
-    }}
-  >
-    {amount > 0 ? `${Math.round(amount / 1000)}K` : ""}
-  </Text>
-);
-
-// 파이 차트 중앙 라벨 컴포넌트 (성능 최적화를 위해 외부 분리)
-const PieCenterLabel = ({
-  totalText,
-  count,
-  textColor,
-  textSecondaryColor,
-}: {
-  totalText: string;
-  count: number;
-  textColor: string;
-  textSecondaryColor: string;
-}) => (
-  <View style={{ alignItems: "center" }}>
-    <Text
-      style={{
-        color: textSecondaryColor,
-        fontSize: 12,
-        fontFamily: "Paperlogy-Regular",
-      }}
-    >
-      {totalText}
-    </Text>
-    <Text
-      style={{
-        color: textColor,
-        fontSize: 16,
-        fontFamily: "Paperlogy-Bold",
-      }}
-    >
-      {count}
-    </Text>
-  </View>
-);
-
-// 범례 아이템 컴포넌트 (성능 최적화를 위해 외부 분리)
-const LegendItemRow = ({
-  item,
-  textColor,
-  textSecondaryColor,
-  formatCurrency,
-}: {
-  item: CategoryExpense;
-  textColor: string;
-  textSecondaryColor: string;
-  formatCurrency: (amount: number) => string;
-}) => (
-  <LegendItem>
-    <LegendColor color={item.color} />
-    <LegendText style={{ color: textColor }}>
-      {item.category} ({item.count})
-    </LegendText>
-    <LegendAmount style={{ color: textColor }}>
-      {formatCurrency(item.amount)}
-    </LegendAmount>
-    <LegendPercentage style={{ color: textSecondaryColor }}>
-      {item.percentage}%
-    </LegendPercentage>
-  </LegendItem>
-);
-
-const AnalyticsScreen = ({
-  subscriptions,
-  isLoading,
-  onRefresh,
-  isRefreshing,
-  selectedCurrency,
-  totalMonthly,
-  totalYearly,
-  categoryData,
-  monthlyData,
-}: AnalyticsScreenProps) => {
-  const theme = useColors();
-  const { t } = useTranslation();
-  const { top } = useSafeAreaInsets();
-  const navigation = useNavigation();
-
-  // 뒤로가기 핸들러 (메모이제이션)
-  const handleGoBack = useCallback(() => {
-    navigation.goBack();
-  }, [navigation]);
-
-  // 통화 포맷팅 (메모이제이션)
-  const formatCurrency = useCallback(
-    (amount: number): string => {
-      return `${amount.toLocaleString()} ${selectedCurrency}`;
-    },
-    [selectedCurrency],
-  );
-
-  // 파이 차트 데이터 변환 (메모이제이션)
-  const pieData = useMemo(
-    () =>
-      categoryData.map((item) => ({
-        value: item.amount,
-        color: item.color,
-        text: `${item.percentage}%`,
-        focused: item.percentage > 30,
-      })),
-    [categoryData],
-  );
-
-  // 바 차트 데이터 변환 (메모이제이션)
-  const barData = useMemo(
-    () =>
-      monthlyData.map((item) => ({
-        value: item.amount,
-        label: item.label,
-        frontColor: theme.primary,
-        topLabelComponent: () => (
-          <BarTopLabel amount={item.amount} textColor={theme.textSecondary} />
-        ),
-      })),
-    [monthlyData, theme.primary, theme.textSecondary],
-  );
-
-  // 파이 차트 중앙 라벨 렌더러 (메모이제이션)
-  const renderCenterLabel = useCallback(
-    () => (
-      <PieCenterLabel
-        totalText={t("analytics.total")}
-        count={categoryData.length}
-        textColor={theme.text}
-        textSecondaryColor={theme.textSecondary}
-      />
-    ),
-    [t, categoryData.length, theme.text, theme.textSecondary],
-  );
-
-  if (isLoading) {
-    return <Loading />;
+/**
+ * 인사이트 문장 (도메인이 고른 n·비율로 만듦)
+ * - 구독별: "상위 3개가 지출의 70%예요" / n=1이면 "가장 비싼 구독이 지출의 72%예요"
+ * - 카테고리별 n≤2: 이름으로 "생산성과 스트리밍이 70%예요".
+ *   한국어에서 이름 끝이 한글이 아니면(직접 입력한 영문 등) 조사를 고를 수 없어 "상위 n개 카테고리가 …"로 말함
+ */
+const insightText = (
+  view: AnalyticsView,
+  ranking: Ranking<SubscriptionRank> | Ranking<CategoryRank>,
+  t: T,
+  locale: string,
+): string | undefined => {
+  const insight = ranking.insight;
+  if (!insight) return undefined;
+  const count = String(insight.count);
+  const percent = String(insight.percent);
+  if (view === "subscription") {
+    return insight.count === 1
+      ? t("analytics.insightTopOne", { percent })
+      : t("analytics.insightTop", { count, percent });
   }
-
-  const hasData = subscriptions.length > 0;
-
-  return (
-    <Container backgroundColor={theme.bg} style={{ paddingTop: top }}>
-      <Header>
-        <HeaderRow>
-          <BackButton onPress={handleGoBack}>
-            <ChevronLeft size={28} color={theme.text} />
-          </BackButton>
-          <HeaderTitle style={{ color: theme.text }}>
-            {t("analytics.title")}
-          </HeaderTitle>
-        </HeaderRow>
-        <HeaderSubtitle style={{ color: theme.textSecondary }}>
-          {t("analytics.subtitle")}
-        </HeaderSubtitle>
-      </Header>
-
-      <ContentContainer
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={onRefresh}
-            tintColor={theme.primary}
-          />
-        }
-        contentContainerStyle={{ paddingBottom: _spacing * 4 }}
-      >
-        {/* 총 지출 요약 */}
-        <Card bgColor={theme.surface}>
-          <TotalContainer>
-            <TotalItem>
-              <TotalLabel style={{ color: theme.textSecondary }}>
-                {t("analytics.monthlyTotal")}
-              </TotalLabel>
-              <TotalAmount style={{ color: theme.primary }}>
-                {formatCurrency(totalMonthly)}
-              </TotalAmount>
-            </TotalItem>
-            <TotalItem>
-              <TotalLabel style={{ color: theme.textSecondary }}>
-                {t("analytics.yearlyTotal")}
-              </TotalLabel>
-              <TotalAmount style={{ color: theme.text }}>
-                {formatCurrency(totalYearly)}
-              </TotalAmount>
-            </TotalItem>
-          </TotalContainer>
-        </Card>
-
-        {/* 카테고리별 지출 (파이 차트) */}
-        <Card bgColor={theme.surface}>
-          <CardHeader>
-            <PieChartIcon size={20} color={theme.primary} />
-            <CardTitle style={{ color: theme.text }}>
-              {t("analytics.categoryBreakdown")}
-            </CardTitle>
-          </CardHeader>
-
-          {hasData && categoryData.length > 0 ? (
-            <>
-              <ChartContainer>
-                <PieChart
-                  data={pieData}
-                  donut
-                  radius={SCREEN_WIDTH * 0.25}
-                  innerRadius={SCREEN_WIDTH * 0.15}
-                  centerLabelComponent={renderCenterLabel}
-                />
-              </ChartContainer>
-
-              <LegendContainer>
-                {categoryData.map((item) => (
-                  <LegendItemRow
-                    key={item.category}
-                    item={item}
-                    textColor={theme.text}
-                    textSecondaryColor={theme.textSecondary}
-                    formatCurrency={formatCurrency}
-                  />
-                ))}
-              </LegendContainer>
-            </>
-          ) : (
-            <EmptyContainer>
-              <EmptyText style={{ color: theme.textSecondary }}>
-                {t("analytics.noData")}
-              </EmptyText>
-            </EmptyContainer>
-          )}
-        </Card>
-
-        {/* 월별 지출 추이 (바 차트) */}
-        <Card bgColor={theme.surface}>
-          <CardHeader>
-            <TrendingUp size={20} color={theme.primary} />
-            <CardTitle style={{ color: theme.text }}>
-              {t("analytics.monthlyTrend")}
-            </CardTitle>
-          </CardHeader>
-
-          {hasData && monthlyData.length > 0 ? (
-            <ChartContainer>
-              <BarChart
-                data={barData}
-                barWidth={22}
-                spacing={12}
-                roundedTop
-                xAxisThickness={1}
-                yAxisThickness={0}
-                xAxisColor={theme.muted}
-                yAxisTextStyle={{
-                  color: theme.textSecondary,
-                  fontSize: 10,
-                  fontFamily: "Paperlogy-Regular",
-                }}
-                xAxisLabelTextStyle={{
-                  color: theme.textSecondary,
-                  fontSize: 10,
-                  fontFamily: "Paperlogy-Regular",
-                }}
-                noOfSections={4}
-                maxValue={
-                  Math.max(...monthlyData.map((d) => d.amount)) * 1.2 || 100
-                }
-                width={
-                  SCREEN_WIDTH - _containerPadding * 2 - _cardPadding * 2 - 50
-                }
-                height={150}
-                isAnimated
-                disableScroll
-              />
-            </ChartContainer>
-          ) : (
-            <EmptyContainer>
-              <EmptyText style={{ color: theme.textSecondary }}>
-                {t("analytics.noData")}
-              </EmptyText>
-            </EmptyContainer>
-          )}
-        </Card>
-      </ContentContainer>
-    </Container>
-  );
+  const names = (ranking.items as CategoryRank[]).slice(0, insight.count).map((item) => categoryLabel(item, t));
+  if (names.length <= 2) {
+    const [first, second] = names;
+    const subject = locale === "ko" ? subjectParticle(names[names.length - 1]) : "";
+    const and = locale === "ko" && second ? andParticle(first) : "";
+    if (subject != null && and != null) {
+      return second
+        ? t("analytics.insightCategoryTwo", { first, second, and, subject, percent })
+        : t("analytics.insightCategoryOne", { first, subject, percent });
+    }
+  }
+  return insight.count === 1
+    ? t("analytics.insightCategoryTopOne", { percent })
+    : t("analytics.insightCategoryTop", { count, percent });
 };
 
-export default AnalyticsScreen;
+/** 금액 아래 줄: 외화면 "≈ ₩29,000", 연간·주간이면 원래 결제 금액 "연 ₩240,000" */
+const subscriptionSubLines = (item: SubscriptionRank, t: T): string[] => {
+  const lines: string[] = [];
+  if (item.currency !== "KRW") {
+    lines.push(t("home.list.converted", { amount: formatKrw(item.monthlyKrw) }));
+  }
+  if (item.cycle !== "monthly") {
+    const amount = formatMoney(item.subscription.price, item.currency);
+    lines.push(t(item.cycle === "yearly" ? "analytics.perYear" : "analytics.perWeek", { amount }));
+  }
+  return lines;
+};
+
+export default function AnalyticsScreen({
+  data,
+  view,
+  onChangeView,
+  onOpenSubscription,
+  add,
+}: AnalyticsScreenProps) {
+  const insets = useSafeAreaInsets();
+  const { t, locale } = useTranslation();
+  const { model, rates, ready, error, retry, devCycleSample } = data;
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
+  const scrollRef = useRef<ScrollView>(null);
+  const animatedScrollRef = useRef<Animated.ScrollView>(null);
+
+  useEffect(() => {
+    if (DEV_SCROLL_TO_END && ready) {
+      const id = setTimeout(() => {
+        scrollRef.current?.scrollToEnd({ animated: false });
+        animatedScrollRef.current?.scrollToEnd({ animated: false });
+      }, 600);
+      return () => clearTimeout(id);
+    }
+  }, [ready]);
+
+  const title = t("analytics.title");
+  const hasData = ready && !error && model.count > 0;
+  const isEmpty = ready && !error && model.count === 0;
+
+  // 요약 줄: 이번 달 금액만 강조, 연간은 ink-2
+  const monthly = formatKrw(model.monthlyKrw);
+  const yearly = formatKrw(model.yearlyKrw);
+  const summaryParts = hasData
+    ? templateParts(t("analytics.summary"), { monthly, yearly }).map((part) =>
+        part.param === "monthly" ? part : { text: part.text },
+      )
+    : undefined;
+  const summaryA11y = t("analytics.summaryA11y", {
+    monthly: formatNumber(model.monthlyKrw),
+    yearly: formatNumber(model.yearlyKrw),
+  });
+
+  // 외화가 합계에 들어가면 환율 안내 (홈과 같은 문구)
+  const fxParts: string[] = [];
+  if (model.foreignCurrencies.some((c) => c !== "JPY")) {
+    fxParts.push(t("home.fxUsd", { rate: formatNumber(rates.USD_KRW) }));
+  }
+  if (model.foreignCurrencies.includes("JPY")) {
+    fxParts.push(t("home.fxJpy", { rate: formatNumber(rates.USD_KRW / rates.USD_JPY, 2) }));
+  }
+  const fxNote = fxParts.length ? t("home.fxNote", { rates: fxParts.join(" · ") }) : undefined;
+
+  const ranking = view === "subscription" ? model.bySubscription : model.byCategory;
+  const insight = hasData ? insightText(view, ranking, t, locale) : undefined;
+  const percentParams = (share: number, cumulative: number) => ({
+    shareLabel: t("analytics.share", { percent: String(share) }),
+    cumulativeLabel: t("analytics.cumulative", { percent: String(cumulative) }),
+  });
+
+  const rows =
+    view === "subscription"
+      ? model.bySubscription.items.map((item, i) => {
+          const sub = item.subscription;
+          return (
+            <RankRow
+              key={item.key}
+              name={sub.serviceName}
+              amount={formatMoney(item.monthlyPrice, item.currency)}
+              subLines={subscriptionSubLines(item, t)}
+              colors={item.members.map((m) => m.color)}
+              segments={item.members.map((m) => ({ color: m.color, weight: 1 }))}
+              barRatio={item.barRatio}
+              {...percentParams(item.share, item.cumulative)}
+              topRule={i > 0 && i - 1 !== ranking.fenceIndex}
+              onPress={() => onOpenSubscription(sub.id)}
+              accessibilityLabel={t("analytics.rowA11y", {
+                name: sub.serviceName,
+                amount: formatNumber(item.monthlyKrw),
+                share: String(item.share),
+                cumulative: String(item.cumulative),
+              })}
+            />
+          );
+        })
+      : model.byCategory.items.map((item, i) => {
+          const name = categoryLabel(item, t);
+          const count = item.members.length;
+          return (
+            <RankRow
+              key={item.key}
+              name={name}
+              countLabel={countText(count, t)}
+              amount={formatKrw(item.monthlyKrw)}
+              colors={item.members.map((m) => m.color)}
+              segments={item.members.map((m) => ({ color: m.color, weight: m.monthlyKrw }))}
+              barRatio={item.barRatio}
+              {...percentParams(item.share, item.cumulative)}
+              topRule={i > 0 && i - 1 !== ranking.fenceIndex}
+              accessibilityLabel={t("analytics.categoryRowA11y", {
+                name,
+                count: String(count),
+                amount: formatNumber(item.monthlyKrw),
+                share: String(item.share),
+                cumulative: String(item.cumulative),
+              })}
+            />
+          );
+        });
+
+  const fencePercent = ranking.fenceIndex != null ? ranking.items[ranking.fenceIndex].cumulative : 0;
+
+  const content = (
+    <>
+      <TabHeader
+        title={title}
+        summary={summaryParts}
+        summaryA11y={summaryA11y}
+        note={fxNote}
+        summaryBelowAppBar
+        onLongPressTitle={devCycleSample}
+      />
+
+      {error ? (
+        <View className="mx-4 mt-3 p-4 rounded-panel bg-surface gap-3">
+          <Text className="type-headline text-ink">{t("home.loadError")}</Text>
+          <Button variant="outline" label={t("home.retry")} onPress={retry} />
+        </View>
+      ) : null}
+
+      {isEmpty ? (
+        <View className="mt-6">
+          <AnalyticsEmptyCard
+            title={t("analytics.emptyTitle")}
+            subtitle={t("emptyState.noSubscriptions.subtitle")}
+            actionLabel={t("emptyState.noSubscriptions.action")}
+            onAction={add.openAddMethodSheet}
+          />
+        </View>
+      ) : null}
+
+      {hasData ? (
+        <>
+          <View className="mt-4 px-4 ios:gap-2 android:gap-4">
+            <Segmented
+              options={[
+                { value: "subscription", label: t("analytics.bySubscription") },
+                { value: "category", label: t("analytics.byCategory") },
+              ]}
+              value={view}
+              onChange={onChangeView}
+            />
+            {insight ? <InsightBanner text={insight} /> : null}
+          </View>
+
+          <View className="mx-4 mt-3 pt-4 pb-1 gap-1 rounded-panel bg-surface overflow-hidden">
+            <View className="px-4 flex-row items-center justify-between gap-3">
+              <Text className="type-callout-strong text-ink" accessibilityRole="header">
+                {t("analytics.cardTitle")}
+              </Text>
+              <Text className="type-footnote-medium text-ink-3">
+                {countText(ranking.items.length, t)}
+              </Text>
+            </View>
+            {rows.map((row, i) => (
+              <Fragment key={row.key}>
+                {row}
+                {i === ranking.fenceIndex ? (
+                  <CumulativeFence
+                    label={t("analytics.fence", { percent: String(fencePercent) })}
+                    accessibilityLabel={t("analytics.fenceA11y", {
+                      percent: String(fencePercent),
+                    })}
+                  />
+                ) : null}
+              </Fragment>
+            ))}
+          </View>
+        </>
+      ) : null}
+    </>
+  );
+
+  const contentContainerStyle = {
+    paddingTop: insets.top,
+    paddingBottom: IS_ANDROID ? insets.bottom + ANDROID_NAV_BAR + 16 : IOS_BOTTOM_PADDING,
+  };
+
+  return (
+    <View className="flex-1 bg-background">
+      {IS_ANDROID ? (
+        <>
+          <ScrollView
+            ref={scrollRef}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={contentContainerStyle}
+          >
+            {content}
+          </ScrollView>
+          {/* 스크롤된 내용이 상태 표시줄 글자와 겹치지 않도록 바탕색 띠를 덮음 */}
+          <View
+            className="absolute top-0 left-0 right-0 bg-background"
+            style={{ height: insets.top }}
+          />
+        </>
+      ) : (
+        <>
+          <Animated.ScrollView
+            ref={animatedScrollRef}
+            showsVerticalScrollIndicator={false}
+            contentInsetAdjustmentBehavior="never"
+            contentContainerStyle={contentContainerStyle}
+            scrollEventThrottle={16}
+            onScroll={onScroll}
+          >
+            {content}
+          </Animated.ScrollView>
+          {/* 큰 제목이 가려지면 inline 제목, 상태 표시줄 자리는 늘 바탕색 */}
+          <InlineTitleBar title={title} topInset={insets.top} scrollY={scrollY} />
+        </>
+      )}
+
+      <AddMethodBottomSheet
+        visible={add.showAddMethodSheet}
+        onClose={add.closeAddMethodSheet}
+        onSelectCamera={add.handleSelectCamera}
+        onSelectManual={add.handleSelectManual}
+        aiPhotoCount={add.aiPhotoCount}
+        aiPhotoMaxCount={add.aiPhotoMaxCount}
+      />
+
+      <AIPhotoLimitModal
+        visible={add.showLimitModal}
+        onClose={add.closeLimitModal}
+        onWatchAd={add.watchAdAndNavigate}
+        onManualInput={add.modalManualInput}
+        isAdLoading={add.isAdLoading}
+        canWatchAd={add.canWatchAd}
+        dailyAdCount={add.dailyAdCount}
+        maxDailyAdCount={add.maxDailyAdCount}
+      />
+    </View>
+  );
+}

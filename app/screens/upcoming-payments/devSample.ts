@@ -14,8 +14,8 @@ export type DevUpcomingSampleName = "selected" | "empty" | "nextMonth" | "denied
 
 /** 앱을 켤 때 바로 보여 줄 샘플. 평소에는 null(실제 데이터) */
 const AT_LAUNCH: DevUpcomingSampleName | null = null;
-/** 앱을 켤 때 처음 열 탭. 평소에는 null(홈) */
-export const DEV_INITIAL_TAB: "UpcomingPayments" | null = null;
+/** 앱을 켤 때 처음 열 탭. 평소에는 null(홈). 분석 탭 확인 때는 "Analytics" */
+export const DEV_INITIAL_TAB: "UpcomingPayments" | "Analytics" | null = null;
 /** true면 샘플을 실제 오늘 날짜 기준으로 보여 줌 (기본은 Figma 기준일 2026-11-23로 고정) */
 const USE_REAL_CLOCK = false;
 /** true면 화면을 그린 뒤 맨 아래로 스크롤 (탭 바가 마지막 카드를 가리지 않는지 확인용) */
