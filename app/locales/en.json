@@ -369,5 +369,11 @@
     "total": "Total",
     "noData": "No data available",
     "monthSuffix": ""
+  },
+  "tabs": {
+    "home": "Home",
+    "upcomingPayments": "Upcoming",
+    "analytics": "Analytics",
+    "settings": "Settings"
   }
 }

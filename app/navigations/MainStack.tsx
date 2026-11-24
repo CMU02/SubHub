@@ -6,19 +6,13 @@ import AddSubscription from "../screens/add-subscription";
 import CameraCapture from "../screens/CameraCapture";
 import IconSelection from "../screens/IconSelection";
 import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
-import UpcomingPayments from "../screens/upcoming-payments";
-import Analytics from "../screens/analytics";
-
-import Home from "../screens/home";
-import Settings from "../screens/settings";
+import { NavigatorScreenParams } from "@react-navigation/native";
+import MainTabs, { MainTabList } from "./MainTabs";
 import SubDetail from "../screens/sub-detail";
 
 export type MainStackList = {
-  Home: undefined;
-  Settings: undefined;
+  MainTabs: NavigatorScreenParams<MainTabList> | undefined;
   CameraCapture: undefined;
-  UpcomingPayments: undefined;
-  Analytics: undefined;
   AddSubscription: {
     serviceName?: string;
     price?: number | string;
@@ -46,10 +40,6 @@ export default function MainStack() {
 
   const getHeader = (screenName: keyof MainStackList) => {
     switch (screenName) {
-      case "Home":
-        return t("navigation.home");
-      case "Settings":
-        return t("navigation.settings");
       case "AddSubscription":
         return t("navigation.addSubscription");
       case "SubscriptionDetail":
@@ -58,16 +48,12 @@ export default function MainStack() {
         return t("design.selectIconTitle");
       case "PrivacyPolicy":
         return t("navigation.privacyPolicy");
-      case "UpcomingPayments":
-        return t("navigation.upcomingPayments");
-      case "Analytics":
-        return t("navigation.analytics");
     }
   };
 
   return (
     <Stack.Navigator
-      initialRouteName="Home"
+      initialRouteName="MainTabs"
       screenOptions={({ route }) => ({
         animation: "ios_from_right",
         headerShown: false,
@@ -82,28 +68,7 @@ export default function MainStack() {
         headerLeft: () => <LeftButton />,
       })}
     >
-      <Stack.Screen name="Home" component={Home} />
-      <Stack.Screen
-        name="UpcomingPayments"
-        component={UpcomingPayments}
-        options={{
-          headerShown: true,
-        }}
-      />
-      <Stack.Screen
-        name="Analytics"
-        component={Analytics}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="Settings"
-        component={Settings}
-        options={{
-          headerShown: true,
-        }}
-      />
+      <Stack.Screen name="MainTabs" component={MainTabs} />
       <Stack.Screen name="CameraCapture" component={CameraCapture} />
       <Stack.Screen
         name="AddSubscription"

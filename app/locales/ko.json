@@ -369,5 +369,11 @@
     "total": "총",
     "noData": "데이터가 없어요",
     "monthSuffix": "월"
+  },
+  "tabs": {
+    "home": "홈",
+    "upcomingPayments": "결제 예정",
+    "analytics": "분석",
+    "settings": "설정"
   }
 }

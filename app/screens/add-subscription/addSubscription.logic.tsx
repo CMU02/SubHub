@@ -196,7 +196,7 @@ const AddSubscriptionLogic = () => {
         {
           text: t("common.ok"),
           onPress: () => {
-            navigation.navigate("Home");
+            navigation.navigate("MainTabs", { screen: "Home" });
           },
         },
       ]);

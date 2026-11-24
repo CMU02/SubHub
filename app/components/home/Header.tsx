@@ -86,15 +86,15 @@ export default function Header() {
   };
 
   const goToSettingScreen = () => {
-    navigation.navigate("Settings");
+    navigation.navigate("MainTabs", { screen: "Settings" });
   };
 
   const goToUpcomingPayments = () => {
-    navigation.navigate("UpcomingPayments");
+    navigation.navigate("MainTabs", { screen: "UpcomingPayments" });
   };
 
   const goToAnalytics = () => {
-    navigation.navigate("Analytics");
+    navigation.navigate("MainTabs", { screen: "Analytics" });
   };
 
   return (

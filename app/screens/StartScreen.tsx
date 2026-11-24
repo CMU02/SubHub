@@ -71,7 +71,7 @@ export default function StartScreen() {
 
         if (hasLaunched === "true") {
           // 이미 한 번 실행한 적이 있으면 바로 홈으로 이동
-          navigation.replace("Home");
+          navigation.replace("MainTabs");
         } else {
           // 첫 실행이면 시작 화면 표시
           setIsChecking(false);
@@ -90,10 +90,10 @@ export default function StartScreen() {
     try {
       // 첫 실행 완료 표시
       await AsyncStorage.setItem(FIRST_LAUNCH_KEY, "true");
-      navigation.replace("Home");
+      navigation.replace("MainTabs");
     } catch (error) {
       console.error("첫 실행 저장 오류:", error);
-      navigation.replace("Home");
+      navigation.replace("MainTabs");
     }
   };
 
