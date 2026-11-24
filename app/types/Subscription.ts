@@ -11,7 +11,8 @@ export interface Subscription {
   price: number;
   currency: string;
   billingCycle: string;
-  paymentDate?: number;
+  paymentDate?: number; // 매월·매년 결제일 (1~31)
+  paymentWeekday?: number; // 매주 결제 요일 (0=일요일 … 6=토요일)
   paymentMethod?: string;
   imageUrl?: string;
   color?: string; // 구독 카드 색상
@@ -29,7 +30,8 @@ export interface CreateSubscriptionInput {
   price: number;
   currency: string;
   billingCycle: string;
-  paymentDate?: number;
+  paymentDate?: number; // 매월·매년 결제일 (1~31)
+  paymentWeekday?: number; // 매주 결제 요일 (0=일요일 … 6=토요일)
   paymentMethod?: string;
   imageUrl?: string;
   color?: string; // 구독 카드 색상

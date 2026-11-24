@@ -8,6 +8,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { Subscription } from "../types/Subscription";
 import { STORAGE_KEYS } from "../constants/storageKeys";
+import {
+  daysBetween,
+  getNextPaymentDate as computeNextPaymentDate,
+} from "../domain/billing";
 
 // 알림 설정 저장 키
 const NOTIFICATION_SETTINGS_KEY = STORAGE_KEYS.NOTIFICATION_SETTINGS;
@@ -138,47 +142,11 @@ export const getNotificationSettings =
   };
 
 /**
- * 다음 결제일 계산
+ * 다음 결제일 계산 (오늘이 결제일이면 오늘)
+ * 계산 규칙은 domain/billing.ts 참고
  */
-export const getNextPaymentDate = (subscription: Subscription): Date | null => {
-  if (!subscription.paymentDate) return null;
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0); // 날짜 비교 시 시간 제거
-  const currentYear = today.getFullYear();
-  const currentMonth = today.getMonth();
-  const paymentDay = subscription.paymentDate;
-
-  // 이번 달 결제일
-  let nextPayment = new Date(currentYear, currentMonth, paymentDay);
-
-  // 이미 지났으면 다음 달로
-  if (nextPayment <= today) {
-    nextPayment = new Date(currentYear, currentMonth + 1, paymentDay);
-  }
-
-  // 결제 주기에 따른 조정
-  if (subscription.billingCycle === "yearly") {
-    // 연간 결제: 다음 결제일이 1년 후
-    const createdDate = new Date(subscription.createdAt);
-    nextPayment = new Date(
-      createdDate.getFullYear() + 1,
-      createdDate.getMonth(),
-      paymentDay,
-    );
-    while (nextPayment <= today) {
-      nextPayment.setFullYear(nextPayment.getFullYear() + 1);
-    }
-  } else if (subscription.billingCycle === "weekly") {
-    // 주간 결제: 다음 주 같은 요일
-    const dayOfWeek = today.getDay();
-    const daysUntilNext = (7 - dayOfWeek + paymentDay) % 7 || 7;
-    nextPayment = new Date(today);
-    nextPayment.setDate(today.getDate() + daysUntilNext);
-  }
-
-  return nextPayment;
-};
+export const getNextPaymentDate = (subscription: Subscription): Date | null =>
+  computeNextPaymentDate(subscription);
 
 /**
  * 구독에 대한 알림 스케줄링
@@ -364,9 +332,7 @@ export const getUpcomingPayments = (
       const nextPaymentDate = getNextPaymentDate(subscription);
       if (!nextPaymentDate) return null;
 
-      const daysUntil = Math.ceil(
-        (nextPaymentDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
-      );
+      const daysUntil = daysBetween(today, nextPaymentDate);
 
       if (daysUntil <= daysAhead && daysUntil >= 0) {
         return { subscription, nextPaymentDate, daysUntil };

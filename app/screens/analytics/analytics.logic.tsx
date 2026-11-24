@@ -8,6 +8,7 @@ import { CategoryExpense, MonthlyExpense } from "../../types/screens/analytics";
 import { CurrencyMode } from "../../types/Currency";
 import { useTranslation } from "../../hooks/useTranslation";
 import { convertToUSD, convertCurrency } from "../../utils/currencyFormatter";
+import { toMonthlyAmount } from "../../domain/billing";
 
 // 카테고리별 색상 매핑
 const CATEGORY_COLORS: Record<string, string> = {
@@ -75,12 +76,7 @@ const AnalyticsLogic = () => {
       const priceInUSD = convertToUSD(sub.price, sub.currency || "USD", rates);
 
       // 결제 주기에 따라 월간 금액으로 변환
-      let monthlyAmount = priceInUSD;
-      if (sub.billingCycle === "yearly") {
-        monthlyAmount = priceInUSD / 12;
-      } else if (sub.billingCycle === "weekly") {
-        monthlyAmount = priceInUSD * 4.33;
-      }
+      const monthlyAmount = toMonthlyAmount(priceInUSD, sub.billingCycle);
       return sum + monthlyAmount;
     }, 0);
 
@@ -106,12 +102,7 @@ const AnalyticsLogic = () => {
       const priceInUSD = convertToUSD(sub.price, sub.currency || "USD", rates);
 
       // 결제 주기에 따라 월간 금액으로 변환
-      let monthlyAmountUSD = priceInUSD;
-      if (sub.billingCycle === "yearly") {
-        monthlyAmountUSD = priceInUSD / 12;
-      } else if (sub.billingCycle === "weekly") {
-        monthlyAmountUSD = priceInUSD * 4.33;
-      }
+      const monthlyAmountUSD = toMonthlyAmount(priceInUSD, sub.billingCycle);
 
       // 선택된 통화로 변환
       const monthlyAmount = convertCurrency(
@@ -183,12 +174,7 @@ const AnalyticsLogic = () => {
           rates,
         );
 
-        let monthlyAmount = priceInUSD;
-        if (sub.billingCycle === "yearly") {
-          monthlyAmount = priceInUSD / 12;
-        } else if (sub.billingCycle === "weekly") {
-          monthlyAmount = priceInUSD * 4.33;
-        }
+        const monthlyAmount = toMonthlyAmount(priceInUSD, sub.billingCycle);
         return sum + monthlyAmount;
       }, 0);
 
