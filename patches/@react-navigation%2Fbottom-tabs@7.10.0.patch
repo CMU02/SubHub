@@ -1,0 +1,50 @@
+diff --git a/lib/module/unstable/NativeBottomTabView.native.js b/lib/module/unstable/NativeBottomTabView.native.js
+index 498037c8acec2f81a9d73e90be3bfcc45ed6a95f..c4e0137c913523688f2f2d2ea83c0fde3c0ce4d2 100644
+--- a/lib/module/unstable/NativeBottomTabView.native.js
++++ b/lib/module/unstable/NativeBottomTabView.native.js
+@@ -203,6 +203,20 @@ export function NativeBottomTabView({
+             compactInline: {
+               normal: tabItemAppearance
+             }
++          },
++            scrollEdgeAppearance: {
++            tabBarBackgroundColor,
++            tabBarShadowColor,
++            tabBarBlurEffect,
++            stacked: {
++              normal: tabItemAppearance
++            },
++            inline: {
++              normal: tabItemAppearance
++            },
++            compactInline: {
++              normal: tabItemAppearance
++            }
+           },
+           specialEffects: {
+             repeatedTabSelection: {
+diff --git a/src/unstable/NativeBottomTabView.native.tsx b/src/unstable/NativeBottomTabView.native.tsx
+index 637cf7907d1534fb7f90575a135da41fded66624..4826e1af28be64845a90c59ae98ca053304924d4 100644
+--- a/src/unstable/NativeBottomTabView.native.tsx
++++ b/src/unstable/NativeBottomTabView.native.tsx
+@@ -279,6 +279,20 @@ export function NativeBottomTabView({ state, navigation, descriptors }: Props) {
+                   normal: tabItemAppearance,
+                 },
+               }}
++              scrollEdgeAppearance={{
++                tabBarBackgroundColor,
++                tabBarShadowColor,
++                tabBarBlurEffect,
++                stacked: {
++                  normal: tabItemAppearance,
++                },
++                inline: {
++                  normal: tabItemAppearance,
++                },
++                compactInline: {
++                  normal: tabItemAppearance,
++                },
++              }}
+               specialEffects={{
+                 repeatedTabSelection: {
+                   popToRoot: true,
