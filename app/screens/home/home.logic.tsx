@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Alert } from "react-native";
 import HomeScreen from "./home.screen";
+import { useHomeData } from "./useHomeData";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackList } from "../../navigations/MainStack";
@@ -10,6 +11,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 const HomeLogic = () => {
   const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
   const { t } = useTranslation();
+  const data = useHomeData();
   const [showAddMethodSheet, setShowAddMethodSheet] = useState<boolean>(false);
   const [showLimitModal, setShowLimitModal] = useState<boolean>(false);
 
@@ -35,7 +37,7 @@ const HomeLogic = () => {
   };
 
   /**
-   * 플로팅 액션 버튼(FAB) 클릭 핸들러
+   * 추가 버튼(iOS 상단 + / Android FAB) 핸들러: 추가 방법 시트를 엶
    */
   const handleFABPress = () => {
     setShowAddMethodSheet(true);
@@ -116,8 +118,21 @@ const HomeLogic = () => {
     setShowLimitModal(false);
   };
 
+  /** 구독 행 → 상세 */
+  const handleOpenSubscription = (subscriptionId: string) => {
+    navigation.navigate("SubscriptionDetail", { subscriptionId });
+  };
+
+  /** 노선도 "+n개 더" → 결제 예정 탭 */
+  const handleOpenUpcoming = () => {
+    navigation.navigate("MainTabs", { screen: "UpcomingPayments" });
+  };
+
   return (
     <HomeScreen
+      data={data}
+      onOpenSubscription={handleOpenSubscription}
+      onOpenUpcoming={handleOpenUpcoming}
       handleFabPress={handleFABPress}
       handleSelectCamera={handleSelectCamera}
       handleSelectManual={handleSelectManual}

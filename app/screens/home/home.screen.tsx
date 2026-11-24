@@ -1,46 +1,102 @@
-import { Dimensions, FlatList, View } from "react-native";
-import { _spacing } from "../../utils/responsive";
-import { styled } from "styled-components";
-import { useColors } from "../../context/ThemeProvider";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { MainStackList } from "../../navigations/MainStack";
+// 홈 v2 (DESIGN.md Layout → Home order)
+// 상단 줄(iOS 캡션 + 추가 버튼 / Android 탑 앱 바) → 합계 → 결제 노선 카드 → 광고 → "전체 구독 · 금액 순" 목록.
+// Android는 추가 행동을 오른쪽 아래 FAB로 둠
+import { useEffect, useRef } from "react";
+import { Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCallback } from "react";
-import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { useTranslation } from "../../hooks/useTranslation";
-import { HomeScreenProps } from "../../types/screens/home";
-import Header from "../../components/home/Header";
-import ExpenseDashboard from "../../components/home/ExpenseDashboard";
-import SubscriptionCard from "../../components/home/SubscriptionCard";
-import FloatingActionButton from "../../components/home/FloatingActionButton";
+import type { HomeData } from "./useHomeData";
+import type { HomeRow } from "../../domain/home";
+import { normalizeBillingCycle, resolveWeekday } from "../../domain/billing";
+import { formatKrw, formatMoney, formatNumber } from "../../domain/money";
+import { templateParts } from "../../utils/templateParts";
+import { CATEGORY_VALUES } from "../../utils/subscriptionOptions";
+import TopRow from "../../components/v2/TopRow";
+import TopAppBar from "../../components/v2/TopAppBar";
+import Fab from "../../components/v2/Fab";
+import TotalBlock from "../../components/v2/TotalBlock";
+import RouteMap from "../../components/v2/RouteMap";
+import AdSlot from "../../components/v2/AdSlot";
+import SectionHeader from "../../components/v2/SectionHeader";
+import ListGroup from "../../components/v2/ListGroup";
+import SubscriptionRow from "../../components/v2/SubscriptionRow";
+import Button from "../../components/v2/Button";
 import AddMethodBottomSheet from "../../components/home/AddMethodBottomSheet";
-import LoadingView from "../../components/home/LoadingView";
-import ErrorView from "../../components/home/ErrorView";
-import EmptyState from "../../components/EmptyState";
 import AIPhotoLimitModal from "../../components/AIPhotoLimitModal";
-import ConfirmModal from "../../components/ConfirmModal";
-import AdBanner from "../../components/AdBanner";
 
-// 화면 크기 가져오기
-const { height: HEIGHT } = Dimensions.get("window");
+const IS_ANDROID = Platform.OS === "android";
 
-// 반응형 레이아웃 상수
-const _listPaddingVertical = _spacing * 1.67;
-const _listPaddingHorizontal = _spacing * 1.33;
-const _contentPaddingBottom = HEIGHT * 0.12;
+// 스크롤 끝 여백 (DESIGN.md Platform frames). 두 플랫폼 모두 화면이 하단 탭 바 아래까지 그려짐
+// - iOS: 떠 있는 탭 바·홈 인디케이터를 비켜 120
+// - Android: M3 내비게이션 바(80) + 제스처 영역 위로 FAB(56)와 위아래 16을 비킴 (제스처 24면 192)
+const IOS_BOTTOM_PADDING = 120;
+const ANDROID_NAV_BAR = 80;
+const FAB_CLEARANCE = 16 + 56 + 16;
 
-const Container = styled(View)<{ backgroundColor: string }>`
-  flex: 1;
-  background-color: ${(props) => props.backgroundColor};
-`;
+// 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그
+const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_TO_END : false;
 
-const HomeScreen = ({
+interface HomeScreenProps {
+  data: HomeData;
+  onOpenSubscription: (subscriptionId: string) => void;
+  onOpenUpcoming: () => void;
+
+  showAddMethodSheet: boolean;
+  handleFabPress: () => void;
+  handleSelectCamera: () => void;
+  handleSelectManual: () => void;
+  changeShowAddMethodSheet: () => void;
+
+  // AI 사진 촬영 관련
+  aiPhotoCount: number;
+  aiPhotoMaxCount: number;
+  showLimitModal: boolean;
+  onCloseLimitModal: () => void;
+  onWatchAd: () => void;
+  onModalManualInput: () => void;
+  isAdLoading: boolean;
+  canWatchAd: boolean;
+  dailyAdCount: number;
+  maxDailyAdCount: number;
+}
+
+type T = (key: string, params?: Record<string, string>) => string;
+
+/** "매월 21일 · 생산성" */
+const rowDetail = (row: HomeRow, t: T): string => {
+  const sub = row.subscription;
+  const cycle = normalizeBillingCycle(sub.billingCycle);
+  let when = t(`addSubscription.cycles.${cycle}`);
+  if (cycle === "weekly") {
+    const weekday = resolveWeekday(sub);
+    if (weekday != null) {
+      when = t("home.list.weekly", { weekday: t("home.list.weekdays").split(",")[weekday] });
+    }
+  } else if (sub.paymentDate) {
+    const created = new Date(sub.createdAt);
+    when =
+      cycle === "yearly" && !Number.isNaN(created.getTime())
+        ? t("home.list.yearly", {
+            month: String(created.getMonth() + 1),
+            day: String(sub.paymentDate),
+          })
+        : t("home.list.monthly", { day: String(sub.paymentDate) });
+  }
+  const category = sub.category?.trim();
+  if (!category) return when;
+  const known = (CATEGORY_VALUES as readonly string[]).includes(category.toLowerCase());
+  return `${when} · ${known ? t(`addSubscription.categories.${category.toLowerCase()}`) : category}`;
+};
+
+export default function HomeScreen({
+  data,
+  onOpenSubscription,
+  onOpenUpcoming,
+  showAddMethodSheet,
   handleFabPress,
   handleSelectCamera,
   handleSelectManual,
   changeShowAddMethodSheet,
-  showAddMethodSheet,
   aiPhotoCount,
   aiPhotoMaxCount,
   showLimitModal,
@@ -51,93 +107,153 @@ const HomeScreen = ({
   canWatchAd,
   dailyAdCount,
   maxDailyAdCount,
-}: HomeScreenProps) => {
-  const theme = useColors();
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+}: HomeScreenProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  const { model, today, rates, ready, error, retry, devCycleSample } = data;
+  const scrollRef = useRef<ScrollView>(null);
 
-  const {
-    subscriptions,
-    loading,
-    refreshing,
-    error,
-    loadSubscriptions,
-    handleRefresh,
-    deleteModal,
-    openDeleteModal,
-    closeDeleteModal,
-    confirmDeleteSubscription,
-    resultModal,
-    closeResultModal,
-  } = useSubscriptionStore();
+  useEffect(() => {
+    if (DEV_SCROLL_TO_END && ready) {
+      const id = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 600);
+      return () => clearTimeout(id);
+    }
+  }, [ready]);
 
-  const hasNoSubscriptions = subscriptions.length !== 0;
+  const month = t("home.monthNames").split(",")[today.getMonth()] ?? String(today.getMonth() + 1);
+  // 첫 불러오기 전에는 "0개"·"₩0"이 잠깐 보이지 않도록 제목과 합계를 비워 둠
+  const title = ready ? t("home.title", { month, count: String(model.count) }) : "";
+  const isEmpty = ready && !error && model.count === 0;
 
-  useFocusEffect(
-    useCallback(() => {
-      loadSubscriptions();
-    }, [loadSubscriptions]),
-  );
+  // 요약 줄: 연간 · (오늘 결제 | 다음 결제까지 n일)
+  const yearly = formatKrw(model.yearlyKrw);
+  const summary =
+    model.count === 0 || model.nextDays == null
+      ? templateParts(t("home.summaryYearly"), { yearly })
+      : model.nextDays === 0
+        ? templateParts(t("home.summaryToday"), { yearly, today: formatKrw(model.todayKrw) })
+        : templateParts(t("home.summaryNext"), {
+            yearly,
+            days: t("home.daysValue", { days: String(model.nextDays) }),
+          });
 
-  if (loading) return <LoadingView backgroundColor={theme.bg} />;
-
-  if (error) {
-    return (
-      <ErrorView
-        backgroundColor={theme.bg}
-        textColor={theme.text}
-        errorMessage={error}
-        onRetry={() => loadSubscriptions(false)}
-      />
-    );
+  // 외화가 합계에 들어가면 환율 안내
+  const fxParts: string[] = [];
+  if (model.foreignCurrencies.some((c) => c !== "JPY")) {
+    fxParts.push(t("home.fxUsd", { rate: formatNumber(rates.USD_KRW) }));
   }
+  if (model.foreignCurrencies.includes("JPY")) {
+    fxParts.push(t("home.fxJpy", { rate: formatNumber(rates.USD_KRW / rates.USD_JPY, 2) }));
+  }
+  const fxNote = fxParts.length ? t("home.fxNote", { rates: fxParts.join(" · ") }) : undefined;
+
+  const addLabel = t("home.add");
 
   return (
-    <Container backgroundColor={theme.bg}>
-      <Header />
-      <AdBanner />
-      {hasNoSubscriptions && <ExpenseDashboard subscriptions={subscriptions} />}
-      {!hasNoSubscriptions ? (
-        <EmptyState
-          type="no-subscriptions"
-          onChooseAddSubscription={handleFabPress}
-        />
-      ) : (
-        <FlatList
-          data={subscriptions}
-          refreshing={refreshing}
-          bounces={false}
-          showsVerticalScrollIndicator={false}
-          alwaysBounceVertical={false}
-          onRefresh={handleRefresh}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item, index }) => (
-            <SubscriptionCard
-              subscription={item}
-              index={index}
-              onPress={() => {
-                navigation.navigate("SubscriptionDetail", {
-                  subscriptionId: item.id,
-                });
-              }}
-              onDelete={() => openDeleteModal(item)}
-            />
-          )}
-          contentContainerStyle={{ paddingBottom: _contentPaddingBottom }}
-          style={{
-            flex: 1,
-            paddingVertical: _listPaddingVertical,
-            paddingHorizontal: _listPaddingHorizontal,
-          }}
-        />
-      )}
-      {hasNoSubscriptions && (
-        <FloatingActionButton
-          onPress={handleFabPress}
-          bottom={20 + insets.bottom}
-        />
-      )}
+    <View className="flex-1 bg-background">
+      <ScrollView
+        ref={scrollRef}
+        showsVerticalScrollIndicator={false}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{
+          paddingTop: insets.top,
+          paddingBottom: IS_ANDROID
+            ? insets.bottom + ANDROID_NAV_BAR + FAB_CLEARANCE
+            : IOS_BOTTOM_PADDING,
+        }}
+      >
+        {IS_ANDROID ? (
+          <TopAppBar title={title} onLongPressTitle={devCycleSample} />
+        ) : (
+          <TopRow
+            title={title}
+            onAdd={handleFabPress}
+            addLabel={addLabel}
+            onLongPressTitle={devCycleSample}
+          />
+        )}
+
+        {ready ? (
+          <TotalBlock
+            figure={formatNumber(model.monthlyKrw)}
+            summary={summary}
+            fxNote={fxNote}
+            accessibilityLabel={t("home.totalA11y", {
+              month,
+              amount: formatNumber(model.monthlyKrw),
+              count: String(model.count),
+            })}
+          />
+        ) : null}
+
+        {error ? (
+          <View className="mx-4 p-4 rounded-panel bg-surface gap-3">
+            <Text className="type-headline text-ink">{t("home.loadError")}</Text>
+            <Button variant="outline" label={t("home.retry")} onPress={retry} />
+          </View>
+        ) : ready ? (
+          <RouteMap
+            payments={model.payments}
+            today={today}
+            empty={isEmpty}
+            onCapture={handleSelectCamera}
+            onManual={handleSelectManual}
+            onPressMore={onOpenUpcoming}
+          />
+        ) : null}
+
+        <AdSlot className="mt-4" />
+
+        {model.rows.length > 0 ? (
+          <View className="mt-6">
+            <SectionHeader title={t("home.list.title")} note={t("home.list.order")} />
+            <ListGroup>
+              {model.rows.map((row) => {
+                const sub = row.subscription;
+                const amount = formatMoney(sub.price, sub.currency || "KRW");
+                const converted =
+                  row.convertedKrw != null
+                    ? t("home.list.converted", { amount: formatKrw(row.convertedKrw) })
+                    : undefined;
+                const detail = rowDetail(row, t);
+                const changedLabel = row.changed ? t("home.route.changed") : undefined;
+                return (
+                  <SubscriptionRow
+                    key={sub.id}
+                    name={sub.serviceName}
+                    detail={detail}
+                    amount={amount}
+                    converted={converted}
+                    color={sub.color}
+                    icon={sub.icon}
+                    changedLabel={changedLabel}
+                    onPress={() => onOpenSubscription(sub.id)}
+                    accessibilityLabel={[
+                      t("home.list.a11yRow", { name: sub.serviceName, detail, amount }),
+                      converted,
+                      changedLabel,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  />
+                );
+              })}
+            </ListGroup>
+          </View>
+        ) : null}
+      </ScrollView>
+
+      {/* 스크롤된 내용이 상태 표시줄 글자와 겹치지 않도록 바탕색 띠를 덮음 */}
+      <View
+        className="absolute top-0 left-0 right-0 bg-background"
+        style={{ height: insets.top }}
+      />
+
+      {IS_ANDROID ? (
+        <View className="absolute right-4" style={{ bottom: insets.bottom + ANDROID_NAV_BAR + 16 }}>
+          <Fab onPress={handleFabPress} accessibilityLabel={addLabel} />
+        </View>
+      ) : null}
 
       <AddMethodBottomSheet
         visible={showAddMethodSheet}
@@ -158,51 +274,6 @@ const HomeScreen = ({
         dailyAdCount={dailyAdCount}
         maxDailyAdCount={maxDailyAdCount}
       />
-
-      {/* 구독 삭제 확인 모달 */}
-      <ConfirmModal
-        visible={deleteModal.visible}
-        title={t("subscription.deleteTitle")}
-        message={t("subscription.deleteMessage", {
-          serviceName: deleteModal.subscription?.serviceName || "",
-        })}
-        buttons={[
-          {
-            text: t("common.cancel"),
-            onPress: closeDeleteModal,
-            style: "cancel",
-          },
-          {
-            text: t("common.delete"),
-            onPress: confirmDeleteSubscription,
-            style: "destructive",
-          },
-        ]}
-        onClose={closeDeleteModal}
-      />
-
-      {/* 결과 알림 모달 */}
-      {resultModal.visible && (
-        <ConfirmModal
-          visible={resultModal.visible}
-          title={
-            resultModal.type === "success"
-              ? t("common.success")
-              : t("common.error")
-          }
-          message={resultModal.message ? t(resultModal.message) : ""}
-          buttons={[
-            {
-              text: t("common.ok"),
-              onPress: closeResultModal,
-              style: "default",
-            },
-          ]}
-          onClose={closeResultModal}
-        />
-      )}
-    </Container>
+    </View>
   );
-};
-
-export default HomeScreen;
+}
