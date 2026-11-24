@@ -26,7 +26,7 @@ import RankRow from "../../components/v2/RankRow";
 import CumulativeFence from "../../components/v2/CumulativeFence";
 import AnalyticsEmptyCard from "../../components/v2/AnalyticsEmptyCard";
 import Button from "../../components/v2/Button";
-import AddMethodBottomSheet from "../../components/home/AddMethodBottomSheet";
+import AddMethodSheet from "../../components/v2/AddMethodSheet";
 import AIPhotoLimitModal from "../../components/AIPhotoLimitModal";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -328,13 +328,13 @@ export default function AnalyticsScreen({
         </>
       )}
 
-      <AddMethodBottomSheet
+      <AddMethodSheet
         visible={add.showAddMethodSheet}
         onClose={add.closeAddMethodSheet}
+        onClosed={add.onAddMethodSheetClosed}
         onSelectCamera={add.handleSelectCamera}
         onSelectManual={add.handleSelectManual}
         aiPhotoCount={add.aiPhotoCount}
-        aiPhotoMaxCount={add.aiPhotoMaxCount}
       />
 
       <AIPhotoLimitModal

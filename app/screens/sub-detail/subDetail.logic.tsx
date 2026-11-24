@@ -53,7 +53,6 @@ const SubDetailLogic = () => {
   const [openMenu, setOpenMenu] = useState<DetailMenuKey | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [colorOpen, setColorOpen] = useState(false);
-  const [customColor, setCustomColor] = useState("");
 
   const errors = form ? validateForm(form) : {};
   const shownErrors: FormErrors = Object.fromEntries(
@@ -234,13 +233,18 @@ const SubDetailLogic = () => {
       onChangeDay={changeDay}
       onChangeWeekday={(value) => update("paymentWeekday", value)}
       onChangePaymentMethod={(value) => update("paymentMethod", value)}
-      onOpenIcon={() => form && navigation.navigate("IconSelection", { selectedIconId: form.icon })}
+      onOpenIcon={() =>
+        form &&
+        navigation.navigate("IconSelection", {
+          selectedIconId: form.icon,
+          serviceName: form.serviceName.trim() || subscription?.serviceName,
+          color: form.color,
+        })
+      }
       colorModal={{
         visible: colorOpen,
         open: () => setColorOpen(true),
         close: () => setColorOpen(false),
-        custom: customColor,
-        onCustomChange: setCustomColor,
         onSelect: (color) => update("color", color),
       }}
       deleteDialog={{ open: deleteOpen, onOpenChange: setDeleteOpen, onConfirm: confirmDelete }}

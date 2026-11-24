@@ -26,7 +26,7 @@ const UpcomingNav = createNativeStackNavigator<UpcomingStackList>();
 const AnalyticsNav = createNativeStackNavigator<AnalyticsStackList>();
 const SettingsNav = createNativeStackNavigator<SettingsStackList>();
 
-// v2 상세는 화면 안에 iOS 유리 내비게이션 바 / Android 앱 바를 직접 그림. 아이콘 선택은 v1 기본 헤더
+// v2 상세·아이콘 선택은 화면 안에 iOS 유리 내비게이션 바 / Android 앱 바를 직접 그림. 개인정보 처리방침은 v1 기본 헤더
 const SHOW_HEADER = { headerShown: true };
 
 export function HomeStack() {
@@ -37,7 +37,7 @@ export function HomeStack() {
       <HomeNav.Navigator screenOptions={screenOptions} UNSTABLE_router={router}>
         <HomeNav.Screen name="HomeRoot" component={Home} />
         <HomeNav.Screen name="SubscriptionDetail" component={SubDetail} />
-        <HomeNav.Screen name="IconSelection" component={IconSelection} options={SHOW_HEADER} />
+        <HomeNav.Screen name="IconSelection" component={IconSelection} />
       </HomeNav.Navigator>
     </InTabProvider>
   );
@@ -51,7 +51,7 @@ export function UpcomingStack() {
       <UpcomingNav.Navigator screenOptions={screenOptions} UNSTABLE_router={router}>
         <UpcomingNav.Screen name="UpcomingRoot" component={UpcomingPayments} />
         <UpcomingNav.Screen name="SubscriptionDetail" component={SubDetail} />
-        <UpcomingNav.Screen name="IconSelection" component={IconSelection} options={SHOW_HEADER} />
+        <UpcomingNav.Screen name="IconSelection" component={IconSelection} />
       </UpcomingNav.Navigator>
     </InTabProvider>
   );
@@ -65,7 +65,7 @@ export function AnalyticsStack() {
       <AnalyticsNav.Navigator screenOptions={screenOptions} UNSTABLE_router={router}>
         <AnalyticsNav.Screen name="AnalyticsRoot" component={Analytics} />
         <AnalyticsNav.Screen name="SubscriptionDetail" component={SubDetail} />
-        <AnalyticsNav.Screen name="IconSelection" component={IconSelection} options={SHOW_HEADER} />
+        <AnalyticsNav.Screen name="IconSelection" component={IconSelection} />
       </AnalyticsNav.Navigator>
     </InTabProvider>
   );

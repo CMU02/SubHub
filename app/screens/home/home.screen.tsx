@@ -22,7 +22,7 @@ import SectionHeader from "../../components/v2/SectionHeader";
 import ListGroup from "../../components/v2/ListGroup";
 import SubscriptionRow from "../../components/v2/SubscriptionRow";
 import Button from "../../components/v2/Button";
-import AddMethodBottomSheet from "../../components/home/AddMethodBottomSheet";
+import AddMethodSheet from "../../components/v2/AddMethodSheet";
 import AIPhotoLimitModal from "../../components/AIPhotoLimitModal";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -44,10 +44,10 @@ interface HomeScreenProps {
   handleSelectCamera: () => void;
   handleSelectManual: () => void;
   changeShowAddMethodSheet: () => void;
+  onAddMethodSheetClosed: () => void;
 
   // AI 사진 촬영 관련
   aiPhotoCount: number;
-  aiPhotoMaxCount: number;
   showLimitModal: boolean;
   onCloseLimitModal: () => void;
   onWatchAd: () => void;
@@ -79,8 +79,8 @@ export default function HomeScreen({
   handleSelectCamera,
   handleSelectManual,
   changeShowAddMethodSheet,
+  onAddMethodSheetClosed,
   aiPhotoCount,
-  aiPhotoMaxCount,
   showLimitModal,
   onCloseLimitModal,
   onWatchAd,
@@ -236,13 +236,13 @@ export default function HomeScreen({
         </View>
       ) : null}
 
-      <AddMethodBottomSheet
+      <AddMethodSheet
         visible={showAddMethodSheet}
         onClose={changeShowAddMethodSheet}
+        onClosed={onAddMethodSheetClosed}
         onSelectCamera={handleSelectCamera}
         onSelectManual={handleSelectManual}
         aiPhotoCount={aiPhotoCount}
-        aiPhotoMaxCount={aiPhotoMaxCount}
       />
 
       <AIPhotoLimitModal

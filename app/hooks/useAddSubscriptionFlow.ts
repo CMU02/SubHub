@@ -16,6 +16,8 @@ export interface AddSubscriptionFlow {
   handleSelectCamera: () => void;
   /** 시트의 [직접 입력] */
   handleSelectManual: () => void;
+  /** 시트가 완전히 내려간 뒤: 고른 방법(사진 촬영·직접 입력·광고 충전 모달)으로 넘어감 */
+  onAddMethodSheetClosed: () => void;
 
   // AI 촬영 횟수·광고 충전 모달
   aiPhotoCount: number;
@@ -30,11 +32,15 @@ export interface AddSubscriptionFlow {
   maxDailyAdCount: number;
 }
 
+// 개발 빌드: 앱을 켤 때 추가 방법 시트를 열어 보는 스위치 (screens/add-subscription/devSample.ts)
+const devMethodSheetAtLaunch = (): boolean =>
+  __DEV__ ? require("../screens/add-subscription/devSample").takeMethodSheetAtLaunch() : false;
+
 export function useAddSubscriptionFlow(): AddSubscriptionFlow {
   // 홈·분석 탭 스택의 첫 화면에서 씀. 사진 촬영·구독 추가는 루트 스택으로 올라가 탭 바를 가림
   const navigation = useNavigation<TabStackNavigationProp<DetailStackList>>();
   const { t } = useTranslation();
-  const [showAddMethodSheet, setShowAddMethodSheet] = useState<boolean>(false);
+  const [showAddMethodSheet, setShowAddMethodSheet] = useState<boolean>(devMethodSheetAtLaunch);
   const [showLimitModal, setShowLimitModal] = useState<boolean>(false);
 
   // 광고 시청 후 카메라 이동 플래그
@@ -44,7 +50,6 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
   const {
     count,
     maxCount,
-    hasRemainingCount,
     incrementCount,
     canWatchAd,
     dailyAdCount,
@@ -54,26 +59,38 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
     showAd,
   } = useAIPhotoStore();
 
+  // 시트를 닫은 뒤 할 일. iOS는 시트(모달)가 내려가는 중에 다른 모달·시트를 띄우면 OS가 무시하므로
+  // 시트가 완전히 내려간 뒤(onAddMethodSheetClosed)에 실행함
+  const pendingRef = useRef<(() => void) | null>(null);
+  const closeSheetThen = (action: () => void) => {
+    pendingRef.current = action;
+    setShowAddMethodSheet(false);
+  };
+
   /**
    * [AI 사진 촬영] 선택 핸들러
    */
   const handleSelectCamera = () => {
-    setShowAddMethodSheet(false);
-
-    if (!hasRemainingCount) {
-      setShowLimitModal(true);
-      return;
-    }
-
-    navigation.navigate("CameraCapture");
+    closeSheetThen(() => {
+      if (!useAIPhotoStore.getState().hasRemainingCount) {
+        setShowLimitModal(true);
+        return;
+      }
+      navigation.navigate("CameraCapture");
+    });
   };
 
   /**
    * [직접 입력] 선택 핸들러
    */
   const handleSelectManual = () => {
-    setShowAddMethodSheet(false);
-    navigation.navigate("AddSubscription", {});
+    closeSheetThen(() => navigation.navigate("AddSubscription", {}));
+  };
+
+  const onAddMethodSheetClosed = () => {
+    const action = pendingRef.current;
+    pendingRef.current = null;
+    action?.();
   };
 
   /**
@@ -128,6 +145,7 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
     closeAddMethodSheet: () => setShowAddMethodSheet(false),
     handleSelectCamera,
     handleSelectManual,
+    onAddMethodSheetClosed,
     aiPhotoCount: count,
     aiPhotoMaxCount: maxCount,
     showLimitModal,

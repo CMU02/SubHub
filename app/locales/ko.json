@@ -221,7 +221,11 @@
   "addMethod": {
     "title": "구독 추가 방법",
     "camera": "AI 사진 촬영",
-    "manual": "직접 입력"
+    "manual": "직접 입력",
+    "cameraSubtitle": "영수증을 찍으면 AI가 채워요",
+    "manualSubtitle": "모든 항목을 직접 입력해요",
+    "remaining": "{{count}}회 남음",
+    "weeklyNote": "AI 촬영 횟수 · 일주일마다 자동으로 충전돼요"
   },
   "aiPhoto": {
     "remainingCount": "AI 촬영 횟수",
@@ -264,13 +268,50 @@
     "customColor": "커스텀 색상 (HEX 코드)",
     "customColorPlaceholder": "#FF5733",
     "apply": "적용",
-    "invalidColorError": "올바른 HEX 색상 코드를 입력하세요. (예: #FF5733)"
+    "invalidColorError": "올바른 HEX 색상 코드를 입력해 주세요 (예: #FF5733)",
+    "selectedIconCaption": "선택된 아이콘 · {{name}}",
+    "selected": "{{name}}, 선택됨",
+    "customSwatch": "사용자 색상 {{hex}}",
+    "colorValue": "{{name}} {{hex}}",
+    "colors": {
+      "blue": "파랑",
+      "red": "빨강",
+      "green": "초록",
+      "orange": "주황",
+      "purple": "보라",
+      "pink": "분홍",
+      "indigo": "남색",
+      "teal": "청록",
+      "yellow": "노랑",
+      "gray": "회색"
+    },
+    "iconNames": {
+      "play": "재생",
+      "tv": "TV",
+      "device": "기기",
+      "music": "음악",
+      "headphones": "헤드폰",
+      "gamepad": "게임",
+      "book": "책",
+      "shopping": "쇼핑 카트",
+      "search": "검색",
+      "coffee": "커피",
+      "car": "자동차",
+      "cloud": "클라우드",
+      "sparkles": "AI",
+      "robot": "로봇",
+      "brain": "두뇌",
+      "shield": "방패",
+      "briefcase": "서류 가방",
+      "chat": "말풍선",
+      "creditcard": "카드"
+    }
   },
   "iconCategories": {
-    "entertainment": "🎬 엔터테인먼트 & 여가",
-    "lifestyle": "🛒 생활 & 쇼핑",
-    "work": "💻 업무 & 디지털",
-    "finance": "💰 금융 & 기타"
+    "entertainment": "엔터테인먼트 & 여가",
+    "lifestyle": "생활 & 쇼핑",
+    "work": "업무 & 디지털",
+    "finance": "금융 & 기타"
   },
   "expenseDashboard": {
     "monthly": "월간",
@@ -508,5 +549,19 @@
       "error": "오류: {{message}}",
       "colorValue": "색상 {{hex}}"
     }
+  },
+  "addForm": {
+    "title": "구독 추가",
+    "cancel": "취소",
+    "add": "추가",
+    "save": "저장",
+    "close": "닫기",
+    "aiBanner": "사진에서 읽은 내용으로 채웠어요.\n정확하지 않으면 바로 고쳐 주세요.",
+    "aiFilled": "AI로 채움",
+    "aiFilledA11y": "사진에서 AI로 채운 값이에요",
+    "daySuffix": "일",
+    "saveError": "구독을 추가하지 못했어요. 다시 시도해 주세요.",
+    "currencyA11y": "통화, {{currency}}",
+    "priceA11y": "요금, {{amount}}"
   }
 }

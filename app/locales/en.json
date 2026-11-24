@@ -221,7 +221,11 @@
   "addMethod": {
     "title": "Add Subscription Method",
     "camera": "AI Photo Scan",
-    "manual": "Enter Manually"
+    "manual": "Enter Manually",
+    "cameraSubtitle": "Snap a receipt and AI fills it in",
+    "manualSubtitle": "Enter every field yourself",
+    "remaining": "{{count}} left",
+    "weeklyNote": "AI scans · Refilled automatically every week"
   },
   "aiPhoto": {
     "remainingCount": "AI Scan Count",
@@ -264,13 +268,50 @@
     "customColor": "Custom Color (HEX Code)",
     "customColorPlaceholder": "#FF5733",
     "apply": "Apply",
-    "invalidColorError": "Please enter a valid HEX color code. (e.g., #FF5733)"
+    "invalidColorError": "Enter a valid HEX color code (e.g. #FF5733)",
+    "selectedIconCaption": "Selected icon · {{name}}",
+    "selected": "{{name}}, selected",
+    "customSwatch": "Custom color {{hex}}",
+    "colorValue": "{{name}} {{hex}}",
+    "colors": {
+      "blue": "Blue",
+      "red": "Red",
+      "green": "Green",
+      "orange": "Orange",
+      "purple": "Purple",
+      "pink": "Pink",
+      "indigo": "Indigo",
+      "teal": "Teal",
+      "yellow": "Yellow",
+      "gray": "Gray"
+    },
+    "iconNames": {
+      "play": "Play",
+      "tv": "TV",
+      "device": "Device",
+      "music": "Music",
+      "headphones": "Headphones",
+      "gamepad": "Game",
+      "book": "Book",
+      "shopping": "Shopping cart",
+      "search": "Search",
+      "coffee": "Coffee",
+      "car": "Car",
+      "cloud": "Cloud",
+      "sparkles": "AI",
+      "robot": "Robot",
+      "brain": "Brain",
+      "shield": "Shield",
+      "briefcase": "Briefcase",
+      "chat": "Chat",
+      "creditcard": "Card"
+    }
   },
   "iconCategories": {
-    "entertainment": "🎬 Entertainment & Leisure",
-    "lifestyle": "🛒 Lifestyle & Shopping",
-    "work": "💻 Work & Digital",
-    "finance": "💰 Finance & Others"
+    "entertainment": "Entertainment & Leisure",
+    "lifestyle": "Lifestyle & Shopping",
+    "work": "Work & Digital",
+    "finance": "Finance & Others"
   },
   "expenseDashboard": {
     "monthly": "Monthly",
@@ -508,5 +549,19 @@
       "error": "Error: {{message}}",
       "colorValue": "Color {{hex}}"
     }
+  },
+  "addForm": {
+    "title": "Add Subscription",
+    "cancel": "Cancel",
+    "add": "Add",
+    "save": "Save",
+    "close": "Close",
+    "aiBanner": "Filled in from your photo.\nIf anything looks wrong, fix it right here.",
+    "aiFilled": "Filled by AI",
+    "aiFilledA11y": "Filled in by AI from your photo",
+    "daySuffix": "",
+    "saveError": "Couldn't add the subscription. Please try again.",
+    "currencyA11y": "Currency, {{currency}}",
+    "priceA11y": "Price, {{amount}}"
   }
 }

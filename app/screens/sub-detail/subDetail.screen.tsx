@@ -3,11 +3,10 @@
 //       → 결제 정보(결제 주기·결제일·결제 수단·통화) → 기본 정보(카테고리·포인트 색상) → 구독 삭제
 // 수정: 기본 정보(서비스 이름·카테고리) → 요금 정보(통화·요금) → 결제 정보(결제 주기·결제일·결제 수단) → 디자인(아이콘·포인트 색상)
 //       iOS는 inset-grouped FormRow, Android는 M3 outlined 필드와 노출형 드롭다운
-import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
-import { ChevronRight, Pencil } from "lucide-react-native";
+import { Pencil } from "lucide-react-native";
 import { useTranslation } from "../../hooks/useTranslation";
 import type { DetailData } from "./useSubscriptionDetail";
 import type { Subscription } from "../../types/Subscription";
@@ -22,6 +21,13 @@ import {
   formatNumber,
   toKrw,
 } from "../../domain/money";
+import {
+  categoryLabel,
+  currencyLabel,
+  fxNoteFor,
+  isKnownValue as known,
+  methodLabel,
+} from "../../utils/subscriptionLabels";
 import { ROUTE_WINDOW_DAYS } from "../../domain/route";
 import { formatPriceInput } from "../../domain/subscriptionForm";
 import { billingWhenLabel } from "../../utils/billingLabel";
@@ -32,20 +38,21 @@ import {
   CURRENCY_VALUES,
   PAYMENT_METHOD_VALUES,
 } from "../../utils/subscriptionOptions";
-import { getIconById } from "../../components/Icons";
 import NavBar from "../../components/v2/NavBar";
 import TopAppBar from "../../components/v2/TopAppBar";
-import IconTile from "../../components/v2/IconTile";
+import IconTile, { useIconName } from "../../components/v2/IconTile";
 import MiniRoute from "../../components/v2/MiniRoute";
 import ListGroup from "../../components/v2/ListGroup";
 import Button from "../../components/v2/Button";
 import { DestructiveRow, InfoRow } from "../../components/v2/InfoRow";
-import { FormNavRow, FormPickerRow, FormTextRow } from "../../components/v2/FormRow";
-import { OutlinedSelectField, OutlinedTextField } from "../../components/v2/OutlinedField";
-import SelectMenu, { type SelectMenuOption } from "../../components/v2/SelectMenu";
+import { FormNavRow, FormTextRow } from "../../components/v2/FormRow";
+import { OutlinedTextField } from "../../components/v2/OutlinedField";
+import FormSelect from "../../components/v2/FormSelect";
+import NavListItem from "../../components/v2/NavListItem";
+import type { SelectMenuOption } from "../../components/v2/SelectMenu";
 import ConfirmDialog from "../../components/v2/ConfirmDialog";
+import ColorPicker, { useColorName } from "../../components/v2/ColorPicker";
 import { useTokenColors } from "../../components/v2/useTokenColors";
-import { ColorSelectionModal } from "../../components/form-components";
 
 const IS_ANDROID = Platform.OS === "android";
 
@@ -79,8 +86,6 @@ interface SubDetailScreenProps {
     visible: boolean;
     open: () => void;
     close: () => void;
-    custom: string;
-    onCustomChange: (value: string) => void;
     onSelect: (color: string) => void;
   };
   deleteDialog: { open: boolean; onOpenChange: (open: boolean) => void; onConfirm: () => void };
@@ -88,21 +93,6 @@ interface SubDetailScreenProps {
 }
 
 // ---------- 표시 문구 ----------
-
-const known = (values: readonly string[], value: string | undefined) =>
-  !!value && values.includes(value);
-
-const categoryLabel = (value: string | undefined, t: T): string => {
-  const v = value?.trim();
-  if (!v) return "";
-  return known(CATEGORY_VALUES, v.toLowerCase()) ? t(`addSubscription.categories.${v.toLowerCase()}`) : v;
-};
-
-const currencyLabel = (code: string, t: T): string =>
-  known(CURRENCY_VALUES, code) ? t(`addSubscription.currencies.${code}`) : code;
-
-const methodLabel = (value: string | undefined, t: T): string =>
-  !value ? "" : known(PAYMENT_METHOD_VALUES, value) ? t(`addSubscription.paymentMethods.${value}`) : value;
 
 /** "12월 5일" (올해) / "2027년 3월 2일" (다른 해) */
 const dateLabel = (date: Date, today: Date, t: T): string => {
@@ -125,15 +115,6 @@ const amountA11y = (price: number, currency: string, convertedKrw: number | null
   return convertedKrw != null
     ? `${main}, ${t("detail.a11y.converted", { amount: formatNumber(Math.round(convertedKrw)) })}`
     : main;
-};
-
-const fxNote = (currency: string, rates: DetailData["rates"], t: T): string | undefined => {
-  if (currency === "KRW") return undefined;
-  const rate =
-    currency === "JPY"
-      ? t("home.fxJpy", { rate: formatNumber(rates.USD_KRW / rates.USD_JPY, 2) })
-      : t("home.fxUsd", { rate: formatNumber(rates.USD_KRW) });
-  return t("home.fxNote", { rates: rate });
 };
 
 // ---------- 공용 조각 ----------
@@ -277,7 +258,7 @@ function ViewBody({ data, onDelete }: { data: DetailData; onDelete: () => void }
         <InfoRow
           label={t("addSubscription.currency")}
           value={currencyLabel(currency, t)}
-          note={fxNote(currency, data.rates, t)}
+          note={fxNoteFor(currency, data.rates, t)}
         />
       </ListGroup>
 
@@ -300,7 +281,13 @@ function ViewBody({ data, onDelete }: { data: DetailData; onDelete: () => void }
 
 // ---------- 수정 ----------
 
-interface PickerProps<V extends string> {
+/** 메뉴 하나를 여닫는 FormSelect (열린 메뉴는 화면에 하나만) */
+function Picker<V extends string>({
+  menuKey,
+  openMenu,
+  onOpenMenuChange,
+  ...rest
+}: {
   menuKey: DetailMenuKey;
   label: string;
   value: V | "";
@@ -309,74 +296,20 @@ interface PickerProps<V extends string> {
   placeholder?: string;
   openMenu: DetailMenuKey | null;
   onOpenMenuChange: (key: DetailMenuKey | null) => void;
-}
-
-function Picker<V extends string>({
-  menuKey,
-  label,
-  value,
-  options,
-  onChange,
-  placeholder,
-  openMenu,
-  onOpenMenuChange,
-}: PickerProps<V>) {
-  const open = openMenu === menuKey;
-  const valueLabel = options.find((o) => o.value === value)?.label ?? "";
-  return (
-    <SelectMenu
-      value={value}
-      options={options}
-      onChange={onChange}
-      isOpen={open}
-      onOpenChange={(next) => onOpenMenuChange(next ? menuKey : null)}
-    >
-      {IS_ANDROID ? (
-        <OutlinedSelectField label={label} valueLabel={valueLabel} placeholder={placeholder} open={open} />
-      ) : (
-        <FormPickerRow label={label} valueLabel={valueLabel} placeholder={placeholder} />
-      )}
-    </SelectMenu>
-  );
-}
-
-/** Android 디자인 행 (M3 ListItem: 앞쪽 타일·견본, 제목 + 보조 줄, 끝 ›) */
-function AndroidNavItem({
-  leading,
-  label,
-  value,
-  onPress,
-  accessibilityLabel,
-}: {
-  leading: ReactNode;
-  label: string;
-  value: string;
-  onPress: () => void;
-  accessibilityLabel: string;
 }) {
-  const { ink2 } = useTokenColors();
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      android_ripple={{ color: "#0F172A1F" }}
-      className="min-h-[72px] flex-row items-center gap-4 px-4 py-2"
-    >
-      <View className="w-10 items-center">{leading}</View>
-      <View className="flex-1">
-        <Text className="type-body text-ink">{label}</Text>
-        <Text className="type-footnote text-ink-2" numberOfLines={1}>
-          {value}
-        </Text>
-      </View>
-      <ChevronRight size={22} color={ink2} />
-    </Pressable>
+    <FormSelect
+      {...rest}
+      isOpen={openMenu === menuKey}
+      onOpenChange={(next) => onOpenMenuChange(next ? menuKey : null)}
+    />
   );
 }
 
 function EditBody(props: SubDetailScreenProps) {
   const { t } = useTranslation();
+  const iconNameOf = useIconName();
+  const colorName = useColorName();
   const { form, errors, openMenu, onOpenMenuChange } = props;
   if (!form) return null;
   const menu = { openMenu, onOpenMenuChange };
@@ -406,7 +339,7 @@ function EditBody(props: SubDetailScreenProps) {
   const prefix = currencySymbol(form.currency) ?? undefined;
   const priceKeyboard = currencyDecimals(form.currency) > 0 ? "decimal-pad" : "number-pad";
   const dayLabel = t(form.billingCycle === "yearly" ? "detail.paymentDayYearly" : "detail.paymentDayMonthly");
-  const iconName = getIconById(form.icon)?.name ?? form.icon;
+  const iconName = iconNameOf(form.icon);
 
   const nameField = {
     label: t("addSubscription.serviceName"),
@@ -491,7 +424,7 @@ function EditBody(props: SubDetailScreenProps) {
     />
   );
   const weekly = form.billingCycle === "weekly";
-  const colorA11y = `${t("design.pointColor")}, ${t("detail.a11y.colorValue", { hex: form.color })}`;
+  const colorA11y = `${t("design.pointColor")}, ${colorName(form.color)}`;
 
   if (IS_ANDROID) {
     return (
@@ -513,14 +446,14 @@ function EditBody(props: SubDetailScreenProps) {
           {methodPicker}
         </View>
         <GroupTitle title={t("design.title")} />
-        <AndroidNavItem
+        <NavListItem
           leading={<IconTile color={form.color} icon={form.icon} />}
           label={t("design.icon")}
           value={iconName}
           onPress={props.onOpenIcon}
           accessibilityLabel={`${t("design.icon")}, ${iconName}`}
         />
-        <AndroidNavItem
+        <NavListItem
           leading={<View className="size-6 rounded-full" style={{ backgroundColor: form.color }} />}
           label={t("design.pointColor")}
           value={form.color.toUpperCase()}
@@ -667,12 +600,10 @@ export default function SubDetailScreen(props: SubDetailScreenProps) {
       ) : null}
 
       {props.form ? (
-        <ColorSelectionModal
+        <ColorPicker
           visible={props.colorModal.visible}
-          selectedColor={props.form.color}
-          customColorInput={props.colorModal.custom}
-          onColorSelect={props.colorModal.onSelect}
-          onCustomColorChange={props.colorModal.onCustomChange}
+          selected={props.form.color}
+          onSelect={props.colorModal.onSelect}
           onClose={props.colorModal.close}
         />
       ) : null}

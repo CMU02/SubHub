@@ -30,8 +30,8 @@ const HomeLogic = () => {
       handleSelectManual={add.handleSelectManual}
       showAddMethodSheet={add.showAddMethodSheet}
       changeShowAddMethodSheet={add.closeAddMethodSheet}
+      onAddMethodSheetClosed={add.onAddMethodSheetClosed}
       aiPhotoCount={add.aiPhotoCount}
-      aiPhotoMaxCount={add.aiPhotoMaxCount}
       showLimitModal={add.showLimitModal}
       onCloseLimitModal={add.closeLimitModal}
       onWatchAd={add.watchAdAndNavigate}

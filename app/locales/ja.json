@@ -222,7 +222,11 @@
   "addMethod": {
     "title": "サブスクリプション追加方法",
     "camera": "AI写真スキャン",
-    "manual": "手動で入力"
+    "manual": "手動で入力",
+    "cameraSubtitle": "レシートを撮るとAIが入力します",
+    "manualSubtitle": "すべての項目を自分で入力します",
+    "remaining": "残り{{count}}回",
+    "weeklyNote": "AI撮影回数 · 毎週自動でチャージされます"
   },
   "aiPhoto": {
     "remainingCount": "AIスキャン回数",
@@ -265,13 +269,50 @@
     "customColor": "カスタムカラー（HEXコード）",
     "customColorPlaceholder": "#FF5733",
     "apply": "適用",
-    "invalidColorError": "有効なHEXカラーコードを入力してください。（例：#FF5733）"
+    "invalidColorError": "有効なHEXカラーコードを入力してください（例: #FF5733）",
+    "selectedIconCaption": "選択中のアイコン · {{name}}",
+    "selected": "{{name}}、選択中",
+    "customSwatch": "カスタムカラー {{hex}}",
+    "colorValue": "{{name}} {{hex}}",
+    "colors": {
+      "blue": "青",
+      "red": "赤",
+      "green": "緑",
+      "orange": "オレンジ",
+      "purple": "紫",
+      "pink": "ピンク",
+      "indigo": "藍",
+      "teal": "ティール",
+      "yellow": "黄",
+      "gray": "グレー"
+    },
+    "iconNames": {
+      "play": "再生",
+      "tv": "テレビ",
+      "device": "デバイス",
+      "music": "音楽",
+      "headphones": "ヘッドホン",
+      "gamepad": "ゲーム",
+      "book": "本",
+      "shopping": "カート",
+      "search": "検索",
+      "coffee": "コーヒー",
+      "car": "車",
+      "cloud": "クラウド",
+      "sparkles": "AI",
+      "robot": "ロボット",
+      "brain": "脳",
+      "shield": "盾",
+      "briefcase": "ビジネスバッグ",
+      "chat": "チャット",
+      "creditcard": "カード"
+    }
   },
   "iconCategories": {
-    "entertainment": "🎬 エンターテインメント＆レジャー",
-    "lifestyle": "🛒 ライフスタイル＆ショッピング",
-    "work": "💻 仕事＆デジタル",
-    "finance": "💰 金融＆その他"
+    "entertainment": "エンタメ＆レジャー",
+    "lifestyle": "ライフスタイル＆ショッピング",
+    "work": "仕事＆デジタル",
+    "finance": "金融＆その他"
   },
   "expenseDashboard": {
     "monthly": "月次",
@@ -509,5 +550,19 @@
       "error": "エラー: {{message}}",
       "colorValue": "色 {{hex}}"
     }
+  },
+  "addForm": {
+    "title": "サブスクを追加",
+    "cancel": "キャンセル",
+    "add": "追加",
+    "save": "保存",
+    "close": "閉じる",
+    "aiBanner": "写真から読み取った内容で入力しました。\n違っていたらすぐに直してください。",
+    "aiFilled": "AIで入力",
+    "aiFilledA11y": "写真からAIが入力した値です",
+    "daySuffix": "日",
+    "saveError": "サブスクを追加できませんでした。もう一度お試しください。",
+    "currencyA11y": "通貨、{{currency}}",
+    "priceA11y": "料金、{{amount}}"
   }
 }

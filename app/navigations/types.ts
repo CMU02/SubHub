@@ -5,8 +5,9 @@
 // │   ├─ UpcomingPayments : UpcomingRoot → SubscriptionDetail → IconSelection
 // │   ├─ Analytics        : AnalyticsRoot → SubscriptionDetail → IconSelection
 // │   └─ Settings         : SettingsRoot → PrivacyPolicy
-// ├─ CameraCapture, AddSubscription : 탭 바를 가리는 전체 화면 작업 흐름
-// └─ IconSelection : 구독 추가 화면에서 열 때 (탭 밖)
+// ├─ CameraCapture : 탭 바를 가리는 전체 화면
+// └─ AddSubscription : 구독 추가 흐름 (iOS 시트 / Android 전체 화면). 안에 자기 스택을 가짐
+//     AddForm → IconSelection (시트 안에서 밀어 넣음)
 import type {
   CompositeNavigationProp,
   NavigatorScreenParams,
@@ -23,6 +24,26 @@ export type SubscriptionDetailParams = {
 
 export type IconSelectionParams = {
   selectedIconId: string;
+  /** 위쪽 미리보기 타일에 쓸 구독 이름·색 */
+  serviceName?: string;
+  color?: string;
+};
+
+/** 구독 추가 폼 파라미터. 사진 촬영(CameraCapture)이 읽은 값을 넘김 */
+export type AddSubscriptionParams = {
+  serviceName?: string;
+  price?: number | string;
+  currency?: string;
+  category?: string;
+  parsedTexts?: string[];
+  selectedIconId?: string;
+  fromAICapture?: boolean; // AI 촬영에서 왔는지 여부
+};
+
+/** 구독 추가 흐름 안의 스택 (iOS 시트 안에서 아이콘 선택을 밀어 넣기 위해 따로 둠) */
+export type AddFlowStackList = {
+  AddForm: AddSubscriptionParams;
+  IconSelection: IconSelectionParams;
 };
 
 /** 구독 상세를 여는 탭(홈·결제 예정·분석) 스택이 함께 가진 화면 */
@@ -50,21 +71,16 @@ export type MainTabList = {
 export type RootStackList = {
   MainTabs: NavigatorScreenParams<MainTabList> | undefined;
   CameraCapture: undefined;
-  AddSubscription: {
-    serviceName?: string;
-    price?: number | string;
-    currency?: string;
-    category?: string;
-    parsedTexts?: string[];
-    selectedIconId?: string;
-    fromAICapture?: boolean; // AI 촬영에서 왔는지 여부
-  };
-  IconSelection: IconSelectionParams;
+  AddSubscription: AddSubscriptionParams;
 };
 
 /** 루트 스택 화면의 navigation */
 export type RootStackNavigationProp<Name extends keyof RootStackList = keyof RootStackList> =
   NativeStackNavigationProp<RootStackList, Name>;
+
+/** 구독 추가 흐름 안 화면의 navigation (자기 스택 → 루트 스택) */
+export type AddFlowNavigationProp<Name extends keyof AddFlowStackList = keyof AddFlowStackList> =
+  CompositeNavigationProp<NativeStackNavigationProp<AddFlowStackList, Name>, RootStackNavigationProp>;
 
 /**
  * 탭 스택 안 화면의 navigation.

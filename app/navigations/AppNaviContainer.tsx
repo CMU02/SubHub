@@ -4,10 +4,34 @@ import MainStack from "./MainStack";
 import { INITIAL_TAB } from "./MainTabs";
 import type { MainTabList } from "./types";
 
-// 개발 빌드에서 앱을 켤 때 상세 샘플(screens/sub-detail/devSample.ts)을 처음 탭(INITIAL_TAB)의 스택 안에서 바로 엶.
-// 탭 첫 화면 위에 상세를 쌓아 두므로 뒤로·탭 다시 누르기도 실제와 같이 확인할 수 있음. 릴리스에서는 항상 undefined
+// 개발 빌드에서 앱을 켤 때 바로 열 화면. 릴리스에서는 항상 undefined
+// - 상세 샘플(screens/sub-detail/devSample.ts): 처음 탭(INITIAL_TAB)의 스택 안에서 엶.
+//   탭 첫 화면 위에 상세를 쌓아 두므로 뒤로·탭 다시 누르기도 실제와 같이 확인할 수 있음
+// - 구독 추가 흐름(screens/add-subscription/devSample.ts): 홈 위에 추가 시트를 띄움 (아이콘 선택은 그 안에 쌓음)
 const DEV_INITIAL_STATE: InitialState | undefined = (() => {
   if (!__DEV__) return undefined;
+  const devAdd: typeof import("../screens/add-subscription/devSample") = require("../screens/add-subscription/devSample");
+  const addState = devAdd.DEV_ADD_AT_LAUNCH;
+  const addParams = addState ? devAdd.devLaunchParams(addState) : null;
+  if (addState && addParams) {
+    const formRoute = { name: "AddForm", params: addParams };
+    return {
+      routes: [
+        { name: "MainTabs" },
+        {
+          name: "AddSubscription",
+          params: addParams,
+          state: {
+            routes:
+              addState === "icon"
+                ? [formRoute, { name: "IconSelection", params: { selectedIconId: "sparkles", serviceName: "ChatGPT Plus", color: "#00C7BE" } }]
+                : [formRoute],
+          },
+        },
+      ],
+    };
+  }
+
   const devDetail: typeof import("../screens/sub-detail/devSample") = require("../screens/sub-detail/devSample");
   if (!devDetail.DEV_DETAIL_AT_LAUNCH) return undefined;
   // 설정 탭에는 상세가 없으므로 홈에서 엶
