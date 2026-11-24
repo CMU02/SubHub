@@ -4,6 +4,14 @@ import type { ExchangeRates } from "../types/Currency";
 const SYMBOLS: Record<string, string> = { KRW: "₩", USD: "$", EUR: "€", JPY: "¥" };
 const DECIMALS: Record<string, number> = { KRW: 0, JPY: 0, USD: 2, EUR: 2 };
 
+/** 통화별 소수 자릿수 (원·엔 0, 달러·유로 2). 모르는 통화는 2 */
+export const currencyDecimals = (currency: string): number =>
+  DECIMALS[currency.toUpperCase()] ?? 2;
+
+/** 통화 기호 (₩ $ € ¥). 모르는 통화는 null */
+export const currencySymbol = (currency: string): string | null =>
+  SYMBOLS[currency.toUpperCase()] ?? null;
+
 /** 천 단위 쉼표만 붙인 숫자 ("81,680"). 접근성 문장과 큰 합계에 사용 */
 export const formatNumber = (value: number, decimals = 0): string => {
   const fixed = Math.abs(value).toFixed(decimals);

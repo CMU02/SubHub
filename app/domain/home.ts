@@ -10,6 +10,7 @@ import {
 } from "./billing";
 import { ROUTE_WINDOW_DAYS, type RoutePayment } from "./route";
 import { toKrw } from "./money";
+import { unseenPriceChangeIds } from "./priceChange";
 
 /** 노선도 정류장 하나 = 결제 한 번 (주간 결제는 30일 안에 여러 번 나옴) */
 export interface HomePayment extends RoutePayment {
@@ -48,7 +49,10 @@ export interface HomeModel {
 export interface BuildHomeOptions {
   today: Date;
   rates: ExchangeRates;
-  /** 요금이 바뀐 뒤 아직 확인하지 않은 구독 id */
+  /**
+   * 요금이 바뀐 뒤 아직 확인하지 않은 구독 id.
+   * 생략하면 저장된 요금 변경 기록(previousPrice·priceChangeSeen)으로 정함 (개발 샘플은 직접 넘김)
+   */
   changedIds?: ReadonlySet<string>;
 }
 
@@ -68,6 +72,7 @@ export const buildHomeModel = (
     base.getDate() + ROUTE_WINDOW_DAYS - 1,
   );
   const subs = subscriptions.filter(validPrice);
+  const changed = changedIds ?? unseenPriceChangeIds(subs);
 
   const rows: HomeRow[] = subs
     .map((sub) => {
@@ -76,7 +81,7 @@ export const buildHomeModel = (
         subscription: sub,
         monthlyKrw: toMonthlyAmount(paymentKrw, sub.billingCycle),
         convertedKrw: (sub.currency || "KRW").toUpperCase() === "KRW" ? null : paymentKrw,
-        changed: changedIds?.has(sub.id) ?? false,
+        changed: changed.has(sub.id),
       };
     })
     .sort((a, b) => b.monthlyKrw - a.monthlyKrw);
@@ -92,7 +97,7 @@ export const buildHomeModel = (
       currency: sub.currency || "KRW",
       color: sub.color || FALLBACK_COLOR,
       daysUntil: daysBetween(base, date),
-      changed: changedIds?.has(sub.id) ?? false,
+      changed: changed.has(sub.id),
     }));
   });
 
