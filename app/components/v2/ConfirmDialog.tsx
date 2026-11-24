@@ -6,7 +6,7 @@ import { Pressable, Text, View } from "react-native";
 import { Dialog } from "heroui-native";
 
 // M3 Level 3 (DESIGN.md Shadow Vocabulary). Android 대화상자에만 씀
-const LEVEL_3 = { boxShadow: "0 1px 3px rgba(0,0,0,0.30), 0 4px 8px 3px rgba(0,0,0,0.15)" };
+export const LEVEL_3 = { boxShadow: "0 1px 3px rgba(0,0,0,0.30), 0 4px 8px 3px rgba(0,0,0,0.15)" };
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -19,7 +19,8 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
 }
 
-function TextAction({ label, tone, onPress }: { label: string; tone: string; onPress: () => void }) {
+/** M3 글자 버튼 (대화상자 아래 행동). 다른 대화상자에서도 씀 */
+export function TextAction({ label, tone, onPress }: { label: string; tone: string; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}

@@ -485,7 +485,8 @@
       "a11yToday": "{{name}} 本日支払い {{amount}}。",
       "a11yIn": "{{name}} {{days}}日後 {{amount}}。",
       "a11yEmpty": "支払いルート、まだ停留所がありません。",
-      "a11yMore": "支払い予定でさらに{{count}}件を見る"
+      "a11yMore": "支払い予定でさらに{{count}}件を見る",
+      "new": "新しい停留所"
     },
     "list": {
       "title": "すべてのサブスク",
@@ -564,5 +565,37 @@
     "saveError": "サブスクを追加できませんでした。もう一度お試しください。",
     "currencyA11y": "通貨、{{currency}}",
     "priceA11y": "料金、{{amount}}"
+  },
+  "capture": {
+    "close": "閉じる",
+    "flip": "カメラを切り替え",
+    "gallery": "写真から選ぶ",
+    "galleryHint": "選んだ写真は文字認識のために送信されます",
+    "shutter": "撮影",
+    "shutterHint": "撮影した写真は文字認識のために送信されます",
+    "privacyNote": "写真は文字認識のためだけに送信され、\nSubHubには保存されません。",
+    "permissionTitle": "カメラへのアクセスが必要です。",
+    "permissionBody": "サブスク情報を読み取るため、\nカメラへのアクセスを許可してください。",
+    "permissionDeniedBody": "設定でカメラへのアクセスを許可すると\nレシートを撮影できます。",
+    "allow": "アクセスを許可",
+    "openSettings": "設定を開く",
+    "manual": "手動で入力",
+    "scanning": "スキャン中...",
+    "scanningA11y": "写真を送信して文字を読み取っています。",
+    "scanningSlow": "もう少し時間がかかっています",
+    "failTitle": "文字を読み取れませんでした",
+    "failMessage": "レシートが切れていたりぼやけていると読み取りにくくなります。\nもう一度撮影するか、手動で入力してください。",
+    "retry": "再試行",
+    "captureError": "撮影できませんでした。もう一度お試しください。"
+  },
+  "aiLimit": {
+    "title": "AIスキャン回数切れ",
+    "message": "今週のAIスキャンをすべて使いました。\n{{date}}に{{count}}回分が追加されます。",
+    "messageWeekly": "今週のAIスキャンをすべて使いました。\n毎週{{count}}回分が追加されます。",
+    "date": "{{month}}月{{day}}日 ({{weekday}})",
+    "watchAd": "広告を見て1回撮影",
+    "adLoading": "広告を読み込んでいます",
+    "adDone": "今日の広告での追加は上限に達しました",
+    "manual": "手動で入力"
   }
 }

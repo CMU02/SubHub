@@ -27,7 +27,7 @@ import CumulativeFence from "../../components/v2/CumulativeFence";
 import AnalyticsEmptyCard from "../../components/v2/AnalyticsEmptyCard";
 import Button from "../../components/v2/Button";
 import AddMethodSheet from "../../components/v2/AddMethodSheet";
-import AIPhotoLimitModal from "../../components/AIPhotoLimitModal";
+import AIPhotoLimitSheet from "../../components/v2/AIPhotoLimitSheet";
 
 const IS_ANDROID = Platform.OS === "android";
 
@@ -337,15 +337,16 @@ export default function AnalyticsScreen({
         aiPhotoCount={add.aiPhotoCount}
       />
 
-      <AIPhotoLimitModal
+      <AIPhotoLimitSheet
         visible={add.showLimitModal}
         onClose={add.closeLimitModal}
+        onClosed={add.onLimitSheetClosed}
         onWatchAd={add.watchAdAndNavigate}
         onManualInput={add.modalManualInput}
         isAdLoading={add.isAdLoading}
         canWatchAd={add.canWatchAd}
-        dailyAdCount={add.dailyAdCount}
-        maxDailyAdCount={add.maxDailyAdCount}
+        nextResetDate={add.nextResetDate}
+        refillCount={add.aiPhotoMaxCount}
       />
     </View>
   );

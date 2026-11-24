@@ -3,7 +3,7 @@
 // - 구독 추가: iOS는 38pt 모서리 시트(DESIGN.md Overlays → Sheet iOS), Android는 아래에서 올라오는 전체 화면(M3 full-screen dialog)
 import { Platform } from "react-native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import CameraCapture from "../screens/CameraCapture";
+import CameraCapture from "../screens/camera-capture";
 import AddFlowStack from "./AddFlowStack";
 import MainTabs from "./MainTabs";
 import type { RootStackList } from "./types";

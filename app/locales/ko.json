@@ -484,7 +484,8 @@
       "a11yToday": "{{name}} 오늘 결제 {{amount}}.",
       "a11yIn": "{{name}} {{days}}일 후 {{amount}}.",
       "a11yEmpty": "결제 노선, 아직 정류장이 없어요.",
-      "a11yMore": "결제 예정에서 {{count}}개 더 보기"
+      "a11yMore": "결제 예정에서 {{count}}개 더 보기",
+      "new": "새 정류장"
     },
     "list": {
       "title": "전체 구독",
@@ -563,5 +564,37 @@
     "saveError": "구독을 추가하지 못했어요. 다시 시도해 주세요.",
     "currencyA11y": "통화, {{currency}}",
     "priceA11y": "요금, {{amount}}"
+  },
+  "capture": {
+    "close": "닫기",
+    "flip": "카메라 전환",
+    "gallery": "사진 보관함에서 고르기",
+    "galleryHint": "고른 사진은 글자 인식을 위해 전송돼요",
+    "shutter": "촬영",
+    "shutterHint": "사진을 찍으면 글자 인식을 위해 전송돼요",
+    "privacyNote": "사진은 글자 인식을 위해서만 전송되고,\nSubHub는 보관하지 않아요.",
+    "permissionTitle": "카메라 권한이 필요해요.",
+    "permissionBody": "구독 정보를 인식하기 위해\n카메라 접근 권한을 허용해 주세요.",
+    "permissionDeniedBody": "설정에서 카메라 접근을 허용하면\n영수증을 찍을 수 있어요.",
+    "allow": "권한 허용하기",
+    "openSettings": "설정 열기",
+    "manual": "직접 입력",
+    "scanning": "스캔 중...",
+    "scanningA11y": "사진을 전송해 글자를 읽고 있어요.",
+    "scanningSlow": "조금 더 걸리고 있어요",
+    "failTitle": "글자를 읽지 못했어요",
+    "failMessage": "영수증이 잘리거나 흐리면 읽기 어려워요.\n다시 찍거나 직접 입력해 주세요.",
+    "retry": "다시 시도",
+    "captureError": "사진을 찍지 못했어요. 다시 시도해 주세요."
+  },
+  "aiLimit": {
+    "title": "AI 촬영 횟수 소진",
+    "message": "이번 주 AI 촬영을 모두 썼어요.\n{{date}}에 {{count}}회가 다시 생겨요.",
+    "messageWeekly": "이번 주 AI 촬영을 모두 썼어요.\n일주일마다 {{count}}회가 다시 생겨요.",
+    "date": "{{month}}월 {{day}}일 ({{weekday}})",
+    "watchAd": "광고 보고 1회 더 촬영",
+    "adLoading": "광고를 불러오고 있어요",
+    "adDone": "오늘 광고로 받을 수 있는 횟수를 다 썼어요",
+    "manual": "직접 입력"
   }
 }

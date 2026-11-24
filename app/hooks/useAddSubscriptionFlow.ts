@@ -1,4 +1,4 @@
-// 구독 추가 흐름 (홈·분석 공용): 추가 방법 시트 → AI 사진 촬영(남은 횟수가 없으면 광고 충전 모달) 또는 직접 입력
+// 구독 추가 흐름 (홈·분석 공용): 추가 방법 시트 → AI 사진 촬영(남은 횟수가 없으면 AI 촬영 횟수 소진 시트) 또는 직접 입력
 // 홈 로직에 있던 처리를 그대로 옮겨 두 화면이 같은 흐름을 씀
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
@@ -19,18 +19,36 @@ export interface AddSubscriptionFlow {
   /** 시트가 완전히 내려간 뒤: 고른 방법(사진 촬영·직접 입력·광고 충전 모달)으로 넘어감 */
   onAddMethodSheetClosed: () => void;
 
-  // AI 촬영 횟수·광고 충전 모달
+  // AI 촬영 횟수·횟수 소진 시트(광고 보고 1회 더 촬영)
   aiPhotoCount: number;
   aiPhotoMaxCount: number;
   showLimitModal: boolean;
   closeLimitModal: () => void;
+  /** 횟수 소진 시트가 완전히 내려간 뒤: 고른 행동(사진 촬영·직접 입력)으로 넘어감 */
+  onLimitSheetClosed: () => void;
   watchAdAndNavigate: () => Promise<void>;
   modalManualInput: () => void;
   isAdLoading: boolean;
   canWatchAd: boolean;
   dailyAdCount: number;
   maxDailyAdCount: number;
+  /** 다음 주간 충전일 (모르면 null) */
+  nextResetDate: Date | null;
 }
+
+// 주간 충전 간격 (stores/useAIPhotoStore.ts의 WEEKLY_RESET_DAYS와 같음)
+const WEEKLY_RESET_DAYS = 7;
+
+/** 마지막 충전일(YYYY-MM-DD) + 7일. 날짜를 읽지 못하면 null */
+export const nextResetDateOf = (lastResetDate: string | null): Date | null => {
+  const m = lastResetDate ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(lastResetDate) : null;
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + WEEKLY_RESET_DAYS);
+};
+
+// 개발 빌드: 앱을 켤 때 AI 촬영 횟수 소진 시트를 열어 보는 스위치 (screens/camera-capture/devSample.ts)
+const devLimitSheetAtLaunch = (): boolean =>
+  __DEV__ ? require("../screens/camera-capture/devSample").takeLimitSheetAtLaunch() : false;
 
 // 개발 빌드: 앱을 켤 때 추가 방법 시트를 열어 보는 스위치 (screens/add-subscription/devSample.ts)
 const devMethodSheetAtLaunch = (): boolean =>
@@ -41,7 +59,9 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
   const navigation = useNavigation<TabStackNavigationProp<DetailStackList>>();
   const { t } = useTranslation();
   const [showAddMethodSheet, setShowAddMethodSheet] = useState<boolean>(devMethodSheetAtLaunch);
-  const [showLimitModal, setShowLimitModal] = useState<boolean>(false);
+  // 개발 스위치로 연 시트에서는 실제 광고를 띄우지 않음
+  const [devLimitSheet] = useState<boolean>(devLimitSheetAtLaunch);
+  const [showLimitModal, setShowLimitModal] = useState<boolean>(devLimitSheet);
 
   // 광고 시청 후 카메라 이동 플래그
   const shouldNavigateToCameraRef = useRef(false);
@@ -57,6 +77,7 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
     isAdLoaded,
     isAdLoading,
     showAd,
+    lastResetDate,
   } = useAIPhotoStore();
 
   // 시트를 닫은 뒤 할 일. iOS는 시트(모달)가 내려가는 중에 다른 모달·시트를 띄우면 OS가 무시하므로
@@ -93,10 +114,23 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
     action?.();
   };
 
+  // 횟수 소진 시트도 같은 이유로 완전히 내려간 뒤에 다음 화면을 띄움
+  const limitPendingRef = useRef<(() => void) | null>(null);
+  const closeLimitSheetThen = (action: () => void) => {
+    limitPendingRef.current = action;
+    setShowLimitModal(false);
+  };
+  const onLimitSheetClosed = () => {
+    const action = limitPendingRef.current;
+    limitPendingRef.current = null;
+    action?.();
+  };
+
   /**
-   * 광고 시청 후 카메라 이동 핸들러
+   * [광고 보고 1회 더 촬영]: 보상형 광고를 보면 촬영 1회를 더하고 카메라로 이동
    */
   const watchAdAndNavigate = async () => {
+    if (__DEV__ && devLimitSheet) return;
     if (!canWatchAd) {
       Alert.alert(t("common.info"), t("aiPhoto.dailyAdLimitReached"));
       return;
@@ -114,13 +148,10 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
       // 보상 획득 시 촬영 횟수 증가
       incrementCount();
 
-      // 카메라 이동 플래그가 설정되어 있으면 카메라로 이동
+      // 카메라 이동 플래그가 설정되어 있으면 시트가 내려간 뒤 카메라로 이동
       if (shouldNavigateToCameraRef.current) {
         shouldNavigateToCameraRef.current = false;
-        setShowLimitModal(false);
-        setTimeout(() => {
-          navigation.navigate("CameraCapture");
-        }, 300);
+        closeLimitSheetThen(() => navigation.navigate("CameraCapture"));
       } else {
         Alert.alert(t("common.success"), t("aiPhoto.adRewardReceived"));
       }
@@ -132,11 +163,10 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
   };
 
   /**
-   * 모달에서 직접 입력 선택
+   * 횟수 소진 시트에서 [직접 입력]
    */
   const modalManualInput = () => {
-    setShowLimitModal(false);
-    navigation.navigate("AddSubscription", {});
+    closeLimitSheetThen(() => navigation.navigate("AddSubscription", {}));
   };
 
   return {
@@ -149,12 +179,14 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
     aiPhotoCount: count,
     aiPhotoMaxCount: maxCount,
     showLimitModal,
-    closeLimitModal: () => setShowLimitModal(false),
+    closeLimitModal: () => closeLimitSheetThen(() => {}),
+    onLimitSheetClosed,
     watchAdAndNavigate,
     modalManualInput,
     isAdLoading,
     canWatchAd,
     dailyAdCount,
     maxDailyAdCount,
+    nextResetDate: nextResetDateOf(lastResetDate),
   };
 }

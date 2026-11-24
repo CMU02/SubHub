@@ -206,9 +206,9 @@
     "unauthorized": "Unauthorized access"
   },
   "toast": {
-    "subscriptionAdded": "Subscription added successfully",
-    "subscriptionUpdated": "Subscription updated successfully",
-    "subscriptionDeleted": "Subscription deleted successfully",
+    "subscriptionAdded": "Subscription added",
+    "subscriptionUpdated": "Subscription updated",
+    "subscriptionDeleted": "Subscription deleted",
     "changesSaved": "Changes saved"
   },
   "emptyState": {
@@ -484,7 +484,8 @@
       "a11yToday": "{{name}} due today, {{amount}}.",
       "a11yIn": "{{name}} in {{days}} days, {{amount}}.",
       "a11yEmpty": "Payment route, no stops yet.",
-      "a11yMore": "See {{count}} more in Upcoming"
+      "a11yMore": "See {{count}} more in Upcoming",
+      "new": "New stop"
     },
     "list": {
       "title": "All subscriptions",
@@ -563,5 +564,37 @@
     "saveError": "Couldn't add the subscription. Please try again.",
     "currencyA11y": "Currency, {{currency}}",
     "priceA11y": "Price, {{amount}}"
+  },
+  "capture": {
+    "close": "Close",
+    "flip": "Switch camera",
+    "gallery": "Choose from photos",
+    "galleryHint": "The photo you choose is sent for text recognition",
+    "shutter": "Take photo",
+    "shutterHint": "The photo is sent for text recognition",
+    "privacyNote": "Photos are sent only to read the text,\nand SubHub doesn’t keep them.",
+    "permissionTitle": "Camera access is needed.",
+    "permissionBody": "Allow camera access so SubHub\ncan read your subscription details.",
+    "permissionDeniedBody": "Allow camera access in Settings\nto photograph receipts.",
+    "allow": "Allow access",
+    "openSettings": "Open Settings",
+    "manual": "Enter manually",
+    "scanning": "Scanning…",
+    "scanningA11y": "Sending the photo and reading the text.",
+    "scanningSlow": "This is taking a little longer",
+    "failTitle": "Couldn’t read the text",
+    "failMessage": "Cropped or blurry receipts are hard to read.\nTake another photo or enter it manually.",
+    "retry": "Try again",
+    "captureError": "Couldn’t take the photo. Please try again."
+  },
+  "aiLimit": {
+    "title": "No AI scans left",
+    "message": "You’ve used this week’s AI scans.\n{{count}} more arrive on {{date}}.",
+    "messageWeekly": "You’ve used this week’s AI scans.\n{{count}} more arrive every week.",
+    "date": "{{weekday}}, {{monthShort}} {{day}}",
+    "watchAd": "Watch an ad for 1 more scan",
+    "adLoading": "Loading the ad",
+    "adDone": "You’ve used today’s ad refills",
+    "manual": "Enter manually"
   }
 }

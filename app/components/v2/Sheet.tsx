@@ -42,6 +42,8 @@ interface SheetProps {
   children: ReactNode;
   /** iOS 바탕: grouped = sheet-grouped(묶음 행용), plain = surface-sheet. Android는 늘 surface-sheet */
   ground?: "grouped" | "plain";
+  /** Android 바탕. 기본은 surface-sheet. 안에 surface 카드를 담으면 grouped(sheet-grouped)로 카드가 보이게 함 */
+  androidGround?: "grouped" | "plain";
   /** 시트 전체를 읽을 때의 이름 (보통 제목) */
   accessibilityLabel?: string;
   /**
@@ -56,6 +58,7 @@ export default function Sheet({
   onClose,
   children,
   ground = "grouped",
+  androidGround = "plain",
   accessibilityLabel,
   onClosed,
 }: SheetProps) {
@@ -114,7 +117,7 @@ export default function Sheet({
   const scrimStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
 
   const shape = IS_ANDROID
-    ? "rounded-t-dialog bg-surface-sheet"
+    ? `rounded-t-dialog ${androidGround === "grouped" ? "bg-sheet-grouped" : "bg-surface-sheet"}`
     : `rounded-t-sheet ${ground === "grouped" ? "bg-sheet-grouped" : "bg-surface-sheet"}`;
 
   return (
