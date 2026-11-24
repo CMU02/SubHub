@@ -9,9 +9,15 @@ import { useTokenColors } from "./useTokenColors";
 interface IconTileProps {
   color?: string;
   icon?: string;
+  /** md: 목록 36 (글리프 20) / lg: 상세 머리 카드 64 (글리프 36) */
+  size?: "md" | "lg";
 }
 
-export default function IconTile({ color, icon }: IconTileProps) {
+// Uniwind는 빌드 때 클래스를 읽으므로 크기별 클래스 문자열을 통째로 둠
+const BOX = { md: "size-9 rounded-tile", lg: "size-16 rounded-panel" } as const;
+const GLYPH = { md: 20, lg: 36 } as const;
+
+export default function IconTile({ color, icon, size = "md" }: IconTileProps) {
   const tokens = useTokenColors();
   const tile = color || FALLBACK_TILE_COLOR;
   const glyph = tileGlyphTone(tile) === "onLightTile" ? tokens.onLightTile : tokens.onSub;
@@ -19,11 +25,15 @@ export default function IconTile({ color, icon }: IconTileProps) {
   return (
     // 구독 색은 사용자 데이터라 인라인 style로 칠함
     <View
-      className="size-9 rounded-tile items-center justify-center"
+      className={`${BOX[size]} items-center justify-center`}
       style={{ backgroundColor: tile }}
       importantForAccessibility="no-hide-descendants"
     >
-      {Glyph ? <Glyph size={20} color={glyph} /> : <LayoutGrid size={20} color={glyph} />}
+      {Glyph ? (
+        <Glyph size={GLYPH[size]} color={glyph} />
+      ) : (
+        <LayoutGrid size={GLYPH[size]} color={glyph} />
+      )}
     </View>
   );
 }

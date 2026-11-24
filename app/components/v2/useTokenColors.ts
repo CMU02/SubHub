@@ -15,6 +15,8 @@ const NAMES = [
   "--color-on-light-tile",
   "--color-sub-gray",
   "--color-on-brand-container",
+  // HeroUI 의미 변수 (v2 danger 토큰과 같은 값)
+  "--danger",
 ] as const;
 
 export interface TokenColors {
@@ -31,6 +33,7 @@ export interface TokenColors {
   onLightTile: string;
   subGray: string;
   onBrandContainer: string;
+  danger: string;
 }
 
 export function useTokenColors(): TokenColors {
@@ -49,5 +52,6 @@ export function useTokenColors(): TokenColors {
     onLightTile: v[10],
     subGray: v[11],
     onBrandContainer: v[12],
+    danger: v[13],
   };
 }
