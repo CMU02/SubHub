@@ -9,7 +9,6 @@ import { useCSSVariable } from "uniwind";
 import { useTranslation } from "../hooks/useTranslation";
 import { AnalyticsStack, HomeStack, SettingsStack, UpcomingStack } from "./TabStacks";
 import type { MainTabList } from "./types";
-import { useMarkTabBarChange } from "./tabEchoGuard";
 
 const Tab = createNativeBottomTabNavigator<MainTabList>();
 
@@ -52,8 +51,6 @@ export default function MainTabs() {
     Analytics: t("tabs.analytics"),
     Settings: t("tabs.settings"),
   };
-  // Android: 탭 바 색·글자가 바뀌면(다크 모드·언어) OS 탭 바가 되울림을 보내므로 시각을 남김 (tabEchoGuard.ts)
-  useMarkTabBarChange([active, inactive, indicator, navBar, ...Object.values(labels)]);
 
   return (
     <Tab.Navigator

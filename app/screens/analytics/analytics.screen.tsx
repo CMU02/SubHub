@@ -3,7 +3,7 @@
 // → 구독별 | 카테고리별 세그먼트 → 한 줄 인사이트 → "비싼 순 · n개" 카드(비율 막대, 누적 비율, 70% 울타리)
 // 구독이 없으면 빈 카드와 "구독 추가하기"
 import { Fragment, useEffect, useRef } from "react";
-import { Platform, ScrollView, Text, View } from "react-native";
+import { Platform, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
@@ -119,7 +119,7 @@ export default function AnalyticsScreen({
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.value = e.contentOffset.y;
   });
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const animatedScrollRef = useRef<Animated.ScrollView>(null);
 
   useEffect(() => {

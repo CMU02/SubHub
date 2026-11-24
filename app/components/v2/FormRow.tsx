@@ -15,7 +15,8 @@ import {
   View,
   type PressableProps,
   type TextInputProps,
-  type View as ViewType,
+  type PressableInstance,
+  type TextInputInstance,
 } from "react-native";
 import { ChevronRight, ChevronsUpDown, CircleAlert } from "lucide-react-native";
 import ProvenanceTag from "./ProvenanceTag";
@@ -90,7 +91,7 @@ export function FormTextRow({
   ...input
 }: FormTextRowProps) {
   const { danger } = useTokenColors();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   return (
     <View>
       {/* 행 어디를 눌러도(라벨 포함) 입력 칸에 포커스 */}
@@ -135,7 +136,7 @@ interface FormPickerRowProps extends Omit<PressableProps, "children"> {
 }
 
 /** 메뉴를 여는 행. SelectMenu 트리거로 쓰므로 받은 Pressable props를 그대로 넘김 */
-export const FormPickerRow = forwardRef<ViewType, FormPickerRowProps>(function FormPickerRow(
+export const FormPickerRow = forwardRef<PressableInstance, FormPickerRowProps>(function FormPickerRow(
   { label, valueLabel, placeholder, provenance, ...pressable },
   ref,
 ) {
@@ -219,7 +220,7 @@ interface CurrencyPillProps extends Omit<PressableProps, "children"> {
 }
 
 /** 요금 행 안의 통화 알약 (surface-2, "USD ⌃⌄"). SelectMenu 트리거로 씀 */
-export const CurrencyPill = forwardRef<ViewType, CurrencyPillProps>(function CurrencyPill(
+export const CurrencyPill = forwardRef<PressableInstance, CurrencyPillProps>(function CurrencyPill(
   { code, accessibilityLabel, ...pressable },
   ref,
 ) {
@@ -269,7 +270,7 @@ export function FormAmountRow({
   ...input
 }: FormAmountRowProps) {
   const { danger } = useTokenColors();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   return (
     <View>
       <Pressable onPress={() => inputRef.current?.focus()} accessible={false} className={ROW}>

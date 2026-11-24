@@ -14,6 +14,7 @@ import {
   Text,
   View,
   findNodeHandle,
+  type TextInstance,
 } from "react-native";
 import { CircleAlert } from "lucide-react-native";
 import { LEVEL_3, TextAction } from "./ConfirmDialog";
@@ -87,7 +88,7 @@ export function CaptureFailureAlert({
   onManual,
 }: CaptureFailureAlertProps) {
   const { ink } = useTokenColors();
-  const titleRef = useRef<Text>(null);
+  const titleRef = useRef<TextInstance>(null);
 
   // 나타나면 화면 읽기 초점을 제목으로 옮김 (Modal이 아니라 OS가 옮겨 주지 않음)
   useEffect(() => {

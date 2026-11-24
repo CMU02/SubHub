@@ -8,7 +8,7 @@
 // - 정보: 버전, 개인정보처리방침, 광고 개인정보 보호 옵션(동의 대상 지역에서만)
 // - 맨 아래 따로 떨어진 위험 행 "모든 데이터 삭제" → 확인(iOS alert / Android dialog)
 import { useEffect, useRef, type ReactNode } from "react";
-import { Platform, ScrollView, View } from "react-native";
+import { Platform, ScrollView, View, type ScrollViewInstance } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
@@ -95,7 +95,7 @@ export default function SettingsScreen(props: SettingsScreenProps) {
   const bottomPadding = useBottomContentPadding(16);
   const { t } = useTranslation();
   const scrollY = useSharedValue(0);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const animatedScrollRef = useRef<Animated.ScrollView>(null);
   useEffect(() => {
     if (!DEV_SCROLL_TO_END) return;

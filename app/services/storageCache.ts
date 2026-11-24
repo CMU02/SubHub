@@ -11,7 +11,7 @@ type CacheValue = string | null;
 class StorageCache {
   private static instance: StorageCache | null = null;
   private cache: Map<string, CacheValue> = new Map();
-  private pendingWrites: Map<string, NodeJS.Timeout> = new Map();
+  private pendingWrites: Map<string, ReturnType<typeof setTimeout>> = new Map();
   private initialized: Set<string> = new Set();
 
   // 쓰기 지연 시간 (ms) - 연속 쓰기 최적화

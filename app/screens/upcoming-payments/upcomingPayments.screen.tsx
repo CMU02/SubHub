@@ -1,7 +1,7 @@
 // 결제 예정 v2 (DESIGN.md Layout → Tab screens, Components → Upcoming Calendar and Stop Card)
 // 큰 제목(iOS) / 탑 앱 바(Android) → 요약 줄(보고 있는 달을 따름) → 달력 카드 → 선택한 날의 정류장 카드 → 결제 알림 행
 import { useEffect, useRef } from "react";
-import { Platform, ScrollView, Text, View } from "react-native";
+import { Platform, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
@@ -97,7 +97,7 @@ export default function UpcomingPaymentsScreen({
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.value = e.contentOffset.y;
   });
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const animatedScrollRef = useRef<Animated.ScrollView>(null);
 
   useEffect(() => {

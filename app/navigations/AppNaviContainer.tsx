@@ -1,5 +1,13 @@
-import React from "react";
-import { NavigationContainer, type InitialState } from "@react-navigation/native";
+import React, { useMemo } from "react";
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+  type InitialState,
+  type Theme,
+} from "@react-navigation/native";
+import { useCSSVariable } from "uniwind";
+import { useTheme } from "../context/ThemeProvider";
 import MainStack from "./MainStack";
 import { INITIAL_TAB } from "./MainTabs";
 import type { MainTabList } from "./types";
@@ -82,8 +90,19 @@ const DEV_INITIAL_STATE: InitialState | undefined = (() => {
 })();
 
 export default function AppNaviContainer() {
+  // 내비게이션 테마의 dark를 앱 테마(라이트·다크·시스템)에 맞춤.
+  // 네이티브 탭(@react-navigation/bottom-tabs 7.22+)은 theme.dark로 OS 탭 바의 colorScheme을 정하므로,
+  // 맞추지 않으면 다크 모드에서도 iOS 탭 바가 라이트 모양으로 그려짐
+  // 화면 바탕은 각 화면이 직접 칠하고, 전환 중 비치는 바탕만 background 토큰으로 맞춤
+  const { isDark } = useTheme();
+  const background = useCSSVariable("--background") as string;
+  const theme = useMemo<Theme>(() => {
+    const base = isDark ? DarkTheme : DefaultTheme;
+    return { ...base, colors: { ...base.colors, background } };
+  }, [isDark, background]);
+
   return (
-    <NavigationContainer initialState={DEV_INITIAL_STATE}>
+    <NavigationContainer theme={theme} initialState={DEV_INITIAL_STATE}>
       <MainStack />
     </NavigationContainer>
   );

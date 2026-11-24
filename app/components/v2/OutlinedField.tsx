@@ -14,7 +14,8 @@ import {
   View,
   type PressableProps,
   type TextInputProps,
-  type View as ViewType,
+  type PressableInstance,
+  type TextInputInstance,
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { CircleAlert } from "lucide-react-native";
@@ -111,7 +112,7 @@ export function OutlinedTextField({
   ...input
 }: OutlinedTextFieldProps) {
   const { danger } = useTokenColors();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
   const state: FieldState = error ? "error" : focused ? "focused" : "rest";
   // M3: 비어 있고 포커스·오류가 없으면 라벨이 상자 안에 쉼(자리표시 자리). 오류일 때는 라벨을 올리고 자리표시를 보여 줌
@@ -170,7 +171,7 @@ interface OutlinedSelectFieldProps extends Omit<PressableProps, "children"> {
 }
 
 /** 노출형 드롭다운 필드. SelectMenu 트리거로 쓰므로 받은 Pressable props를 그대로 넘김 */
-export const OutlinedSelectField = forwardRef<ViewType, OutlinedSelectFieldProps>(
+export const OutlinedSelectField = forwardRef<PressableInstance, OutlinedSelectFieldProps>(
   function OutlinedSelectField(
     {
       label,

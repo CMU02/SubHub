@@ -2,7 +2,7 @@
 // 상단 줄(iOS 캡션 + 추가 버튼 / Android 탑 앱 바) → 합계 → 결제 노선 카드 → 광고 → "전체 구독 · 금액 순" 목록.
 // Android는 추가 행동을 오른쪽 아래 FAB로 둠
 import { useEffect, useRef } from "react";
-import { Platform, ScrollView, Text, View } from "react-native";
+import { Platform, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from "react-native-reanimated";
 import { useNoticeStore } from "../../stores/useNoticeStore";
@@ -100,7 +100,7 @@ export default function HomeScreen({
   const bottomPadding = useBottomContentPadding(FAB_CLEARANCE);
   const { t } = useTranslation();
   const { model, today, rates, ready, error, retry, devCycleSample } = data;
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   const reduceMotion = useReducedMotion();
 

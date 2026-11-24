@@ -4,7 +4,7 @@
 //   카메라 약속은 체크(ink-2), 나머지 목록은 점(ink-3). 문의처는 surface 카드
 // - 법률 문서라 본문은 합니다체를 그대로 둠 (DESIGN.md 해요체 규칙의 예외)
 import { useEffect, useRef, type ReactNode } from "react";
-import { Platform, ScrollView, Text, View } from "react-native";
+import { Platform, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Check } from "lucide-react-native";
@@ -65,7 +65,7 @@ export default function PrivacyPolicyScreen() {
   };
   const check = <Check size={16} strokeWidth={2} color={ink2} />;
   const p = (key: string) => t(`privacyPolicy.${key}`);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   useEffect(() => {
     if (!DEV_SCROLL_TO_END) return;
     const id = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 600);
