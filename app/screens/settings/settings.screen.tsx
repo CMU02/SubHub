@@ -30,9 +30,8 @@ import {
 } from "lucide-react-native";
 import LanguageSelector from "../../components/LanguageSelector";
 import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { MainStackList } from "../../navigations/MainStack";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { SettingsStackList, TabStackNavigationProp } from "../../navigations/types";
+import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { useColors } from "../../context/ThemeProvider";
 import { ThemePreference } from "../../context/ThemeProvider";
 
@@ -284,8 +283,9 @@ const SettingsScreen = ({
 }: SettingsScreenProps) => {
   const theme = useColors();
   const { t } = useTranslation();
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
-  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<TabStackNavigationProp<SettingsStackList, "SettingsRoot">>();
+  // 화면이 하단 탭 바 아래까지 그려지므로 그만큼 비움 (맨 아래 개인정보 처리방침 행이 탭 바에 가리지 않게)
+  const bottomPadding = useBottomContentPadding(_spacing * 3);
 
   // 메뉴 버튼 터치 애니메이션 (부드럽게)
   const menuScale = useRef(new Animated.Value(1)).current;
@@ -311,7 +311,7 @@ const SettingsScreen = ({
   return (
     <Container
       backgroundColor={theme.bg}
-      contentContainerStyle={{ paddingBottom: insets.bottom + _spacing * 3 }}
+      contentContainerStyle={{ paddingBottom: bottomPadding }}
     >
       {/* 프로필 섹션 */}
       <Section>

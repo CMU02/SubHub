@@ -4,8 +4,7 @@ import styled from "styled-components";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useColors } from "../context/ThemeProvider";
 import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { MainStackList } from "../navigations/MainStack";
+import type { RootStackNavigationProp } from "../navigations/types";
 import SubHubLogo from "../components/SubHubLogo";
 import { useTranslation } from "../hooks/useTranslation";
 
@@ -59,7 +58,7 @@ const StartButtonText = styled(Text)`
 
 export default function StartScreen() {
   const theme = useColors();
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  const navigation = useNavigation<RootStackNavigationProp>();
   const { t } = useTranslation();
   const [isChecking, setIsChecking] = useState(true);
 

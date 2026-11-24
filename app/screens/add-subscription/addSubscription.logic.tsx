@@ -1,9 +1,8 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useState, useEffect, useCallback } from "react";
 import { Alert } from "react-native";
 
-import { MainStackList } from "../../navigations/MainStack";
+import type { RootStackList, RootStackNavigationProp } from "../../navigations/types";
 import { createSubscription } from "../../services/subscriptionService";
 import { useTranslation } from "../../hooks/useTranslation";
 import AddSubscriptionScreen from "./addSubscription.screen";
@@ -21,8 +20,8 @@ import {
 } from "../../utils/subscriptionOptions";
 
 const AddSubscriptionLogic = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
-  const route = useRoute<RouteProp<MainStackList, "AddSubscription">>();
+  const navigation = useNavigation<RootStackNavigationProp<"AddSubscription">>();
+  const route = useRoute<RouteProp<RootStackList, "AddSubscription">>();
   const { t } = useTranslation();
 
   // AI 촬영에서 왔는지 여부
@@ -191,12 +190,13 @@ const AddSubscriptionLogic = () => {
 
       // AI 촬영 횟수는 CameraCapture에서 OCR 성공 시점에 차감됨
 
-      // 성공 시 Home 화면으로 네비게이션
+      // 성공 시 탭으로 돌아가 홈 탭을 엶
+      // navigate는 새 MainTabs를 위에 쌓으므로 popTo로 아래 탭까지 꺼냄 (구독 추가·사진 촬영 화면이 스택에서 빠짐)
       Alert.alert(t("common.success"), t("toast.subscriptionAdded"), [
         {
           text: t("common.ok"),
           onPress: () => {
-            navigation.navigate("MainTabs", { screen: "Home" });
+            navigation.popTo("MainTabs", { screen: "Home" });
           },
         },
       ]);

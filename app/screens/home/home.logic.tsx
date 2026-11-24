@@ -1,24 +1,23 @@
 import HomeScreen from "./home.screen";
 import { useHomeData } from "./useHomeData";
 import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { MainStackList } from "../../navigations/MainStack";
+import type { HomeStackList, TabStackNavigationProp } from "../../navigations/types";
 import { useAddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 
 const HomeLogic = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  const navigation = useNavigation<TabStackNavigationProp<HomeStackList, "HomeRoot">>();
   const data = useHomeData();
   // 추가 버튼(iOS 상단 + / Android FAB) → 추가 방법 시트 → AI 사진 촬영 또는 직접 입력 (분석 탭과 공용)
   const add = useAddSubscriptionFlow();
 
-  /** 구독 행 → 상세 */
+  /** 구독 행 → 상세 (홈 탭 스택에 쌓여 탭 바가 보임) */
   const handleOpenSubscription = (subscriptionId: string) => {
     navigation.navigate("SubscriptionDetail", { subscriptionId });
   };
 
   /** 노선도 "+n개 더" → 결제 예정 탭 */
   const handleOpenUpcoming = () => {
-    navigation.navigate("MainTabs", { screen: "UpcomingPayments" });
+    navigation.navigate("UpcomingPayments");
   };
 
   return (

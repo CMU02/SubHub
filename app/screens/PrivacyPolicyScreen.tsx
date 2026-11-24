@@ -1,5 +1,5 @@
 import { View, Text, ScrollView } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useBottomContentPadding } from "../navigations/tabBarInset";
 import styled from "styled-components";
 import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
@@ -70,7 +70,8 @@ const ContactText = styled(Text)`
 
 export default function PrivacyPolicyScreen() {
   const theme = useColors();
-  const insets = useSafeAreaInsets();
+  // 설정 탭 스택 안에 있어 하단 탭 바가 보이므로 그만큼 비움
+  const bottomPadding = useBottomContentPadding(_spacing * 3);
   const { t } = useTranslation();
 
   return (
@@ -78,7 +79,7 @@ export default function PrivacyPolicyScreen() {
       <Content
         contentContainerStyle={{
           padding: _spacing * 1.67,
-          paddingBottom: insets.bottom + _spacing * 3,
+          paddingBottom: bottomPadding,
         }}
       >
         <EffectiveDate style={{ color: theme.textSecondary }}>

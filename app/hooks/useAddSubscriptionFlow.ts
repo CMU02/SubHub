@@ -3,8 +3,7 @@
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { MainStackList } from "../navigations/MainStack";
+import type { DetailStackList, TabStackNavigationProp } from "../navigations/types";
 import { useAIPhotoStore } from "../stores/useAIPhotoStore";
 import { useTranslation } from "./useTranslation";
 
@@ -32,7 +31,8 @@ export interface AddSubscriptionFlow {
 }
 
 export function useAddSubscriptionFlow(): AddSubscriptionFlow {
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  // 홈·분석 탭 스택의 첫 화면에서 씀. 사진 촬영·구독 추가는 루트 스택으로 올라가 탭 바를 가림
+  const navigation = useNavigation<TabStackNavigationProp<DetailStackList>>();
   const { t } = useTranslation();
   const [showAddMethodSheet, setShowAddMethodSheet] = useState<boolean>(false);
   const [showLimitModal, setShowLimitModal] = useState<boolean>(false);

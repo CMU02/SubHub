@@ -6,6 +6,7 @@
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { ChevronRight, Pencil } from "lucide-react-native";
 import { useTranslation } from "../../hooks/useTranslation";
 import type { DetailData } from "./useSubscriptionDetail";
@@ -576,6 +577,8 @@ function EditBody(props: SubDetailScreenProps) {
 
 export default function SubDetailScreen(props: SubDetailScreenProps) {
   const insets = useSafeAreaInsets();
+  // 탭 스택 안에 있어 하단 탭 바 아래까지 그려짐 → 마지막 행(구독 삭제)이 탭 바에 가리지 않게 비움
+  const bottomPadding = useBottomContentPadding(32);
   const { t } = useTranslation();
   const { ink } = useTokenColors();
   const { data, editing } = props;
@@ -629,7 +632,7 @@ export default function SubDetailScreen(props: SubDetailScreenProps) {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
-          contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingTop: 4, paddingBottom: bottomPadding }}
         >
           {ready ? (
             editing ? (

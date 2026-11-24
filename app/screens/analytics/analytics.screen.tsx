@@ -6,6 +6,7 @@ import { Fragment, useEffect, useRef } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { useTranslation } from "../../hooks/useTranslation";
 import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 import type { AnalyticsData } from "./useAnalyticsData";
@@ -30,11 +31,6 @@ import AIPhotoLimitModal from "../../components/AIPhotoLimitModal";
 
 const IS_ANDROID = Platform.OS === "android";
 
-// 스크롤 끝 여백 (DESIGN.md Platform frames). 두 플랫폼 모두 화면이 하단 탭 바 아래까지 그려짐
-// - iOS: 떠 있는 탭 바·홈 인디케이터를 비켜 120
-// - Android: M3 내비게이션 바(80) + 16 (FAB 없음)
-const IOS_BOTTOM_PADDING = 120;
-const ANDROID_NAV_BAR = 80;
 
 // 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그
 const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_TO_END : false;
@@ -115,6 +111,7 @@ export default function AnalyticsScreen({
   add,
 }: AnalyticsScreenProps) {
   const insets = useSafeAreaInsets();
+  const bottomPadding = useBottomContentPadding(16);
   const { t, locale } = useTranslation();
   const { model, rates, ready, error, retry, devCycleSample } = data;
   const scrollY = useSharedValue(0);
@@ -293,7 +290,8 @@ export default function AnalyticsScreen({
 
   const contentContainerStyle = {
     paddingTop: insets.top,
-    paddingBottom: IS_ANDROID ? insets.bottom + ANDROID_NAV_BAR + 16 : IOS_BOTTOM_PADDING,
+    // 스크롤 끝 여백: 하단 탭 바를 비킴 (Android는 FAB가 없어 + 16)
+    paddingBottom: bottomPadding,
   };
 
   return (

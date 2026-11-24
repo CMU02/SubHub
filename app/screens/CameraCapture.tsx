@@ -5,8 +5,7 @@ import styled from "styled-components";
 import { View, Text, Alert } from "react-native";
 import CameraControl from "../components/camera-capture/CameraControl";
 import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { MainStackList } from "../navigations/MainStack";
+import type { RootStackNavigationProp } from "../navigations/types";
 import * as ImagePicker from "expo-image-picker";
 import { useColors } from "../context/ThemeProvider";
 import { useTranslation } from "../hooks/useTranslation";
@@ -65,7 +64,7 @@ const GuideSubtitle = styled(Text)`
  */
 export default function CameraCapture() {
   const cameraRef = useRef<CameraView>(null);
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  const navigation = useNavigation<RootStackNavigationProp<"CameraCapture">>();
   const theme = useColors();
   const { t } = useTranslation();
   const [facing, setFacing] = useState<CameraType>("back");

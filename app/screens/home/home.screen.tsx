@@ -4,6 +4,7 @@
 import { useEffect, useRef } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ANDROID_NAV_BAR, useBottomContentPadding } from "../../navigations/tabBarInset";
 import { useTranslation } from "../../hooks/useTranslation";
 import type { HomeData } from "./useHomeData";
 import type { HomeRow } from "../../domain/home";
@@ -26,11 +27,8 @@ import AIPhotoLimitModal from "../../components/AIPhotoLimitModal";
 
 const IS_ANDROID = Platform.OS === "android";
 
-// 스크롤 끝 여백 (DESIGN.md Platform frames). 두 플랫폼 모두 화면이 하단 탭 바 아래까지 그려짐
-// - iOS: 떠 있는 탭 바·홈 인디케이터를 비켜 120
-// - Android: M3 내비게이션 바(80) + 제스처 영역 위로 FAB(56)와 위아래 16을 비킴 (제스처 24면 192)
-const IOS_BOTTOM_PADDING = 120;
-const ANDROID_NAV_BAR = 80;
+// 스크롤 끝 여백 (navigations/tabBarInset.tsx): 하단 탭 바를 비킴
+// Android는 내비게이션 바 위로 FAB(56)와 위아래 16을 더 비킴 (제스처 24면 192)
 const FAB_CLEARANCE = 16 + 56 + 16;
 
 // 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그
@@ -93,6 +91,7 @@ export default function HomeScreen({
   maxDailyAdCount,
 }: HomeScreenProps) {
   const insets = useSafeAreaInsets();
+  const bottomPadding = useBottomContentPadding(FAB_CLEARANCE);
   const { t } = useTranslation();
   const { model, today, rates, ready, error, retry, devCycleSample } = data;
   const scrollRef = useRef<ScrollView>(null);
@@ -141,9 +140,7 @@ export default function HomeScreen({
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{
           paddingTop: insets.top,
-          paddingBottom: IS_ANDROID
-            ? insets.bottom + ANDROID_NAV_BAR + FAB_CLEARANCE
-            : IOS_BOTTOM_PADDING,
+          paddingBottom: bottomPadding,
         }}
       >
         {IS_ANDROID ? (

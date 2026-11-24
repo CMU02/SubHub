@@ -1,14 +1,13 @@
 import { useNavigation } from "@react-navigation/native";
 import { useColors } from "../context/ThemeProvider";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { MainStackList } from "../navigations/MainStack";
 import { Text, TouchableOpacity } from "react-native";
 import { ChevronLeft } from "lucide-react-native";
 import { useTranslation } from "../hooks/useTranslation";
 
 export default function LeftButton() {
   const theme = useColors();
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  // 루트 스택과 탭 스택 둘 다에서 씀. 뒤로만 가므로 화면 목록을 가리지 않음
+  const navigation = useNavigation();
   const { t } = useTranslation();
 
   return (

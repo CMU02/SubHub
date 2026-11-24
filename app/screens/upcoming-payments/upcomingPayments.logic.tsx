@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { MainStackList } from "../../navigations/MainStack";
+import type { TabStackNavigationProp, UpcomingStackList } from "../../navigations/types";
 import {
   addMonths,
   dayKey,
@@ -23,7 +22,7 @@ interface ViewState {
 }
 
 const UpcomingPaymentsLogic = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
+  const navigation = useNavigation<TabStackNavigationProp<UpcomingStackList, "UpcomingRoot">>();
   const data = useUpcomingData();
   const reminder = useReminder(data.sample);
   const { subscriptions, today, rates, sample } = data;
@@ -67,7 +66,7 @@ const UpcomingPaymentsLogic = () => {
     setView((prev) => ({ month: addMonths(prev.month, 1), selected: null }));
   }, []);
 
-  /** 정류장 카드 행 → 구독 상세 */
+  /** 정류장 카드 행 → 구독 상세 (결제 예정 탭 스택에 쌓임) */
   const handleOpenSubscription = useCallback(
     (subscriptionId: string) => {
       navigation.navigate("SubscriptionDetail", { subscriptionId });

@@ -1,10 +1,10 @@
 // ⚠️ 개발 전용: 구독 상세 화면 상태(Figma 보기 매월·매주·매년·달러, 수정, 수정 오류, 삭제 확인)를
 // 실제 저장소를 건드리지 않고 확인하는 샘플.
-// - useSubscriptionDetail·MainStack이 `__DEV__` 분기 안에서만 require하므로 릴리스 번들에는 들어가지 않음
+// - useSubscriptionDetail·subDetail.logic·AppNaviContainer가 `__DEV__` 분기 안에서만 require하므로 릴리스 번들에는 들어가지 않음
 // - id가 "dev-"로 시작하면 이 파일의 메모리 목록에서 읽고, 저장·삭제·확인 표시·알림 예약은 메모리에서만 처리함
 //   (홈 개발 샘플의 행을 눌러도 같은 id로 열림)
 // - 개발 빌드에서 제목을 길게 누르면 netflix → weekly → yearly → usd 순으로 바뀜
-// 지울 때: 이 파일과 useSubscriptionDetail.ts·MainStack.tsx의 __DEV__ 분기만 지우면 됨
+// 지울 때: 이 파일과 useSubscriptionDetail.ts·subDetail.logic.tsx·navigations/AppNaviContainer.tsx의 __DEV__ 분기만 지우면 됨
 import { create } from "zustand";
 import type { Subscription } from "../../types/Subscription";
 import { C, FIGMA_SIX, RATES, sub } from "../home/devSample";
@@ -13,7 +13,7 @@ export type DevDetailSampleName = "netflix" | "weekly" | "yearly" | "usd";
 /** menu: 수정 상태에서 카테고리 메뉴를 펼침 (메뉴 모양 확인용) */
 export type DevDetailMode = "view" | "edit" | "error" | "delete" | "menu";
 
-/** 앱을 켤 때 바로 열 상세 샘플과 상태. 평소에는 null (홈에서 시작) */
+/** 앱을 켤 때 바로 열 상세 샘플과 상태. 처음 탭(DEV_INITIAL_TAB, 없으면 홈)의 스택 안에서 열림. 평소에는 null */
 export const DEV_DETAIL_AT_LAUNCH = null as { sample: DevDetailSampleName; mode: DevDetailMode } | null;
 
 /** Figma 기준일·환율 */

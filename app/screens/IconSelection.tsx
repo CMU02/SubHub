@@ -4,12 +4,12 @@ import {
   RouteProp,
   CommonActions,
 } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styled from "styled-components";
 import { useTheme } from "../context/ThemeProvider";
-import { MainStackList } from "../navigations/MainStack";
+import type { IconSelectionParams } from "../navigations/types";
+import { useBottomContentPadding } from "../navigations/tabBarInset";
 import {
   entertainmentIcons,
   lifestyleIcons,
@@ -59,11 +59,15 @@ const IconButton = styled(TouchableOpacity)<{
   align-items: center;
 `;
 
+// 상세에서 열면 그 탭 스택에, 구독 추가에서 열면 루트 스택에 쌓임. 고른 아이콘은 같은 스택의 이전 화면 파라미터로 돌려줌
+type IconSelectionList = { IconSelection: IconSelectionParams };
+
 export default function IconSelection() {
   const { theme, isDark } = useTheme();
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
-  const route = useRoute<RouteProp<MainStackList, "IconSelection">>();
-  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<NativeStackNavigationProp<IconSelectionList, "IconSelection">>();
+  const route = useRoute<RouteProp<IconSelectionList, "IconSelection">>();
+  // 탭 안에서 열리면 하단 탭 바가 보이므로 그만큼 비움
+  const bottomPadding = useBottomContentPadding(20);
   const { t } = useTranslation();
 
   const { selectedIconId } = route.params;
@@ -119,7 +123,7 @@ export default function IconSelection() {
   return (
     <Container style={{ backgroundColor: theme.bg }}>
       <ContentContainer
-        contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
+        contentContainerStyle={{ paddingBottom: bottomPadding }}
       >
         {/* 엔터테인먼트 & 여가 섹션 */}
         <Section>

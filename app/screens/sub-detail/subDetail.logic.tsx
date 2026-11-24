@@ -1,16 +1,16 @@
 // 구독 상세 v2: 보기 ↔ 수정 상태, 입력 검사, 저장·삭제 흐름
 // - 보기: 머리 카드(작은 노선) + 결제 정보·기본 정보 + 구독 삭제
 // - 수정: 같은 화면에서 폼으로 바뀜. iOS 취소/완료, Android ✕/저장. 오류가 보이면 확인 버튼을 막음
-// - 수정 중 뒤로(Android 뒤로 키, iOS 밀어서 뒤로)는 화면을 닫지 않고 수정만 취소
-// - 삭제 확인: iOS는 OS 액션 시트, Android는 M3 대화상자. 삭제 뒤 이전 화면으로 돌아가 토스트(v1)
+// - 수정 중 뒤로(Android 뒤로 키)는 화면을 닫지 않고 수정만 취소. iOS는 수정 중 밀어서 뒤로를 막음
+// - 삭제 확인: iOS는 OS 액션 시트, Android는 M3 대화상자. 삭제 뒤 상세를 연 탭 스택의 이전 화면으로 돌아가 토스트(v1)
+// - 홈·결제 예정·분석 탭 스택 안에 쌓여 하단 탭 바가 보임 (navigations/TabStacks.tsx)
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionSheetIOS, Alert, BackHandler, Platform } from "react-native";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useCSSVariable } from "uniwind";
 import SubDetailScreen, { type DetailMenuKey } from "./subDetail.screen";
 import { useSubscriptionDetail } from "./useSubscriptionDetail";
-import { MainStackList } from "../../navigations/MainStack";
+import type { DetailStackList, TabStackNavigationProp } from "../../navigations/types";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useTheme } from "../../context/ThemeProvider";
 import { useToast } from "../../context/ToastProvider";
@@ -34,8 +34,8 @@ export type FormField = keyof SubscriptionForm;
 type ErrorField = keyof FormErrors;
 
 const SubDetailLogic = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
-  const route = useRoute<RouteProp<MainStackList, "SubscriptionDetail">>();
+  const navigation = useNavigation<TabStackNavigationProp<DetailStackList, "SubscriptionDetail">>();
+  const route = useRoute<RouteProp<DetailStackList, "SubscriptionDetail">>();
   const { subscriptionId, selectedIconId } = route.params;
   const { t } = useTranslation();
   const { isDark } = useTheme();
@@ -125,9 +125,9 @@ const SubDetailLogic = () => {
     }
   };
 
+  // 지금 탭의 스택에서 한 단계 뒤로 (탭 스택의 첫 화면 위에만 쌓이므로 항상 돌아갈 화면이 있음)
   const goBack = useCallback(() => {
     if (navigation.canGoBack()) navigation.goBack();
-    else navigation.navigate("MainTabs");
   }, [navigation]);
 
   const confirmDelete = useCallback(async () => {
@@ -166,15 +166,20 @@ const SubDetailLogic = () => {
   }, [subscription, t, brandInk, isDark, confirmDelete]);
 
   // 수정 중에는 밀어서 뒤로를 막고(iOS), 뒤로 키는 수정 취소로 바꿈(Android).
-  // 뒤로 키는 화면이 스택 맨 아래여도 앱이 닫히지 않도록 BackHandler로 먼저 받음
+  // 뒤로 키는 화면이 스택 맨 아래여도 앱이 닫히지 않도록 BackHandler로 먼저 받음.
+  // 다른 탭으로 옮겨도 이 상세는 자기 탭 스택에 남아 있으므로, 보이는 화면일 때만 뒤로 키를 가져감
+  // 화면을 빼는 다른 동작(Android 같은 탭 다시 누르기 등)도 막고 수정만 취소.
+  // iOS는 같은 탭 다시 누르기를 OS가 직접 첫 화면까지 꺼낸 뒤 알려 주므로 막으면 화면과 상태가 어긋남 → 막지 않음(수정 내용은 버려짐)
   useEffect(() => {
     navigation.setOptions({ gestureEnabled: !editing });
     if (!editing) return;
     const removeListener = navigation.addListener("beforeRemove", (e) => {
+      if (IS_IOS) return;
       e.preventDefault();
       cancelEdit();
     });
     const backHandler = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!navigation.isFocused()) return false;
       cancelEdit();
       return true;
     });
