@@ -5,6 +5,7 @@ import {
 } from "../types/Subscription";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { STORAGE_KEYS } from "../constants/storageKeys";
+import { toNewSubscription } from "../domain/subscriptionForm";
 
 /**
  * 서비스 응답 타입
@@ -68,23 +69,8 @@ export const createSubscription = async (
   try {
     const subscriptions = await getAllSubscriptionsFromStorage();
 
-    const now = new Date().toISOString();
-    const newSubscription: Subscription = {
-      id: generateId(),
-      userId: "local-user", // 로컬 사용자 ID
-      serviceName: data.serviceName,
-      category: data.category,
-      price: data.price,
-      currency: data.currency,
-      billingCycle: data.billingCycle,
-      paymentDate: data.paymentDate,
-      paymentMethod: data.paymentMethod,
-      imageUrl: data.imageUrl,
-      color: data.color,
-      icon: data.icon,
-      createdAt: now,
-      updatedAt: now,
-    };
+    // 입력 → 레코드 변환은 도메인 함수에서 (매주 결제 요일 포함, domain/__tests__/addForm.test.ts)
+    const newSubscription = toNewSubscription(data, generateId());
 
     subscriptions.unshift(newSubscription); // 최신 항목을 앞에 추가
     await saveAllSubscriptionsToStorage(subscriptions);

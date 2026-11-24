@@ -1,5 +1,10 @@
-// 구독 수정 폼: 저장된 구독 ↔ 입력값, 입력 정리, 검사, 저장할 값 만들기. 화면과 무관한 순수 함수
-import type { Subscription, UpdateSubscriptionInput } from "../types/Subscription";
+// 구독 추가·수정 폼: 저장된 구독 ↔ 입력값, 입력 정리, 검사, 저장할 값 만들기. 화면과 무관한 순수 함수
+import type {
+  CreateSubscriptionInput,
+  Subscription,
+  UpdateSubscriptionInput,
+} from "../types/Subscription";
+import { CATEGORY_VALUES, CURRENCY_VALUES } from "../utils/subscriptionOptions";
 import {
   normalizeBillingCycle,
   resolveWeekday,
@@ -10,8 +15,8 @@ import { currencyDecimals } from "./money";
 import { priceChangeOnSave } from "./priceChange";
 
 export const SERVICE_NAME_MAX = 50;
-const FALLBACK_COLOR = "#007AFF";
-const FALLBACK_ICON = "play";
+export const FALLBACK_COLOR = "#007AFF";
+export const FALLBACK_ICON = "play";
 
 export interface SubscriptionForm {
   serviceName: string;
@@ -145,3 +150,132 @@ export const buildUpdateInput = (
   const change = priceChangeOnSave(original, { price, currency: form.currency }, now);
   return change ? { ...input, ...change } : input;
 };
+
+// ---------- 구독 추가 ----------
+
+/** 사진(OCR)에서 받아 올 수 있는 값. CameraCapture가 구독 추가 화면 파라미터로 넘김 */
+export interface CapturedValues {
+  serviceName?: string;
+  price?: number | string;
+  currency?: string;
+  category?: string;
+}
+
+/** "AI로 채움" 표시를 붙일 수 있는 칸 */
+export type AiFilledField = "serviceName" | "category" | "price" | "billingCycle" | "paymentDate";
+
+/**
+ * 요금 입력을 마무리: 달러·유로는 소수 둘째 자리까지 채움 ("20" → "20.00", "9.9" → "9.90").
+ * 원·엔은 그대로. 비었거나 숫자가 아니면 빈 문자열 (입력 칸을 벗어날 때와 사진 값을 넣을 때 씀)
+ */
+export const finishPriceInput = (raw: string, currency: string): string => {
+  const value = parsePriceInput(raw);
+  if (value == null) return "";
+  const decimals = currencyDecimals(currency);
+  return decimals > 0 ? value.toFixed(decimals) : String(Math.trunc(value));
+};
+
+const knownCurrency = (currency: string | undefined): string | null => {
+  const code = currency?.trim().toUpperCase() ?? "";
+  return (CURRENCY_VALUES as readonly string[]).includes(code) ? code : null;
+};
+
+/** 사진에서 읽은 카테고리: 아는 값이면 소문자 키로, 모르는 값은 그대로(직접 입력 카테고리) */
+const capturedCategory = (category: string | undefined): string => {
+  const value = category?.trim() ?? "";
+  const key = value.toLowerCase();
+  return (CATEGORY_VALUES as readonly string[]).includes(key) ? key : value;
+};
+
+/**
+ * 새 구독 폼. 사진에서 읽은 값이 있으면 채우고, 실제로 채운 칸만 aiFilled에 담음
+ * (사진 화면은 못 읽은 값도 price 0 · "KRW" · ""로 넘기므로 값이 있는 칸만 셈)
+ * 결제일·요일은 오늘로 시작 (가입한 날 추가하는 경우가 많음)
+ */
+export const newSubscriptionForm = (
+  today: Date,
+  captured: CapturedValues = {},
+): { form: SubscriptionForm; aiFilled: AiFilledField[] } => {
+  const aiFilled: AiFilledField[] = [];
+  const serviceName = captured.serviceName?.trim() ?? "";
+  if (serviceName) aiFilled.push("serviceName");
+
+  const category = capturedCategory(captured.category);
+  if (category) aiFilled.push("category");
+
+  const currency = knownCurrency(captured.currency) ?? "KRW";
+  const rawPrice = captured.price == null ? "" : sanitizePriceInput(String(captured.price), currency);
+  const priceValue = parsePriceInput(rawPrice);
+  const price = priceValue != null && priceValue > 0 ? finishPriceInput(rawPrice, currency) : "";
+  if (price) aiFilled.push("price");
+
+  return {
+    form: {
+      serviceName: serviceName.slice(0, SERVICE_NAME_MAX),
+      category,
+      price,
+      // 사진에서 금액을 못 읽었으면 통화도 믿지 않음 (사진 화면 기본값이 KRW)
+      currency: price ? currency : "KRW",
+      billingCycle: "monthly",
+      paymentDate: String(today.getDate()),
+      paymentWeekday: today.getDay() as Weekday,
+      paymentMethod: "",
+      color: FALLBACK_COLOR,
+      icon: FALLBACK_ICON,
+    },
+    aiFilled,
+  };
+};
+
+/** 새 구독으로 저장할 값. 검사를 통과한 폼에만 씀. 매주는 요일만, 매월·매년은 결제일만 저장 */
+export const buildCreateInput = (form: SubscriptionForm): CreateSubscriptionInput => {
+  const weekly = form.billingCycle === "weekly";
+  return {
+    serviceName: form.serviceName.trim(),
+    category: form.category || undefined,
+    price: parsePriceInput(form.price) ?? 0,
+    currency: form.currency,
+    billingCycle: form.billingCycle,
+    paymentDate: weekly ? undefined : Number(form.paymentDate),
+    paymentWeekday: weekly ? form.paymentWeekday : undefined,
+    paymentMethod: form.paymentMethod || undefined,
+    color: form.color,
+    icon: form.icon,
+  };
+};
+
+/** 저장소에 넣을 새 구독 레코드 (subscriptionService.createSubscription이 씀) */
+export const toNewSubscription = (
+  input: CreateSubscriptionInput,
+  id: string,
+  now: Date = new Date(),
+): Subscription => {
+  const at = now.toISOString();
+  return {
+    id,
+    userId: "local-user",
+    serviceName: input.serviceName,
+    category: input.category,
+    price: input.price,
+    currency: input.currency,
+    billingCycle: input.billingCycle,
+    paymentDate: input.paymentDate,
+    paymentWeekday: input.paymentWeekday,
+    paymentMethod: input.paymentMethod,
+    imageUrl: input.imageUrl,
+    color: input.color,
+    icon: input.icon,
+    createdAt: at,
+    updatedAt: at,
+  };
+};
+
+// ---------- 색상 직접 입력 ----------
+
+/** HEX 입력 정리: 대문자, 앞에 # 하나, 0-9A-F만, 최대 7자 ("ff5733" → "#FF5733") */
+export const normalizeHexInput = (text: string): string => {
+  const body = text.toUpperCase().replace(/[^0-9A-F]/g, "").slice(0, 6);
+  return text.trim() === "" ? "" : `#${body}`;
+};
+
+export const isHexColor = (value: string): boolean => /^#[0-9A-F]{6}$/i.test(value);
