@@ -9,12 +9,16 @@ import {
   AdEventType,
   TestIds,
 } from "react-native-google-mobile-ads";
+import { Platform } from "react-native";
 import AdsConsentService from "./adsConsentService";
 
-// 광고 단위 ID
+// 광고 단위 ID는 플랫폼(AdMob 앱)마다 다름
 const AD_UNIT_ID = __DEV__
   ? TestIds.REWARDED_INTERSTITIAL
-  : "ca-app-pub-8997458763895605/8374136775";
+  : (Platform.select({
+      ios: "ca-app-pub-8997458763895605/1413424407",
+      android: "ca-app-pub-8997458763895605/8374136775",
+    }) as string);
 
 type RewardCallback = () => void;
 
