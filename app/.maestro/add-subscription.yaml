@@ -1,0 +1,65 @@
+# 직접 입력으로 구독 하나를 추가하고 홈 목록에 보이는지 확인
+# 값 바꾸기: -e NAME=… -e PRICE=… -e DAY=… (매월 결제일)
+appId: com.hyeonjun1968.SubHub
+name: 구독 직접 추가
+env:
+  NAME: ${NAME || "Maestro Test"}
+  PRICE: ${PRICE || "9900"}
+  DAY: ${DAY || "27"}
+  HOME_TAB: "홈|Home|ホーム"
+  UPCOMING_TAB: "결제 예정|Upcoming|支払い予定"
+  ADD: "구독 추가|Add subscription|サブスクを追加"
+  MANUAL: "직접 입력|Enter Manually|手動で入力"
+  NAME_FIELD: "서비스 이름|Service Name|サービス名"
+  PRICE_FIELD: "요금|Price|料金"
+  DAY_FIELD: "매월 결제일|Monthly Payment Date|毎月の支払日"
+  SAVE: "추가|저장|Add|Save|追加|保存"
+---
+- extendedWaitUntil:
+    visible: ${UPCOMING_TAB}
+    timeout: 60000
+- tapOn:
+    text: ${HOME_TAB}
+    leftOf: ${UPCOMING_TAB}
+- waitForAnimationToEnd
+
+# 구독이 없으면 홈 빈 화면의 "직접 입력", 있으면 추가 버튼 → 추가 방법 시트 → "직접 입력"
+- runFlow:
+    when:
+      visible: ${MANUAL}
+    commands:
+      - tapOn: ${MANUAL}
+- runFlow:
+    when:
+      notVisible: ${NAME_FIELD}
+    commands:
+      - tapOn: ${ADD}
+      - waitForAnimationToEnd
+      - tapOn: ${MANUAL}
+- extendedWaitUntil:
+    visible: ${NAME_FIELD}
+    timeout: 10000
+
+# iOS 숫자 키패드는 내릴 키가 없고 아래쪽 칸을 가리므로, 다음 칸이 늘 키패드 위에 보이는 순서로 입력:
+# 이름(Return으로 키보드 내림) → 맨 아래 결제일 → 그 위 요금
+- tapOn: ${NAME_FIELD}
+- inputText: ${NAME}
+- pressKey: Enter
+- tapOn: ${DAY_FIELD}
+- eraseText: 3
+- inputText: ${DAY}
+- tapOn: ${PRICE_FIELD}
+- inputText: ${PRICE}
+- takeScreenshot: 1-form
+- tapOn: ${SAVE}
+
+# 폼이 닫혔는지 먼저 확인 (폼의 이름 칸도 같은 글자라서)
+- extendedWaitUntil:
+    notVisible: ${NAME_FIELD}
+    timeout: 10000
+# 목록 행은 "이름, 주기, 금액"을 한 접근성 라벨로 읽으므로 이름이 들어간 요소를 찾음
+- extendedWaitUntil:
+    visible: .*${NAME}.*
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 2-home
