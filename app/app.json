@@ -138,11 +138,12 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "e1ba2bb4-a645-4ad0-acf6-c2e4b3dc941f"
+        "projectId": "1a457fbf-f1f8-48a1-86f7-f63a32ba496b"
       }
     },
     "experiments": {
       "reactCompiler": true
-    }
+    },
+    "owner": "hyeonjun1968"
   }
 }
