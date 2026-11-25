@@ -1,8 +1,8 @@
 // 결제 예정 달력 카드 (DESIGN.md "Upcoming Calendar and Stop Card", Selection → Calendar)
 // - 머리: "2026년 11월" + ‹ › 달 이동, 요일 줄, 앞뒤 달 날짜는 흐리게(결제 점 없이)
-// - 오늘: 1px brand-ink 링 / 선택한 날: ink 원판 + 반전 숫자
-// - 결제일: 숫자 아래 구독 색 점 (3개까지, 넘으면 "+n"). 지난 날·지난 결제일은 흐리게(속 빈 ink-3 링)
-// - 선택한 주: 앞으로 올 결제일을 4pt 민트 구간으로 잇고(오늘이 그 주면 오늘 링에서 시작) 결제일에 작은 정류장 링
+// - 오늘: 1px brand-ink 링 / 선택한 날: ink 원판 + 반전 숫자. 숫자는 원판·링의 정가운데
+// - 결제일: 원판 아래 구독 색 점 (3개까지, 넘으면 "+n"). 지난 날·지난 결제일은 흐리게(속 빈 ink-3 링)
+// - 선택한 주: 앞으로 올 결제일을 4pt 민트 구간으로 잇고(오늘이 그 주면 오늘 칸에서 시작) 결제일에 작은 정류장 링
 // 칸 배치·구간 계산은 domain/upcoming.ts가 정하고 여기서는 그 결과만 그림
 import { useMemo } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
@@ -33,11 +33,12 @@ interface MonthCalendarProps {
   onNextMonth: () => void;
 }
 
-// 칸 치수 (Figma: 줄 간격 48, 숫자 가운데 15, 점 가운데 34.5, 원판·링 44는 칸 가운데)
-const CELL_HEIGHT = 48;
-const DISC = 44;
-const NUMERAL_TOP = 4;
-const DOT_CENTER = 34.5;
+// 칸 치수: 줄 간격 52. 숫자는 위쪽 36 원판(오늘 링·선택 원판)의 정가운데, 결제 점·노선 구간은 원판 아래 줄
+// (원판 안에 숫자와 점을 함께 넣으면 숫자가 위로 치우쳐 보여서 점을 원판 밖으로 뺌)
+const CELL_HEIGHT = 52;
+const DISC = 36;
+const DISC_TOP = 2;
+const DOT_CENTER = 45;
 const SEGMENT = 4;
 const MAX_DOTS = 3;
 
@@ -114,8 +115,6 @@ export default function MonthCalendar({
                     height: SEGMENT,
                     left: `${((route.startCol + 0.5) / 7) * 100}%`,
                     right: `${((6 - route.endCol + 0.5) / 7) * 100}%`,
-                    // 오늘 링에서 시작할 때는 링 바깥에서 출발
-                    marginLeft: route.fromToday ? DISC / 2 : 0,
                   }}
                 />
               ) : null}
@@ -223,21 +222,21 @@ function DayCell({
       className="flex-1 items-center"
       style={{ height: CELL_HEIGHT }}
     >
-      {selected ? (
-        <View
-          className="absolute rounded-full bg-ink"
-          style={{ width: DISC, height: DISC, top: (CELL_HEIGHT - DISC) / 2 }}
-        />
-      ) : isToday ? (
-        <View
-          className="absolute rounded-full border border-brand-ink"
-          style={{ width: DISC, height: DISC, top: (CELL_HEIGHT - DISC) / 2 }}
-        />
-      ) : null}
-
-      <Text {...FIXED} className={`type-body ${numeral}`} style={{ marginTop: NUMERAL_TOP }}>
-        {date.getDate()}
-      </Text>
+      {/* 원판(선택)·링(오늘) 안 정가운데에 숫자.
+          원판은 선택될 때 새로 그림: Android는 이미 있는 뷰에 배경만 나중에 붙이면 둥근 모서리가 빠져 네모로 그려짐 */}
+      <View
+        className="items-center justify-center"
+        style={{ width: DISC, height: DISC, marginTop: DISC_TOP }}
+      >
+        {selected ? (
+          <View className="absolute inset-0 bg-ink" style={{ borderRadius: DISC / 2 }} />
+        ) : isToday ? (
+          <View className="absolute inset-0 border border-brand-ink" style={{ borderRadius: DISC / 2 }} />
+        ) : null}
+        <Text {...FIXED} className={`type-body ${numeral}`}>
+          {date.getDate()}
+        </Text>
+      </View>
 
       {count > 0 ? (
         isStop ? (
@@ -246,7 +245,7 @@ function DayCell({
             <StopDisc kind="dot" colors={colorsOf(payments, tokens.subGray)} />
           </View>
         ) : (
-          <Dots payments={payments} past={isPast} onDisc={selected} />
+          <Dots payments={payments} past={isPast} />
         )
       ) : null}
     </Pressable>
@@ -254,15 +253,7 @@ function DayCell({
 }
 
 /** 결제 점: 앞으로 올 결제는 구독 색 점, 지난 결제는 속 빈 ink-3 링. 3개를 넘으면 "+n" */
-function Dots({
-  payments,
-  past,
-  onDisc,
-}: {
-  payments: readonly CalendarPayment[];
-  past: boolean;
-  onDisc: boolean;
-}) {
+function Dots({ payments, past }: { payments: readonly CalendarPayment[]; past: boolean }) {
   const { t } = useTranslation();
   const shown = payments.slice(0, MAX_DOTS);
   const more = payments.length - shown.length;
@@ -273,11 +264,7 @@ function Dots({
     >
       {shown.map((p) =>
         past ? (
-          // 원판 위에서는 대비를 위해 반전 색 링
-          <View
-            key={p.id}
-            className={`size-[7px] rounded-full border-[1.5px] ${onDisc ? "border-inverse-ink" : "border-ink-3"}`}
-          />
+          <View key={p.id} className="size-[7px] rounded-full border-[1.5px] border-ink-3" />
         ) : (
           // 구독 색은 사용자 데이터라 인라인 style로 칠함
           <View key={p.id} className="size-1.5 rounded-full" style={{ backgroundColor: p.color }} />
@@ -286,7 +273,7 @@ function Dots({
       {more > 0 ? (
         <Text
           {...FIXED}
-          className={`type-caption-strong ${onDisc ? "text-inverse-ink" : "text-ink-2"}`}
+          className="type-caption-strong text-ink-2"
         >
           {t("home.route.badge", { count: String(more) })}
         </Text>
