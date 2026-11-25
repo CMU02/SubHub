@@ -5,10 +5,17 @@
 // 지울 때: 이 파일과 useHomeData.ts의 __DEV__ 분기만 지우면 됨
 import { useMemo } from "react";
 import { create } from "zustand";
-import type { Subscription } from "../../types/Subscription";
 import type { ExchangeRates } from "../../types/Currency";
+import type { Subscription } from "../../types/Subscription";
 
-export type DevHomeSampleName = "default" | "changed" | "today" | "dense" | "empty" | "edge" | "completion";
+export type DevHomeSampleName =
+  | "default"
+  | "changed"
+  | "today"
+  | "dense"
+  | "empty"
+  | "edge"
+  | "completion";
 
 /** 앱을 켤 때 바로 보여 줄 샘플. 평소에는 null(실제 데이터). 추가 완료 화면은 camera-capture/devSample.ts의 스위치가 "completion"으로 켬 */
 const AT_LAUNCH: DevHomeSampleName | null = __DEV__

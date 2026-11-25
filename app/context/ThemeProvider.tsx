@@ -2,7 +2,7 @@
 // - 고른 값을 저장소에 두고, Uniwind(v2 화면·HeroUI) 테마를 같은 값으로 맞춤. "system"이면 기기 설정을 따름
 // - 색은 Uniwind 토큰(global.css)이 담당하므로 여기서는 설정값과 지금 어두운지(isDark: 상태 표시줄·OS 시트 색)만 내줌
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { useColorScheme } from "react-native";
 import { Uniwind } from "uniwind";
 import { STORAGE_KEYS } from "../constants/storageKeys";
@@ -34,7 +34,8 @@ export default function ThemeProvider({ children, initialTheme = "system" }: The
   const [themePreference, setPreference] = useState<ThemePreference>(initialTheme);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const isDark = themePreference === "system" ? systemColorScheme === "dark" : themePreference === "dark";
+  const isDark =
+    themePreference === "system" ? systemColorScheme === "dark" : themePreference === "dark";
 
   // 저장된 설정 불러오기
   useEffect(() => {
@@ -64,7 +65,9 @@ export default function ThemeProvider({ children, initialTheme = "system" }: The
   if (isLoading) return null;
 
   return (
-    <ThemeContext.Provider value={{ isDark, themePreference, setThemePreference, resetThemePreference }}>
+    <ThemeContext.Provider
+      value={{ isDark, themePreference, setThemePreference, resetThemePreference }}
+    >
       {children}
     </ThemeContext.Provider>
   );

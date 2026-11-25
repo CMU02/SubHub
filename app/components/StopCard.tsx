@@ -4,7 +4,7 @@
 // - 결제가 없는 날: 점선 원 + 빈 줄 한 줄
 import { Pressable, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
-import { StopDisc, STOP_SIZE } from "./RouteStop";
+import { STOP_SIZE, StopDisc } from "./RouteStop";
 import { useTokenColors } from "./useTokenColors";
 
 export interface StopCardRow {
@@ -47,7 +47,11 @@ export default function StopCard({
         accessibilityRole="header"
         accessibilityLabel={headerA11y}
       >
-        <Text className="type-headline text-ink shrink" numberOfLines={1} maxFontSizeMultiplier={1.3}>
+        <Text
+          className="type-headline text-ink shrink"
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.3}
+        >
           {dateLabel}
         </Text>
         {countdown ? (

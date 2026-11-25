@@ -1,9 +1,6 @@
-import { useState, useCallback } from "react";
-import { Subscription } from "../types/Subscription";
-import {
-  getSubscriptions,
-  deleteSubscription,
-} from "../services/subscriptionService";
+import { useCallback, useState } from "react";
+import { deleteSubscription, getSubscriptions } from "../services/subscriptionService";
+import type { Subscription } from "../types/Subscription";
 
 // 삭제 모달 상태 타입
 export interface DeleteModalState {
@@ -37,28 +34,25 @@ export const useSubscriptions = () => {
   /**
    * 구독 목록 조회
    */
-  const loadSubscriptions = useCallback(
-    async (forceRefresh: boolean = false) => {
-      try {
-        setLoading(true);
-        setError(null);
+  const loadSubscriptions = useCallback(async (forceRefresh: boolean = false) => {
+    try {
+      setLoading(true);
+      setError(null);
 
-        const response = await getSubscriptions(forceRefresh);
+      const response = await getSubscriptions(forceRefresh);
 
-        if (response.success && response.data) {
-          setSubscriptions(response.data);
-        } else {
-          setError(response.error || "구독 목록을 불러오는데 실패했습니다");
-        }
-      } catch (err) {
-        console.error("구독 목록 조회 오류:", err);
-        setError("구독 목록을 불러오는데 실패했습니다");
-      } finally {
-        setLoading(false);
+      if (response.success && response.data) {
+        setSubscriptions(response.data);
+      } else {
+        setError(response.error || "구독 목록을 불러오는데 실패했습니다");
       }
-    },
-    [],
-  );
+    } catch (err) {
+      console.error("구독 목록 조회 오류:", err);
+      setError("구독 목록을 불러오는데 실패했습니다");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   /**
    * Pull-to-Refresh 핸들러

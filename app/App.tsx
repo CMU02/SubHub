@@ -1,23 +1,23 @@
 import "./global.css";
-import { useEffect } from "react";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { HeroUINativeProvider, type HeroUINativeConfig } from "heroui-native";
-import AdsConsentService from "./services/adsConsentService";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import * as Sentry from "@sentry/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { NavigationBar } from "expo-navigation-bar";
+import { StatusBar } from "expo-status-bar";
+import * as SystemUI from "expo-system-ui";
+import { type HeroUINativeConfig, HeroUINativeProvider } from "heroui-native";
+import { useEffect } from "react";
+import { LogBox } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useCSSVariable } from "uniwind";
 import FontLoader from "./components/FontLoader";
+import NoticeHost from "./components/NoticeHost";
 import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider, { useTheme } from "./context/ThemeProvider";
-import NoticeHost from "./components/NoticeHost";
+import AppNaviContainer from "./navigations/AppNaviContainer";
+import AdsConsentService from "./services/adsConsentService";
 import { useAIPhotoStore } from "./stores/useAIPhotoStore";
 import { useSettingsStore } from "./stores/useSettingsStore";
-import AppNaviContainer from "./navigations/AppNaviContainer";
-import { StatusBar } from "expo-status-bar";
-import { NavigationBar } from "expo-navigation-bar";
-import * as SystemUI from "expo-system-ui";
-import { useCSSVariable } from "uniwind";
-import { LogBox } from "react-native";
-import * as Sentry from "@sentry/react-native";
 
 // Sentry 오류 수집 (DSN이 설정된 릴리스 빌드에서만 활성화)
 // - 개인정보 보호: 기본 PII 전송 끔, 세션 리플레이·성능 추적 미사용

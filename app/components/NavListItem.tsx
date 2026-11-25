@@ -1,8 +1,9 @@
 // Android 목록 행 (DESIGN.md Lists → ListItem Android): 72 높이, 앞쪽 타일·견본(40 칸), 제목(Body ink) + 보조 줄(Footnote ink-2), 끝 ›
 // 다른 화면이나 대화상자를 여는 행 (아이콘 선택, 포인트 색상)
+
+import { ChevronRight } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import { ChevronRight } from "lucide-react-native";
 import { useTokenColors } from "./useTokenColors";
 
 interface NavListItemProps {
@@ -13,7 +14,13 @@ interface NavListItemProps {
   accessibilityLabel: string;
 }
 
-export default function NavListItem({ leading, label, value, onPress, accessibilityLabel }: NavListItemProps) {
+export default function NavListItem({
+  leading,
+  label,
+  value,
+  onPress,
+  accessibilityLabel,
+}: NavListItemProps) {
   const { ink2 } = useTokenColors();
   return (
     <Pressable

@@ -1,8 +1,9 @@
 // 구독 추가 흐름 (홈·분석 공용): 추가 방법 시트 → AI 사진 촬영(남은 횟수가 없으면 AI 촬영 횟수 소진 시트) 또는 직접 입력
 // 홈 로직에 있던 처리를 그대로 옮겨 두 화면이 같은 흐름을 씀
+
+import { useNavigation } from "@react-navigation/native";
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
-import { useNavigation } from "@react-navigation/native";
 import type { DetailStackList, TabStackNavigationProp } from "../navigations/types";
 import { useAIPhotoStore } from "../stores/useAIPhotoStore";
 import { useTranslation } from "./useTranslation";

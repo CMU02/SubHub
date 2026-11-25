@@ -1,8 +1,9 @@
 // 루트 스택: 하단 탭(MainTabs) 위에 탭 바를 가리는 작업 흐름(사진 촬영·구독 추가)을 띄움
 // 탭에서 들어가는 화면(구독 상세 등)은 각 탭 스택(TabStacks.tsx)에 있음. 구조와 타입은 types.ts
 // - 구독 추가: iOS는 38pt 모서리 시트(DESIGN.md Overlays → Sheet iOS), Android는 아래에서 올라오는 전체 화면(M3 full-screen dialog)
-import { Platform } from "react-native";
+
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Platform } from "react-native";
 import CameraCapture from "../screens/camera-capture";
 import AddFlowStack from "./AddFlowStack";
 import MainTabs from "./MainTabs";

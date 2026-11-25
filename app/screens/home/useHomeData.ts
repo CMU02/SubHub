@@ -1,15 +1,16 @@
 // 홈 화면 데이터: 저장된 구독 + 환율 + 표시 통화(설정 → 통화) → domain/home.ts 모델
+
+import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppState } from "react-native";
-import { useFocusEffect, useIsFocused } from "@react-navigation/native";
-import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
-import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
-import { useExchangeRate } from "../../hooks/useExchangeRate";
-import { useDisplayCurrency } from "../../stores/useSettingsStore";
-import { FALLBACK_RATES } from "../../types/Currency";
 import { startOfDay } from "../../domain/billing";
 import { buildHomeModel, type HomeModel } from "../../domain/home";
+import { useExchangeRate } from "../../hooks/useExchangeRate";
+import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
+import { useDisplayCurrency } from "../../stores/useSettingsStore";
+import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import type { ExchangeRates } from "../../types/Currency";
+import { FALLBACK_RATES } from "../../types/Currency";
 
 // 타입만 가져오므로 릴리스 번들에는 영향 없음
 type DevSampleHook = typeof import("./devSample").useDevHomeSample;

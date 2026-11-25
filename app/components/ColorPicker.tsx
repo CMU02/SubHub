@@ -3,15 +3,16 @@
 // - iOS: sheet-grouped 시트. 견본은 surface 카드 안, 아래 "커스텀 색상" 카드(미리보기 원 + 입력 + 적용).
 //   견본을 누르면 바로 반영하고 시트를 닫음
 // - Android: M3 기본 대화상자(28, M3 Level 3). 견본은 고르기만 하고 [적용]으로 반영, [닫기]는 취소
-import { useEffect, useState } from "react";
-import { Platform, Pressable, Text, TextInput, View } from "react-native";
+
 import { Dialog } from "heroui-native";
 import { Check } from "lucide-react-native";
-import { useTranslation } from "../hooks/useTranslation";
+import { useEffect, useState } from "react";
+import { Platform, Pressable, Text, TextInput, View } from "react-native";
 import { isHexColor, normalizeHexInput } from "../domain/subscriptionForm";
-import Sheet, { SheetHeader } from "./Sheet";
+import { useTranslation } from "../hooks/useTranslation";
 import Button from "./Button";
 import { OutlinedTextField } from "./OutlinedField";
+import Sheet, { SheetHeader } from "./Sheet";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -41,7 +42,9 @@ export function useColorName(): (hex: string) => string {
   const { t } = useTranslation();
   return (hex: string) => {
     const known = SUBSCRIPTION_COLORS.find((c) => sameColor(c.hex, hex));
-    return known ? t(`design.colors.${known.name}`) : t("design.customSwatch", { hex: hex.toUpperCase() });
+    return known
+      ? t(`design.colors.${known.name}`)
+      : t("design.customSwatch", { hex: hex.toUpperCase() });
   };
 }
 
@@ -66,7 +69,10 @@ function Swatch({
     >
       {/* 고리는 견본에서 4 떨어진 2pt 민트 (DESIGN.md: 2pt mint ring) */}
       {selected ? <View className="absolute inset-0 rounded-full border-2 border-brand" /> : null}
-      <View className="size-10 rounded-full items-center justify-center" style={{ backgroundColor: hex }}>
+      <View
+        className="size-10 rounded-full items-center justify-center"
+        style={{ backgroundColor: hex }}
+      >
         {selected ? <Check size={20} strokeWidth={2.5} color="#FFFFFF" /> : null}
       </View>
     </Pressable>
@@ -154,7 +160,11 @@ function IosColorSheet({ visible, selected, onSelect, onClose }: ColorPickerProp
 
   return (
     <Sheet visible={visible} onClose={onClose} accessibilityLabel={t("design.selectColorTitle")}>
-      <SheetHeader title={t("design.selectColorTitle")} onClose={onClose} closeLabel={t("common.close")} />
+      <SheetHeader
+        title={t("design.selectColorTitle")}
+        onClose={onClose}
+        closeLabel={t("common.close")}
+      />
       <View className="mx-4 rounded-panel bg-surface px-3 py-3">
         <SwatchGrid selected={selected} onPick={pick} />
       </View>
@@ -165,7 +175,10 @@ function IosColorSheet({ visible, selected, onSelect, onClose }: ColorPickerProp
         {valid ? (
           <View className="size-6 rounded-full" style={{ backgroundColor: input.custom }} />
         ) : (
-          <View className="size-6 rounded-full border border-dashed" style={{ borderColor: ink3 }} />
+          <View
+            className="size-6 rounded-full border border-dashed"
+            style={{ borderColor: ink3 }}
+          />
         )}
         <TextInput
           value={input.custom}
@@ -236,8 +249,14 @@ function AndroidColorDialog({ visible, selected, onSelect, onClose }: ColorPicke
     <Dialog isOpen={visible} onOpenChange={(open) => (open ? null : onClose())}>
       <Dialog.Portal>
         <Dialog.Overlay className="bg-scrim" />
-        <Dialog.Content isSwipeable={false} className="mx-1 p-6 rounded-dialog bg-surface-sheet" style={LEVEL_3}>
-          <Dialog.Title className="type-headline-small text-ink">{t("design.selectColorTitle")}</Dialog.Title>
+        <Dialog.Content
+          isSwipeable={false}
+          className="mx-1 p-6 rounded-dialog bg-surface-sheet"
+          style={LEVEL_3}
+        >
+          <Dialog.Title className="type-headline-small text-ink">
+            {t("design.selectColorTitle")}
+          </Dialog.Title>
           <View className="mt-4 -mx-1.5">
             <SwatchGrid
               selected={input.custom ? "" : pending}

@@ -2,32 +2,32 @@
 // 상단 줄(iOS 캡션 + 추가 버튼 / Android 탑 앱 바) → 합계 → 결제 노선 카드 → 광고 → "전체 구독 · 금액 순" 목록.
 // Android는 추가 행동을 오른쪽 아래 FAB로 둠
 import { useEffect, useRef } from "react";
-import { Platform, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from "react-native-reanimated";
-import { useNoticeStore } from "../../stores/useNoticeStore";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AddMethodSheet from "../../components/AddMethodSheet";
+import AdSlot from "../../components/AdSlot";
+import AIPhotoLimitSheet from "../../components/AIPhotoLimitSheet";
+import Button from "../../components/Button";
+import Fab from "../../components/Fab";
+import ListGroup from "../../components/ListGroup";
 import { SNACKBAR_LIFT } from "../../components/NoticeHost";
-import { ANDROID_NAV_BAR, useBottomContentPadding } from "../../navigations/tabBarInset";
-import { useTranslation } from "../../hooks/useTranslation";
-import type { HomeData } from "./useHomeData";
+import RouteMap from "../../components/RouteMap";
+import SectionHeader from "../../components/SectionHeader";
+import SubscriptionRow from "../../components/SubscriptionRow";
+import TopAppBar from "../../components/TopAppBar";
+import TopRow from "../../components/TopRow";
+import TotalBlock from "../../components/TotalBlock";
 import type { HomeRow } from "../../domain/home";
 import { currencySymbol, formatFigure, formatMoney } from "../../domain/money";
-import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
-import { templateParts } from "../../utils/templateParts";
+import { useTranslation } from "../../hooks/useTranslation";
+import { ANDROID_NAV_BAR, useBottomContentPadding } from "../../navigations/tabBarInset";
+import { useNoticeStore } from "../../stores/useNoticeStore";
 import { billingWhenLabel } from "../../utils/billingLabel";
+import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
 import { CATEGORY_VALUES } from "../../utils/subscriptionOptions";
-import TopRow from "../../components/TopRow";
-import TopAppBar from "../../components/TopAppBar";
-import Fab from "../../components/Fab";
-import TotalBlock from "../../components/TotalBlock";
-import RouteMap from "../../components/RouteMap";
-import AdSlot from "../../components/AdSlot";
-import SectionHeader from "../../components/SectionHeader";
-import ListGroup from "../../components/ListGroup";
-import SubscriptionRow from "../../components/SubscriptionRow";
-import Button from "../../components/Button";
-import AddMethodSheet from "../../components/AddMethodSheet";
-import AIPhotoLimitSheet from "../../components/AIPhotoLimitSheet";
+import { templateParts } from "../../utils/templateParts";
+import type { HomeData } from "./useHomeData";
 
 const IS_ANDROID = Platform.OS === "android";
 
@@ -140,7 +140,10 @@ export default function HomeScreen({
     model.count === 0 || model.nextDays == null
       ? templateParts(t("home.summaryYearly"), { yearly })
       : model.nextDays === 0
-        ? templateParts(t("home.summaryToday"), { yearly, today: formatMoney(model.todayTotal, display) })
+        ? templateParts(t("home.summaryToday"), {
+            yearly,
+            today: formatMoney(model.todayTotal, display),
+          })
         : templateParts(t("home.summaryNext"), {
             yearly,
             days: t("home.daysValue", { days: String(model.nextDays) }),

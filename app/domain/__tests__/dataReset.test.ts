@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { KEPT_KEYS, LEGACY_KEYS, WIPED_KEYS, wipeLocalData } from "../dataReset";
 import { STORAGE_KEYS } from "../../constants/storageKeys";
+import { KEPT_KEYS, LEGACY_KEYS, WIPED_KEYS, wipeLocalData } from "../dataReset";
 
 describe("모든 데이터 삭제", () => {
   test("저장소 키마다 지울지 남길지 정해져 있음 (새 키를 추가하면 여기서 정해야 함)", () => {

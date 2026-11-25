@@ -26,7 +26,15 @@ export default function CumulativeFence({ label, accessibilityLabel }: Cumulativ
       <View className="flex-1 h-px" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 ? (
           <Svg width={width} height={1}>
-            <Line x1={0} y1={0.5} x2={width} y2={0.5} stroke={ink3} strokeWidth={1} strokeDasharray="3 3" />
+            <Line
+              x1={0}
+              y1={0.5}
+              x2={width}
+              y2={0.5}
+              stroke={ink3}
+              strokeWidth={1}
+              strokeDasharray="3 3"
+            />
           </Svg>
         ) : null}
       </View>

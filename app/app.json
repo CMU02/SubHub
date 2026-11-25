@@ -20,9 +20,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.hyeonjun1968.SubHub",
-      "permissions": [
-        "android.permission.CAMERA"
-      ],
+      "permissions": ["android.permission.CAMERA"],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
@@ -34,12 +32,8 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      [
-        "expo-font"
-      ],
-      [
-        "expo-dev-client"
-      ],
+      ["expo-font"],
+      ["expo-dev-client"],
       [
         "expo-camera",
         {
@@ -124,9 +118,7 @@
           ]
         }
       ],
-      [
-        "expo-localization"
-      ],
+      ["expo-localization"],
       [
         "@sentry/react-native/expo",
         {

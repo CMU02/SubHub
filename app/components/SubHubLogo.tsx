@@ -1,5 +1,5 @@
 // SubHub 로고 (브랜드 자산, PRODUCT.md Brand Commitments). 색을 주지 않으면 민트(brand)
-import React from "react";
+import type React from "react";
 import Svg, { Path } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
 

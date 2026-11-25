@@ -3,15 +3,16 @@
 // - 촬영 전에 AI 촬영 횟수를 확인하고, 없으면 AI 촬영 횟수 소진 시트(광고 보고 1회 더 촬영 / 직접 입력)
 // - OCR 성공 시 횟수를 줄이고 폼으로, 실패하면 "글자를 읽지 못했어요" (다시 시도 / 직접 입력)
 // - 스캔 중에 닫거나(Android 뒤로 키) 화면을 떠나면 결과를 버림
+
+import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
+import { type CameraType, type CameraView, useCameraPermissions } from "expo-camera";
+import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AppState, BackHandler, Linking } from "react-native";
-import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
-import { useCameraPermissions, type CameraType, type CameraView } from "expo-camera";
-import * as ImagePicker from "expo-image-picker";
-import type { RootStackNavigationProp } from "../../navigations/types";
-import { useTranslation } from "../../hooks/useTranslation";
-import { useOCRMutation, isOCRSuccess } from "../../hooks/useOCRMutation";
 import { nextResetDateOf } from "../../hooks/useAddSubscriptionFlow";
+import { isOCRSuccess, useOCRMutation } from "../../hooks/useOCRMutation";
+import { useTranslation } from "../../hooks/useTranslation";
+import type { RootStackNavigationProp } from "../../navigations/types";
 import { useAIPhotoStore } from "../../stores/useAIPhotoStore";
 import CameraCaptureScreen, { type PermissionView } from "./cameraCapture.screen";
 
@@ -41,14 +42,10 @@ export default function CameraCaptureLogic() {
   const cancelledRef = useRef(false);
 
   const ocrMutation = useOCRMutation();
-  const isProcessing = ocrMutation.isPending || devState === "scanning" || devState === "scanningSlow";
+  const isProcessing =
+    ocrMutation.isPending || devState === "scanning" || devState === "scanningSlow";
 
-  const {
-    isAdLoading,
-    canWatchAd,
-    maxCount,
-    lastResetDate,
-  } = useAIPhotoStore();
+  const { isAdLoading, canWatchAd, maxCount, lastResetDate } = useAIPhotoStore();
 
   // 설정 앱에서 권한을 바꾸고 돌아오면 다시 읽음
   useEffect(() => {
@@ -211,7 +208,13 @@ export default function CameraCaptureLogic() {
 
   // 권한 화면 상태
   const devPermission: PermissionView | null =
-    devState === "permission" ? "ask" : devState === "permissionDenied" ? "settings" : devState ? "granted" : null;
+    devState === "permission"
+      ? "ask"
+      : devState === "permissionDenied"
+        ? "settings"
+        : devState
+          ? "granted"
+          : null;
   const permissionView: PermissionView =
     devPermission ??
     (!permission

@@ -4,26 +4,27 @@
 // - 수정 중 뒤로(Android 뒤로 키)는 화면을 닫지 않고 수정만 취소. iOS는 수정 중 밀어서 뒤로를 막음
 // - 삭제 확인: iOS는 OS 액션 시트, Android는 M3 대화상자. 삭제 뒤 상세를 연 탭 스택의 이전 화면으로 돌아가 확인 알림(Notice/Snackbar)
 // - 홈·결제 예정·분석 탭 스택 안에 쌓여 하단 탭 바가 보임 (navigations/TabStacks.tsx)
+
+import { type RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionSheetIOS, Alert, BackHandler, Platform } from "react-native";
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { useCSSVariable } from "uniwind";
-import SubDetailScreen, { type DetailMenuKey } from "./subDetail.screen";
-import { useSubscriptionDetail } from "./useSubscriptionDetail";
-import type { DetailStackList, TabStackNavigationProp } from "../../navigations/types";
-import { useTranslation } from "../../hooks/useTranslation";
 import { useTheme } from "../../context/ThemeProvider";
-import { showNotice } from "../../stores/useNoticeStore";
 import {
   buildUpdateInput,
+  type FormErrors,
   formFromSubscription,
   hasErrors,
+  type SubscriptionForm,
   sanitizeDayInput,
   sanitizePriceInput,
   validateForm,
-  type FormErrors,
-  type SubscriptionForm,
 } from "../../domain/subscriptionForm";
+import { useTranslation } from "../../hooks/useTranslation";
+import type { DetailStackList, TabStackNavigationProp } from "../../navigations/types";
+import { showNotice } from "../../stores/useNoticeStore";
+import SubDetailScreen, { type DetailMenuKey } from "./subDetail.screen";
+import { useSubscriptionDetail } from "./useSubscriptionDetail";
 
 type DevSample = typeof import("./devSample");
 const dev: DevSample | null = __DEV__ ? require("./devSample") : null;
@@ -192,7 +193,11 @@ const SubDetailLogic = () => {
   useEffect(() => {
     if (launchAppliedRef.current || data.status !== "ready" || !subscription) return;
     launchAppliedRef.current = true;
-    if (data.initialMode === "edit" || data.initialMode === "error" || data.initialMode === "menu") {
+    if (
+      data.initialMode === "edit" ||
+      data.initialMode === "error" ||
+      data.initialMode === "menu"
+    ) {
       const initial = formFromSubscription(subscription);
       setForm(data.initialMode === "error" ? { ...initial, price: "0" } : initial);
       setDirty(new Set(data.initialMode === "error" ? (["price"] as ErrorField[]) : []));

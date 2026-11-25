@@ -1,6 +1,7 @@
 // 구독 값 → 화면 문구 (상세·구독 추가·홈·분석 공용): 카테고리·통화·결제 수단 이름, 환율 안내, 금액 읽기
+
+import { type DisplayCurrency, formatFigure, formatMoney, fxPairs } from "../domain/money";
 import type { ExchangeRates } from "../types/Currency";
-import { formatFigure, formatMoney, fxPairs, type DisplayCurrency } from "../domain/money";
 import { CATEGORY_VALUES, CURRENCY_VALUES, PAYMENT_METHOD_VALUES } from "./subscriptionOptions";
 
 type T = (key: string, params?: Record<string, string>) => string;
@@ -12,7 +13,9 @@ export const isKnownValue = (values: readonly string[], value: string | undefine
 export const categoryLabel = (value: string | undefined, t: T): string => {
   const v = value?.trim();
   if (!v) return "";
-  return isKnownValue(CATEGORY_VALUES, v.toLowerCase()) ? t(`addSubscription.categories.${v.toLowerCase()}`) : v;
+  return isKnownValue(CATEGORY_VALUES, v.toLowerCase())
+    ? t(`addSubscription.categories.${v.toLowerCase()}`)
+    : v;
 };
 
 /** "달러 (USD)" */
@@ -20,7 +23,11 @@ export const currencyLabel = (code: string, t: T): string =>
   isKnownValue(CURRENCY_VALUES, code) ? t(`addSubscription.currencies.${code}`) : code;
 
 export const methodLabel = (value: string | undefined, t: T): string =>
-  !value ? "" : isKnownValue(PAYMENT_METHOD_VALUES, value) ? t(`addSubscription.paymentMethods.${value}`) : value;
+  !value
+    ? ""
+    : isKnownValue(PAYMENT_METHOD_VALUES, value)
+      ? t(`addSubscription.paymentMethods.${value}`)
+      : value;
 
 /** 금액 접근성 문장: "81,680원" / "56.33달러" / "1,500엔". 모르는 통화는 "5.00 GBP" */
 export const spokenMoney = (amount: number, currency: string, t: T): string => {
@@ -50,7 +57,11 @@ export const fxNoteFor = (
  * 예: "환율 $1 = ₩1,450 · ¥100 = ₩967 기준"
  */
 export const totalsFxNote = (
-  model: { foreignCurrencies: readonly string[]; excludedCurrencies: readonly string[]; display: DisplayCurrency },
+  model: {
+    foreignCurrencies: readonly string[];
+    excludedCurrencies: readonly string[];
+    display: DisplayCurrency;
+  },
   rates: ExchangeRates,
   t: T,
 ): string | undefined => {

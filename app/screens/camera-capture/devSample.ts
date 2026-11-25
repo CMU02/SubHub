@@ -48,7 +48,11 @@ export const takeLimitSheetAtLaunch = (): boolean => {
 
 /** 홈 샘플: 횟수 소진 시트 뒤는 Figma 기본 6개, 추가 완료는 새 정류장이 있는 6개 */
 export const devHomeSampleAtLaunch = (): "default" | "completion" | null =>
-  DEV_CAPTURE_AT_LAUNCH === "limit" ? "default" : DEV_CAPTURE_AT_LAUNCH === "completion" ? "completion" : null;
+  DEV_CAPTURE_AT_LAUNCH === "limit"
+    ? "default"
+    : DEV_CAPTURE_AT_LAUNCH === "completion"
+      ? "completion"
+      : null;
 
 /** 앱을 켤 때 확인 알림을 한 번 띄울지 */
 let noticeUsed = false;

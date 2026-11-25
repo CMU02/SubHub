@@ -97,8 +97,7 @@ export const shortName = (name: string): string => name.trim().split(/\s+/)[0] ?
 const defaultMeasure = (text: string): number =>
   [...text].reduce((w, ch) => w + (/[ㄱ-힝]/.test(ch) ? 12 : 7), 0);
 
-const mean = (values: number[]): number =>
-  values.reduce((a, b) => a + b, 0) / values.length;
+const mean = (values: number[]): number => values.reduce((a, b) => a + b, 0) / values.length;
 
 const groupByGap = <P extends RoutePayment>(payments: P[], gap: number): P[][] => {
   const groups: P[][] = [];
@@ -207,9 +206,7 @@ export const layoutRoute = <P extends RoutePayment>(
     }
     const box = boxFor(stop);
     const sides: Side[] = [nextSide, nextSide === "above" ? "below" : "above"];
-    const side = sides.find(
-      (s) => !placed.some((p) => p.side === s && overlaps(p, box)),
-    );
+    const side = sides.find((s) => !placed.some((p) => p.side === s && overlaps(p, box)));
     if (side) {
       placed.push({ ...box, side });
       result.push({ ...stop, side, labelLeft: box.left, labelWidth: box.right - box.left });
@@ -222,10 +219,18 @@ export const layoutRoute = <P extends RoutePayment>(
       const width = name + 4 + NEW_CAPTION_WIDTH;
       const left = Math.min(Math.max(stop.x - width / 2, 0), trackWidth - width);
       const inline: Box = { left, right: left + width, tier: "far" };
-      const inlineSide = sides.find((s) => !placed.some((p) => p.side === s && overlaps(p, inline)));
+      const inlineSide = sides.find(
+        (s) => !placed.some((p) => p.side === s && overlaps(p, inline)),
+      );
       if (inlineSide) {
         placed.push({ ...inline, side: inlineSide });
-        result.push({ ...stop, side: inlineSide, labelLeft: left, labelWidth: width, newInline: true });
+        result.push({
+          ...stop,
+          side: inlineSide,
+          labelLeft: left,
+          labelWidth: width,
+          newInline: true,
+        });
         nextSide = inlineSide === "above" ? "below" : "above";
         continue;
       }
@@ -238,9 +243,7 @@ export const layoutRoute = <P extends RoutePayment>(
     // 가까운 라벨은 앞 정류장과 합쳐 묶음 라벨로
     const prev = [...result].reverse().find((s) => s.kind !== "dot" && s.side);
     if (prev) {
-      prev.members = [...prev.members, ...stop.members].sort(
-        (a, b) => a.daysUntil - b.daysUntil,
-      );
+      prev.members = [...prev.members, ...stop.members].sort((a, b) => a.daysUntil - b.daysUntil);
       prev.day = mean(prev.members.map((p) => p.daysUntil));
       prev.x = stopX(prev.day, trackWidth);
       prev.kind = "cluster";

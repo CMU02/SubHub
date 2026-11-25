@@ -6,8 +6,9 @@
 //   iOS "Check": 선택한 행 끝에 brand-ink 체크
 //   Android "Radio on/off": 앞쪽 M3 라디오(20, 선택은 brand-ink 테두리 + 안쪽 점, 아니면 ink-2 테두리)
 // 화면 읽기: Push는 "라벨, 값" 버튼, Choice는 선택 상태를 함께 읽음 (iOS selected / Android radio checked)
-import { Platform, Pressable, Text, View } from "react-native";
+
 import { Check, ChevronRight } from "lucide-react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";

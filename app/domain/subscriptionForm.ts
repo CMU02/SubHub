@@ -204,7 +204,8 @@ export const newSubscriptionForm = (
   if (category) aiFilled.push("category");
 
   const currency = knownCurrency(captured.currency) ?? "KRW";
-  const rawPrice = captured.price == null ? "" : sanitizePriceInput(String(captured.price), currency);
+  const rawPrice =
+    captured.price == null ? "" : sanitizePriceInput(String(captured.price), currency);
   const priceValue = parsePriceInput(rawPrice);
   const price = priceValue != null && priceValue > 0 ? finishPriceInput(rawPrice, currency) : "";
   if (price) aiFilled.push("price");
@@ -274,7 +275,10 @@ export const toNewSubscription = (
 
 /** HEX 입력 정리: 대문자, 앞에 # 하나, 0-9A-F만, 최대 7자 ("ff5733" → "#FF5733") */
 export const normalizeHexInput = (text: string): string => {
-  const body = text.toUpperCase().replace(/[^0-9A-F]/g, "").slice(0, 6);
+  const body = text
+    .toUpperCase()
+    .replace(/[^0-9A-F]/g, "")
+    .slice(0, 6);
   return text.trim() === "" ? "" : `#${body}`;
 };
 

@@ -3,16 +3,19 @@
 // - Android: 위 모서리 28, surface-sheet, 32×4 끌개(ink-3 40%), M3 Level 3 그림자. 머리는 끌개 + 왼쪽 제목
 // - 뒤는 scrim 토큰. 바깥을 누르거나 아래로 끌어 내리면(또는 Android 뒤로 키) 닫힘
 // HeroUI BottomSheet는 네이티브 모듈(TrueSheet)이 있어야 해서 RN Modal + Reanimated + Gesture Handler로 그림
-import { useEffect, useRef, useState, type ReactNode } from "react";
+
+import { X } from "lucide-react-native";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
   Text,
-  View,
   useWindowDimensions,
+  View,
 } from "react-native";
+import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -21,10 +24,8 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
-import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { X } from "lucide-react-native";
+import { scheduleOnRN } from "react-native-worklets";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -151,7 +152,11 @@ export default function Sheet({
           <GestureDetector gesture={pan}>
             <Animated.View
               className={`${shape} overflow-visible`}
-              style={[sheetStyle, IS_ANDROID ? LEVEL_3 : null, { paddingBottom: Math.max(insets.bottom, 16) }]}
+              style={[
+                sheetStyle,
+                IS_ANDROID ? LEVEL_3 : null,
+                { paddingBottom: Math.max(insets.bottom, 16) },
+              ]}
               onLayout={(e) => sheetHeight.set(e.nativeEvent.layout.height)}
               accessibilityViewIsModal
               accessibilityLabel={accessibilityLabel}
@@ -172,7 +177,15 @@ export default function Sheet({
 }
 
 /** 시트 머리: iOS는 가운데 제목 + 오른쪽 닫기 원, Android는 왼쪽 제목만(끌개는 Sheet가 그림) */
-export function SheetHeader({ title, onClose, closeLabel }: { title: string; onClose: () => void; closeLabel: string }) {
+export function SheetHeader({
+  title,
+  onClose,
+  closeLabel,
+}: {
+  title: string;
+  onClose: () => void;
+  closeLabel: string;
+}) {
   const { ink2 } = useTokenColors();
   if (IS_ANDROID) {
     return (

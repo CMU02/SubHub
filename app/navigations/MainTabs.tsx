@@ -1,10 +1,11 @@
 // 하단 탭: OS 기본 탭 바 (iOS 26 Liquid Glass / Android M3 내비게이션 바)
 // 탭마다 자기 스택(TabStacks.tsx)을 가져, 탭에서 들어간 화면에서도 탭 바가 보임
-import { Platform } from "react-native";
+
 import {
   createNativeBottomTabNavigator,
   type NativeBottomTabNavigationOptions,
 } from "@react-navigation/bottom-tabs/unstable";
+import { Platform } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { useTranslation } from "../hooks/useTranslation";
 import { AnalyticsStack, HomeStack, SettingsStack, UpcomingStack } from "./TabStacks";
@@ -25,9 +26,7 @@ type TabIcon = Exclude<
 type SFSymbolName = Extract<TabIcon, { type: "sfSymbol" }>["name"];
 
 const icon = (sfSymbol: SFSymbolName, image: number): TabIcon =>
-  Platform.OS === "ios"
-    ? { type: "sfSymbol", name: sfSymbol }
-    : { type: "image", source: image };
+  Platform.OS === "ios" ? { type: "sfSymbol", name: sfSymbol } : { type: "image", source: image };
 
 const ICONS = {
   Home: icon("house", require("../assets/images/tabs/home.png")),

@@ -3,9 +3,10 @@
 //   segmented-thumb 손잡이(thumb 모서리, OS가 그리는 옅은 그림자)가 미끄러짐. 선택 라벨 Footnote Strong ink, 나머지 Footnote Medium ink-2.
 //   HeroUI Tabs(primary)의 움직이는 표시기를 손잡이로 씀
 // - Android: M3 segmented buttons. 48 줄 안의 40 알약, 1px field-outline, 선택 칸은 brand-container + 체크, Callout
-import { Platform, Pressable, Text, View } from "react-native";
+
 import { Tabs } from "heroui-native";
 import { Check } from "lucide-react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 import { useTokenColors } from "./useTokenColors";
 
 export interface SegmentedOption<T extends string> {
@@ -22,7 +23,8 @@ interface SegmentedProps<T extends string> {
   groupLabel?: string;
 }
 
-const optionA11y = (label: string, groupLabel?: string) => (groupLabel ? `${groupLabel}, ${label}` : label);
+const optionA11y = (label: string, groupLabel?: string) =>
+  groupLabel ? `${groupLabel}, ${label}` : label;
 
 // iOS 세그먼트 손잡이 그림자 (DESIGN.md Shadow Vocabulary → iOS native control shadow)
 const IOS_THUMB_SHADOW = {
@@ -32,11 +34,25 @@ const IOS_THUMB_SHADOW = {
   shadowRadius: 8,
 } as const;
 
-function IosSegmented<T extends string>({ options, value, onChange, className = "", groupLabel }: SegmentedProps<T>) {
+function IosSegmented<T extends string>({
+  options,
+  value,
+  onChange,
+  className = "",
+  groupLabel,
+}: SegmentedProps<T>) {
   return (
     <View className={`h-11 justify-center ${className}`}>
-      <Tabs value={value} onValueChange={(v) => onChange(v as T)} variant="primary" className="gap-0">
-        <Tabs.List background={null} className="self-stretch h-9 p-1 gap-0 rounded-tile bg-ios-fill-tertiary">
+      <Tabs
+        value={value}
+        onValueChange={(v) => onChange(v as T)}
+        variant="primary"
+        className="gap-0"
+      >
+        <Tabs.List
+          background={null}
+          className="self-stretch h-9 p-1 gap-0 rounded-tile bg-ios-fill-tertiary"
+        >
           <Tabs.Indicator className="rounded-thumb bg-segmented-thumb" style={IOS_THUMB_SHADOW} />
           {options.map((option) => (
             <Tabs.Trigger
@@ -49,7 +65,9 @@ function IosSegmented<T extends string>({ options, value, onChange, className = 
                 <Tabs.Label
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.3}
-                  className={isSelected ? "type-footnote-strong text-ink" : "type-footnote-medium text-ink-2"}
+                  className={
+                    isSelected ? "type-footnote-strong text-ink" : "type-footnote-medium text-ink-2"
+                  }
                 >
                   {option.label}
                 </Tabs.Label>
@@ -98,7 +116,9 @@ function AndroidSegmented<T extends string>({
                 <Text
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.3}
-                  className={selected ? "type-callout text-on-brand-container" : "type-callout text-ink"}
+                  className={
+                    selected ? "type-callout text-on-brand-container" : "type-callout text-ink"
+                  }
                 >
                   {option.label}
                 </Text>

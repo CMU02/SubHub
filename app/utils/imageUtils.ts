@@ -58,7 +58,7 @@ export const resizeImageForOCR = async (imageUri: string): Promise<string> => {
     }
 
     console.log(
-      `[ImageUtils] 이미지 리사이징: ${originalWidth}×${originalHeight} → ${targetWidth}×${targetHeight}`
+      `[ImageUtils] 이미지 리사이징: ${originalWidth}×${originalHeight} → ${targetWidth}×${targetHeight}`,
     );
 
     // 이미지 리사이징 수행
@@ -75,7 +75,7 @@ export const resizeImageForOCR = async (imageUri: string): Promise<string> => {
       {
         compress: 0.8, // 80% 품질로 압축
         format: ImageManipulator.SaveFormat.JPEG,
-      }
+      },
     );
 
     return resizedImage.uri;
@@ -93,19 +93,12 @@ export const resizeImageForOCR = async (imageUri: string): Promise<string> => {
  * @param quality 압축 품질 (0.0 ~ 1.0)
  * @returns 압축된 이미지 URI
  */
-export const compressImage = async (
-  imageUri: string,
-  quality: number = 0.8
-): Promise<string> => {
+export const compressImage = async (imageUri: string, quality: number = 0.8): Promise<string> => {
   try {
-    const compressedImage = await ImageManipulator.manipulateAsync(
-      imageUri,
-      [],
-      {
-        compress: quality,
-        format: ImageManipulator.SaveFormat.JPEG,
-      }
-    );
+    const compressedImage = await ImageManipulator.manipulateAsync(imageUri, [], {
+      compress: quality,
+      format: ImageManipulator.SaveFormat.JPEG,
+    });
 
     return compressedImage.uri;
   } catch (error) {

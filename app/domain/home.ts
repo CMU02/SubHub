@@ -1,6 +1,7 @@
 // 홈 화면 데이터 모델: 이번 달 합계, 노선도 정류장, 금액 순 목록. 화면과 무관한 순수 함수
-import type { Subscription } from "../types/Subscription";
+
 import type { ExchangeRates } from "../types/Currency";
+import type { Subscription } from "../types/Subscription";
 import {
   daysBetween,
   getDaysUntilPayment,
@@ -8,9 +9,9 @@ import {
   startOfDay,
   toMonthlyAmount,
 } from "./billing";
-import { ROUTE_WINDOW_DAYS, type RoutePayment } from "./route";
-import { DEFAULT_DISPLAY_CURRENCY, convertMoney, roundMoney, type DisplayCurrency } from "./money";
+import { convertMoney, DEFAULT_DISPLAY_CURRENCY, type DisplayCurrency, roundMoney } from "./money";
 import { unseenPriceChangeIds } from "./priceChange";
+import { ROUTE_WINDOW_DAYS, type RoutePayment } from "./route";
 
 /** 노선도 정류장 하나 = 결제 한 번 (주간 결제는 30일 안에 여러 번 나옴) */
 export interface HomePayment extends RoutePayment {
@@ -114,7 +115,10 @@ export const buildHomeModel = (
   });
 
   // 표시 금액과 맞도록 월 합계를 표시 통화 자릿수(원·엔 1, 달러 0.01)로 반올림한 뒤 연간은 그 12배
-  const monthly = roundMoney(rows.reduce((sum, r) => sum + (r.monthly ?? 0), 0), display);
+  const monthly = roundMoney(
+    rows.reduce((sum, r) => sum + (r.monthly ?? 0), 0),
+    display,
+  );
   const currencies = [...new Set(subs.map(currencyOf))].filter((c) => c !== display);
   const days = subs
     .map((sub) => getDaysUntilPayment(sub, base))

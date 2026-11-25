@@ -3,40 +3,40 @@
 // 정류장 위치·묶음·라벨 방향은 domain/route.ts(layoutRoute)가 정하고, 여기서는 그 결과만 그림
 // 날짜가 바뀌면 정류장 층이 지난 날수만큼 왼쪽으로 미끄러짐 (200ms, standard easing). 동작 줄이기에서는 교차 페이드
 import { createContext, useContext, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
+import { type LayoutChangeEvent, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
+  type EntryExitAnimationFunction,
   FadeIn,
   FadeOut,
   useReducedMotion,
   withTiming,
-  type EntryExitAnimationFunction,
 } from "react-native-reanimated";
 import Svg, { Line } from "react-native-svg";
+import { DEFAULT_DISPLAY_CURRENCY, type DisplayCurrency, formatMoney } from "../domain/money";
 import {
-  ROUTE_WINDOW_DAYS,
   dayRange,
   layoutRoute,
-  routeShift,
-  shortName,
-  stopX,
+  ROUTE_WINDOW_DAYS,
   type RouteOrigin,
   type RoutePayment,
   type RouteShift,
   type RouteStop as RouteStopModel,
+  routeShift,
+  shortName,
+  stopX,
 } from "../domain/route";
-import { DEFAULT_DISPLAY_CURRENCY, formatMoney, type DisplayCurrency } from "../domain/money";
 import { useTranslation } from "../hooks/useTranslation";
 import Button from "./Button";
 import {
   CountBadge,
+  discSize,
   ORIGIN_SIZE,
   STOP_SIZE,
   Stem,
   StopDisc,
   TODAY_SIZE,
   TodayDot,
-  discSize,
 } from "./RouteStop";
 import { useTokenColors } from "./useTokenColors";
 
@@ -130,7 +130,10 @@ export default function RouteMap({
   if (shift.dayKey !== dayKey) {
     setShift({
       dayKey,
-      value: width > 0 ? routeShift(new Date(shift.dayKey), today, width, reduceMotion) : { kind: "none" },
+      value:
+        width > 0
+          ? routeShift(new Date(shift.dayKey), today, width, reduceMotion)
+          : { kind: "none" },
     });
   }
 
@@ -154,15 +157,16 @@ export default function RouteMap({
     const fresh = upcoming.find((p) => p.isNew);
     const read = upcoming.slice(0, 5);
     if (fresh && !read.includes(fresh)) read.push(fresh);
-    const stops = read.map((p) =>
-      (p.isNew ? `${t("home.route.new")}, ` : "") +
-      (p.daysUntil === 0
-        ? t("home.route.a11yToday", { name: p.name, amount: formatMoney(p.price, p.currency) })
-        : t("home.route.a11yIn", {
-            name: p.name,
-            days: String(p.daysUntil),
-            amount: formatMoney(p.price, p.currency),
-          })),
+    const stops = read.map(
+      (p) =>
+        (p.isNew ? `${t("home.route.new")}, ` : "") +
+        (p.daysUntil === 0
+          ? t("home.route.a11yToday", { name: p.name, amount: formatMoney(p.price, p.currency) })
+          : t("home.route.a11yIn", {
+              name: p.name,
+              days: String(p.daysUntil),
+              amount: formatMoney(p.price, p.currency),
+            })),
     );
     return [t("home.route.a11ySummary", { count: String(upcoming.length) }), ...stops].join(" ");
   }, [payments, t]);
@@ -373,7 +377,12 @@ function OriginView<P extends RouteMapPayment>({
   return (
     <>
       <View className="absolute" style={{ left: x - size / 2, top: MID - size / 2 }}>
-        <StopDisc kind="origin" colors={colorsOf(members, subGray)} changed={changed} isNew={isNew} />
+        <StopDisc
+          kind="origin"
+          colors={colorsOf(members, subGray)}
+          changed={changed}
+          isNew={isNew}
+        />
       </View>
       <Stem x={x} top={MID - NEAR_GAP} height={NEAR_GAP - size / 2} />
       <NearLabel
@@ -496,7 +505,11 @@ function StopView<P extends RouteMapPayment>({
             {...FIXED}
             numberOfLines={1}
             className="absolute type-caption text-ink-2 text-center"
-            style={{ left: center - Math.max(FAR_BOX, labelWidth) / 2, width: Math.max(FAR_BOX, labelWidth), top }}
+            style={{
+              left: center - Math.max(FAR_BOX, labelWidth) / 2,
+              width: Math.max(FAR_BOX, labelWidth),
+              top,
+            }}
           >
             {name} {caption}
           </Text>

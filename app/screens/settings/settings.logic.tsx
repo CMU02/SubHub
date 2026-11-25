@@ -7,25 +7,26 @@
 // - 모든 데이터 삭제: 확인 뒤 예약 알림을 취소하고 구독·설정 키를 지운 다음(domain/dataReset.ts),
 //   화면 상태도 처음 켠 것처럼 되돌림 (구독 비움, 닉네임 비움, 통화 원화, 테마 시스템, 언어 기기 언어)
 // 실패는 OS 알림(Alert)으로, 성공 확인은 v2 Notice/Snackbar로 알림 (구독 상세와 같은 방식)
+
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useNavigation } from "@react-navigation/native";
+import * as Application from "expo-application";
+import * as Notifications from "expo-notifications";
 import { useCallback, useEffect, useState } from "react";
 import { Alert } from "react-native";
-import { useNavigation } from "@react-navigation/native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Notifications from "expo-notifications";
-import * as Application from "expo-application";
-import SettingsScreen from "./settings.screen";
-import type { SettingsStackList, TabStackNavigationProp } from "../../navigations/types";
-import { useTranslation } from "../../hooks/useTranslation";
 import { useLocalization } from "../../context/LocalizationProvider";
 import { useTheme } from "../../context/ThemeProvider";
+import { wipeLocalData } from "../../domain/dataReset";
+import type { DisplayCurrency } from "../../domain/money";
+import { useTranslation } from "../../hooks/useTranslation";
+import { type SupportedLocale, translations } from "../../locales";
+import type { SettingsStackList, TabStackNavigationProp } from "../../navigations/types";
+import AdsConsentService from "../../services/adsConsentService";
 import { useAIPhotoStore } from "../../stores/useAIPhotoStore";
+import { showNotice } from "../../stores/useNoticeStore";
 import { useSettingsStore } from "../../stores/useSettingsStore";
 import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
-import { showNotice } from "../../stores/useNoticeStore";
-import AdsConsentService from "../../services/adsConsentService";
-import { wipeLocalData } from "../../domain/dataReset";
-import { translations, type SupportedLocale } from "../../locales";
-import type { DisplayCurrency } from "../../domain/money";
+import SettingsScreen from "./settings.screen";
 
 // 개발 빌드: 앱을 켤 때 볼 설정 상태 (screens/settings/devSample.ts). 릴리스에서는 항상 null
 type DevSample = typeof import("./devSample");
@@ -47,7 +48,9 @@ const SettingsLogic = () => {
   const saveNickname = useSettingsStore((s) => s.saveNickname);
   const resetNickname = useSettingsStore((s) => s.reset);
   // 샘플은 저장소 대신 메모리 닉네임을 씀
-  const [devNickname, setDevNickname] = useState<string | null>(DEV_STATE ? (DEV?.DEV_NICKNAME ?? "") : null);
+  const [devNickname, setDevNickname] = useState<string | null>(
+    DEV_STATE ? (DEV?.DEV_NICKNAME ?? "") : null,
+  );
   const nickname = devNickname ?? storedNickname;
   const [nicknameOpen, setNicknameOpen] = useState(DEV_STATE === "nickname");
 
@@ -80,9 +83,14 @@ const SettingsLogic = () => {
   }, [devAI, t]);
 
   // 광고 개인정보 보호 옵션 (동의 정보가 바뀌면 다시 확인)
-  const [adPrivacyRequired, setAdPrivacyRequired] = useState(AdsConsentService.isPrivacyOptionsRequired());
+  const [adPrivacyRequired, setAdPrivacyRequired] = useState(
+    AdsConsentService.isPrivacyOptionsRequired(),
+  );
   useEffect(
-    () => AdsConsentService.subscribe(() => setAdPrivacyRequired(AdsConsentService.isPrivacyOptionsRequired())),
+    () =>
+      AdsConsentService.subscribe(() =>
+        setAdPrivacyRequired(AdsConsentService.isPrivacyOptionsRequired()),
+      ),
     [],
   );
   const handleOpenAdPrivacy = useCallback(async () => {
@@ -199,7 +207,10 @@ const SettingsLogic = () => {
       aiPhoto={{ count: aiCount, maxCount, refillsLeft, onWatchAd: handleWatchAd }}
       version={APP_VERSION}
       onOpenPrivacyPolicy={() => navigation.navigate("PrivacyPolicy")}
-      adPrivacy={{ visible: adPrivacyRequired || !!DEV?.DEV_SHOW_AD_PRIVACY, onOpen: handleOpenAdPrivacy }}
+      adPrivacy={{
+        visible: adPrivacyRequired || !!DEV?.DEV_SHOW_AD_PRIVACY,
+        onOpen: handleOpenAdPrivacy,
+      }}
       deleteAll={{
         open: deleteOpen,
         onAsk: () => setDeleteOpen(true),

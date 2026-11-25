@@ -2,7 +2,7 @@
 // (DESIGN.md Platform frames)
 // - iOS: 떠 있는 탭 바·홈 인디케이터를 비켜 120
 // - Android: M3 내비게이션 바(80) + 제스처 영역(insets.bottom) + 화면별 여유
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 

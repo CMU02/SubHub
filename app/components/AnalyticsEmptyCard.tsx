@@ -2,8 +2,8 @@
 // 제목(Headline ink) · 안내(Callout ink-2) 가운데 정렬, 주 버튼 "구독 추가하기"
 import { Text, View } from "react-native";
 import Svg, { Circle, Line } from "react-native-svg";
-import { useTokenColors } from "./useTokenColors";
 import Button from "./Button";
+import { useTokenColors } from "./useTokenColors";
 
 const STUB_WIDTH = 148;
 const STUB_HEIGHT = 16;

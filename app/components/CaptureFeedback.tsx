@@ -5,18 +5,19 @@
 // - 글자를 읽지 못함: iOS는 iOS 26 알림(28 모서리, 44 캡슐 버튼: 다시 시도 = control-fill, 직접 입력 = brand),
 //   Android는 M3 대화상자(경고 아이콘, 가운데 Headline Small 제목, 글자 버튼 brand-ink)
 // RN Modal·HeroUI 포털은 카메라 화면의 어두운 테마 범위 밖에서 그려지므로 화면 안에 겹쳐 그림
+
+import { CircleAlert } from "lucide-react-native";
 import { useEffect, useRef } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
+  findNodeHandle,
   Platform,
   Pressable,
   Text,
-  View,
-  findNodeHandle,
   type TextInstance,
+  View,
 } from "react-native";
-import { CircleAlert } from "lucide-react-native";
 import { LEVEL_3, TextAction } from "./ConfirmDialog";
 import { useTokenColors } from "./useTokenColors";
 
@@ -65,7 +66,9 @@ export function ScanningHud({ label, accessibilityLabel, slowLabel }: ScanningHu
     >
       <ActivityIndicator size="large" color={ink2} />
       <Text className="type-headline text-ink mt-3 text-center">{label}</Text>
-      {slowLabel ? <Text className="type-footnote text-ink-2 mt-1 text-center">{slowLabel}</Text> : null}
+      {slowLabel ? (
+        <Text className="type-footnote text-ink-2 mt-1 text-center">{slowLabel}</Text>
+      ) : null}
     </View>
   );
 }
@@ -109,7 +112,11 @@ export function CaptureFailureAlert({
         <View className="items-center" importantForAccessibility="no-hide-descendants">
           <CircleAlert size={24} strokeWidth={2} color={ink} />
         </View>
-        <Text ref={titleRef} className="type-headline-small text-ink text-center mt-4" accessibilityRole="header">
+        <Text
+          ref={titleRef}
+          className="type-headline-small text-ink text-center mt-4"
+          accessibilityRole="header"
+        >
           {title}
         </Text>
         <Text className="type-body text-ink-2 mt-4">{message}</Text>
@@ -122,8 +129,15 @@ export function CaptureFailureAlert({
   }
 
   return (
-    <View className="w-[300px] max-w-full px-4 pt-[22px] pb-4 rounded-dialog bg-surface-sheet" accessibilityViewIsModal>
-      <Text ref={titleRef} className="type-headline text-ink text-center" accessibilityRole="header">
+    <View
+      className="w-[300px] max-w-full px-4 pt-[22px] pb-4 rounded-dialog bg-surface-sheet"
+      accessibilityViewIsModal
+    >
+      <Text
+        ref={titleRef}
+        className="type-headline text-ink text-center"
+        accessibilityRole="header"
+      >
         {title}
       </Text>
       <Text className="type-callout text-ink-2 text-center mt-1.5">{message}</Text>

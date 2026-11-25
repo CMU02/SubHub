@@ -1,9 +1,9 @@
-import { useCallback, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
-import type { AnalyticsStackList, TabStackNavigationProp } from "../../navigations/types";
+import { useCallback, useState } from "react";
 import { useAddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
-import { useAnalyticsData } from "./useAnalyticsData";
+import type { AnalyticsStackList, TabStackNavigationProp } from "../../navigations/types";
 import AnalyticsScreen, { type AnalyticsView } from "./analytics.screen";
+import { useAnalyticsData } from "./useAnalyticsData";
 
 // 개발 빌드에서 처음 고를 보기 (screens/analytics/devSample.ts). 릴리스에서는 항상 구독별
 const INITIAL_VIEW: AnalyticsView =

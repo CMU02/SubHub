@@ -4,8 +4,9 @@
 // - 글자 행동(취소·편집): 44 높이 유리 알약(좌우 14) + Body 17 ink
 // - 확인(완료·저장): 같은 알약을 brand로 채우고 on-brand 라벨. 쓸 수 없으면 control-fill + ink-3
 // 유리는 OS 효과 대신 glass-fill·glass-stroke·주변 그림자로 그림 (블러 모듈을 따로 넣지 않음)
-import { Pressable, Text, View } from "react-native";
+
 import { ChevronLeft } from "lucide-react-native";
+import { Pressable, Text, View } from "react-native";
 import { useTokenColors } from "./useTokenColors";
 
 // Liquid Glass 주변 그림자 (DESIGN.md Shadow Vocabulary). 유리 재질과 함께일 때만 씀

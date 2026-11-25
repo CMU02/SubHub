@@ -1,6 +1,6 @@
-import { PropsWithChildren, useEffect } from "react";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
+import { type PropsWithChildren, useEffect } from "react";
 
 SplashScreen.preventAutoHideAsync();
 

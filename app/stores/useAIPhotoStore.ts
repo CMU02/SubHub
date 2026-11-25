@@ -5,9 +5,9 @@
  * - StorageCache + RewardedAdService 싱글톤 연동
  */
 import { create } from "zustand";
-import StorageCache from "../services/storageCache";
-import RewardedAdService, { AdState } from "../services/rewardedAdService";
 import { STORAGE_KEYS } from "../constants/storageKeys";
+import RewardedAdService, { type AdState } from "../services/rewardedAdService";
+import StorageCache from "../services/storageCache";
 
 // 저장소 키
 const AI_PHOTO_COUNT_KEY = STORAGE_KEYS.AI_PHOTO_COUNT;
@@ -198,10 +198,7 @@ export const useAIPhotoStore = create<AIPhotoState>((set, get) => {
 
     resetCount: async () => {
       try {
-        await storageCache.set(
-          AI_PHOTO_COUNT_KEY,
-          MAX_AI_PHOTO_COUNT.toString(),
-        );
+        await storageCache.set(AI_PHOTO_COUNT_KEY, MAX_AI_PHOTO_COUNT.toString());
         set({
           count: MAX_AI_PHOTO_COUNT,
           hasRemainingCount: true,

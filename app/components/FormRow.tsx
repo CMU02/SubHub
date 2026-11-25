@@ -7,18 +7,19 @@
 // - Segment: 라벨 + 오른쪽 기본 세그먼트(결제 주기 매월·매년·매주)
 // - Amount: 라벨 + 통화 알약(메뉴) + 오른쪽 금액 입력(Body Strong)과 원화 환산 줄
 // 사진(OCR)이 채운 칸은 라벨 아래에 "AI로 채움" 표시 (provenance)
-import { forwardRef, useRef, type ReactNode } from "react";
+
+import { ChevronRight, ChevronsUpDown, CircleAlert } from "lucide-react-native";
+import { forwardRef, type ReactNode, useRef } from "react";
 import {
   Pressable,
+  type PressableInstance,
+  type PressableProps,
   Text,
   TextInput,
-  View,
-  type PressableProps,
-  type TextInputProps,
-  type PressableInstance,
   type TextInputInstance,
+  type TextInputProps,
+  View,
 } from "react-native";
-import { ChevronRight, ChevronsUpDown, CircleAlert } from "lucide-react-native";
 import ProvenanceTag from "./ProvenanceTag";
 import { useTokenColors } from "./useTokenColors";
 
@@ -31,7 +32,15 @@ export interface Provenance {
   accessibilityLabel: string;
 }
 
-function Label({ text, error, provenance }: { text: string; error?: boolean; provenance?: Provenance }) {
+function Label({
+  text,
+  error,
+  provenance,
+}: {
+  text: string;
+  error?: boolean;
+  provenance?: Provenance;
+}) {
   const label = (
     <Text className={`type-body ${error ? "text-danger" : "text-ink"}`} numberOfLines={1}>
       {text}
@@ -142,36 +151,39 @@ interface FormPickerRowProps extends Omit<PressableProps, "children"> {
 }
 
 /** 메뉴를 여는 행. SelectMenu 트리거로 쓰므로 받은 Pressable props를 그대로 넘김 */
-export const FormPickerRow = forwardRef<PressableInstance, FormPickerRowProps>(function FormPickerRow(
-  { label, valueLabel, placeholder, provenance, ...pressable },
-  ref,
-) {
-  const { ink2 } = useTokenColors();
-  const empty = !valueLabel;
-  return (
-    <Pressable
-      ref={ref}
-      accessibilityRole="button"
-      accessibilityLabel={[label, empty ? (placeholder ?? "") : valueLabel, provenance?.accessibilityLabel]
-        .filter(Boolean)
-        .join(", ")}
-      {...pressable}
-      // Select.Trigger가 빈 className을 넘기므로 펼친 뒤에 둠
-      className={`${ROW} bg-surface active:bg-surface-2`}
-    >
-      <Label text={label} provenance={provenance} />
-      <Text
-        className={`type-body flex-1 text-right ${empty ? "text-ink-3" : "text-ink-2"}`}
-        numberOfLines={1}
+export const FormPickerRow = forwardRef<PressableInstance, FormPickerRowProps>(
+  function FormPickerRow({ label, valueLabel, placeholder, provenance, ...pressable }, ref) {
+    const { ink2 } = useTokenColors();
+    const empty = !valueLabel;
+    return (
+      <Pressable
+        ref={ref}
+        accessibilityRole="button"
+        accessibilityLabel={[
+          label,
+          empty ? (placeholder ?? "") : valueLabel,
+          provenance?.accessibilityLabel,
+        ]
+          .filter(Boolean)
+          .join(", ")}
+        {...pressable}
+        // Select.Trigger가 빈 className을 넘기므로 펼친 뒤에 둠
+        className={`${ROW} bg-surface active:bg-surface-2`}
       >
-        {empty ? placeholder : valueLabel}
-      </Text>
-      <View className="w-5 items-end">
-        <ChevronsUpDown size={16} strokeWidth={2.25} color={ink2} />
-      </View>
-    </Pressable>
-  );
-});
+        <Label text={label} provenance={provenance} />
+        <Text
+          className={`type-body flex-1 text-right ${empty ? "text-ink-3" : "text-ink-2"}`}
+          numberOfLines={1}
+        >
+          {empty ? placeholder : valueLabel}
+        </Text>
+        <View className="w-5 items-end">
+          <ChevronsUpDown size={16} strokeWidth={2.25} color={ink2} />
+        </View>
+      </Pressable>
+    );
+  },
+);
 
 interface FormNavRowProps {
   label: string;
@@ -182,7 +194,13 @@ interface FormNavRowProps {
   accessibilityHint?: string;
 }
 
-export function FormNavRow({ label, value, onPress, accessibilityLabel, accessibilityHint }: FormNavRowProps) {
+export function FormNavRow({
+  label,
+  value,
+  onPress,
+  accessibilityLabel,
+  accessibilityHint,
+}: FormNavRowProps) {
   const { ink2 } = useTokenColors();
   return (
     <Pressable

@@ -1,15 +1,15 @@
 import { describe, expect, test } from "bun:test";
+import { getNextPaymentDate } from "../billing";
 import {
   buildCreateInput,
   finishPriceInput,
   isHexColor,
   newSubscriptionForm,
   normalizeHexInput,
+  type SubscriptionForm,
   toNewSubscription,
   validateForm,
-  type SubscriptionForm,
 } from "../subscriptionForm";
-import { getNextPaymentDate } from "../billing";
 
 const TODAY = new Date(2026, 10, 23); // 2026-11-23 (월요일)
 const NOW = new Date("2026-11-23T03:00:00.000Z");
@@ -64,7 +64,11 @@ describe("새 구독 폼", () => {
   });
 
   test("모르는 카테고리는 그대로, 모르는 통화는 원화", () => {
-    const { form: f } = newSubscriptionForm(TODAY, { price: "12,000", currency: "GBP", category: "교육" });
+    const { form: f } = newSubscriptionForm(TODAY, {
+      price: "12,000",
+      currency: "GBP",
+      category: "교육",
+    });
     expect(f.category).toBe("교육");
     expect(f.currency).toBe("KRW");
     expect(f.price).toBe("12000");
@@ -123,7 +127,12 @@ describe("새 구독 저장 값", () => {
 
   test("레코드: 입력한 값을 그대로 옮김", () => {
     const input = buildCreateInput(
-      form({ category: "shopping", paymentMethod: "credit_card", color: "#34C759", icon: "shopping" }),
+      form({
+        category: "shopping",
+        paymentMethod: "credit_card",
+        color: "#34C759",
+        icon: "shopping",
+      }),
     );
     expect(toNewSubscription(input, "id-2", NOW)).toMatchObject({
       serviceName: "샐러드 정기배송",

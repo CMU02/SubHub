@@ -2,8 +2,9 @@
 // - AppNaviContainer·useAddSubscriptionFlow·addSubscription.logic이 `__DEV__` 분기 안에서만 require하므로 릴리스 번들에는 들어가지 않음
 // - 이 스위치로 연 폼은 저장해도 저장소·알림을 건드리지 않음 (addSubscription.logic에서 저장을 건너뜀)
 // 지울 때: 이 파일과 위 세 파일의 __DEV__ 분기만 지우면 됨
-import type { AddSubscriptionParams } from "../../navigations/types";
+
 import type { AiFilledField, SubscriptionForm } from "../../domain/subscriptionForm";
+import type { AddSubscriptionParams } from "../../navigations/types";
 
 /**
  * 앱을 켤 때 열 상태. 평소에는 null
@@ -34,7 +35,13 @@ export const DEV_FORM_OVERRIDES: Partial<SubscriptionForm> = {
  * Figma는 결제 주기·결제일에도 "AI로 채움"을 붙였지만 실제 사진 결과에는 이 두 값이 없음.
  * 시안과 맞춰 보기 위해 개발 상태에서만 모든 칸에 표시
  */
-export const DEV_AI_FILLED: AiFilledField[] = ["serviceName", "category", "price", "billingCycle", "paymentDate"];
+export const DEV_AI_FILLED: AiFilledField[] = [
+  "serviceName",
+  "category",
+  "price",
+  "billingCycle",
+  "paymentDate",
+];
 
 /** 처음 열 화면의 파라미터 (method는 null: 홈에서 시트만 엶) */
 export const devLaunchParams = (state: DevAddState): AddSubscriptionParams | null =>

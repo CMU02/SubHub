@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import type { Subscription } from "../../types/Subscription";
+import { buildHomeModel } from "../home";
+import { layoutScaleLabels, miniRoute, miniRouteX } from "../miniRoute";
 import {
   hasUnseenPriceChange,
   isPriceChanged,
@@ -7,17 +10,14 @@ import {
 } from "../priceChange";
 import {
   buildUpdateInput,
-  formFromSubscription,
   formatPriceInput,
+  formFromSubscription,
   hasErrors,
   parsePriceInput,
   sanitizeDayInput,
   sanitizePriceInput,
   validateForm,
 } from "../subscriptionForm";
-import { layoutScaleLabels, miniRoute, miniRouteX } from "../miniRoute";
-import { buildHomeModel } from "../home";
-import type { Subscription } from "../../types/Subscription";
 
 const RATES = { USD_KRW: 1450, USD_JPY: 150, lastUpdated: 0 };
 const TODAY = new Date(2026, 10, 23); // Figma 기준일 2026-11-23
@@ -42,23 +42,35 @@ const sub = (extra: Partial<Subscription> = {}): Subscription => ({
 
 describe("요금 변경 기록", () => {
   test("금액이나 통화가 바뀌면 변경", () => {
-    expect(isPriceChanged({ price: 13500, currency: "KRW" }, { price: 17000, currency: "KRW" })).toBe(true);
-    expect(isPriceChanged({ price: 20, currency: "USD" }, { price: 20, currency: "EUR" })).toBe(true);
+    expect(
+      isPriceChanged({ price: 13500, currency: "KRW" }, { price: 17000, currency: "KRW" }),
+    ).toBe(true);
+    expect(isPriceChanged({ price: 20, currency: "USD" }, { price: 20, currency: "EUR" })).toBe(
+      true,
+    );
   });
 
   test("같은 금액·통화(대소문자·빈 통화 포함)는 변경 아님", () => {
-    expect(isPriceChanged({ price: 13500, currency: "KRW" }, { price: 13500.0, currency: "krw" })).toBe(false);
-    expect(isPriceChanged({ price: 4400, currency: "" }, { price: 4400, currency: "KRW" })).toBe(false);
+    expect(
+      isPriceChanged({ price: 13500, currency: "KRW" }, { price: 13500.0, currency: "krw" }),
+    ).toBe(false);
+    expect(isPriceChanged({ price: 4400, currency: "" }, { price: 4400, currency: "KRW" })).toBe(
+      false,
+    );
   });
 
   test("바뀌면 이전 요금과 '확인 안 함'을 남김", () => {
-    expect(priceChangeOnSave({ price: 4400, currency: "KRW" }, { price: 4900, currency: "KRW" }, NOW)).toEqual({
+    expect(
+      priceChangeOnSave({ price: 4400, currency: "KRW" }, { price: 4900, currency: "KRW" }, NOW),
+    ).toEqual({
       previousPrice: 4400,
       previousCurrency: "KRW",
       priceChangedAt: NOW.toISOString(),
       priceChangeSeen: false,
     });
-    expect(priceChangeOnSave({ price: 4400, currency: "KRW" }, { price: 4400, currency: "KRW" }, NOW)).toBeNull();
+    expect(
+      priceChangeOnSave({ price: 4400, currency: "KRW" }, { price: 4400, currency: "KRW" }, NOW),
+    ).toBeNull();
   });
 
   test("기록이 없는 예전 데이터와 확인한 변경은 표시하지 않음", () => {
@@ -104,7 +116,9 @@ describe("수정 폼", () => {
     );
     expect(form.billingCycle).toBe("weekly");
     expect(form.paymentWeekday).toBe(6);
-    expect(formFromSubscription(sub({ billingCycle: "weekly", paymentWeekday: 1 })).paymentWeekday).toBe(1);
+    expect(
+      formFromSubscription(sub({ billingCycle: "weekly", paymentWeekday: 1 })).paymentWeekday,
+    ).toBe(1);
   });
 
   test("요금 입력 정리: 원화는 정수, 달러는 소수 둘째 자리까지", () => {
@@ -131,18 +145,26 @@ describe("수정 폼", () => {
     const ok = formFromSubscription(sub());
     expect(hasErrors(validateForm(ok))).toBe(false);
     expect(validateForm({ ...ok, serviceName: "  " }).serviceName).toBe("serviceNameRequired");
-    expect(validateForm({ ...ok, serviceName: "가".repeat(51) }).serviceName).toBe("serviceNameTooLong");
+    expect(validateForm({ ...ok, serviceName: "가".repeat(51) }).serviceName).toBe(
+      "serviceNameTooLong",
+    );
     expect(validateForm({ ...ok, price: "0" }).price).toBe("pricePositive");
     expect(validateForm({ ...ok, price: "" }).price).toBe("priceInvalid");
     expect(validateForm({ ...ok, paymentDate: "32" }).paymentDate).toBe("paymentDateRange");
     expect(validateForm({ ...ok, paymentDate: "" }).paymentDate).toBe("paymentDateRange");
     // 주간은 결제일 대신 요일을 쓰므로 결제일을 검사하지 않음
-    expect(validateForm({ ...ok, billingCycle: "weekly", paymentDate: "" }).paymentDate).toBeUndefined();
+    expect(
+      validateForm({ ...ok, billingCycle: "weekly", paymentDate: "" }).paymentDate,
+    ).toBeUndefined();
   });
 
   test("요금을 그대로 두고 저장하면 변경 기록을 붙이지 않음", () => {
     const original = sub();
-    const input = buildUpdateInput({ ...formFromSubscription(original), serviceName: " Netflix " }, original, NOW);
+    const input = buildUpdateInput(
+      { ...formFromSubscription(original), serviceName: " Netflix " },
+      original,
+      NOW,
+    );
     expect(input.serviceName).toBe("Netflix");
     expect(input.priceChangeSeen).toBeUndefined();
     expect(input.previousPrice).toBeUndefined();
@@ -150,7 +172,11 @@ describe("수정 폼", () => {
 
   test("요금을 바꿔 저장하면 이전 요금과 '확인 안 함'", () => {
     const original = sub();
-    const input = buildUpdateInput({ ...formFromSubscription(original), price: "17000" }, original, NOW);
+    const input = buildUpdateInput(
+      { ...formFromSubscription(original), price: "17000" },
+      original,
+      NOW,
+    );
     expect(input.price).toBe(17000);
     expect(input.previousPrice).toBe(13500);
     expect(input.priceChangeSeen).toBe(false);
@@ -166,7 +192,11 @@ describe("수정 폼", () => {
     expect(input.billingCycle).toBe("weekly");
     expect(input.paymentWeekday).toBe(1);
     expect(input.paymentDate).toBe(5);
-    const monthly = buildUpdateInput({ ...formFromSubscription(original), paymentDate: "21" }, original, NOW);
+    const monthly = buildUpdateInput(
+      { ...formFromSubscription(original), paymentDate: "21" },
+      original,
+      NOW,
+    );
     expect(monthly.paymentDate).toBe(21);
     expect(monthly.paymentWeekday).toBeUndefined();
   });
@@ -188,7 +218,13 @@ describe("상세 작은 노선", () => {
 
   test("D-12: 날짜는 정류장 아래 가운데, 오늘·30일 모두 보임", () => {
     const x = miniRouteX(0.4, 329, 7);
-    const out = layoutScaleLabels({ width: 329, stopX: x, todayWidth: 24, stopWidth: 50, endWidth: 26 });
+    const out = layoutScaleLabels({
+      width: 329,
+      stopX: x,
+      todayWidth: 24,
+      stopWidth: 50,
+      endWidth: 26,
+    });
     expect(out.stopLeft).toBeCloseTo(x - 25);
     expect(out.showToday).toBe(true);
     expect(out.showEnd).toBe(true);
@@ -196,7 +232,13 @@ describe("상세 작은 노선", () => {
 
   test("D-28: 날짜는 카드 안으로 맞추고 30일은 숨김 (정류장은 그대로)", () => {
     const x = miniRouteX(28 / 30, 329, 7);
-    const out = layoutScaleLabels({ width: 329, stopX: x, todayWidth: 24, stopWidth: 56, endWidth: 26 });
+    const out = layoutScaleLabels({
+      width: 329,
+      stopX: x,
+      todayWidth: 24,
+      stopWidth: 56,
+      endWidth: 26,
+    });
     expect(out.stopLeft).toBe(329 - 56);
     expect(out.showEnd).toBe(false);
     expect(out.showToday).toBe(true);
@@ -204,7 +246,13 @@ describe("상세 작은 노선", () => {
 
   test("D-1: 오늘 라벨과 겹치면 오늘을 숨김", () => {
     const x = miniRouteX(1 / 30, 329, 7);
-    const out = layoutScaleLabels({ width: 329, stopX: x, todayWidth: 24, stopWidth: 50, endWidth: 26 });
+    const out = layoutScaleLabels({
+      width: 329,
+      stopX: x,
+      todayWidth: 24,
+      stopWidth: 50,
+      endWidth: 26,
+    });
     expect(out.stopLeft).toBe(0);
     expect(out.showToday).toBe(false);
   });

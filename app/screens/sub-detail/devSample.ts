@@ -14,7 +14,10 @@ export type DevDetailSampleName = "netflix" | "weekly" | "yearly" | "usd";
 export type DevDetailMode = "view" | "edit" | "error" | "delete" | "menu";
 
 /** 앱을 켤 때 바로 열 상세 샘플과 상태. 처음 탭(DEV_INITIAL_TAB, 없으면 홈)의 스택 안에서 열림. 평소에는 null */
-export const DEV_DETAIL_AT_LAUNCH = null as { sample: DevDetailSampleName; mode: DevDetailMode } | null;
+export const DEV_DETAIL_AT_LAUNCH = null as {
+  sample: DevDetailSampleName;
+  mode: DevDetailMode;
+} | null;
 
 /** Figma 기준일·환율 */
 export const DEV_TODAY = new Date(2026, 10, 23);
@@ -22,7 +25,10 @@ export const DEV_RATES = RATES;
 
 const SAMPLES: Record<DevDetailSampleName, Subscription> = {
   // Figma detail-view: 매월 5일 · 다음 결제 12월 5일 (D-12)
-  netflix: { ...sub("netflix", "Netflix", 13500, 5, C.red, "tv", "streaming"), paymentMethod: "credit_card" },
+  netflix: {
+    ...sub("netflix", "Netflix", 13500, 5, C.red, "tv", "streaming"),
+    paymentMethod: "credit_card",
+  },
   // Figma detail-weekly: 매주 월요일. 기준일(11/23)이 월요일이라 billing.ts 규칙상 "오늘 결제"(D-0)로 보임
   weekly: {
     ...sub("salad", "샐러드 정기배송", 39000, 1, C.green, "shopping", "shopping"),
@@ -60,14 +66,14 @@ interface DevDetailStore {
   remove: (id: string) => void;
 }
 
-const initial = Object.fromEntries(
-  [...FIGMA_SIX, ...Object.values(SAMPLES)].map((s) => [s.id, s]),
-);
+const initial = Object.fromEntries([...FIGMA_SIX, ...Object.values(SAMPLES)].map((s) => [s.id, s]));
 
 export const useDevDetailStore = create<DevDetailStore>((set) => ({
   subscriptions: initial,
   put: (subscription) =>
-    set((state) => ({ subscriptions: { ...state.subscriptions, [subscription.id]: subscription } })),
+    set((state) => ({
+      subscriptions: { ...state.subscriptions, [subscription.id]: subscription },
+    })),
   remove: (id) =>
     set((state) => {
       const next = { ...state.subscriptions };

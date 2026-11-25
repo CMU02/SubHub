@@ -1,5 +1,5 @@
-import axios from "axios";
 import type { OcrAnalysisData, ServerOcrResponse } from "@subhub/shared";
+import axios from "axios";
 import { resizeImageForOCR } from "../utils/imageUtils";
 
 /**
@@ -37,9 +37,7 @@ interface FormDataFile {
  * @param imageUri 분석할 이미지 URI
  * @returns OCR 분석 결과
  */
-export const analyzeImageWithOCR = async (
-  imageUri: string,
-): Promise<OCRApiResponse> => {
+export const analyzeImageWithOCR = async (imageUri: string): Promise<OCRApiResponse> => {
   try {
     // 이미지 리사이징 (OCR 최적화)
     console.log("[OCRApiService] 이미지 리사이징 시작...");
@@ -58,17 +56,13 @@ export const analyzeImageWithOCR = async (
     formData.append("image", fileObject as unknown as Blob);
 
     // API 요청
-    const response = await axios.post(
-      `${API_BASE_URL}/api/ai/analyze-image`,
-      formData,
-      {
-        timeout: 30000, // 30초 타임아웃
-        // Content-Type은 지정하지 않음: RN 네이티브 네트워킹이 boundary 포함 헤더를 설정
-        headers: {
-          Accept: "application/json",
-        },
+    const response = await axios.post(`${API_BASE_URL}/api/ai/analyze-image`, formData, {
+      timeout: 30000, // 30초 타임아웃
+      // Content-Type은 지정하지 않음: RN 네이티브 네트워킹이 boundary 포함 헤더를 설정
+      headers: {
+        Accept: "application/json",
       },
-    );
+    });
 
     // 서버 응답을 클라이언트 형식으로 변환
     const serverResponse: ServerOcrResponse = response.data;
@@ -126,33 +120,23 @@ export const analyzeImageWithOCR = async (
     if (__DEV__) {
       console.error("[OCRApiService] 에러 객체:", error);
     } else if (axios.isAxiosError(error)) {
-      console.error(
-        "[OCRApiService] 요청 실패:",
-        error.code,
-        error.response?.status,
-      );
+      console.error("[OCRApiService] 요청 실패:", error.code, error.response?.status);
     }
 
     if (axios.isAxiosError(error)) {
       if (error.code === "ECONNABORTED") {
         throw new Error("요청 시간이 초과되었습니다. 다시 시도해주세요.");
-      } else if (
-        error.code === "NETWORK_ERROR" ||
-        error.message.includes("Network Error")
-      ) {
+      } else if (error.code === "NETWORK_ERROR" || error.message.includes("Network Error")) {
         throw new Error(
           `서버에 연결할 수 없습니다.\n서버 URL: ${API_BASE_URL}\n네트워크 연결과 서버 상태를 확인해주세요.`,
         );
       } else if (error.response) {
         // 서버 응답이 있는 경우
-        const errorMessage =
-          error.response.data?.message || "서버에서 오류가 발생했습니다.";
+        const errorMessage = error.response.data?.message || "서버에서 오류가 발생했습니다.";
         throw new Error(errorMessage);
       } else if (error.request) {
         // 네트워크 오류
-        throw new Error(
-          `네트워크 연결을 확인해주세요.\n서버 URL: ${API_BASE_URL}`,
-        );
+        throw new Error(`네트워크 연결을 확인해주세요.\n서버 URL: ${API_BASE_URL}`);
       }
     }
 

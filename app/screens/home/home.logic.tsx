@@ -1,10 +1,10 @@
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useCallback } from "react";
+import { useAddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
+import type { HomeStackList, TabStackNavigationProp } from "../../navigations/types";
+import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
 import HomeScreen from "./home.screen";
 import { useHomeData } from "./useHomeData";
-import { useCallback } from "react";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
-import type { HomeStackList, TabStackNavigationProp } from "../../navigations/types";
-import { useAddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 
 const HomeLogic = () => {
   const navigation = useNavigation<TabStackNavigationProp<HomeStackList, "HomeRoot">>();
@@ -13,9 +13,7 @@ const HomeLogic = () => {
   const add = useAddSubscriptionFlow();
 
   // 새 정류장 표시는 추가를 마치고 돌아온 이 순간만: 홈을 떠나면(상세·다른 탭·추가 흐름) 지움
-  useFocusEffect(
-    useCallback(() => () => useAddCompletionStore.getState().clear(), []),
-  );
+  useFocusEffect(useCallback(() => () => useAddCompletionStore.getState().clear(), []));
 
   /** 구독 행 → 상세 (홈 탭 스택에 쌓여 탭 바가 보임) */
   const handleOpenSubscription = (subscriptionId: string) => {

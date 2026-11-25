@@ -1,11 +1,11 @@
-import {
-  Subscription,
-  CreateSubscriptionInput,
-  UpdateSubscriptionInput,
-} from "../types/Subscription";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { STORAGE_KEYS } from "../constants/storageKeys";
 import { toNewSubscription } from "../domain/subscriptionForm";
+import type {
+  CreateSubscriptionInput,
+  Subscription,
+  UpdateSubscriptionInput,
+} from "../types/Subscription";
 
 /**
  * 서비스 응답 타입
@@ -47,9 +47,7 @@ const getAllSubscriptionsFromStorage = async (): Promise<Subscription[]> => {
 /**
  * AsyncStorage에 구독 목록 저장
  */
-const saveAllSubscriptionsToStorage = async (
-  subscriptions: Subscription[],
-): Promise<void> => {
+const saveAllSubscriptionsToStorage = async (subscriptions: Subscription[]): Promise<void> => {
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(subscriptions));
   } catch (error) {
@@ -117,9 +115,7 @@ export const getSubscriptions = async (
  * @param id 조회할 구독 ID
  * @returns 구독 정보
  */
-export const getSubscriptionById = async (
-  id: string,
-): Promise<ServiceResponse<Subscription>> => {
+export const getSubscriptionById = async (id: string): Promise<ServiceResponse<Subscription>> => {
   try {
     const subscriptions = await getAllSubscriptionsFromStorage();
     const subscription = subscriptions.find((sub) => sub.id === id);
@@ -192,9 +188,7 @@ export const updateSubscription = async (
  * @param id 삭제할 구독 ID
  * @returns 삭제 성공 여부
  */
-export const deleteSubscription = async (
-  id: string,
-): Promise<ServiceResponse<void>> => {
+export const deleteSubscription = async (id: string): Promise<ServiceResponse<void>> => {
   try {
     const subscriptions = await getAllSubscriptionsFromStorage();
     const filteredSubscriptions = subscriptions.filter((sub) => sub.id !== id);

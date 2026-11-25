@@ -4,19 +4,20 @@
 // - 결제일: 원판 아래 구독 색 점 (3개까지, 넘으면 "+n"). 지난 날·지난 결제일은 흐리게(속 빈 ink-3 링)
 // - 선택한 주: 앞으로 올 결제일을 4pt 민트 구간으로 잇고(오늘이 그 주면 오늘 칸에서 시작) 결제일에 작은 정류장 링
 // 칸 배치·구간 계산은 domain/upcoming.ts가 정하고 여기서는 그 결과만 그림
-import { useMemo } from "react";
-import { Platform, Pressable, Text, View } from "react-native";
+
 import { Button as HeroButton } from "heroui-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
+import { useMemo } from "react";
+import { Platform, Pressable, Text, View } from "react-native";
+import { startOfDay } from "../domain/billing";
 import {
   buildMonthGrid,
+  type CalendarDay,
+  type CalendarPayment,
   dayKey,
   isSameDay,
   selectedWeekRoute,
-  type CalendarDay,
-  type CalendarPayment,
 } from "../domain/upcoming";
-import { startOfDay } from "../domain/billing";
 import { useTranslation } from "../hooks/useTranslation";
 import { DOT_SIZE, StopDisc } from "./RouteStop";
 import { useTokenColors } from "./useTokenColors";
@@ -231,7 +232,10 @@ function DayCell({
         {selected ? (
           <View className="absolute inset-0 bg-ink" style={{ borderRadius: DISC / 2 }} />
         ) : isToday ? (
-          <View className="absolute inset-0 border border-brand-ink" style={{ borderRadius: DISC / 2 }} />
+          <View
+            className="absolute inset-0 border border-brand-ink"
+            style={{ borderRadius: DISC / 2 }}
+          />
         ) : null}
         <Text {...FIXED} className={`type-body ${numeral}`}>
           {date.getDate()}
@@ -271,10 +275,7 @@ function Dots({ payments, past }: { payments: readonly CalendarPayment[]; past: 
         ),
       )}
       {more > 0 ? (
-        <Text
-          {...FIXED}
-          className="type-caption-strong text-ink-2"
-        >
+        <Text {...FIXED} className="type-caption-strong text-ink-2">
           {t("home.route.badge", { count: String(more) })}
         </Text>
       ) : null}

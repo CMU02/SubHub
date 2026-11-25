@@ -11,7 +11,11 @@ export default function DevPreview() {
         <Text className="type-footnote-medium text-ink">카메라 미리보기 (대체 화면)</Text>
         <View className="mt-2 gap-3">
           {LINES.map((w, i) => (
-            <View key={i} className="h-2 rounded-full bg-ink-3/60" style={{ width: `${w * 100}%` }} />
+            <View
+              key={i}
+              className="h-2 rounded-full bg-ink-3/60"
+              style={{ width: `${w * 100}%` }}
+            />
           ))}
         </View>
       </View>

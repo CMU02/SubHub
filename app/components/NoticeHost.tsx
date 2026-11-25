@@ -7,6 +7,8 @@
 // - 화면 읽기: iOS는 나타날 때 읽어 주고, Android는 live region으로 읽힘
 // - 움직임: 아래에서 살짝 올라오며 나타나고 흐려지며 사라짐. 동작 줄이기가 켜져 있으면 흐려지기만 함
 // HeroUI Toast는 자체 쌓기·밀어 닫기·위치 규칙을 가져 Figma 캡슐·막대와 맞추기 어려워 Reanimated로 그림
+
+import { CircleCheck } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Platform, Text, View } from "react-native";
 import Animated, {
@@ -16,12 +18,11 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CircleCheck } from "lucide-react-native";
-import { showNotice, useNoticeStore, type NoticeItem } from "../stores/useNoticeStore";
+import { scheduleOnRN } from "react-native-worklets";
 import { useTranslation } from "../hooks/useTranslation";
 import { ANDROID_NAV_BAR } from "../navigations/tabBarInset";
+import { type NoticeItem, showNotice, useNoticeStore } from "../stores/useNoticeStore";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -37,7 +38,9 @@ const RISE = 12;
 export const SNACKBAR_LIFT = 48 + 16;
 
 // 개발 빌드: 추가 완료 화면 확인용으로 켤 때 알림을 띄우고 사라지지 않게 고정 (screens/camera-capture/devSample.ts)
-const DEV_PINNED: boolean = __DEV__ ? require("../screens/camera-capture/devSample").DEV_NOTICE_PINNED : false;
+const DEV_PINNED: boolean = __DEV__
+  ? require("../screens/camera-capture/devSample").DEV_NOTICE_PINNED
+  : false;
 const devLaunchNotice = (): boolean =>
   __DEV__ ? require("../screens/camera-capture/devSample").takeLaunchNotice() : false;
 
@@ -101,7 +104,10 @@ export default function NoticeHost() {
         accessibilityLiveRegion="polite"
       >
         {shown ? (
-          <Animated.View className="min-h-12 px-4 py-3 rounded-chip bg-inverse-surface justify-center" style={style}>
+          <Animated.View
+            className="min-h-12 px-4 py-3 rounded-chip bg-inverse-surface justify-center"
+            style={style}
+          >
             <Text className="type-body text-inverse-ink" numberOfLines={2}>
               {message}
             </Text>
@@ -113,7 +119,11 @@ export default function NoticeHost() {
 
   if (!shown) return null;
   return (
-    <View pointerEvents="none" className="absolute left-0 right-0 items-center" style={{ bottom: tabBarTop + 12 }}>
+    <View
+      pointerEvents="none"
+      className="absolute left-0 right-0 items-center"
+      style={{ bottom: tabBarTop + 12 }}
+    >
       <Animated.View
         className="h-11 max-w-[90%] flex-row items-center gap-2 pl-[18px] pr-5 rounded-full bg-surface-sheet border border-outline"
         style={style}

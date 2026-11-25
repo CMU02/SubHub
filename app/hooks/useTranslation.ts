@@ -1,5 +1,5 @@
 import { useLocalization } from "../context/LocalizationProvider";
-import { SupportedLocale } from "../locales";
+import type { SupportedLocale } from "../locales";
 
 /**
  * useTranslation 훅의 반환 타입

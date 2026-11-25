@@ -6,19 +6,20 @@
 // 드롭다운(노출형 메뉴)은 같은 상자에 ▾를 붙이고 누르면 SelectMenu가 열림
 // 바탕(ground): 라벨이 테두리 선을 끊을 때 쓰는 색. 상세는 bg, 구독 추가(M3 전체 화면 대화상자)는 surface
 // 아래 줄(supporting): 오류가 없을 때 상자 아래에 둘 내용 ("AI로 채움", "≈ ₩29,000")
-import { forwardRef, useRef, useState, type ReactNode } from "react";
+
+import { CircleAlert } from "lucide-react-native";
+import { forwardRef, type ReactNode, useRef, useState } from "react";
 import {
   Pressable,
+  type PressableInstance,
+  type PressableProps,
   Text,
   TextInput,
-  View,
-  type PressableProps,
-  type TextInputProps,
-  type PressableInstance,
   type TextInputInstance,
+  type TextInputProps,
+  View,
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { CircleAlert } from "lucide-react-native";
 import { useTokenColors } from "./useTokenColors";
 
 type FieldState = "rest" | "focused" | "error";
@@ -42,7 +43,15 @@ const GROUND: Record<FieldGround, string> = {
   "surface-sheet": "bg-surface-sheet",
 };
 
-function FloatingLabel({ text, state, ground }: { text: string; state: FieldState; ground: FieldGround }) {
+function FloatingLabel({
+  text,
+  state,
+  ground,
+}: {
+  text: string;
+  state: FieldState;
+  ground: FieldGround;
+}) {
   return (
     <View className={`absolute -top-2 left-3 px-1 ${GROUND[ground]}`} pointerEvents="none">
       <Text className={`type-caption ${LABEL[state]}`} numberOfLines={1}>
@@ -141,7 +150,9 @@ export function OutlinedTextField({
         accessible={false}
         className={`h-14 rounded-chip flex-row items-center ${BOX[state]}`}
       >
-        {prefix ? <Text className={`type-body text-ink-2 ${prefixGap ? "mr-1" : ""}`}>{prefix}</Text> : null}
+        {prefix ? (
+          <Text className={`type-body text-ink-2 ${prefixGap ? "mr-1" : ""}`}>{prefix}</Text>
+        ) : null}
         <TextInput
           ref={inputRef}
           value={value}

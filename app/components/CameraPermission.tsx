@@ -2,9 +2,10 @@
 // - 왼쪽 위 ✕ → 가운데: 80 원(surface) 속 카메라 아이콘 → 제목(Title Medium) → 이유(Body ink-2)
 //   → 전송 안내(Footnote ink-3, "사진은 글자 인식을 위해서만 전송되고…") → Primary · Outline("직접 입력")
 // - 다시 물을 수 없으면(거부됨) Primary가 "설정 열기"로 바뀌고 이유 문구도 설정 안내로 바뀜
+
+import { Camera, X } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Camera, X } from "lucide-react-native";
 import Button from "./Button";
 import { useTokenColors } from "./useTokenColors";
 
@@ -34,7 +35,10 @@ export default function CameraPermission({
   const insets = useSafeAreaInsets();
   const { ink, ink2 } = useTokenColors();
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
+    <View
+      className="flex-1 bg-background"
+      style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
+    >
       <Pressable
         onPress={onClose}
         accessibilityRole="button"

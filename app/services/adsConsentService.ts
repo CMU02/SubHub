@@ -26,8 +26,7 @@ const updateFromConsentInfo = (info: {
   privacyOptionsRequirementStatus: AdsConsentPrivacyOptionsRequirementStatus;
 }) => {
   privacyOptionsRequired =
-    info.privacyOptionsRequirementStatus ===
-    AdsConsentPrivacyOptionsRequirementStatus.REQUIRED;
+    info.privacyOptionsRequirementStatus === AdsConsentPrivacyOptionsRequirementStatus.REQUIRED;
 };
 
 /**

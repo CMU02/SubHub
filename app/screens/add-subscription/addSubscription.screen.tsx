@@ -4,31 +4,11 @@
 // - iOS: 시트. 유리 취소 / 구독 추가 / 민트 추가. sheet-grouped 바탕 위 inset-grouped FormRow
 // - Android: M3 전체 화면 대화상자. ✕ / 구독 추가 / 저장(brand-ink). surface 바탕 위 M3 outlined 필드
 // 사진(OCR)이 채운 칸에는 "AI로 채움" (iOS 라벨 아래, Android 필드 아래). 사용자가 고치면 사라짐
+
+import { Sparkles } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
-import { Sparkles } from "lucide-react-native";
-import { useTranslation } from "../../hooks/useTranslation";
-import { useBottomContentPadding, useScreenTopInset } from "../../navigations/tabBarInset";
-import type { AiFilledField, FormErrors, SubscriptionForm } from "../../domain/subscriptionForm";
-import { formatPriceInput } from "../../domain/subscriptionForm";
-import type { SubscriptionBillingCycle, Weekday } from "../../domain/billing";
-import { currencyDecimals, currencySymbol } from "../../domain/money";
-import { currencyLabel, isKnownValue } from "../../utils/subscriptionLabels";
-import {
-  BILLING_CYCLE_VALUES,
-  CATEGORY_VALUES,
-  CURRENCY_VALUES,
-  PAYMENT_METHOD_VALUES,
-} from "../../utils/subscriptionOptions";
-import NavBar from "../../components/NavBar";
-import TopAppBar from "../../components/TopAppBar";
-import ListGroup from "../../components/ListGroup";
-import IconTile, { useIconName } from "../../components/IconTile";
-import Segmented from "../../components/Segmented";
-import ProvenanceTag from "../../components/ProvenanceTag";
-import NavListItem from "../../components/NavListItem";
-import FormSelect from "../../components/FormSelect";
-import SelectMenu, { type SelectMenuOption } from "../../components/SelectMenu";
+import ColorPicker, { useColorName } from "../../components/ColorPicker";
 import {
   CurrencyPill,
   FormAmountRow,
@@ -37,9 +17,30 @@ import {
   FormTextRow,
   type Provenance,
 } from "../../components/FormRow";
+import FormSelect from "../../components/FormSelect";
+import IconTile, { useIconName } from "../../components/IconTile";
+import ListGroup from "../../components/ListGroup";
+import NavBar from "../../components/NavBar";
+import NavListItem from "../../components/NavListItem";
 import { OutlinedSelectField, OutlinedTextField } from "../../components/OutlinedField";
-import ColorPicker, { useColorName } from "../../components/ColorPicker";
+import ProvenanceTag from "../../components/ProvenanceTag";
+import Segmented from "../../components/Segmented";
+import SelectMenu, { type SelectMenuOption } from "../../components/SelectMenu";
+import TopAppBar from "../../components/TopAppBar";
 import { useTokenColors } from "../../components/useTokenColors";
+import type { SubscriptionBillingCycle, Weekday } from "../../domain/billing";
+import { currencyDecimals, currencySymbol } from "../../domain/money";
+import type { AiFilledField, FormErrors, SubscriptionForm } from "../../domain/subscriptionForm";
+import { formatPriceInput } from "../../domain/subscriptionForm";
+import { useTranslation } from "../../hooks/useTranslation";
+import { useBottomContentPadding, useScreenTopInset } from "../../navigations/tabBarInset";
+import { currencyLabel, isKnownValue } from "../../utils/subscriptionLabels";
+import {
+  BILLING_CYCLE_VALUES,
+  CATEGORY_VALUES,
+  CURRENCY_VALUES,
+  PAYMENT_METHOD_VALUES,
+} from "../../utils/subscriptionOptions";
 
 const IS_ANDROID = Platform.OS === "android";
 
@@ -70,17 +71,28 @@ interface AddSubscriptionScreenProps {
   onChangeWeekday: (value: Weekday) => void;
   onChangePaymentMethod: (value: string) => void;
   onOpenIcon: () => void;
-  colorPicker: { visible: boolean; open: () => void; close: () => void; onSelect: (color: string) => void };
+  colorPicker: {
+    visible: boolean;
+    open: () => void;
+    close: () => void;
+    onSelect: (color: string) => void;
+  };
 }
 
 /** 묶음 위 머리 글자. iOS는 inset-grouped 머리(Footnote ink-2, 카드 안쪽 글자 선과 맞춘 32), Android는 Body Strong ink */
 function GroupTitle({ title, first = false }: { title: string; first?: boolean }) {
   return IS_ANDROID ? (
-    <Text className={`type-body-strong text-ink px-4 mb-4 ${first ? "mt-4" : "mt-7"}`} accessibilityRole="header">
+    <Text
+      className={`type-body-strong text-ink px-4 mb-4 ${first ? "mt-4" : "mt-7"}`}
+      accessibilityRole="header"
+    >
       {title}
     </Text>
   ) : (
-    <Text className={`type-footnote text-ink-2 px-8 mb-2 ${first ? "mt-3" : "mt-6"}`} accessibilityRole="header">
+    <Text
+      className={`type-footnote text-ink-2 px-8 mb-2 ${first ? "mt-3" : "mt-6"}`}
+      accessibilityRole="header"
+    >
       {title}
     </Text>
   );
@@ -90,7 +102,9 @@ function GroupTitle({ title, first = false }: { title: string; first?: boolean }
 function AiBanner({ text }: { text: string }) {
   const { brandInk } = useTokenColors();
   return (
-    <View className={`flex-row gap-3 ${IS_ANDROID ? "items-center px-6 pt-2 pb-1" : "items-start px-8 pt-1"}`}>
+    <View
+      className={`flex-row gap-3 ${IS_ANDROID ? "items-center px-6 pt-2 pb-1" : "items-start px-8 pt-1"}`}
+    >
       <Sparkles size={IS_ANDROID ? 24 : 18} color={brandInk} />
       <Text className="type-footnote text-ink-2 flex-1">{text}</Text>
     </View>
@@ -103,7 +117,10 @@ function Supporting({ provenance, right }: { provenance?: Provenance; right?: st
   return (
     <View className="flex-row items-center justify-between px-4 mt-1.5">
       {provenance ? (
-        <ProvenanceTag label={provenance.label} accessibilityLabel={provenance.accessibilityLabel} />
+        <ProvenanceTag
+          label={provenance.label}
+          accessibilityLabel={provenance.accessibilityLabel}
+        />
       ) : (
         <View />
       )}
@@ -125,8 +142,12 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
   const bottomPadding = useBottomContentPadding(32);
   const { form, errors, aiFilled, openMenu, onOpenMenuChange } = props;
 
-  const provenance: Provenance = { label: t("addForm.aiFilled"), accessibilityLabel: t("addForm.aiFilledA11y") };
-  const tagFor = (field: AiFilledField): Provenance | undefined => (aiFilled.has(field) ? provenance : undefined);
+  const provenance: Provenance = {
+    label: t("addForm.aiFilled"),
+    accessibilityLabel: t("addForm.aiFilledA11y"),
+  };
+  const tagFor = (field: AiFilledField): Provenance | undefined =>
+    aiFilled.has(field) ? provenance : undefined;
   const menu = (key: AddMenuKey) => ({
     isOpen: openMenu === key,
     onOpenChange: (open: boolean) => onOpenMenuChange(open ? key : null),
@@ -141,8 +162,14 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
   if (form.category && !isKnownValue(CATEGORY_VALUES, form.category)) {
     categoryOptions.unshift({ value: form.category, label: form.category });
   }
-  const currencyOptions = CURRENCY_VALUES.map((v) => ({ value: v as string, label: currencyLabel(v, t) }));
-  const cycleOptions = BILLING_CYCLE_VALUES.map((v) => ({ value: v, label: t(`addSubscription.cycles.${v}`) }));
+  const currencyOptions = CURRENCY_VALUES.map((v) => ({
+    value: v as string,
+    label: currencyLabel(v, t),
+  }));
+  const cycleOptions = BILLING_CYCLE_VALUES.map((v) => ({
+    value: v,
+    label: t(`addSubscription.cycles.${v}`),
+  }));
   const weekdayOptions = t("home.list.weekdays")
     .split(",")
     .map((label, i) => ({ value: String(i), label }));
@@ -153,10 +180,13 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
 
   // ---------- 공통 값 ----------
   const err = (code?: string) => (code ? t(`detail.errors.${code}`) : undefined);
-  const errA11y = (code?: string) => (code ? t("detail.a11y.error", { message: t(`detail.errors.${code}`) }) : undefined);
+  const errA11y = (code?: string) =>
+    code ? t("detail.a11y.error", { message: t(`detail.errors.${code}`) }) : undefined;
   const title = t("addForm.title");
   const weekly = form.billingCycle === "weekly";
-  const dayLabel = t(form.billingCycle === "yearly" ? "detail.paymentDayYearly" : "detail.paymentDayMonthly");
+  const dayLabel = t(
+    form.billingCycle === "yearly" ? "detail.paymentDayYearly" : "detail.paymentDayMonthly",
+  );
   const daySuffix = t("addForm.daySuffix");
   const priceKeyboard = currencyDecimals(form.currency) > 0 ? "decimal-pad" : "number-pad";
   const symbol = currencySymbol(form.currency) ?? undefined;
@@ -219,7 +249,12 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
       <NavBar
         title={title}
         leading={{ kind: "text", label: t("addForm.cancel"), onPress: props.onCancel }}
-        trailing={{ kind: "confirm", label: t("addForm.add"), onPress: props.onSave, disabled: props.saving }}
+        trailing={{
+          kind: "confirm",
+          label: t("addForm.add"),
+          onPress: props.onSave,
+          disabled: props.saving,
+        }}
       />
     </View>
   );
@@ -275,7 +310,12 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
             containerClassName="flex-1"
             supporting={<Supporting provenance={tagFor("price")} right={props.convertedLabel} />}
           />
-          <SelectMenu value={form.currency} options={currencyOptions} onChange={props.onChangeCurrency} {...menu("currency")}>
+          <SelectMenu
+            value={form.currency}
+            options={currencyOptions}
+            onChange={props.onChangeCurrency}
+            {...menu("currency")}
+          >
             <OutlinedSelectField
               label={t("addSubscription.currency")}
               valueLabel={form.currency}
@@ -285,13 +325,18 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
             />
           </SelectMenu>
         </View>
-        {props.fxNote ? <Text className="type-footnote text-ink-2 px-8 mt-3">{props.fxNote}</Text> : null}
+        {props.fxNote ? (
+          <Text className="type-footnote text-ink-2 px-8 mt-3">{props.fxNote}</Text>
+        ) : null}
 
         <GroupTitle title={t("addSubscription.paymentInfo")} />
         <View className="flex-row items-center gap-2 px-5 mb-1">
           <Text className="type-caption text-ink-2">{cycleLabel}</Text>
           {tagFor("billingCycle") ? (
-            <ProvenanceTag label={provenance.label} accessibilityLabel={provenance.accessibilityLabel} />
+            <ProvenanceTag
+              label={provenance.label}
+              accessibilityLabel={provenance.accessibilityLabel}
+            />
           ) : null}
         </View>
         <View className="mx-4">{segmented}</View>
@@ -329,7 +374,12 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
       <View>
         <GroupTitle title={t("addSubscription.basicInfo")} first />
         <ListGroup separatorInset="text">
-          <FormTextRow {...nameField} align="edge" returnKeyType="done" provenance={tagFor("serviceName")} />
+          <FormTextRow
+            {...nameField}
+            align="edge"
+            returnKeyType="done"
+            provenance={tagFor("serviceName")}
+          />
           <FormSelect
             label={t("addSubscription.category")}
             value={form.category}
@@ -378,13 +428,17 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
               >
                 <CurrencyPill
                   code={form.currency}
-                  accessibilityLabel={t("addForm.currencyA11y", { currency: currencyLabel(form.currency, t) })}
+                  accessibilityLabel={t("addForm.currencyA11y", {
+                    currency: currencyLabel(form.currency, t),
+                  })}
                 />
               </SelectMenu>
             }
           />
         </ListGroup>
-        {props.fxNote ? <Text className="type-footnote text-ink-2 px-8 mt-2">{props.fxNote}</Text> : null}
+        {props.fxNote ? (
+          <Text className="type-footnote text-ink-2 px-8 mt-2">{props.fxNote}</Text>
+        ) : null}
 
         <GroupTitle title={t("addSubscription.paymentInfo")} />
         <ListGroup separatorInset="text">

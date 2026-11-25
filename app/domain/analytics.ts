@@ -1,11 +1,12 @@
 // 분석 화면 데이터 모델: 표시 통화로 환산한 월 금액 기준 비싼 순 순위(구독별·카테고리별), 비율·누적 비율, 70% 울타리, 한 줄 인사이트.
 // 화면과 무관한 순수 함수 (DESIGN.md Components → Analytics Ranking)
-import type { Subscription } from "../types/Subscription";
+
 import type { ExchangeRates } from "../types/Currency";
-import { normalizeBillingCycle, toMonthlyAmount, type SubscriptionBillingCycle } from "./billing";
-import { DEFAULT_DISPLAY_CURRENCY, convertMoney, roundMoney, type DisplayCurrency } from "./money";
-import { cumulativePercents, largestRemainderPercents } from "./shares";
+import type { Subscription } from "../types/Subscription";
 import { CATEGORY_VALUES } from "../utils/subscriptionOptions";
+import { normalizeBillingCycle, type SubscriptionBillingCycle, toMonthlyAmount } from "./billing";
+import { convertMoney, DEFAULT_DISPLAY_CURRENCY, type DisplayCurrency, roundMoney } from "./money";
+import { cumulativePercents, largestRemainderPercents } from "./shares";
 
 /** 울타리를 치는 누적 비율 (%) */
 export const FENCE_PERCENT = 70;
@@ -87,15 +88,17 @@ const validPrice = (sub: Subscription): boolean =>
   typeof sub.price === "number" && Number.isFinite(sub.price) && sub.price >= 0;
 
 /** 금액 큰 순. 같으면 이름, 그다음 key 순으로 늘 같은 순서 */
-const byAmountDesc = <T extends { monthly: number; key: string }>(
-  name: (item: T) => string,
-) => (a: T, b: T): number =>
-  b.monthly - a.monthly ||
-  (name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0) ||
-  (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+const byAmountDesc =
+  <T extends { monthly: number; key: string }>(name: (item: T) => string) =>
+  (a: T, b: T): number =>
+    b.monthly - a.monthly ||
+    (name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0) ||
+    (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
 /** 저장된 카테고리를 묶음 기준으로: 알려진 값은 소문자 키, 빈 값은 기타, 나머지는 입력값 그대로 */
-export const normalizeCategory = (category: string | undefined): { key: string; known: boolean } => {
+export const normalizeCategory = (
+  category: string | undefined,
+): { key: string; known: boolean } => {
   const trimmed = category?.trim() ?? "";
   if (!trimmed) return { key: OTHER_CATEGORY, known: true };
   const lower = trimmed.toLowerCase();
@@ -168,13 +171,17 @@ export const buildAnalyticsModel = (
   const subs = subscriptions.filter(validPrice);
   const currencyOf = (sub: Subscription) => (sub.currency || "KRW").toUpperCase();
   // 환율이 없는 통화의 구독은 금액을 비교할 수 없으므로 순위에서 뺌 (환율 안내에 따로 알림)
-  const convertible = (sub: Subscription) => convertMoney(1, currencyOf(sub), display, rates) != null;
+  const convertible = (sub: Subscription) =>
+    convertMoney(1, currencyOf(sub), display, rates) != null;
 
   const subRows = subs
     .filter(convertible)
     .map((sub) => {
       const currency = currencyOf(sub);
-      const monthly = toMonthlyAmount(convertMoney(sub.price, currency, display, rates) ?? 0, sub.billingCycle);
+      const monthly = toMonthlyAmount(
+        convertMoney(sub.price, currency, display, rates) ?? 0,
+        sub.billingCycle,
+      );
       return {
         key: sub.id,
         subscription: sub,
@@ -201,7 +208,10 @@ export const buildAnalyticsModel = (
   const categoryRows = [...groups.values()].sort(byAmountDesc((row) => row.category));
 
   // 표시 금액과 맞도록 월 합계를 표시 통화 자릿수로 반올림한 뒤 연간은 그 12배 (홈과 같은 규칙)
-  const monthly = roundMoney(subRows.reduce((sum, r) => sum + r.monthly, 0), display);
+  const monthly = roundMoney(
+    subRows.reduce((sum, r) => sum + r.monthly, 0),
+    display,
+  );
   const currencies = [...new Set(subs.map(currencyOf))].filter((c) => c !== display);
 
   return {

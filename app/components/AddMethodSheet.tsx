@@ -2,13 +2,14 @@
 // - iOS: sheet-grouped 바탕 위 surface 묶음 카드에 두 행. 앞쪽 40 타일(촬영은 brand 채움, 직접 입력은 surface-2), 남은 횟수 칩, › 꺾쇠
 // - Android: M3 바텀 시트의 목록 행(72). 앞쪽 40 원, 남은 횟수 칩, 꺾쇠 없음
 // 아래 Footnote로 촬영 횟수가 일주일마다 다시 생긴다는 안내
-import type { ReactNode } from "react";
-import { Platform, Pressable, Text, View } from "react-native";
+
 import * as Haptics from "expo-haptics";
 import { Camera, ChevronRight, Pencil } from "lucide-react-native";
+import type { ReactNode } from "react";
+import { Platform, Pressable, Text, View } from "react-native";
 import { useTranslation } from "../hooks/useTranslation";
-import Sheet, { SheetHeader } from "./Sheet";
 import ListGroup from "./ListGroup";
+import Sheet, { SheetHeader } from "./Sheet";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -35,7 +36,15 @@ interface MethodRowProps {
   accessibilityLabel: string;
 }
 
-function MethodRow({ leading, tone, title, subtitle, chip, onPress, accessibilityLabel }: MethodRowProps) {
+function MethodRow({
+  leading,
+  tone,
+  title,
+  subtitle,
+  chip,
+  onPress,
+  accessibilityLabel,
+}: MethodRowProps) {
   const { ink3 } = useTokenColors();
   const well = tone === "brand" ? "bg-brand" : "bg-surface-2";
   return (
@@ -64,7 +73,11 @@ function MethodRow({ leading, tone, title, subtitle, chip, onPress, accessibilit
       </View>
       {chip ? (
         <View className="h-6 px-2 rounded-chip bg-surface-2 justify-center">
-          <Text className="type-caption-strong text-ink-2" numberOfLines={1} maxFontSizeMultiplier={1.3}>
+          <Text
+            className="type-caption-strong text-ink-2"
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.3}
+          >
             {chip}
           </Text>
         </View>
@@ -122,7 +135,9 @@ export default function AddMethodSheet({
     <Sheet visible={visible} onClose={onClose} onClosed={onClosed} accessibilityLabel={title}>
       <SheetHeader title={title} onClose={onClose} closeLabel={t("common.close")} />
       {IS_ANDROID ? <View>{rows}</View> : <ListGroup separatorInset="tile">{rows}</ListGroup>}
-      <Text className={`type-footnote text-ink-2 ${IS_ANDROID ? "px-6 mt-2 mb-2" : "px-8 mt-3 mb-1"}`}>
+      <Text
+        className={`type-footnote text-ink-2 ${IS_ANDROID ? "px-6 mt-2 mb-2" : "px-8 mt-3 mb-1"}`}
+      >
         {t("addMethod.weeklyNote")}
       </Text>
     </Sheet>

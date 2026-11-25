@@ -3,7 +3,7 @@
  * 외부 API로부터 환율 데이터를 가져오고 검증하는 서비스
  */
 
-import { ExchangeRates } from "../types/Currency";
+import type { ExchangeRates } from "../types/Currency";
 
 // Fallback 환율 상수 (API 실패 시 사용)
 export const FALLBACK_RATES: ExchangeRates = {
@@ -46,10 +46,7 @@ export function validateResponse(data: any): boolean {
  * @returns 지연 시간 (밀리초)
  */
 function getRetryDelay(attempt: number): number {
-  return Math.min(
-    RETRY_CONFIG.baseDelay * Math.pow(2, attempt),
-    RETRY_CONFIG.maxDelay
-  );
+  return Math.min(RETRY_CONFIG.baseDelay * 2 ** attempt, RETRY_CONFIG.maxDelay);
 }
 
 /**
@@ -116,7 +113,7 @@ export async function fetchRates(): Promise<ExchangeRates> {
           console.log(
             `[ExchangeRateService] Retrying in ${delay}ms (attempt ${
               attempt + 1
-            }/${RETRY_CONFIG.maxAttempts})`
+            }/${RETRY_CONFIG.maxAttempts})`,
           );
         }
         await sleep(delay);
@@ -127,26 +124,19 @@ export async function fetchRates(): Promise<ExchangeRates> {
       // 성공 시 로그 출력
       if (attempt > 0 && __DEV__) {
         console.log(
-          `[ExchangeRateService] Successfully fetched rates after ${
-            attempt + 1
-          } attempts`
+          `[ExchangeRateService] Successfully fetched rates after ${attempt + 1} attempts`,
         );
       }
 
       return rates;
     } catch (error) {
       lastError = error as Error;
-      console.error(
-        `[ExchangeRateService] Attempt ${attempt + 1} failed:`,
-        error
-      );
+      console.error(`[ExchangeRateService] Attempt ${attempt + 1} failed:`, error);
     }
   }
 
   // 모든 재시도 실패 시 fallback 환율 사용
-  console.warn(
-    "[ExchangeRateService] All retry attempts failed, using fallback rates"
-  );
+  console.warn("[ExchangeRateService] All retry attempts failed, using fallback rates");
   console.error("[ExchangeRateService] Last error:", lastError);
 
   return {

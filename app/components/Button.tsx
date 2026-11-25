@@ -5,8 +5,9 @@
 //   명세의 라벨(iOS ink-3, Android ink 38%)은 iOS 다크 4.05:1, Android 2.33~2.88:1이라 이유를 알리는 글자로 읽기 어려움.
 //   ink-2는 네 경우 모두 4.5:1 이상 (iOS 5.88/5.67, Android 5.38/6.12)
 // - outline: 투명 + 1px ink-3 테두리 + ink 라벨 ("직접 입력")
-import { Platform } from "react-native";
+
 import { Button as HeroButton } from "heroui-native";
+import { Platform } from "react-native";
 
 export type ButtonVariant = "primary" | "secondary" | "outline";
 

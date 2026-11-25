@@ -1,23 +1,23 @@
 import {
-  Play,
-  Tv,
-  Smartphone,
-  Music,
-  Headphones,
-  Gamepad2,
   Book,
-  Search,
-  ShoppingCart,
-  Coffee,
-  Car,
-  Cloud,
-  Sparkles,
   Bot,
   Brain,
-  Shield,
   Briefcase,
-  MessageCircle,
+  Car,
+  Cloud,
+  Coffee,
   CreditCard,
+  Gamepad2,
+  Headphones,
+  MessageCircle,
+  Music,
+  Play,
+  Search,
+  Shield,
+  ShoppingCart,
+  Smartphone,
+  Sparkles,
+  Tv,
 } from "lucide-react-native";
 
 interface IconProps {
@@ -70,10 +70,9 @@ export const SearchIcon = ({ size = 24, color = "#03C75A" }: IconProps) => (
 );
 
 // Shopping Cart 아이콘 (쇼핑 멤버십)
-export const ShoppingCartIcon = ({
-  size = 24,
-  color = "#FF6B6B",
-}: IconProps) => <ShoppingCart size={size} color={color} />;
+export const ShoppingCartIcon = ({ size = 24, color = "#FF6B6B" }: IconProps) => (
+  <ShoppingCart size={size} color={color} />
+);
 
 // Coffee 아이콘 (커피, 음료 구독)
 export const CoffeeIcon = ({ size = 24, color = "#8B4513" }: IconProps) => (

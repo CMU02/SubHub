@@ -1,11 +1,11 @@
-import React, { useMemo } from "react";
 import {
   DarkTheme,
   DefaultTheme,
-  NavigationContainer,
   type InitialState,
+  NavigationContainer,
   type Theme,
 } from "@react-navigation/native";
+import React, { useMemo } from "react";
 import { useCSSVariable } from "uniwind";
 import { useTheme } from "../context/ThemeProvider";
 import MainStack from "./MainStack";
@@ -32,7 +32,12 @@ const DEV_INITIAL_STATE: InitialState | undefined = (() => {
         {
           name: "MainTabs",
           state: {
-            routes: [{ name: "Settings", state: { routes: [{ name: "SettingsRoot" }, { name: "PrivacyPolicy" }] } }],
+            routes: [
+              {
+                name: "Settings",
+                state: { routes: [{ name: "SettingsRoot" }, { name: "PrivacyPolicy" }] },
+              },
+            ],
           },
         },
       ],
@@ -52,7 +57,17 @@ const DEV_INITIAL_STATE: InitialState | undefined = (() => {
           state: {
             routes:
               addState === "icon"
-                ? [formRoute, { name: "IconSelection", params: { selectedIconId: "sparkles", serviceName: "ChatGPT Plus", color: "#00C7BE" } }]
+                ? [
+                    formRoute,
+                    {
+                      name: "IconSelection",
+                      params: {
+                        selectedIconId: "sparkles",
+                        serviceName: "ChatGPT Plus",
+                        color: "#00C7BE",
+                      },
+                    },
+                  ]
                 : [formRoute],
           },
         },
@@ -79,7 +94,10 @@ const DEV_INITIAL_STATE: InitialState | undefined = (() => {
             {
               name: tab,
               state: {
-                routes: [{ name: TAB_ROOT[tab] ?? "HomeRoot" }, { name: "SubscriptionDetail", params: { subscriptionId } }],
+                routes: [
+                  { name: TAB_ROOT[tab] ?? "HomeRoot" },
+                  { name: "SubscriptionDetail", params: { subscriptionId } },
+                ],
               },
             },
           ],

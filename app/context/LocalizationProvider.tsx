@@ -1,20 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getLocales } from "expo-localization";
-import {
-  createContext,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-import {
-  translations,
-  SupportedLocale,
-  supportedLocales,
-  defaultLocale,
-  TranslationKeys,
-} from "../locales";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { STORAGE_KEYS } from "../constants/storageKeys";
+import {
+  defaultLocale,
+  type SupportedLocale,
+  supportedLocales,
+  TranslationKeys,
+  translations,
+} from "../locales";
 
 // LocalizationContext 타입 정의
 interface LocalizationContextProps {
@@ -30,9 +24,7 @@ interface LocalizationProviderProps {
   children: ReactNode;
 }
 
-const LocalizationContext = createContext<LocalizationContextProps | undefined>(
-  undefined,
-);
+const LocalizationContext = createContext<LocalizationContextProps | undefined>(undefined);
 
 const LOCALE_STORAGE_KEY = STORAGE_KEYS.LOCALE_PREFERENCE;
 
@@ -44,9 +36,7 @@ const detectDeviceLocale = (): SupportedLocale => {
     : defaultLocale;
 };
 
-export default function LocalizationProvider({
-  children,
-}: LocalizationProviderProps) {
+export default function LocalizationProvider({ children }: LocalizationProviderProps) {
   const [locale, setLocale] = useState<SupportedLocale>(defaultLocale);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -56,10 +46,7 @@ export default function LocalizationProvider({
         // 1. AsyncStorage에서 저장된 언어 설정 확인 (Requirement 3.5)
         const savedLocale = await AsyncStorage.getItem(LOCALE_STORAGE_KEY);
 
-        if (
-          savedLocale &&
-          supportedLocales.includes(savedLocale as SupportedLocale)
-        ) {
+        if (savedLocale && supportedLocales.includes(savedLocale as SupportedLocale)) {
           setLocale(savedLocale as SupportedLocale);
         } else {
           // 2. 저장된 설정이 없으면 기기 언어 감지 후 저장 (지원하지 않으면 영어)
@@ -109,11 +96,7 @@ export default function LocalizationProvider({
 
       // 키 경로를 따라 번역 찾기
       for (const k of keys) {
-        if (
-          translation &&
-          typeof translation === "object" &&
-          k in translation
-        ) {
+        if (translation && typeof translation === "object" && k in translation) {
           translation = translation[k];
         } else {
           translation = undefined;
@@ -124,9 +107,7 @@ export default function LocalizationProvider({
       // 번역을 찾지 못한 경우 영어로 폴백 (Requirement 2.5)
       if (typeof translation !== "string") {
         if (__DEV__) {
-          console.warn(
-            `번역 키 누락: "${key}" (언어: ${locale}), 영어로 폴백합니다.`,
-          );
+          console.warn(`번역 키 누락: "${key}" (언어: ${locale}), 영어로 폴백합니다.`);
         }
 
         // 영어 번역에서 찾기
@@ -159,10 +140,7 @@ export default function LocalizationProvider({
       if (params) {
         Object.keys(params).forEach((paramKey) => {
           const placeholder = `{{${paramKey}}}`;
-          translation = translation.replace(
-            new RegExp(placeholder, "g"),
-            params[paramKey],
-          );
+          translation = translation.replace(new RegExp(placeholder, "g"), params[paramKey]);
         });
       }
 
@@ -185,9 +163,7 @@ export default function LocalizationProvider({
   if (isLoading) return null;
 
   return (
-    <LocalizationContext.Provider value={contextValue}>
-      {children}
-    </LocalizationContext.Provider>
+    <LocalizationContext.Provider value={contextValue}>{children}</LocalizationContext.Provider>
   );
 }
 
@@ -195,9 +171,7 @@ export default function LocalizationProvider({
 export const useLocalization = (): LocalizationContextProps => {
   const context = useContext(LocalizationContext);
   if (context === undefined) {
-    throw new Error(
-      "useLocalization must be used within a LocalizationProvider",
-    );
+    throw new Error("useLocalization must be used within a LocalizationProvider");
   }
   return context;
 };

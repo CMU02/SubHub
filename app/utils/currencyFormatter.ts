@@ -5,10 +5,10 @@
  */
 
 import {
-  CurrencyMode,
-  ExchangeRates,
   CURRENCY_SYMBOLS,
+  type CurrencyMode,
   DECIMAL_PLACES,
+  type ExchangeRates,
 } from "../types/Currency";
 
 /**
@@ -54,7 +54,7 @@ export function formatCurrency(amount: number, currency: CurrencyMode): string {
 export function convertCurrency(
   amountUSD: number,
   targetCurrency: CurrencyMode,
-  rates: ExchangeRates
+  rates: ExchangeRates,
 ): number {
   // USD는 변환 불필요
   if (targetCurrency === "USD") {
@@ -86,11 +86,7 @@ export function convertCurrency(
  * convertToUSD(1400, "KRW", { USD_KRW: 1400, USD_JPY: 150, lastUpdated: Date.now() })
  * // 1
  */
-export function convertToUSD(
-  amount: number,
-  sourceCurrency: string,
-  rates: ExchangeRates
-): number {
+export function convertToUSD(amount: number, sourceCurrency: string, rates: ExchangeRates): number {
   // 이미 USD면 변환 불필요
   if (sourceCurrency === "USD") {
     return amount;

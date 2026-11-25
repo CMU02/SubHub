@@ -4,21 +4,21 @@
 //   Android는 탭 누름(tabPress)을 받은 네이티브 스택이 popToTop
 // - Android 뒤로 키는 지금 탭의 스택부터 꺼냄
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import Home from "../screens/home";
-import UpcomingPayments from "../screens/upcoming-payments";
 import Analytics from "../screens/analytics";
-import Settings from "../screens/settings";
-import SubDetail from "../screens/sub-detail";
+import Home from "../screens/home";
 import IconSelection from "../screens/IconSelection";
 import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
+import Settings from "../screens/settings";
+import SubDetail from "../screens/sub-detail";
+import UpcomingPayments from "../screens/upcoming-payments";
 import { InTabProvider } from "./tabBarInset";
-import { useStackScreenOptions } from "./useStackScreenOptions";
 import type {
   AnalyticsStackList,
   HomeStackList,
   SettingsStackList,
   UpcomingStackList,
 } from "./types";
+import { useStackScreenOptions } from "./useStackScreenOptions";
 
 const HomeNav = createNativeStackNavigator<HomeStackList>();
 const UpcomingNav = createNativeStackNavigator<UpcomingStackList>();

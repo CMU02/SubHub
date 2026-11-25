@@ -3,11 +3,12 @@
 // - 가운데: 카메라 미리보기 + 3:4 맞춤 틀(네 모서리 꺾쇠, 3px ink, 모서리 12)
 // - 아래 막대: 전송 안내(Footnote ink-2, "사진은 글자 인식을 위해서만 전송되고…") → 왼쪽 사진 보관함 버튼, 가운데 80 셔터
 // 위·아래 막대는 미리보기와 겹치지 않는 불투명 바탕이라 밝은 영수증 위에서도 글자가 읽힘
-import type { ReactNode } from "react";
-import { Platform, Pressable, Text, View, useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+
 import * as Haptics from "expo-haptics";
 import { Images, SwitchCamera, X } from "lucide-react-native";
+import type { ReactNode } from "react";
+import { Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -48,7 +49,15 @@ interface CameraTopBarProps {
   disabled?: boolean;
 }
 
-export function CameraTopBar({ title, subtitle, closeLabel, flipLabel, onClose, onFlip, disabled }: CameraTopBarProps) {
+export function CameraTopBar({
+  title,
+  subtitle,
+  closeLabel,
+  flipLabel,
+  onClose,
+  onFlip,
+  disabled,
+}: CameraTopBarProps) {
   const insets = useSafeAreaInsets();
   const { ink } = useTokenColors();
   return (
@@ -87,23 +96,48 @@ export function Viewfinder({ width, height }: { width: number; height: number })
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       className="absolute"
-      style={{ left: (width - frameW) / 2, top: (height - frameH) / 2, width: frameW, height: frameH }}
+      style={{
+        left: (width - frameW) / 2,
+        top: (height - frameH) / 2,
+        width: frameW,
+        height: frameH,
+      }}
     >
       <View
         className={`${corner} left-0 top-0`}
-        style={{ ...size, borderTopWidth: STROKE, borderLeftWidth: STROKE, borderTopLeftRadius: RADIUS }}
+        style={{
+          ...size,
+          borderTopWidth: STROKE,
+          borderLeftWidth: STROKE,
+          borderTopLeftRadius: RADIUS,
+        }}
       />
       <View
         className={`${corner} right-0 top-0`}
-        style={{ ...size, borderTopWidth: STROKE, borderRightWidth: STROKE, borderTopRightRadius: RADIUS }}
+        style={{
+          ...size,
+          borderTopWidth: STROKE,
+          borderRightWidth: STROKE,
+          borderTopRightRadius: RADIUS,
+        }}
       />
       <View
         className={`${corner} left-0 bottom-0`}
-        style={{ ...size, borderBottomWidth: STROKE, borderLeftWidth: STROKE, borderBottomLeftRadius: RADIUS }}
+        style={{
+          ...size,
+          borderBottomWidth: STROKE,
+          borderLeftWidth: STROKE,
+          borderBottomLeftRadius: RADIUS,
+        }}
       />
       <View
         className={`${corner} right-0 bottom-0`}
-        style={{ ...size, borderBottomWidth: STROKE, borderRightWidth: STROKE, borderBottomRightRadius: RADIUS }}
+        style={{
+          ...size,
+          borderBottomWidth: STROKE,
+          borderRightWidth: STROKE,
+          borderBottomRightRadius: RADIUS,
+        }}
       />
     </View>
   );
@@ -160,7 +194,12 @@ export function CameraBottomBar({
           accessibilityState={{ disabled: !!disabled }}
           android_ripple={{ color: "#FFFFFF29", borderless: false }}
           className="absolute rounded-panel bg-surface-2 items-center justify-center overflow-hidden ios:active:opacity-70"
-          style={{ left: galleryLeft, top: 40 - gallerySize / 2, width: gallerySize, height: gallerySize }}
+          style={{
+            left: galleryLeft,
+            top: 40 - gallerySize / 2,
+            width: gallerySize,
+            height: gallerySize,
+          }}
         >
           <Images size={24} strokeWidth={1.75} color={ink} />
         </Pressable>

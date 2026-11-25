@@ -15,7 +15,14 @@
  * - currency: 통화 고르기 시트
  * - privacy: 개인정보처리방침 (설정 스택에 쌓음)
  */
-export type DevSettingsState = "list" | "ai1" | "aiDone" | "nickname" | "delete" | "privacy" | "currency";
+export type DevSettingsState =
+  | "list"
+  | "ai1"
+  | "aiDone"
+  | "nickname"
+  | "delete"
+  | "privacy"
+  | "currency";
 export const DEV_SETTINGS_AT_LAUNCH = null as DevSettingsState | null;
 
 /** Figma처럼 "광고 개인정보 보호 옵션" 행을 늘 보여 줌 (시뮬레이터에서는 동의 양식이 없어 숨겨지므로) */

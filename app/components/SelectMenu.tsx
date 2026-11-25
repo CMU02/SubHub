@@ -4,11 +4,12 @@
 // - Android: 필드 바로 아래 같은 폭의 M3 메뉴. surface-2 + M3 Level 2, 선택 항목 뒤에 brand-ink 체크
 // iOS 시트(구독 추가) 안에서는 메뉴를 그 시트 안의 PortalHost에 그림: HeroUI는 트리거 위치를 시트 기준으로 재는데
 // 기본 포털은 창 전체 기준이라 시트가 내려온 만큼(약 60pt) 메뉴가 위로 어긋남 (MenuHost 참고)
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+
 import { PortalHost, Select } from "heroui-native";
 import { Check } from "lucide-react-native";
+import { createContext, type ReactNode, useContext, useState } from "react";
+import { Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -29,7 +30,11 @@ export function MenuHost({ name, children }: { name: string; children: ReactNode
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const [hostHeight, setHostHeight] = useState(windowHeight);
-  const hostInsets = { ...insets, top: 0, bottom: insets.bottom + Math.max(0, windowHeight - hostHeight) };
+  const hostInsets = {
+    ...insets,
+    top: 0,
+    bottom: insets.bottom + Math.max(0, windowHeight - hostHeight),
+  };
   return (
     <MenuHostContext.Provider value={name}>
       <View style={styles.fill} onLayout={(e) => setHostHeight(e.nativeEvent.layout.height)}>

@@ -4,14 +4,15 @@
 // - Android: M3 대화상자(28 모서리, Level 3). Headline Small 제목, 외곽선 입력(라벨 "닉네임", 끝 지우기),
 //   아래 "3/20"(Caption ink-2), 오른쪽 아래 글자 버튼 취소·저장(brand-ink). 키보드가 올라오면 위로 비킴
 // 입력은 열 때의 닉네임으로 시작하고, 저장할 때 앞뒤 공백을 지움
-import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
+
 import { Dialog } from "heroui-native";
 import { CircleX } from "lucide-react-native";
-import Sheet from "./Sheet";
+import { useEffect, useState } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { LEVEL_3, TextAction } from "./ConfirmDialog";
 import NavBar from "./NavBar";
 import { OutlinedTextField } from "./OutlinedField";
-import { LEVEL_3, TextAction } from "./ConfirmDialog";
+import Sheet from "./Sheet";
 import { useTokenColors } from "./useTokenColors";
 
 export const NICKNAME_MAX_LENGTH = 20;
@@ -48,7 +49,13 @@ function ClearButton({ label, onPress }: { label: string; onPress: () => void })
   );
 }
 
-export default function NicknameEditor({ visible, initialValue, onCancel, onSave, labels }: NicknameEditorProps) {
+export default function NicknameEditor({
+  visible,
+  initialValue,
+  onCancel,
+  onSave,
+  labels,
+}: NicknameEditorProps) {
   const [value, setValue] = useState(initialValue);
 
   // 열 때마다 지금 닉네임으로 다시 채움
@@ -65,7 +72,11 @@ export default function NicknameEditor({ visible, initialValue, onCancel, onSave
       <Dialog isOpen={visible} onOpenChange={(open) => (open ? null : onCancel())}>
         <Dialog.Portal>
           <Dialog.Overlay className="bg-scrim" />
-          <KeyboardAvoidingView behavior="padding" className="flex-1 justify-center" pointerEvents="box-none">
+          <KeyboardAvoidingView
+            behavior="padding"
+            className="flex-1 justify-center"
+            pointerEvents="box-none"
+          >
             <Dialog.Content
               isSwipeable={false}
               className="mx-[30px] p-6 rounded-dialog bg-surface-sheet"

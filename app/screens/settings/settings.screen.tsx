@@ -7,26 +7,26 @@
 // - AI 촬영 횟수: AI 촬영 카드 (모두 남음 / 줄어듦 + 광고 보고 1회 더 받기)
 // - 정보: 버전, 개인정보처리방침, 광고 개인정보 보호 옵션(동의 대상 지역에서만)
 // - 맨 아래 따로 떨어진 위험 행 "모든 데이터 삭제" → 확인(iOS alert / Android dialog)
-import { useEffect, useRef, type ReactNode } from "react";
-import { Platform, ScrollView, View, type ScrollViewInstance } from "react-native";
+import { type ReactNode, useEffect, useRef } from "react";
+import { Platform, ScrollView, type ScrollViewInstance, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useBottomContentPadding } from "../../navigations/tabBarInset";
-import { useTranslation } from "../../hooks/useTranslation";
-import type { ThemePreference } from "../../context/ThemeProvider";
-import type { SupportedLocale } from "../../locales";
-import TabHeader from "../../components/TabHeader";
-import InlineTitleBar from "../../components/InlineTitleBar";
-import SectionHeader from "../../components/SectionHeader";
-import ListGroup from "../../components/ListGroup";
-import { ChoiceRow, PushRow } from "../../components/ListRow";
-import { DestructiveRow, InfoRow } from "../../components/InfoRow";
-import Segmented from "../../components/Segmented";
 import AIPhotoCard from "../../components/AIPhotoCard";
-import NicknameEditor, { NICKNAME_MAX_LENGTH } from "../../components/NicknameEditor";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import CurrencyPicker from "../../components/CurrencyPicker";
+import { DestructiveRow, InfoRow } from "../../components/InfoRow";
+import InlineTitleBar from "../../components/InlineTitleBar";
+import ListGroup from "../../components/ListGroup";
+import { ChoiceRow, PushRow } from "../../components/ListRow";
+import NicknameEditor, { NICKNAME_MAX_LENGTH } from "../../components/NicknameEditor";
+import SectionHeader from "../../components/SectionHeader";
+import Segmented from "../../components/Segmented";
+import TabHeader from "../../components/TabHeader";
+import type { ThemePreference } from "../../context/ThemeProvider";
 import type { DisplayCurrency } from "../../domain/money";
+import { useTranslation } from "../../hooks/useTranslation";
+import type { SupportedLocale } from "../../locales";
+import { useBottomContentPadding } from "../../navigations/tabBarInset";
 
 const IS_ANDROID = Platform.OS === "android";
 
@@ -81,7 +81,15 @@ export interface SettingsScreenProps {
 }
 
 /** 섹션: 머리 + 내용. 섹션 사이는 24 */
-function Section({ title, first, children }: { title: string; first?: boolean; children: ReactNode }) {
+function Section({
+  title,
+  first,
+  children,
+}: {
+  title: string;
+  first?: boolean;
+  children: ReactNode;
+}) {
   return (
     <View className={first ? "ios:mt-8 android:mt-6" : "mt-6"}>
       <SectionHeader title={title} />
@@ -217,11 +225,18 @@ export default function SettingsScreen(props: SettingsScreenProps) {
     <View className="flex-1 bg-background">
       {IS_ANDROID ? (
         <>
-          <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={contentContainerStyle}>
+          <ScrollView
+            ref={scrollRef}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={contentContainerStyle}
+          >
             {content}
           </ScrollView>
           {/* 스크롤된 내용이 상태 표시줄 글자와 겹치지 않도록 바탕색 띠를 덮음 */}
-          <View className="absolute top-0 left-0 right-0 bg-background" style={{ height: insets.top }} />
+          <View
+            className="absolute top-0 left-0 right-0 bg-background"
+            style={{ height: insets.top }}
+          />
         </>
       ) : (
         <>

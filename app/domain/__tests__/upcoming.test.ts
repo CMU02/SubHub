@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import type { Subscription } from "../../types/Subscription";
 import {
   addMonths,
   buildMonthGrid,
@@ -12,7 +13,6 @@ import {
   startOfMonth,
   summarizeMonth,
 } from "../upcoming";
-import type { Subscription } from "../../types/Subscription";
 
 const RATES = { USD_KRW: 1450, USD_JPY: 150, lastUpdated: 0 };
 const TODAY = new Date(2026, 10, 23); // Figma 기준일 2026-11-23 (월)

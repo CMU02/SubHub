@@ -3,41 +3,43 @@
 // - 오류는 건드린 칸만 보여 주고, [추가]/[저장]을 누르면 모두 보여 줌 (버튼은 막지 않음: Figma add-form-error)
 // - 저장: 구독을 만들고 → 알림이 켜져 있으면 결제 알림 예약 → 목록 새로 읽기 → 확인 알림 → 홈 탭으로 돌아가 새 정류장 표시
 // - iOS 시트는 고친 내용이 있으면 밀어서 닫기를 막음 ([취소]로만 닫힘)
+
+import { type RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
-import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
-import AddSubscriptionScreen, { type AddMenuKey } from "./addSubscription.screen";
-import type { AddFlowNavigationProp, AddFlowStackList } from "../../navigations/types";
-import { useTranslation } from "../../hooks/useTranslation";
-import { useExchangeRate } from "../../hooks/useExchangeRate";
-import { showNotice } from "../../stores/useNoticeStore";
-import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
-import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
-import { createSubscription } from "../../services/subscriptionService";
-import { schedulePaymentNotification } from "../../services/notificationService";
-import { FALLBACK_RATES } from "../../types/Currency";
 import { startOfDay } from "../../domain/billing";
 import { convertMoney, formatMoney } from "../../domain/money";
-import { useDisplayCurrency } from "../../stores/useSettingsStore";
-import { fxNoteFor } from "../../utils/subscriptionLabels";
 import {
+  type AiFilledField,
   buildCreateInput,
+  type FormErrors,
   finishPriceInput,
   hasErrors,
   newSubscriptionForm,
   parsePriceInput,
+  type SubscriptionForm,
   sanitizeDayInput,
   sanitizePriceInput,
   validateForm,
-  type AiFilledField,
-  type FormErrors,
-  type SubscriptionForm,
 } from "../../domain/subscriptionForm";
+import { useExchangeRate } from "../../hooks/useExchangeRate";
+import { useTranslation } from "../../hooks/useTranslation";
+import type { AddFlowNavigationProp, AddFlowStackList } from "../../navigations/types";
+import { schedulePaymentNotification } from "../../services/notificationService";
+import { createSubscription } from "../../services/subscriptionService";
+import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
+import { showNotice } from "../../stores/useNoticeStore";
+import { useDisplayCurrency } from "../../stores/useSettingsStore";
+import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
+import { FALLBACK_RATES } from "../../types/Currency";
+import { fxNoteFor } from "../../utils/subscriptionLabels";
+import AddSubscriptionScreen, { type AddMenuKey } from "./addSubscription.screen";
 
 type DevSample = typeof import("./devSample");
 // 개발 빌드에서만 샘플 모듈을 불러옴. 릴리스에서는 __DEV__가 false라 이 require가 번들에서 빠짐
 const dev: DevSample | null = __DEV__ ? require("./devSample") : null;
-const devRates = (): typeof FALLBACK_RATES | null => (__DEV__ ? require("../home/devSample").RATES : null);
+const devRates = (): typeof FALLBACK_RATES | null =>
+  __DEV__ ? require("../home/devSample").RATES : null;
 
 type ErrorField = keyof FormErrors;
 
@@ -67,13 +69,21 @@ const AddSubscriptionLogic = () => {
     const start = newSubscriptionForm(startOfDay(new Date()), params);
     if (!dev || !devState || devState === "form" || devState === "method") return start;
     const form = { ...start.form, ...dev.DEV_FORM_OVERRIDES };
-    return { form: devState === "error" ? { ...form, serviceName: "" } : form, aiFilled: dev.DEV_AI_FILLED };
+    return {
+      form: devState === "error" ? { ...form, serviceName: "" } : form,
+      aiFilled: dev.DEV_AI_FILLED,
+    };
   });
   const rates = (devState ? devRates() : null) ?? liveRates ?? FALLBACK_RATES;
 
   const [form, setForm] = useState<SubscriptionForm>(initial.form);
   const [aiFilled, setAiFilled] = useState<ReadonlySet<AiFilledField>>(
-    () => new Set(devState === "error" ? initial.aiFilled.filter((f) => f !== "serviceName") : initial.aiFilled),
+    () =>
+      new Set(
+        devState === "error"
+          ? initial.aiFilled.filter((f) => f !== "serviceName")
+          : initial.aiFilled,
+      ),
   );
   const [dirty, setDirty] = useState<ReadonlySet<ErrorField>>(new Set());
   const [submitted, setSubmitted] = useState(devState === "error");
@@ -198,7 +208,9 @@ const AddSubscriptionLogic = () => {
       ? convertMoney(price, form.currency, displayCurrency, rates)
       : null;
   const convertedLabel =
-    converted != null ? t("home.list.converted", { amount: formatMoney(converted, displayCurrency) }) : undefined;
+    converted != null
+      ? t("home.list.converted", { amount: formatMoney(converted, displayCurrency) })
+      : undefined;
 
   return (
     <AddSubscriptionScreen
@@ -217,7 +229,9 @@ const AddSubscriptionLogic = () => {
       onChangeCategory={(value) => update("category", value)}
       onChangeCurrency={changeCurrency}
       onChangePrice={(text) => update("price", sanitizePriceInput(text, form.currency))}
-      onBlurPrice={() => setForm((prev) => ({ ...prev, price: finishPriceInput(prev.price, prev.currency) }))}
+      onBlurPrice={() =>
+        setForm((prev) => ({ ...prev, price: finishPriceInput(prev.price, prev.currency) }))
+      }
       onChangeCycle={(value) => update("billingCycle", value)}
       onChangeDay={(text) => update("paymentDate", sanitizeDayInput(text))}
       onChangeWeekday={(value) => update("paymentWeekday", value)}

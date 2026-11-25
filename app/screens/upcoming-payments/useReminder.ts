@@ -3,9 +3,11 @@
 // - 끄기: 설정 저장 후 다시 예약 (설정이 꺼져 있으면 기존 알림만 모두 취소됨)
 // - 설정 앱에서 권한을 허용하고 돌아오면 알림을 켬 (사용자가 켜려던 상태이므로)
 // 개발 샘플일 때는 권한 요청·저장·예약 없이 화면 상태만 바꿈
+
+import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AppState, Linking } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
+import { useTranslation } from "../../hooks/useTranslation";
 import {
   getNotificationSettings,
   hasNotificationPermission,
@@ -14,7 +16,6 @@ import {
   saveNotificationSettings,
 } from "../../services/notificationService";
 import { getSubscriptions } from "../../services/subscriptionService";
-import { useTranslation } from "../../hooks/useTranslation";
 import type { DevUpcomingSample } from "./useUpcomingData";
 
 export interface ReminderState {

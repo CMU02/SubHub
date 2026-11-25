@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import type { Subscription } from "../../types/Subscription";
 import { buildHomeModel } from "../home";
 import { convertMoney, formatKrw, formatMoney, formatNumber } from "../money";
 import { relativeLuminance, tileGlyphTone } from "../tileGlyph";
-import type { Subscription } from "../../types/Subscription";
 
 const RATES = { USD_KRW: 1450, USD_JPY: 150, lastUpdated: 0 };
 const TODAY = new Date(2026, 10, 23); // Figma 기준일 2026-11-23
@@ -94,7 +94,12 @@ describe("buildHomeModel (Figma default, 2026-11-23, 1,450원/$)", () => {
 
   test("목록은 금액 순, 달러는 원화 환산을 함께", () => {
     expect(model.rows.map((r) => r.subscription.serviceName)).toEqual([
-      "ChatGPT Plus", "YouTube Premium", "Netflix", "Spotify", "쿠팡 와우", "iCloud+",
+      "ChatGPT Plus",
+      "YouTube Premium",
+      "Netflix",
+      "Spotify",
+      "쿠팡 와우",
+      "iCloud+",
     ]);
     expect(model.rows[0].converted).toBe(29000);
     expect(model.rows[1].converted).toBeNull();
@@ -103,8 +108,12 @@ describe("buildHomeModel (Figma default, 2026-11-23, 1,450원/$)", () => {
   test("정류장은 실제 남은 일수", () => {
     const days = Object.fromEntries(model.payments.map((p) => [p.name, p.daysUntil]));
     expect(days).toEqual({
-      "ChatGPT Plus": 28, "YouTube Premium": 19, Netflix: 12,
-      Spotify: 25, "쿠팡 와우": 2, "iCloud+": 5,
+      "ChatGPT Plus": 28,
+      "YouTube Premium": 19,
+      Netflix: 12,
+      Spotify: 25,
+      "쿠팡 와우": 2,
+      "iCloud+": 5,
     });
   });
 });
@@ -112,7 +121,8 @@ describe("buildHomeModel (Figma default, 2026-11-23, 1,450원/$)", () => {
 describe("buildHomeModel 경계", () => {
   test("오늘 결제는 todayTotal에 합산", () => {
     const m = buildHomeModel([sub("쿠팡 와우", 7890, 23), sub("Netflix", 13500, 5)], {
-      today: TODAY, rates: RATES,
+      today: TODAY,
+      rates: RATES,
     });
     expect(m.nextDays).toBe(0);
     expect(m.todayTotal).toBe(7890);
@@ -130,7 +140,8 @@ describe("buildHomeModel 경계", () => {
 
   test("연간 결제는 12로 나눠 합산", () => {
     const m = buildHomeModel([sub("도메인", 24000, 10, { billingCycle: "yearly" })], {
-      today: TODAY, rates: RATES,
+      today: TODAY,
+      rates: RATES,
     });
     expect(m.monthly).toBe(2000);
     expect(m.yearly).toBe(24000);
@@ -138,21 +149,40 @@ describe("buildHomeModel 경계", () => {
 
   test("구독이 없으면 0과 null", () => {
     const m = buildHomeModel([], { today: TODAY, rates: RATES });
-    expect(m).toMatchObject({ count: 0, monthly: 0, yearly: 0, nextDays: null, rows: [], payments: [] });
+    expect(m).toMatchObject({
+      count: 0,
+      monthly: 0,
+      yearly: 0,
+      nextDays: null,
+      rows: [],
+      payments: [],
+    });
   });
 
   test("요금 변경 표시는 id로", () => {
-    const m = buildHomeModel(FIGMA, { today: TODAY, rates: RATES, changedIds: new Set(["iCloud+"]) });
+    const m = buildHomeModel(FIGMA, {
+      today: TODAY,
+      rates: RATES,
+      changedIds: new Set(["iCloud+"]),
+    });
     expect(m.rows.find((r) => r.subscription.id === "iCloud+")?.changed).toBe(true);
     expect(m.payments.find((p) => p.name === "iCloud+")?.changed).toBe(true);
     expect(m.payments.find((p) => p.name === "Netflix")?.changed).toBe(false);
   });
 
   test("새 정류장은 방금 추가한 구독의 가장 가까운 결제 한 번만", () => {
-    const m = buildHomeModel(FIGMA, { today: TODAY, rates: RATES, newIds: new Set(["ChatGPT Plus"]) });
+    const m = buildHomeModel(FIGMA, {
+      today: TODAY,
+      rates: RATES,
+      newIds: new Set(["ChatGPT Plus"]),
+    });
     expect(m.payments.filter((p) => p.isNew).map((p) => p.name)).toEqual(["ChatGPT Plus"]);
     const weekly = sub("주간 신문", 1000, 0, { billingCycle: "weekly", paymentWeekday: 3 });
-    const w = buildHomeModel([weekly], { today: TODAY, rates: RATES, newIds: new Set(["주간 신문"]) });
+    const w = buildHomeModel([weekly], {
+      today: TODAY,
+      rates: RATES,
+      newIds: new Set(["주간 신문"]),
+    });
     expect(w.payments.map((p) => !!p.isNew)).toEqual([true, false, false, false]);
   });
 });

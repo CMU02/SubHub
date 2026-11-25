@@ -3,18 +3,25 @@
 // - iOS: 유리 뒤로 원 + 가운데 제목. 바탕 bg, 칸 surface. 구독 추가 시트 안에서도, 상세(탭 스택)에서도 열림
 // - Android: 앱 바(← 아이콘 선택). 바탕 surface, 칸 surface-2
 // 고른 칸: 2pt 민트(brand) 고리 + 오른쪽 위 민트 체크 배지. 누르면 고른 아이콘을 이전 화면 파라미터로 돌려주고 닫음
-import { Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
-import { CommonActions, useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
+
+import { CommonActions, type RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Check } from "lucide-react-native";
-import type { IconSelectionParams } from "../navigations/types";
-import { useBottomContentPadding, useInSheet, useScreenTopInset } from "../navigations/tabBarInset";
-import { entertainmentIcons, financeIcons, lifestyleIcons, workIcons, type IconItem } from "../components/Icons";
-import { useTranslation } from "../hooks/useTranslation";
+import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import {
+  entertainmentIcons,
+  financeIcons,
+  type IconItem,
+  lifestyleIcons,
+  workIcons,
+} from "../components/Icons";
+import IconTile, { useIconName } from "../components/IconTile";
 import NavBar from "../components/NavBar";
 import TopAppBar from "../components/TopAppBar";
-import IconTile, { useIconName } from "../components/IconTile";
 import { useTokenColors } from "../components/useTokenColors";
+import { useTranslation } from "../hooks/useTranslation";
+import { useBottomContentPadding, useInSheet, useScreenTopInset } from "../navigations/tabBarInset";
+import type { IconSelectionParams } from "../navigations/types";
 
 const IS_ANDROID = Platform.OS === "android";
 
@@ -61,7 +68,10 @@ function IconCell({
       {selected ? (
         <>
           {/* 칸에서 3 떨어진 2pt 민트 고리 */}
-          <View className="absolute -inset-[5px] rounded-[15px] border-2 border-brand" pointerEvents="none" />
+          <View
+            className="absolute -inset-[5px] rounded-[15px] border-2 border-brand"
+            pointerEvents="none"
+          />
           <View
             className="absolute -top-[9px] -right-[9px] size-[18px] rounded-full bg-brand items-center justify-center"
             pointerEvents="none"
@@ -119,10 +129,16 @@ export default function IconSelection() {
       style={{ paddingTop: topInset }}
     >
       {IS_ANDROID ? (
-        <TopAppBar title={title} navigation={{ kind: "back", label: t("detail.back"), onPress: goBack }} />
+        <TopAppBar
+          title={title}
+          navigation={{ kind: "back", label: t("detail.back"), onPress: goBack }}
+        />
       ) : (
         <View className={inSheet ? "pt-3 pb-1" : "pt-1 pb-1"}>
-          <NavBar title={title} leading={{ kind: "back", label: t("detail.back"), onPress: goBack }} />
+          <NavBar
+            title={title}
+            leading={{ kind: "back", label: t("detail.back"), onPress: goBack }}
+          />
         </View>
       )}
 
@@ -131,7 +147,11 @@ export default function IconSelection() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: 8, paddingBottom: bottomPadding }}
       >
-        <View className="flex-row items-center gap-3 px-5" accessible accessibilityLabel={[serviceName, caption].filter(Boolean).join(", ")}>
+        <View
+          className="flex-row items-center gap-3 px-5"
+          accessible
+          accessibilityLabel={[serviceName, caption].filter(Boolean).join(", ")}
+        >
           <IconTile color={color} icon={selectedIconId} />
           <View className="flex-1 min-w-0">
             {serviceName ? (
@@ -139,7 +159,10 @@ export default function IconSelection() {
                 {serviceName}
               </Text>
             ) : null}
-            <Text className={serviceName ? "type-footnote text-ink-2" : "type-body-strong text-ink"} numberOfLines={1}>
+            <Text
+              className={serviceName ? "type-footnote text-ink-2" : "type-body-strong text-ink"}
+              numberOfLines={1}
+            >
               {caption}
             </Text>
           </View>

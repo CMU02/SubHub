@@ -6,8 +6,8 @@
 // 지울 때: 이 파일과 useAnalyticsData.ts·analytics.logic.tsx의 __DEV__ 분기만 지우면 됨
 import { useMemo } from "react";
 import { create } from "zustand";
-import type { Subscription } from "../../types/Subscription";
 import type { ExchangeRates } from "../../types/Currency";
+import type { Subscription } from "../../types/Subscription";
 import { C, FIGMA_SIX, RATES, sub } from "../home/devSample";
 
 export type DevAnalyticsSampleName = "default" | "empty" | "flat" | "edge";

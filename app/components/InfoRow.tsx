@@ -18,14 +18,23 @@ interface InfoRowProps {
 
 function Swatch({ color }: { color: string }) {
   // 구독 색은 사용자 데이터라 인라인 style로 칠함 (밝은 색도 보이도록 ink-3 테두리를 얇게 두름)
-  return <View className="size-4 rounded-full border border-ink-3/30" style={{ backgroundColor: color }} />;
+  return (
+    <View
+      className="size-4 rounded-full border border-ink-3/30"
+      style={{ backgroundColor: color }}
+    />
+  );
 }
 
 export function InfoRow({ label, value, note, swatch, accessibilityLabel }: InfoRowProps) {
   const a11y = accessibilityLabel ?? [label, value, note].filter(Boolean).join(", ");
   if (IS_ANDROID) {
     return (
-      <View accessible accessibilityLabel={a11y} className="min-h-14 flex-row items-center gap-4 px-4 py-2">
+      <View
+        accessible
+        accessibilityLabel={a11y}
+        className="min-h-14 flex-row items-center gap-4 px-4 py-2"
+      >
         <View className="flex-1">
           <Text className="type-body text-ink">{label}</Text>
           {value ? <Text className="type-footnote text-ink-2">{value}</Text> : null}
@@ -36,7 +45,11 @@ export function InfoRow({ label, value, note, swatch, accessibilityLabel }: Info
     );
   }
   return (
-    <View accessible accessibilityLabel={a11y} className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5">
+    <View
+      accessible
+      accessibilityLabel={a11y}
+      className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5"
+    >
       <View className="flex-1">
         <Text className="type-body text-ink">{label}</Text>
         {note ? <Text className="type-footnote text-ink-3">{note}</Text> : null}

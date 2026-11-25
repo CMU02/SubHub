@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { analyzeImageWithOCR, OCRApiResponse } from "../services/ocrApiService";
+import { analyzeImageWithOCR, type OCRApiResponse } from "../services/ocrApiService";
 
 /**
  * OCR 이미지 분석을 위한 React Query Mutation Hook
@@ -48,7 +48,7 @@ export const useOCRMutation = () => {
  * OCR 결과 타입 가드
  */
 export const isOCRSuccess = (
-  result: OCRApiResponse
+  result: OCRApiResponse,
 ): result is OCRApiResponse & {
   success: true;
   data: NonNullable<OCRApiResponse["data"]>;

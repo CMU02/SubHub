@@ -3,10 +3,10 @@
 // - Android: 바텀 시트(끌개 + 왼쪽 제목), 앞쪽 M3 라디오
 // 행을 고르면 바로 적용하고 시트를 닫음. 아래 Footnote로 구독 금액은 원래 통화 그대로라고 알림
 import { Text, View } from "react-native";
-import Sheet, { SheetHeader } from "./Sheet";
+import { DISPLAY_CURRENCIES, type DisplayCurrency } from "../domain/money";
 import ListGroup from "./ListGroup";
 import { ChoiceRow } from "./ListRow";
-import { DISPLAY_CURRENCIES, type DisplayCurrency } from "../domain/money";
+import Sheet, { SheetHeader } from "./Sheet";
 
 interface CurrencyPickerProps {
   visible: boolean;
@@ -22,9 +22,21 @@ interface CurrencyPickerProps {
   };
 }
 
-export default function CurrencyPicker({ visible, value, onSelect, onClose, labels }: CurrencyPickerProps) {
+export default function CurrencyPicker({
+  visible,
+  value,
+  onSelect,
+  onClose,
+  labels,
+}: CurrencyPickerProps) {
   return (
-    <Sheet visible={visible} onClose={onClose} ground="grouped" androidGround="grouped" accessibilityLabel={labels.title}>
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      ground="grouped"
+      androidGround="grouped"
+      accessibilityLabel={labels.title}
+    >
       <SheetHeader title={labels.title} onClose={onClose} closeLabel={labels.close} />
       <ListGroup separatorInset="inset">
         {DISPLAY_CURRENCIES.map((code) => (

@@ -1,6 +1,7 @@
 // 결제 주기 문구: "매월 21일" / "매년 12월 5일" / "매주 수요일" (홈 목록·결제 예정 정류장 카드 공용)
-import type { Subscription } from "../types/Subscription";
+
 import { normalizeBillingCycle, resolveWeekday } from "../domain/billing";
+import type { Subscription } from "../types/Subscription";
 
 type T = (key: string, params?: Record<string, string>) => string;
 

@@ -1,11 +1,12 @@
 // 36×36 아이콘 타일: 구독 색 채움 + 20px lucide 글리프.
 // 글리프 색은 타일 색으로 정함 (밝은 orange·green·teal·yellow → on-light-tile, 나머지 → 흰색)
-import { View } from "react-native";
+
 import { LayoutGrid } from "lucide-react-native";
-import { getIconById } from "./Icons";
+import { View } from "react-native";
 import { FALLBACK_TILE_COLOR, tileGlyphTone } from "../domain/tileGlyph";
-import { useTokenColors } from "./useTokenColors";
 import { useTranslation } from "../hooks/useTranslation";
+import { getIconById } from "./Icons";
+import { useTokenColors } from "./useTokenColors";
 
 interface IconTileProps {
   color?: string;

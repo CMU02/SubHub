@@ -3,21 +3,24 @@
 // - 본문: 20 여백, 시행일(Footnote ink-3) → 머리말 → 항목마다 제목(Headline ink) + 본문(Body Reading 16/26 ink)
 //   카메라 약속은 체크(ink-2), 나머지 목록은 점(ink-3). 문의처는 surface 카드
 // - 법률 문서라 본문은 합니다체를 그대로 둠 (DESIGN.md 해요체 규칙의 예외)
-import { useEffect, useRef, type ReactNode } from "react";
-import { Platform, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
+
 import { useNavigation } from "@react-navigation/native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Check } from "lucide-react-native";
-import { useBottomContentPadding } from "../navigations/tabBarInset";
-import { useTranslation } from "../hooks/useTranslation";
+import { type ReactNode, useEffect, useRef } from "react";
+import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import NavBar from "../components/NavBar";
 import TopAppBar from "../components/TopAppBar";
 import { useTokenColors } from "../components/useTokenColors";
+import { useTranslation } from "../hooks/useTranslation";
+import { useBottomContentPadding } from "../navigations/tabBarInset";
 
 const IS_ANDROID = Platform.OS === "android";
 
 // 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그 (screens/settings/devSample.ts)
-const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./settings/devSample").DEV_SCROLL_TO_END : false;
+const DEV_SCROLL_TO_END: boolean = __DEV__
+  ? require("./settings/devSample").DEV_SCROLL_TO_END
+  : false;
 
 function Heading({ children }: { children: string }) {
   return (
@@ -75,10 +78,16 @@ export default function PrivacyPolicyScreen() {
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {IS_ANDROID ? (
-        <TopAppBar title={title} navigation={{ kind: "back", label: t("common.back"), onPress: goBack }} />
+        <TopAppBar
+          title={title}
+          navigation={{ kind: "back", label: t("common.back"), onPress: goBack }}
+        />
       ) : (
         <View className="pt-1 pb-1">
-          <NavBar title={title} leading={{ kind: "back", label: t("common.back"), onPress: goBack }} />
+          <NavBar
+            title={title}
+            leading={{ kind: "back", label: t("common.back"), onPress: goBack }}
+          />
         </View>
       )}
 
@@ -86,7 +95,11 @@ export default function PrivacyPolicyScreen() {
         ref={scrollRef}
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: bottomPadding }}
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: 8,
+          paddingBottom: bottomPadding,
+        }}
       >
         <Text className="type-footnote text-ink-3">{p("effectiveDate")}</Text>
         <View className="mt-3">

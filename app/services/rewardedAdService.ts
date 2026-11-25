@@ -3,13 +3,14 @@
  * - 앱 전체에서 단일 광고 인스턴스 관리
  * - 중복 로드 방지 및 메모리 최적화
  */
+
+import { Platform } from "react-native";
 import {
-  RewardedInterstitialAd,
-  RewardedAdEventType,
   AdEventType,
+  RewardedAdEventType,
+  RewardedInterstitialAd,
   TestIds,
 } from "react-native-google-mobile-ads";
-import { Platform } from "react-native";
 import AdsConsentService from "./adsConsentService";
 
 // 광고 단위 ID는 플랫폼(AdMob 앱)마다 다름
@@ -57,17 +58,14 @@ class RewardedAdService {
     });
 
     // 광고 로드 완료
-    const unsubscribeLoaded = this.ad.addAdEventListener(
-      RewardedAdEventType.LOADED,
-      () => {
-        this.isLoaded = true;
-        this.isLoading = false;
-        this.notifyListeners();
-        if (__DEV__) {
-          console.log("[RewardedAdService] 광고 로드 완료");
-        }
-      },
-    );
+    const unsubscribeLoaded = this.ad.addAdEventListener(RewardedAdEventType.LOADED, () => {
+      this.isLoaded = true;
+      this.isLoading = false;
+      this.notifyListeners();
+      if (__DEV__) {
+        console.log("[RewardedAdService] 광고 로드 완료");
+      }
+    });
 
     // 보상 획득
     const unsubscribeEarned = this.ad.addAdEventListener(
@@ -84,26 +82,20 @@ class RewardedAdService {
     );
 
     // 광고 닫힘
-    const unsubscribeClosed = this.ad.addAdEventListener(
-      AdEventType.CLOSED,
-      () => {
-        this.isLoaded = false;
-        this.notifyListeners();
-        // 광고 닫힌 후 새 광고 로드
-        setTimeout(() => this.loadAd(), 1000);
-      },
-    );
+    const unsubscribeClosed = this.ad.addAdEventListener(AdEventType.CLOSED, () => {
+      this.isLoaded = false;
+      this.notifyListeners();
+      // 광고 닫힌 후 새 광고 로드
+      setTimeout(() => this.loadAd(), 1000);
+    });
 
     // 로드 실패
-    const unsubscribeError = this.ad.addAdEventListener(
-      AdEventType.ERROR,
-      (error) => {
-        console.error("[RewardedAdService] 광고 오류:", error);
-        this.isLoading = false;
-        this.isLoaded = false;
-        this.notifyListeners();
-      },
-    );
+    const unsubscribeError = this.ad.addAdEventListener(AdEventType.ERROR, (error) => {
+      console.error("[RewardedAdService] 광고 오류:", error);
+      this.isLoading = false;
+      this.isLoaded = false;
+      this.notifyListeners();
+    });
 
     this.unsubscribers = [
       unsubscribeLoaded,

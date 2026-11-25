@@ -3,35 +3,30 @@
 // → 구독별 | 카테고리별 세그먼트 → 한 줄 인사이트 → "비싼 순 · n개" 카드(비율 막대, 누적 비율, 70% 울타리)
 // 구독이 없으면 빈 카드와 "구독 추가하기"
 import { Fragment, useEffect, useRef } from "react";
-import { Platform, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
+import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useBottomContentPadding } from "../../navigations/tabBarInset";
-import { useTranslation } from "../../hooks/useTranslation";
-import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
-import type { AnalyticsData } from "./useAnalyticsData";
-import {
-  type CategoryRank,
-  type Ranking,
-  type SubscriptionRank,
-} from "../../domain/analytics";
-import { formatMoney, type DisplayCurrency } from "../../domain/money";
-import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
-import { templateParts } from "../../utils/templateParts";
-import { andParticle, subjectParticle } from "../../utils/koreanParticle";
-import TabHeader from "../../components/TabHeader";
-import InlineTitleBar from "../../components/InlineTitleBar";
-import Segmented from "../../components/Segmented";
-import InsightBanner from "../../components/InsightBanner";
-import RankRow from "../../components/RankRow";
-import CumulativeFence from "../../components/CumulativeFence";
-import AnalyticsEmptyCard from "../../components/AnalyticsEmptyCard";
-import Button from "../../components/Button";
 import AddMethodSheet from "../../components/AddMethodSheet";
 import AIPhotoLimitSheet from "../../components/AIPhotoLimitSheet";
+import AnalyticsEmptyCard from "../../components/AnalyticsEmptyCard";
+import Button from "../../components/Button";
+import CumulativeFence from "../../components/CumulativeFence";
+import InlineTitleBar from "../../components/InlineTitleBar";
+import InsightBanner from "../../components/InsightBanner";
+import RankRow from "../../components/RankRow";
+import Segmented from "../../components/Segmented";
+import TabHeader from "../../components/TabHeader";
+import type { CategoryRank, Ranking, SubscriptionRank } from "../../domain/analytics";
+import { type DisplayCurrency, formatMoney } from "../../domain/money";
+import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
+import { useTranslation } from "../../hooks/useTranslation";
+import { useBottomContentPadding } from "../../navigations/tabBarInset";
+import { andParticle, subjectParticle } from "../../utils/koreanParticle";
+import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
+import { templateParts } from "../../utils/templateParts";
+import type { AnalyticsData } from "./useAnalyticsData";
 
 const IS_ANDROID = Platform.OS === "android";
-
 
 // 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그
 const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_TO_END : false;
@@ -75,7 +70,9 @@ const insightText = (
       ? t("analytics.insightTopOne", { percent })
       : t("analytics.insightTop", { count, percent });
   }
-  const names = (ranking.items as CategoryRank[]).slice(0, insight.count).map((item) => categoryLabel(item, t));
+  const names = (ranking.items as CategoryRank[])
+    .slice(0, insight.count)
+    .map((item) => categoryLabel(item, t));
   if (names.length <= 2) {
     const [first, second] = names;
     const subject = locale === "ko" ? subjectParticle(names[names.length - 1]) : "";
@@ -210,7 +207,8 @@ export default function AnalyticsScreen({
           );
         });
 
-  const fencePercent = ranking.fenceIndex != null ? ranking.items[ranking.fenceIndex].cumulative : 0;
+  const fencePercent =
+    ranking.fenceIndex != null ? ranking.items[ranking.fenceIndex].cumulative : 0;
 
   const content = (
     <>

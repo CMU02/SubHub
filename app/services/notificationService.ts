@@ -3,12 +3,13 @@
  * - expo-notifications를 사용한 로컬 알림 관리
  * - 구독 결제일 기반 알림 스케줄링
  */
-import * as Notifications from "expo-notifications";
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
-import { Subscription } from "../types/Subscription";
 import { STORAGE_KEYS } from "../constants/storageKeys";
 import { getNextPaymentDate as computeNextPaymentDate } from "../domain/billing";
+import type { Subscription } from "../types/Subscription";
 
 // 알림 설정 저장 키
 const NOTIFICATION_SETTINGS_KEY = STORAGE_KEYS.NOTIFICATION_SETTINGS;
@@ -49,8 +50,7 @@ Notifications.setNotificationHandler({
  */
 export const requestNotificationPermission = async (): Promise<boolean> => {
   try {
-    const { status: existingStatus } =
-      await Notifications.getPermissionsAsync();
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
 
     if (existingStatus !== "granted") {
@@ -97,14 +97,9 @@ export const hasNotificationPermission = async (): Promise<boolean> => {
 /**
  * 알림 설정 저장
  */
-export const saveNotificationSettings = async (
-  settings: NotificationSettings,
-): Promise<void> => {
+export const saveNotificationSettings = async (settings: NotificationSettings): Promise<void> => {
   try {
-    await AsyncStorage.setItem(
-      NOTIFICATION_SETTINGS_KEY,
-      JSON.stringify(settings),
-    );
+    await AsyncStorage.setItem(NOTIFICATION_SETTINGS_KEY, JSON.stringify(settings));
   } catch (error) {
     console.error("[Notification] 설정 저장 오류:", error);
   }
@@ -113,24 +108,23 @@ export const saveNotificationSettings = async (
 /**
  * 알림 설정 불러오기
  */
-export const getNotificationSettings =
-  async (): Promise<NotificationSettings> => {
-    try {
-      const data = await AsyncStorage.getItem(NOTIFICATION_SETTINGS_KEY);
-      if (data) {
-        return JSON.parse(data);
-      }
-    } catch (error) {
-      console.error("[Notification] 설정 불러오기 오류:", error);
+export const getNotificationSettings = async (): Promise<NotificationSettings> => {
+  try {
+    const data = await AsyncStorage.getItem(NOTIFICATION_SETTINGS_KEY);
+    if (data) {
+      return JSON.parse(data);
     }
+  } catch (error) {
+    console.error("[Notification] 설정 불러오기 오류:", error);
+  }
 
-    // 기본 설정 반환 (처음 앱 진입 시 알림 비활성화)
-    return {
-      enabled: false,
-      daysBefore: DEFAULT_NOTIFICATION_DAYS_BEFORE,
-      hour: DEFAULT_NOTIFICATION_HOUR,
-    };
+  // 기본 설정 반환 (처음 앱 진입 시 알림 비활성화)
+  return {
+    enabled: false,
+    daysBefore: DEFAULT_NOTIFICATION_DAYS_BEFORE,
+    hour: DEFAULT_NOTIFICATION_HOUR,
   };
+};
 
 /**
  * 다음 결제일 계산 (오늘이 결제일이면 오늘)
@@ -200,19 +194,13 @@ export const schedulePaymentNotification = async (
 /**
  * 구독의 기존 알림 취소
  */
-export const cancelPaymentNotification = async (
-  subscriptionId: string,
-): Promise<void> => {
+export const cancelPaymentNotification = async (subscriptionId: string): Promise<void> => {
   try {
     const scheduled = await getScheduledNotifications();
-    const notification = scheduled.find(
-      (n) => n.subscriptionId === subscriptionId,
-    );
+    const notification = scheduled.find((n) => n.subscriptionId === subscriptionId);
 
     if (notification) {
-      await Notifications.cancelScheduledNotificationAsync(
-        notification.notificationId,
-      );
+      await Notifications.cancelScheduledNotificationAsync(notification.notificationId);
       await removeScheduledNotification(subscriptionId);
     }
   } catch (error) {
@@ -223,9 +211,7 @@ export const cancelPaymentNotification = async (
 /**
  * 모든 구독에 대한 알림 재스케줄링
  */
-export const rescheduleAllNotifications = async (
-  subscriptions: Subscription[],
-): Promise<void> => {
+export const rescheduleAllNotifications = async (subscriptions: Subscription[]): Promise<void> => {
   try {
     // 기존 알림 모두 취소
     await Notifications.cancelAllScheduledNotificationsAsync();
@@ -237,9 +223,7 @@ export const rescheduleAllNotifications = async (
     }
 
     if (__DEV__) {
-      console.log(
-        `[Notification] ${subscriptions.length}개 구독에 대한 알림 재스케줄링 완료`,
-      );
+      console.log(`[Notification] ${subscriptions.length}개 구독에 대한 알림 재스케줄링 완료`);
     }
   } catch (error) {
     console.error("[Notification] 알림 재스케줄링 오류:", error);
@@ -249,19 +233,12 @@ export const rescheduleAllNotifications = async (
 /**
  * 스케줄된 알림 정보 저장
  */
-const saveScheduledNotification = async (
-  notification: ScheduledNotification,
-): Promise<void> => {
+const saveScheduledNotification = async (notification: ScheduledNotification): Promise<void> => {
   try {
     const scheduled = await getScheduledNotifications();
-    const filtered = scheduled.filter(
-      (n) => n.subscriptionId !== notification.subscriptionId,
-    );
+    const filtered = scheduled.filter((n) => n.subscriptionId !== notification.subscriptionId);
     filtered.push(notification);
-    await AsyncStorage.setItem(
-      SCHEDULED_NOTIFICATIONS_KEY,
-      JSON.stringify(filtered),
-    );
+    await AsyncStorage.setItem(SCHEDULED_NOTIFICATIONS_KEY, JSON.stringify(filtered));
   } catch (error) {
     console.error("[Notification] 스케줄 정보 저장 오류:", error);
   }
@@ -270,9 +247,7 @@ const saveScheduledNotification = async (
 /**
  * 스케줄된 알림 정보 불러오기
  */
-const getScheduledNotifications = async (): Promise<
-  ScheduledNotification[]
-> => {
+const getScheduledNotifications = async (): Promise<ScheduledNotification[]> => {
   try {
     const data = await AsyncStorage.getItem(SCHEDULED_NOTIFICATIONS_KEY);
     if (data) {
@@ -287,18 +262,11 @@ const getScheduledNotifications = async (): Promise<
 /**
  * 스케줄된 알림 정보 삭제
  */
-const removeScheduledNotification = async (
-  subscriptionId: string,
-): Promise<void> => {
+const removeScheduledNotification = async (subscriptionId: string): Promise<void> => {
   try {
     const scheduled = await getScheduledNotifications();
-    const filtered = scheduled.filter(
-      (n) => n.subscriptionId !== subscriptionId,
-    );
-    await AsyncStorage.setItem(
-      SCHEDULED_NOTIFICATIONS_KEY,
-      JSON.stringify(filtered),
-    );
+    const filtered = scheduled.filter((n) => n.subscriptionId !== subscriptionId);
+    await AsyncStorage.setItem(SCHEDULED_NOTIFICATIONS_KEY, JSON.stringify(filtered));
   } catch (error) {
     console.error("[Notification] 스케줄 정보 삭제 오류:", error);
   }

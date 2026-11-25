@@ -1,37 +1,34 @@
 // 결제 예정 v2 (DESIGN.md Layout → Tab screens, Components → Upcoming Calendar and Stop Card)
 // 큰 제목(iOS) / 탑 앱 바(Android) → 요약 줄(보고 있는 달을 따름) → 달력 카드 → 선택한 날의 정류장 카드 → 결제 알림 행
 import { useEffect, useRef } from "react";
-import { Platform, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
+import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useBottomContentPadding } from "../../navigations/tabBarInset";
-import { useTranslation } from "../../hooks/useTranslation";
+import Button from "../../components/Button";
+import InlineTitleBar from "../../components/InlineTitleBar";
+import MonthCalendar from "../../components/MonthCalendar";
+import ReminderRow from "../../components/ReminderRow";
+import StopCard, { type StopCardRow } from "../../components/StopCard";
+import TabHeader from "../../components/TabHeader";
 import { daysBetween } from "../../domain/billing";
-import { formatMoney, type DisplayCurrency } from "../../domain/money";
-import { spokenMoney } from "../../utils/subscriptionLabels";
+import { type DisplayCurrency, formatMoney } from "../../domain/money";
 import {
-  paymentStatus,
   type CalendarPayment,
   type MonthSummary,
   type PaymentStatus,
+  paymentStatus,
 } from "../../domain/upcoming";
-import { templateParts } from "../../utils/templateParts";
+import { useTranslation } from "../../hooks/useTranslation";
+import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { billingWhenLabel } from "../../utils/billingLabel";
-import TabHeader from "../../components/TabHeader";
-import InlineTitleBar from "../../components/InlineTitleBar";
-import MonthCalendar from "../../components/MonthCalendar";
-import StopCard, { type StopCardRow } from "../../components/StopCard";
-import ReminderRow from "../../components/ReminderRow";
-import Button from "../../components/Button";
+import { spokenMoney } from "../../utils/subscriptionLabels";
+import { templateParts } from "../../utils/templateParts";
 import type { ReminderState } from "./useReminder";
 
 const IS_ANDROID = Platform.OS === "android";
 
-
 // 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그
-const DEV_SCROLL_TO_END: boolean = __DEV__
-  ? require("./devSample").DEV_SCROLL_TO_END
-  : false;
+const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_TO_END : false;
 
 const STATUS_KEY: Record<PaymentStatus, string> = {
   past: "upcomingPayments.statusPast",

@@ -4,11 +4,11 @@
  * - 기존 useSubscriptions 훅의 데이터 불일치 문제 해결
  */
 import { create } from "zustand";
-import { Subscription } from "../types/Subscription";
 import {
-  getSubscriptions,
   deleteSubscription as deleteSubscriptionService,
+  getSubscriptions,
 } from "../services/subscriptionService";
+import type { Subscription } from "../types/Subscription";
 
 // 삭제 모달 상태 타입
 export interface DeleteModalState {
@@ -89,9 +89,7 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
       set({ loading: true });
       get().closeDeleteModal();
 
-      const response = await deleteSubscriptionService(
-        deleteModal.subscription.id,
-      );
+      const response = await deleteSubscriptionService(deleteModal.subscription.id);
 
       if (!response.success) {
         set({

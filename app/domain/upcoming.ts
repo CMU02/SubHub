@@ -1,9 +1,10 @@
 // 결제 예정 탭 데이터 모델: 달력 칸, 날짜별 결제, 요약 줄 합계, 선택한 주의 노선 구간.
 // 화면과 무관한 순수 함수 (DESIGN.md "Upcoming Calendar and Stop Card")
-import type { Subscription } from "../types/Subscription";
+
 import type { ExchangeRates } from "../types/Currency";
+import type { Subscription } from "../types/Subscription";
 import { daysBetween, getPaymentDatesInRange, startOfDay } from "./billing";
-import { DEFAULT_DISPLAY_CURRENCY, convertMoney, roundMoney, type DisplayCurrency } from "./money";
+import { convertMoney, DEFAULT_DISPLAY_CURRENCY, type DisplayCurrency, roundMoney } from "./money";
 
 const FALLBACK_COLOR = "#8E8E93";
 
@@ -148,7 +149,9 @@ export const getMonthPayments = (
 };
 
 /** 날짜 키별로 묶음 */
-export const groupByDay = (payments: readonly CalendarPayment[]): Map<string, CalendarPayment[]> => {
+export const groupByDay = (
+  payments: readonly CalendarPayment[],
+): Map<string, CalendarPayment[]> => {
   const map = new Map<string, CalendarPayment[]>();
   for (const p of payments) {
     const key = dayKey(p.date);
@@ -179,7 +182,10 @@ export const summarizeMonth = (
   const counted = period === "current" ? payments.filter((p) => p.daysUntil >= 0) : payments;
   return {
     period,
-    total: roundMoney(counted.reduce((sum, p) => sum + (p.amount ?? 0), 0), display),
+    total: roundMoney(
+      counted.reduce((sum, p) => sum + (p.amount ?? 0), 0),
+      display,
+    ),
     count: counted.length,
   };
 };
@@ -220,7 +226,8 @@ export const selectedWeekRoute = (
   const stopCols = week
     .map((day, col) => ({ day, col }))
     .filter(
-      ({ day }) => day.inMonth && day.date >= base && (paymentsByDay.get(dayKey(day.date))?.length ?? 0) > 0,
+      ({ day }) =>
+        day.inMonth && day.date >= base && (paymentsByDay.get(dayKey(day.date))?.length ?? 0) > 0,
     )
     .map(({ col }) => col);
   if (!stopCols.length) return null;

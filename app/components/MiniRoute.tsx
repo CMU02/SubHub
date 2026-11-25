@@ -4,10 +4,10 @@
 // - 30일 밖(연간 등): 끝까지 민트 선 + 민트 끝 눈금, 정류장 없이 오른쪽에 "D-99 · 2027년 3월 2일"
 // 정류장 위치는 실제 남은 일수로만 정하고, 겹치는 라벨은 숨기거나 카드 안으로 맞춤 (domain/miniRoute.ts)
 import { useState } from "react";
-import { Text, View, type LayoutChangeEvent } from "react-native";
+import { type LayoutChangeEvent, Text, View } from "react-native";
 import { layoutScaleLabels, miniRoute, miniRouteX } from "../domain/miniRoute";
 import type { TemplatePart } from "../utils/templateParts";
-import { StopDisc, discSize } from "./RouteStop";
+import { discSize, StopDisc } from "./RouteStop";
 
 const TRACK = 24; // 정류장(오늘 결제 24)이 들어가는 줄 높이
 const MID = TRACK / 2;
@@ -105,7 +105,10 @@ export default function MiniRoute({
             />
             {isToday ? (
               // 오늘 결제: 오늘 점이 구독 색 링을 두름
-              <View className="absolute" style={{ left: start - stopSize / 2, top: MID - stopSize / 2 }}>
+              <View
+                className="absolute"
+                style={{ left: start - stopSize / 2, top: MID - stopSize / 2 }}
+              >
                 <StopDisc colors={[color]} kind="origin" changed={changed} />
               </View>
             ) : (
@@ -115,7 +118,10 @@ export default function MiniRoute({
                   style={{ left: start - DOT / 2, top: MID - DOT / 2, width: DOT, height: DOT }}
                 />
                 {route.inWindow ? (
-                  <View className="absolute" style={{ left: x - stopSize / 2, top: MID - stopSize / 2 }}>
+                  <View
+                    className="absolute"
+                    style={{ left: x - stopSize / 2, top: MID - stopSize / 2 }}
+                  >
                     <StopDisc colors={[color]} changed={changed} />
                   </View>
                 ) : null}

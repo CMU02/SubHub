@@ -18,9 +18,7 @@ type BillingFields = Pick<
 >;
 
 /** 저장된 문자열을 결제 주기로 해석. 알 수 없는 값은 매월로 취급 */
-export const normalizeBillingCycle = (
-  cycle: string | undefined,
-): SubscriptionBillingCycle => {
+export const normalizeBillingCycle = (cycle: string | undefined): SubscriptionBillingCycle => {
   const value = cycle?.toLowerCase();
   return (BILLING_CYCLES as readonly string[]).includes(value ?? "")
     ? (value as SubscriptionBillingCycle)
@@ -56,10 +54,7 @@ export const resolveWeekday = (sub: BillingFields): Weekday | null => {
  * 오늘 이후(오늘 포함) 가장 가까운 결제일.
  * 오늘이 결제일이면 오늘을 돌려줌 → D-0 "오늘 결제"
  */
-export const getNextPaymentDate = (
-  sub: BillingFields,
-  today: Date = new Date(),
-): Date | null => {
+export const getNextPaymentDate = (sub: BillingFields, today: Date = new Date()): Date | null => {
   const base = startOfDay(today);
   const cycle = normalizeBillingCycle(sub.billingCycle);
 
@@ -79,15 +74,11 @@ export const getNextPaymentDate = (
     if (Number.isNaN(created.getTime())) return null;
     const month = created.getMonth();
     const thisYear = clampedDate(base.getFullYear(), month, day);
-    return thisYear >= base
-      ? thisYear
-      : clampedDate(base.getFullYear() + 1, month, day);
+    return thisYear >= base ? thisYear : clampedDate(base.getFullYear() + 1, month, day);
   }
 
   const thisMonth = clampedDate(base.getFullYear(), base.getMonth(), day);
-  return thisMonth >= base
-    ? thisMonth
-    : clampedDate(base.getFullYear(), base.getMonth() + 1, day);
+  return thisMonth >= base ? thisMonth : clampedDate(base.getFullYear(), base.getMonth() + 1, day);
 };
 
 /** 다음 결제까지 남은 일수 (D-n의 n). 결제일을 알 수 없으면 null */
@@ -100,11 +91,7 @@ export const getDaysUntilPayment = (
 };
 
 /** [from, to] 기간(양 끝 포함)에 있는 모든 결제일. 달력·노선도에 사용 */
-export const getPaymentDatesInRange = (
-  sub: BillingFields,
-  from: Date,
-  to: Date,
-): Date[] => {
+export const getPaymentDatesInRange = (sub: BillingFields, from: Date, to: Date): Date[] => {
   const end = startOfDay(to);
   const dates: Date[] = [];
   let cursor = getNextPaymentDate(sub, from);

@@ -1,7 +1,8 @@
 // "AI로 채움" 출처 표시 (DESIGN.md Inputs → Provenance): sparkles + Caption Strong, brand-ink.
 // 사진(OCR)이 채운 칸 아래(Android) 또는 라벨 아래(iOS)에 붙임. 사용자가 그 칸을 고치면 사라짐
-import { Text, View } from "react-native";
+
 import { Sparkles } from "lucide-react-native";
+import { Text, View } from "react-native";
 import { useTokenColors } from "./useTokenColors";
 
 interface ProvenanceTagProps {

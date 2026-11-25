@@ -5,8 +5,8 @@ import { Text, View } from "react-native";
 import Animated, {
   Extrapolation,
   interpolate,
-  useAnimatedStyle,
   type SharedValue,
+  useAnimatedStyle,
 } from "react-native-reanimated";
 
 interface InlineTitleBarProps {
@@ -25,12 +25,7 @@ export default function InlineTitleBar({
   collapseAt = 4 + 41,
 }: InlineTitleBarProps) {
   const fade = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      scrollY.value,
-      [collapseAt - 16, collapseAt],
-      [0, 1],
-      Extrapolation.CLAMP,
-    ),
+    opacity: interpolate(scrollY.value, [collapseAt - 16, collapseAt], [0, 1], Extrapolation.CLAMP),
   }));
   return (
     <View className="absolute top-0 left-0 right-0" pointerEvents="none">

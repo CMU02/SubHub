@@ -1,18 +1,25 @@
 import { describe, expect, test } from "bun:test";
-import { dayRange, layoutRoute, routeShift, stopX, type RoutePayment } from "../route";
+import { dayRange, layoutRoute, type RoutePayment, routeShift, stopX } from "../route";
 
 // iPhone 393pt: 카드 inset 16 + padding 16 → 트랙 폭 329
 const W = 329;
 const pay = (name: string, daysUntil: number, amount = 10000): RoutePayment => ({
-  id: name, name, amount, color: "#000", daysUntil,
+  id: name,
+  name,
+  amount,
+  color: "#000",
+  daysUntil,
 });
 
 describe("기본 6개 (Figma Home default, 2026-11-23)", () => {
   const layout = layoutRoute(
     [
-      pay("ChatGPT Plus", 28, 29000), pay("YouTube Premium", 19, 14900),
-      pay("Netflix", 12, 13500), pay("Spotify", 25, 11990),
-      pay("쿠팡 와우", 2, 7890), pay("iCloud+", 5, 4400),
+      pay("ChatGPT Plus", 28, 29000),
+      pay("YouTube Premium", 19, 14900),
+      pay("Netflix", 12, 13500),
+      pay("Spotify", 25, 11990),
+      pay("쿠팡 와우", 2, 7890),
+      pay("iCloud+", 5, 4400),
     ],
     { trackWidth: W },
   );
@@ -44,9 +51,18 @@ describe("촘촘한 13개 (Figma Home dense)", () => {
   const layout = layoutRoute(
     [
       pay("Notion", 1, 5000),
-      pay("쿠팡 와우", 3, 7890), pay("Disney+", 4, 9900), pay("Watcha", 5, 7900), pay("Tving", 6, 7400),
-      pay("Netflix", 12), pay("Melon", 14), pay("YouTube Premium", 19), pay("Wavve", 21),
-      pay("Spotify", 25), pay("Adobe", 26), pay("ChatGPT Plus", 28), pay("iCloud+", 29),
+      pay("쿠팡 와우", 3, 7890),
+      pay("Disney+", 4, 9900),
+      pay("Watcha", 5, 7900),
+      pay("Tving", 6, 7400),
+      pay("Netflix", 12),
+      pay("Melon", 14),
+      pay("YouTube Premium", 19),
+      pay("Wavve", 21),
+      pay("Spotify", 25),
+      pay("Adobe", 26),
+      pay("ChatGPT Plus", 28),
+      pay("iCloud+", 29),
     ],
     { trackWidth: W },
   );
@@ -88,21 +104,25 @@ test("같은 날 두 개는 하나의 정류장", () => {
 
 test("라벨은 같은 줄에서 겹치지 않음 (무작위 30개 시나리오)", () => {
   let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let n = 0; n < 30; n++) {
     const ps = Array.from({ length: 1 + Math.floor(rnd() * 9) }, (_, i) =>
       pay(`Svc${i}${"가".repeat(Math.floor(rnd() * 6))}`, Math.floor(rnd() * 30)),
     );
     const { stops } = layoutRoute(ps, { trackWidth: W });
     const labeled = stops.filter((s) => s.side);
-    for (const a of labeled) for (const b of labeled) {
-      if (a === b || a.side !== b.side) continue;
-      // 먼 묶음(clusterCompact) 한 줄 라벨은 먼 라벨과 같은 높이에 그려짐
-      const tier = (s: typeof a) => (s.kind === "far" || s.kind === "clusterCompact" ? "far" : "near");
-      if (tier(a) !== tier(b)) continue;
-      const apart = a.labelLeft! + a.labelWidth! + 10 <= b.labelLeft! || b.labelLeft! + b.labelWidth! + 10 <= a.labelLeft!;
-      expect(apart).toBe(true);
-    }
+    for (const a of labeled)
+      for (const b of labeled) {
+        if (a === b || a.side !== b.side) continue;
+        // 먼 묶음(clusterCompact) 한 줄 라벨은 먼 라벨과 같은 높이에 그려짐
+        const tier = (s: typeof a) =>
+          s.kind === "far" || s.kind === "clusterCompact" ? "far" : "near";
+        if (tier(a) !== tier(b)) continue;
+        const apart =
+          a.labelLeft! + a.labelWidth! + 10 <= b.labelLeft! ||
+          b.labelLeft! + b.labelWidth! + 10 <= a.labelLeft!;
+        expect(apart).toBe(true);
+      }
   }
 });
 
@@ -110,9 +130,13 @@ describe("먼 묶음 라벨은 먼 라벨과 겹치지 않음 (렌더에서 발�
   // 먼 묶음 한 줄 라벨은 먼 라벨과 같은 높이(선에서 14)에 그려짐
   const layout = layoutRoute(
     [
-      pay("Apple Music", 3, 10900), pay("Google One", 3, 2400),
-      pay("Microsoft 365", 15, 8900), pay("Dropbox", 16, 15000),
-      pay("Nintendo", 20), pay("도메인", 23), pay("이름이 긴 구독", 27),
+      pay("Apple Music", 3, 10900),
+      pay("Google One", 3, 2400),
+      pay("Microsoft 365", 15, 8900),
+      pay("Dropbox", 16, 15000),
+      pay("Nintendo", 20),
+      pay("도메인", 23),
+      pay("이름이 긴 구독", 27),
     ],
     { trackWidth: W },
   );
@@ -138,9 +162,12 @@ describe("먼 묶음 라벨은 먼 라벨과 겹치지 않음 (렌더에서 발�
 describe("새 정류장 (Figma add completion)", () => {
   // 먼 라벨 아래(바깥)에 "새 정류장" 한 줄이 붙어 가까운 라벨 높이까지 내려옴
   const payments = [
-    pay("쿠팡 와우", 2, 7890), pay("iCloud+", 5, 4400),
-    pay("Netflix", 12, 13500), pay("YouTube Premium", 19, 14900),
-    pay("Spotify", 25, 11990), { ...pay("ChatGPT Plus", 28, 29000), isNew: true },
+    pay("쿠팡 와우", 2, 7890),
+    pay("iCloud+", 5, 4400),
+    pay("Netflix", 12, 13500),
+    pay("YouTube Premium", 19, 14900),
+    pay("Spotify", 25, 11990),
+    { ...pay("ChatGPT Plus", 28, 29000), isNew: true },
   ];
   const layout = layoutRoute(payments, { trackWidth: W });
 
@@ -165,7 +192,10 @@ describe("새 정류장 (Figma add completion)", () => {
     expect([fresh.kind, fresh.newInline]).toEqual(["far", true]);
     if (fresh.side === near.side) {
       const nearRight = near.labelLeft! + near.labelWidth!;
-      expect(fresh.labelLeft! >= nearRight + 10 || fresh.labelLeft! + fresh.labelWidth! + 10 <= near.labelLeft!).toBe(true);
+      expect(
+        fresh.labelLeft! >= nearRight + 10 ||
+          fresh.labelLeft! + fresh.labelWidth! + 10 <= near.labelLeft!,
+      ).toBe(true);
     }
   });
 });
@@ -178,7 +208,6 @@ test("촘촘해도 새 정류장은 점으로 줄지 않음", () => {
   expect(fresh.kind).not.toBe("dot");
   expect(fresh.side).toBeDefined();
 });
-
 
 describe("날짜가 바뀔 때 노선 이동 (DESIGN.md Route Map motion)", () => {
   const W = 322;

@@ -3,23 +3,46 @@
 //       → 결제 정보(결제 주기·결제일·결제 수단·통화) → 기본 정보(카테고리·포인트 색상) → 구독 삭제
 // 수정: 기본 정보(서비스 이름·카테고리) → 요금 정보(통화·요금) → 결제 정보(결제 주기·결제일·결제 수단) → 디자인(아이콘·포인트 색상)
 //       iOS는 inset-grouped FormRow, Android는 M3 outlined 필드와 노출형 드롭다운
+
+import { Pencil } from "lucide-react-native";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useBottomContentPadding } from "../../navigations/tabBarInset";
-import { Pencil } from "lucide-react-native";
-import { useTranslation } from "../../hooks/useTranslation";
-import type { DetailData } from "./useSubscriptionDetail";
-import type { Subscription } from "../../types/Subscription";
-import type { SubscriptionForm, FormErrors } from "../../domain/subscriptionForm";
-import { daysBetween, getNextPaymentDate, normalizeBillingCycle, type Weekday } from "../../domain/billing";
+import Button from "../../components/Button";
+import ColorPicker, { useColorName } from "../../components/ColorPicker";
+import ConfirmDialog from "../../components/ConfirmDialog";
+import { FormNavRow, FormTextRow } from "../../components/FormRow";
+import FormSelect from "../../components/FormSelect";
+import IconTile, { useIconName } from "../../components/IconTile";
+import { DestructiveRow, InfoRow } from "../../components/InfoRow";
+import ListGroup from "../../components/ListGroup";
+import MiniRoute from "../../components/MiniRoute";
+import NavBar from "../../components/NavBar";
+import NavListItem from "../../components/NavListItem";
+import { OutlinedTextField } from "../../components/OutlinedField";
+import type { SelectMenuOption } from "../../components/SelectMenu";
+import TopAppBar from "../../components/TopAppBar";
+import { useTokenColors } from "../../components/useTokenColors";
 import type { SubscriptionBillingCycle } from "../../domain/billing";
+import {
+  daysBetween,
+  getNextPaymentDate,
+  normalizeBillingCycle,
+  type Weekday,
+} from "../../domain/billing";
 import {
   convertMoney,
   currencyDecimals,
   currencySymbol,
-  formatMoney,
   type DisplayCurrency,
+  formatMoney,
 } from "../../domain/money";
+import { ROUTE_WINDOW_DAYS } from "../../domain/route";
+import type { FormErrors, SubscriptionForm } from "../../domain/subscriptionForm";
+import { formatPriceInput } from "../../domain/subscriptionForm";
+import { useTranslation } from "../../hooks/useTranslation";
+import { useBottomContentPadding } from "../../navigations/tabBarInset";
+import type { Subscription } from "../../types/Subscription";
+import { billingWhenLabel } from "../../utils/billingLabel";
 import {
   categoryLabel,
   currencyLabel,
@@ -28,31 +51,14 @@ import {
   methodLabel,
   spokenMoney,
 } from "../../utils/subscriptionLabels";
-import { ROUTE_WINDOW_DAYS } from "../../domain/route";
-import { formatPriceInput } from "../../domain/subscriptionForm";
-import { billingWhenLabel } from "../../utils/billingLabel";
-import { templateParts, type TemplatePart } from "../../utils/templateParts";
 import {
   BILLING_CYCLE_VALUES,
   CATEGORY_VALUES,
   CURRENCY_VALUES,
   PAYMENT_METHOD_VALUES,
 } from "../../utils/subscriptionOptions";
-import NavBar from "../../components/NavBar";
-import TopAppBar from "../../components/TopAppBar";
-import IconTile, { useIconName } from "../../components/IconTile";
-import MiniRoute from "../../components/MiniRoute";
-import ListGroup from "../../components/ListGroup";
-import Button from "../../components/Button";
-import { DestructiveRow, InfoRow } from "../../components/InfoRow";
-import { FormNavRow, FormTextRow } from "../../components/FormRow";
-import { OutlinedTextField } from "../../components/OutlinedField";
-import FormSelect from "../../components/FormSelect";
-import NavListItem from "../../components/NavListItem";
-import type { SelectMenuOption } from "../../components/SelectMenu";
-import ConfirmDialog from "../../components/ConfirmDialog";
-import ColorPicker, { useColorName } from "../../components/ColorPicker";
-import { useTokenColors } from "../../components/useTokenColors";
+import { type TemplatePart, templateParts } from "../../utils/templateParts";
+import type { DetailData } from "./useSubscriptionDetail";
 
 const IS_ANDROID = Platform.OS === "android";
 
@@ -102,7 +108,10 @@ const dateLabel = (date: Date, today: Date, t: T): string => {
     monthShort: t("upcomingPayments.monthShort").split(",")[date.getMonth()] ?? "",
     day: String(date.getDate()),
   };
-  return t(date.getFullYear() === today.getFullYear() ? "detail.dateShort" : "detail.dateLong", params);
+  return t(
+    date.getFullYear() === today.getFullYear() ? "detail.dateShort" : "detail.dateLong",
+    params,
+  );
 };
 
 /** 금액 접근성 문장: "13,500원" / "20.00달러, 약 29,000원" (환산은 표시 통화) */
@@ -165,7 +174,8 @@ function HeaderCard({
   const { t } = useTranslation();
   const currency = (sub.currency || "KRW").toUpperCase();
   // 원래 통화가 표시 통화와 다를 때만 환산 줄 (환율이 없으면 숨김)
-  const convertedAmount = currency === display ? null : convertMoney(sub.price, currency, display, rates);
+  const convertedAmount =
+    currency === display ? null : convertMoney(sub.price, currency, display, rates);
   const amount = formatMoney(sub.price, currency);
   const category = categoryLabel(sub.category, t);
   const cycle = normalizeBillingCycle(sub.billingCycle);
@@ -181,7 +191,10 @@ function HeaderCard({
       ? null
       : days === 0
         ? {
-            parts: templateParts(t("detail.whenToday"), { when, today: t("home.route.todayPayment") }),
+            parts: templateParts(t("detail.whenToday"), {
+              when,
+              today: t("home.route.todayPayment"),
+            }),
             accent: "today",
           }
         : { parts: templateParts(t("detail.whenNext"), { when, date, dday }), accent: "dday" };
@@ -205,7 +218,11 @@ function HeaderCard({
         <IconTile size="lg" color={sub.color} icon={sub.icon} />
         <View className="flex-1 min-w-0 self-start pt-2">
           {/* 한글 이름은 어절 단위로 줄바꿈 ("샐러드 / 정기배송") */}
-          <Text className="type-headline text-ink" numberOfLines={2} lineBreakStrategyIOS="hangul-word">
+          <Text
+            className="type-headline text-ink"
+            numberOfLines={2}
+            lineBreakStrategyIOS="hangul-word"
+          >
             {sub.serviceName}
           </Text>
           {category ? <Text className="type-footnote text-ink-2">{category}</Text> : null}
@@ -239,7 +256,9 @@ function HeaderCard({
             dateLabel={date}
             endLabel={t("home.route.scaleDay", { days: String(ROUTE_WINDOW_DAYS) })}
             beyond={
-              days > ROUTE_WINDOW_DAYS ? templateParts(t("detail.beyond"), { dday, date }) : undefined
+              days > ROUTE_WINDOW_DAYS
+                ? templateParts(t("detail.beyond"), { dday, date })
+                : undefined
             }
             accessibilityLabel={
               days === 0
@@ -269,9 +288,15 @@ function ViewBody({ data, onDelete }: { data: DetailData; onDelete: () => void }
 
       <GroupTitle title={t("addSubscription.paymentInfo")} first />
       <ListGroup separatorInset="text">
-        <InfoRow label={t("addSubscription.paymentCycle")} value={t(`addSubscription.cycles.${cycle}`)} />
+        <InfoRow
+          label={t("addSubscription.paymentCycle")}
+          value={t(`addSubscription.cycles.${cycle}`)}
+        />
         <InfoRow label={t("detail.paymentDay")} value={hasDay ? when : notSet} />
-        <InfoRow label={t("addSubscription.paymentMethod")} value={methodLabel(sub.paymentMethod, t) || notSet} />
+        <InfoRow
+          label={t("addSubscription.paymentMethod")}
+          value={methodLabel(sub.paymentMethod, t) || notSet}
+        />
         <InfoRow
           label={t("addSubscription.currency")}
           value={currencyLabel(currency, t)}
@@ -281,7 +306,10 @@ function ViewBody({ data, onDelete }: { data: DetailData; onDelete: () => void }
 
       <GroupTitle title={t("addSubscription.basicInfo")} />
       <ListGroup separatorInset="text">
-        <InfoRow label={t("addSubscription.category")} value={categoryLabel(sub.category, t) || notSet} />
+        <InfoRow
+          label={t("addSubscription.category")}
+          value={categoryLabel(sub.category, t) || notSet}
+        />
         <InfoRow
           label={t("design.pointColor")}
           swatch={sub.color || "#8E8E93"}
@@ -339,8 +367,14 @@ function EditBody(props: SubDetailScreenProps) {
   if (form.category && !known(CATEGORY_VALUES, form.category)) {
     categoryOptions.unshift({ value: form.category, label: form.category });
   }
-  const currencyOptions = CURRENCY_VALUES.map((v) => ({ value: v as string, label: currencyLabel(v, t) }));
-  const cycleOptions = BILLING_CYCLE_VALUES.map((v) => ({ value: v, label: t(`addSubscription.cycles.${v}`) }));
+  const currencyOptions = CURRENCY_VALUES.map((v) => ({
+    value: v as string,
+    label: currencyLabel(v, t),
+  }));
+  const cycleOptions = BILLING_CYCLE_VALUES.map((v) => ({
+    value: v,
+    label: t(`addSubscription.cycles.${v}`),
+  }));
   const weekdayNames = t("home.list.weekdays").split(",");
   const weekdayOptions = weekdayNames.map((label, i) => ({ value: String(i), label }));
   const methodOptions: SelectMenuOption<string>[] = PAYMENT_METHOD_VALUES.map((v) => ({
@@ -352,10 +386,13 @@ function EditBody(props: SubDetailScreenProps) {
   }
 
   const err = (code?: string) => (code ? t(`detail.errors.${code}`) : undefined);
-  const errA11y = (code?: string) => (code ? t("detail.a11y.error", { message: t(`detail.errors.${code}`) }) : undefined);
+  const errA11y = (code?: string) =>
+    code ? t("detail.a11y.error", { message: t(`detail.errors.${code}`) }) : undefined;
   const prefix = currencySymbol(form.currency) ?? undefined;
   const priceKeyboard = currencyDecimals(form.currency) > 0 ? "decimal-pad" : "number-pad";
-  const dayLabel = t(form.billingCycle === "yearly" ? "detail.paymentDayYearly" : "detail.paymentDayMonthly");
+  const dayLabel = t(
+    form.billingCycle === "yearly" ? "detail.paymentDayYearly" : "detail.paymentDayMonthly",
+  );
   const iconName = iconNameOf(form.icon);
 
   const nameField = {
@@ -553,7 +590,11 @@ export default function SubDetailScreen(props: SubDetailScreenProps) {
               ? undefined
               : editing
                 ? { label: t("detail.save"), onPress: props.onSave, disabled: props.saveDisabled }
-                : { label: t("detail.edit"), onPress: props.onEdit, icon: <Pencil size={22} color={ink} /> }
+                : {
+                    label: t("detail.edit"),
+                    onPress: props.onEdit,
+                    icon: <Pencil size={22} color={ink} />,
+                  }
           }
         />
       ) : (
@@ -570,7 +611,12 @@ export default function SubDetailScreen(props: SubDetailScreenProps) {
               !ready
                 ? undefined
                 : editing
-                  ? { kind: "confirm", label: t("detail.done"), onPress: props.onSave, disabled: props.saveDisabled }
+                  ? {
+                      kind: "confirm",
+                      label: t("detail.done"),
+                      onPress: props.onSave,
+                      disabled: props.saveDisabled,
+                    }
                   : { kind: "text", label: t("detail.edit"), onPress: props.onEdit }
             }
           />

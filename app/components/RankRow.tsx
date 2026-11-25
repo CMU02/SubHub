@@ -73,7 +73,10 @@ function ShareBar({ segments, ratio }: { segments: ShareSegment[]; ratio: number
           <View
             key={i}
             className="h-full"
-            style={{ flex: segments.length > 1 ? segment.weight : 1, backgroundColor: segment.color }}
+            style={{
+              flex: segments.length > 1 ? segment.weight : 1,
+              backgroundColor: segment.color,
+            }}
           />
         ))}
       </View>

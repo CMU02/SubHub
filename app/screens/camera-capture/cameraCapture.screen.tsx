@@ -4,16 +4,17 @@
 //   (상태 표시줄은 이 화면이 초점을 가질 때만 바꿈. 구독 추가 폼이 위에 뜨면 앱 테마로 돌아감)
 // - 스캔 중·실패 표시는 scrim으로 화면 전체를 덮고(입력도 막음) 미리보기 가운데에 판을 띄움
 // - AI 촬영 횟수 소진 시트는 앱 테마를 따름 (홈의 시트와 같은 모양)
-import { useState, type RefObject } from "react";
-import { View, type LayoutRectangle } from "react-native";
+
+import { type CameraType, CameraView } from "expo-camera";
 import { StatusBar } from "expo-status-bar";
+import { type RefObject, useState } from "react";
+import { type LayoutRectangle, View } from "react-native";
 import { ScopedTheme } from "uniwind";
-import { CameraView, type CameraType } from "expo-camera";
-import { useTranslation } from "../../hooks/useTranslation";
-import CameraPermission from "../../components/CameraPermission";
-import { CameraBottomBar, CameraTopBar, Viewfinder } from "../../components/CameraChrome";
-import { CaptureFailureAlert, ScanningHud } from "../../components/CaptureFeedback";
 import AIPhotoLimitSheet from "../../components/AIPhotoLimitSheet";
+import { CameraBottomBar, CameraTopBar, Viewfinder } from "../../components/CameraChrome";
+import CameraPermission from "../../components/CameraPermission";
+import { CaptureFailureAlert, ScanningHud } from "../../components/CaptureFeedback";
+import { useTranslation } from "../../hooks/useTranslation";
 
 /** 권한 화면: 확인 중 / 물어보기 / 설정으로 보내기 / 허용됨 */
 export type PermissionView = "loading" | "ask" | "settings" | "granted";
@@ -47,7 +48,9 @@ interface CameraCaptureScreenProps {
 }
 
 // 개발 상태에서만 대체 미리보기를 불러옴 (릴리스 번들에서 빠짐)
-const DevPreview: (() => React.JSX.Element) | null = __DEV__ ? require("./devPreview").default : null;
+const DevPreview: (() => React.JSX.Element) | null = __DEV__
+  ? require("./devPreview").default
+  : null;
 
 export default function CameraCaptureScreen(props: CameraCaptureScreenProps) {
   const { t } = useTranslation();

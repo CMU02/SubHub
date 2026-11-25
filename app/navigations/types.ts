@@ -8,13 +8,14 @@
 // ├─ CameraCapture : 탭 바를 가리는 전체 화면
 // └─ AddSubscription : 구독 추가 흐름 (iOS 시트 / Android 전체 화면). 안에 자기 스택을 가짐
 //     AddForm → IconSelection (시트 안에서 밀어 넣음)
+
+import type { NativeBottomTabNavigationProp } from "@react-navigation/bottom-tabs/unstable";
 import type {
   CompositeNavigationProp,
   NavigatorScreenParams,
   ParamListBase,
 } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { NativeBottomTabNavigationProp } from "@react-navigation/bottom-tabs/unstable";
 
 export type SubscriptionDetailParams = {
   subscriptionId: string;
@@ -80,7 +81,10 @@ export type RootStackNavigationProp<Name extends keyof RootStackList = keyof Roo
 
 /** 구독 추가 흐름 안 화면의 navigation (자기 스택 → 루트 스택) */
 export type AddFlowNavigationProp<Name extends keyof AddFlowStackList = keyof AddFlowStackList> =
-  CompositeNavigationProp<NativeStackNavigationProp<AddFlowStackList, Name>, RootStackNavigationProp>;
+  CompositeNavigationProp<
+    NativeStackNavigationProp<AddFlowStackList, Name>,
+    RootStackNavigationProp
+  >;
 
 /**
  * 탭 스택 안 화면의 navigation.

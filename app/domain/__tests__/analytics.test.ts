@@ -1,13 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import {
-  buildAnalyticsModel,
-  buildInsight,
-  findFenceIndex,
-  normalizeCategory,
-} from "../analytics";
-import { buildHomeModel } from "../home";
-import { andParticle, hasFinalConsonant, subjectParticle } from "../../utils/koreanParticle";
 import type { Subscription } from "../../types/Subscription";
+import { andParticle, hasFinalConsonant, subjectParticle } from "../../utils/koreanParticle";
+import { buildAnalyticsModel, buildInsight, findFenceIndex, normalizeCategory } from "../analytics";
+import { buildHomeModel } from "../home";
 
 const RATES = { USD_KRW: 1450, USD_JPY: 150, lastUpdated: 0 };
 
@@ -125,8 +120,9 @@ describe("경계", () => {
   });
 
   test("구독 1개: 100%, 울타리·인사이트 없음", () => {
-    const { items, fenceIndex, insight } = build([sub("Netflix", 13500, "streaming")])
-      .bySubscription;
+    const { items, fenceIndex, insight } = build([
+      sub("Netflix", 13500, "streaming"),
+    ]).bySubscription;
     expect(items.map((i) => [i.share, i.cumulative, i.barRatio])).toEqual([[100, 100, 1]]);
     expect(fenceIndex).toBeNull();
     expect(insight).toBeNull();
@@ -150,15 +146,19 @@ describe("경계", () => {
   });
 
   test("2개 60/40: 울타리는 마지막 행 뒤라 없음, 가장 비싼 1개가 60%", () => {
-    const { fenceIndex, insight } = build([sub("a", 6000, "music"), sub("b", 4000, "music")])
-      .bySubscription;
+    const { fenceIndex, insight } = build([
+      sub("a", 6000, "music"),
+      sub("b", 4000, "music"),
+    ]).bySubscription;
     expect(fenceIndex).toBeNull();
     expect(insight).toEqual({ count: 1, percent: 60, reachesFence: false });
   });
 
   test("금액이 모두 0이면 비율·막대 0, 울타리·인사이트 없음", () => {
-    const { items, fenceIndex, insight } = build([sub("a", 0, "music"), sub("b", 0, "cloud")])
-      .bySubscription;
+    const { items, fenceIndex, insight } = build([
+      sub("a", 0, "music"),
+      sub("b", 0, "cloud"),
+    ]).bySubscription;
     expect(items.map((i) => [i.share, i.cumulative, i.barRatio])).toEqual([
       [0, 0, 0],
       [0, 0, 0],
@@ -176,7 +176,11 @@ describe("경계", () => {
   });
 
   test("잘못된 금액(음수·NaN)은 빼고 셈", () => {
-    const model = build([sub("a", -1, "music"), sub("b", Number.NaN, "music"), sub("c", 500, "music")]);
+    const model = build([
+      sub("a", -1, "music"),
+      sub("b", Number.NaN, "music"),
+      sub("c", 500, "music"),
+    ]);
     expect(model.count).toBe(1);
     expect(model.monthly).toBe(500);
   });
@@ -194,8 +198,10 @@ describe("경계", () => {
   });
 
   test("울타리는 보이는 누적 비율 기준 (정확한 값 69.6%도 70%로 보이면 그 행 다음)", () => {
-    const { items, fenceIndex } = build([sub("a", 696, "music"), sub("b", 304, "cloud")])
-      .bySubscription;
+    const { items, fenceIndex } = build([
+      sub("a", 696, "music"),
+      sub("b", 304, "cloud"),
+    ]).bySubscription;
     expect(items[0].cumulative).toBe(70);
     expect(fenceIndex).toBe(0);
   });
@@ -214,8 +220,11 @@ describe("경계", () => {
     expect(normalizeCategory("  ")).toEqual({ key: "other", known: true });
     expect(normalizeCategory(undefined)).toEqual({ key: "other", known: true });
     expect(normalizeCategory(" 게임 ")).toEqual({ key: "게임", known: false });
-    const { items } = build([sub("a", 100, "Music"), sub("b", 100, "music"), sub("c", 100, "")])
-      .byCategory;
+    const { items } = build([
+      sub("a", 100, "Music"),
+      sub("b", 100, "music"),
+      sub("c", 100, ""),
+    ]).byCategory;
     expect(items.map((i) => [i.category, i.members.length])).toEqual([
       ["music", 2],
       ["other", 1],

@@ -18,8 +18,7 @@ const SYMBOLS: Record<string, string> = { KRW: "₩", USD: "$", EUR: "€", JPY:
 const DECIMALS: Record<string, number> = { KRW: 0, JPY: 0, USD: 2, EUR: 2 };
 
 /** 통화별 소수 자릿수 (원·엔 0, 달러·유로 2). 모르는 통화는 2 */
-export const currencyDecimals = (currency: string): number =>
-  DECIMALS[currency.toUpperCase()] ?? 2;
+export const currencyDecimals = (currency: string): number => DECIMALS[currency.toUpperCase()] ?? 2;
 
 /** 통화 기호 (₩ $ € ¥). 모르는 통화는 null */
 export const currencySymbol = (currency: string): string | null =>
@@ -42,7 +41,9 @@ export const formatFigure = (amount: number, currency: string): string =>
 export const formatMoney = (amount: number, currency: string): string => {
   const code = currency.toUpperCase();
   const symbol = SYMBOLS[code];
-  return symbol ? `${symbol}${formatFigure(amount, code)}` : `${formatFigure(amount, code)} ${code}`;
+  return symbol
+    ? `${symbol}${formatFigure(amount, code)}`
+    : `${formatFigure(amount, code)} ${code}`;
 };
 
 export const formatKrw = (amount: number): string => formatMoney(amount, "KRW");
@@ -107,7 +108,9 @@ export const formatFxPair = (a: string, b: string, rates: ExchangeRates): string
   const baseLabel = `${currencySymbol(base) ?? `${base} `}${formatNumber(unit)}`;
   // 100 이상은 정수, 그보다 작으면 소수 둘째 자리까지 ($1 = ₩1,450 / €1 = $1.09)
   const quoteNumber = formatNumber(value, value >= 100 ? 0 : 2);
-  const quoteLabel = currencySymbol(quote) ? `${currencySymbol(quote)}${quoteNumber}` : `${quoteNumber} ${quote}`;
+  const quoteLabel = currencySymbol(quote)
+    ? `${currencySymbol(quote)}${quoteNumber}`
+    : `${quoteNumber} ${quote}`;
   return `${baseLabel} = ${quoteLabel}`;
 };
 

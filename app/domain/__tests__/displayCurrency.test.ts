@@ -1,5 +1,8 @@
 // 표시 통화(설정 → 통화): 환산·반올림·표기·합계, 환율 안내, 유로(환율이 없을 때 합계에서 뺌)
 import { describe, expect, test } from "bun:test";
+import type { Subscription } from "../../types/Subscription";
+import { buildAnalyticsModel } from "../analytics";
+import { buildHomeModel } from "../home";
 import {
   canConvert,
   convertMoney,
@@ -11,10 +14,7 @@ import {
   roundMoney,
   unitsPerUsd,
 } from "../money";
-import { buildHomeModel } from "../home";
-import { buildAnalyticsModel } from "../analytics";
 import { getMonthPayments, summarizeMonth } from "../upcoming";
-import type { Subscription } from "../../types/Subscription";
 
 // Figma 기준 환율 1,450원/$, 150엔/$ (유로 환율 없음 = 예전 캐시)
 const RATES = { USD_KRW: 1450, USD_JPY: 150, lastUpdated: 0 };
@@ -151,7 +151,9 @@ describe("홈 합계 (표시 통화별)", () => {
     const youtube = m.rows.find((r) => r.subscription.serviceName === "YouTube Premium")!;
     expect(youtube.converted).toBeCloseTo(10.2759, 4);
     // 금액 순서는 통화와 무관
-    const krwOrder = buildHomeModel(FIGMA, { today: TODAY, rates: RATES }).rows.map((r) => r.subscription.id);
+    const krwOrder = buildHomeModel(FIGMA, { today: TODAY, rates: RATES }).rows.map(
+      (r) => r.subscription.id,
+    );
     expect(m.rows.map((r) => r.subscription.id)).toEqual(krwOrder);
   });
   test("엔: ¥8,450 · 연 ¥101,400", () => {
@@ -208,9 +210,16 @@ describe("유로 구독", () => {
     expect(m.bySubscription.items.reduce((s, i) => s + i.share, 0)).toBe(100);
   });
   test("결제 예정: 환율이 없는 결제는 금액 합계에서 빠지고 건수에는 셈", () => {
-    const payments = getMonthPayments([sub("A", 7890, 25), EURO], NOV, { today: TODAY, rates: RATES });
+    const payments = getMonthPayments([sub("A", 7890, 25), EURO], NOV, {
+      today: TODAY,
+      rates: RATES,
+    });
     expect(payments.find((p) => p.subscriptionId === "Le Monde")!.amount).toBeNull();
-    expect(summarizeMonth(payments, NOV, TODAY)).toEqual({ period: "current", total: 7890, count: 2 });
+    expect(summarizeMonth(payments, NOV, TODAY)).toEqual({
+      period: "current",
+      total: 7890,
+      count: 2,
+    });
   });
 });
 

@@ -5,8 +5,9 @@
 //   그 아래 Secondary "광고 보고 1회 더 받기". 오늘 받을 수 있는 충전을 다 쓰면 막음 (라벨은 그대로, ink-2로 읽힘)
 // - 아래 줄: "일주일마다 다시 3회가 생겨요"(Footnote ink-2)
 // 보상은 촬영 1회뿐이며 게임 같은 보상 표현은 쓰지 않음 (PRODUCT.md)
-import { Text, View } from "react-native";
+
 import { CircleCheck } from "lucide-react-native";
+import { Text, View } from "react-native";
 import { useTranslation } from "../hooks/useTranslation";
 import Button from "./Button";
 import { useTokenColors } from "./useTokenColors";
@@ -29,7 +30,11 @@ export default function AIPhotoCard({ count, maxCount, refillsLeft, onWatchAd }:
   if (full) {
     const title = t("aiPhoto.allLeft", { max });
     return (
-      <View className="mx-4 p-4 rounded-panel bg-surface" accessible accessibilityLabel={`${title}. ${weekly}`}>
+      <View
+        className="mx-4 p-4 rounded-panel bg-surface"
+        accessible
+        accessibilityLabel={`${title}. ${weekly}`}
+      >
         <View className="flex-row items-center gap-2">
           <CircleCheck size={20} strokeWidth={2} color={brandInk} />
           {/* flex-1: Android에서 테마가 바뀌어 다시 그릴 때 마지막 단어가 잘리지 않게 (SectionHeader 참고) */}

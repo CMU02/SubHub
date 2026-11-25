@@ -4,13 +4,14 @@
  * - AsyncStorage 직접 접근 패턴을 개선
  * - 표시 통화는 앱을 켤 때(App.tsx) 한 번 읽고, 바꾸면 이 스토어를 보는 모든 화면이 다시 그려짐
  */
-import { create } from "zustand";
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { create } from "zustand";
 import { STORAGE_KEYS } from "../constants/storageKeys";
 import {
   DEFAULT_DISPLAY_CURRENCY,
-  parseDisplayCurrency,
   type DisplayCurrency,
+  parseDisplayCurrency,
 } from "../domain/money";
 
 const NICKNAME_KEY = STORAGE_KEYS.NICKNAME;

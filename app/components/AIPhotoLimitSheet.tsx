@@ -4,11 +4,12 @@
 // - 안내: "이번 주 AI 촬영을 모두 썼어요. 11월 30일 (월)에 3회가 다시 생겨요."
 // - Primary "광고 보고 1회 더 촬영" (보상형 광고). 광고를 불러오는 중이거나 오늘 받을 수 있는 횟수를 다 쓰면 막고 이유를 라벨로 보여 줌
 //   보상은 촬영 1회뿐이며 게임 같은 보상 표현은 쓰지 않음 (PRODUCT.md)
-import { Platform, Pressable, Text, View } from "react-native";
+
 import { X } from "lucide-react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 import { useTranslation } from "../hooks/useTranslation";
-import Sheet from "./Sheet";
 import Button from "./Button";
+import Sheet from "./Sheet";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -55,7 +56,11 @@ export default function AIPhotoLimitSheet({
     message = t("aiLimit.message", { date, count });
   }
 
-  const adLabel = !canWatchAd ? t("aiLimit.adDone") : isAdLoading ? t("aiLimit.adLoading") : t("aiLimit.watchAd");
+  const adLabel = !canWatchAd
+    ? t("aiLimit.adDone")
+    : isAdLoading
+      ? t("aiLimit.adLoading")
+      : t("aiLimit.watchAd");
   const gutter = IS_ANDROID ? "px-6" : "px-4";
 
   return (
@@ -74,7 +79,11 @@ export default function AIPhotoLimitSheet({
         </View>
       ) : (
         <View className="h-[76px] flex-row items-center pl-4 pr-4">
-          <Text className="flex-1 type-headline text-ink" accessibilityRole="header" numberOfLines={1}>
+          <Text
+            className="flex-1 type-headline text-ink"
+            accessibilityRole="header"
+            numberOfLines={1}
+          >
             {title}
           </Text>
           <Pressable
@@ -94,11 +103,7 @@ export default function AIPhotoLimitSheet({
           <Text className="type-body text-ink">{message}</Text>
         </View>
         <View className="gap-3 mt-5 mb-4">
-          <Button
-            label={adLabel}
-            onPress={onWatchAd}
-            disabled={!canWatchAd || isAdLoading}
-          />
+          <Button label={adLabel} onPress={onWatchAd} disabled={!canWatchAd || isAdLoading} />
           <Button variant="outline" label={t("aiLimit.manual")} onPress={onManualInput} />
         </View>
       </View>

@@ -129,19 +129,11 @@ const handleNetworkError = (error: any): string => {
     return ERROR_MESSAGES.timeout;
   }
 
-  if (
-    message.includes("network") ||
-    message.includes("fetch") ||
-    message.includes("connection")
-  ) {
+  if (message.includes("network") || message.includes("fetch") || message.includes("connection")) {
     return ERROR_MESSAGES.network_error;
   }
 
-  if (
-    message.includes("500") ||
-    message.includes("502") ||
-    message.includes("503")
-  ) {
+  if (message.includes("500") || message.includes("502") || message.includes("503")) {
     return ERROR_MESSAGES.server_error;
   }
 
@@ -153,11 +145,7 @@ const handleNetworkError = (error: any): string => {
  */
 const detectErrorType = (error: any): ErrorType => {
   // AuthError 타입 체크
-  if (
-    error?.name === "AuthError" ||
-    error?.status === 401 ||
-    error?.status === 403
-  ) {
+  if (error?.name === "AuthError" || error?.status === 401 || error?.status === 403) {
     return ErrorType.AUTH;
   }
 
@@ -173,11 +161,7 @@ const detectErrorType = (error: any): ErrorType => {
   }
 
   // 스토리지 에러 체크
-  if (
-    message.includes("storage") ||
-    message.includes("upload") ||
-    message.includes("file")
-  ) {
+  if (message.includes("storage") || message.includes("upload") || message.includes("file")) {
     return ErrorType.STORAGE;
   }
 
@@ -263,11 +247,7 @@ export const logError = (error: any, context?: string): void => {
  * Sentry로 에러 로그 전송
  * - 원본 에러 객체·사용자 입력 등 개인정보가 담길 수 있는 값은 보내지 않는다
  */
-export const sendErrorLog = (
-  error: any,
-  eventName: string,
-  screenName?: string,
-): void => {
+export const sendErrorLog = (error: any, eventName: string, screenName?: string): void => {
   try {
     // Error 객체가 아닌 경우 Error 객체로 변환
     const errorObj = error instanceof Error ? error : new Error(String(error));
@@ -291,9 +271,7 @@ export const sendErrorLog = (
  * 에러 객체 생성 헬퍼
  */
 export const createError = (code: string, message?: string): Error => {
-  const error = new Error(
-    message || ERROR_MESSAGES[code] || ERROR_MESSAGES.unknown_error
-  );
+  const error = new Error(message || ERROR_MESSAGES[code] || ERROR_MESSAGES.unknown_error);
   (error as any).code = code;
   return error;
 };

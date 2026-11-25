@@ -1,11 +1,12 @@
 // 분석 화면 데이터: 저장된 구독 + 환율 + 표시 통화 → domain/analytics.ts 모델 (개발 빌드에서는 샘플로 바꿔 볼 수 있음)
-import { useCallback, useMemo, useState } from "react";
+
 import { useFocusEffect } from "@react-navigation/native";
-import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
+import { useCallback, useMemo, useState } from "react";
+import { type AnalyticsModel, buildAnalyticsModel } from "../../domain/analytics";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
 import { useDisplayCurrency } from "../../stores/useSettingsStore";
-import { FALLBACK_RATES, type ExchangeRates } from "../../types/Currency";
-import { buildAnalyticsModel, type AnalyticsModel } from "../../domain/analytics";
+import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
+import { type ExchangeRates, FALLBACK_RATES } from "../../types/Currency";
 
 // 타입만 가져오므로 릴리스 번들에는 영향 없음
 type DevSampleHook = typeof import("./devSample").useDevAnalyticsSample;
