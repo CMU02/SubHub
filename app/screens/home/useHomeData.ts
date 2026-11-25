@@ -1,6 +1,7 @@
 // 홈 화면 데이터: 저장된 구독 + 환율 + 표시 통화(설정 → 통화) → domain/home.ts 모델
-import { useCallback, useMemo, useState } from "react";
-import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AppState } from "react-native";
+import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
@@ -45,14 +46,39 @@ export function useHomeData(): HomeData {
   const dev = useDevHomeSample();
   const justAddedId = useAddCompletionStore((s) => s.newSubscriptionId);
 
-  // 화면에 돌아올 때마다 다시 읽고, 자정이 지났으면 오늘을 바꿈
+  // 자정이 지났으면 오늘을 바꿈 (노선도가 지난 날수만큼 왼쪽으로 이동)
+  const refreshToday = useCallback(() => {
+    const now = startOfDay(new Date());
+    setToday((prev) => (sameDay(prev, now) ? prev : now));
+  }, []);
+
+  // 화면에 돌아올 때마다 다시 읽고 오늘을 확인
   useFocusEffect(
     useCallback(() => {
-      const now = startOfDay(new Date());
-      setToday((prev) => (sameDay(prev, now) ? prev : now));
+      refreshToday();
       loadSubscriptions().finally(() => setReady(true));
-    }, [loadSubscriptions]),
+    }, [refreshToday, loadSubscriptions]),
   );
+
+  // 홈이 보이는 동안에는 앱이 다시 켜질 때와 자정이 될 때도 확인.
+  // 다른 탭에 있을 때는 홈으로 돌아올 때(위 focus) 바꿔서, 이동 애니메이션을 사용자가 보게 함
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (!focused) return;
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") refreshToday();
+    });
+    return () => sub.remove();
+  }, [focused, refreshToday]);
+
+  useEffect(() => {
+    if (!focused) return;
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    // 자정 직후 1초에 확인 (타이머가 조금 일찍 깨어나도 날이 바뀐 뒤가 되도록)
+    const id = setTimeout(refreshToday, midnight.getTime() - now.getTime() + 1000);
+    return () => clearTimeout(id);
+  }, [focused, today, refreshToday]);
 
   const sample = dev.sample;
   // 원화만 있으면 환율이 필요 없음. 외화는 환율을 받기 전까지 기본 환율로 계산해 합계가 ₩0으로 깜빡이지 않게 함
