@@ -11,9 +11,6 @@
     "test": "bun test",
     "theme": "python3 scripts/gen-theme.py .."
   },
-  "experiments": {
-    "reactCompiler": true
-  },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-navigation/bottom-tabs": "^7.22.0",

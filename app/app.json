@@ -140,6 +140,9 @@
       "eas": {
         "projectId": "e1ba2bb4-a645-4ad0-acf6-c2e4b3dc941f"
       }
+    },
+    "experiments": {
+      "reactCompiler": true
     }
   }
 }
