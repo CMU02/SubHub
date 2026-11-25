@@ -33,8 +33,9 @@ export default function TabHeader({
       {IS_ANDROID ? (
         <TopAppBar title={title} onLongPressTitle={onLongPressTitle} />
       ) : (
-        // 빈 44pt 내비게이션 바 아래에 Large Title 34
-        <View className="pt-11 px-4">
+        // 상태 표시줄 바로 아래 Large Title 34. 오른쪽 버튼이 없는 탭이라 빈 44pt 내비게이션 바 줄은 두지 않음
+        // (두면 제목 위가 크게 비어 보임). 홈의 상단 줄과 같은 높이에서 시작
+        <View className="pt-1 px-4">
           <Text
             className="type-large-title text-ink"
             numberOfLines={1}

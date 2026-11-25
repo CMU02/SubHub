@@ -14,7 +14,7 @@ interface InlineTitleBarProps {
   topInset: number;
   /** 화면 ScrollView의 세로 스크롤 값 */
   scrollY: SharedValue<number>;
-  /** 큰 제목이 다 가려지는 스크롤 위치 (빈 내비게이션 바 44 + 큰 제목 41) */
+  /** 큰 제목이 다 가려지는 스크롤 위치 (제목 위 여백 4 + 큰 제목 41, TabHeader와 맞춤) */
   collapseAt?: number;
 }
 
@@ -22,7 +22,7 @@ export default function InlineTitleBar({
   title,
   topInset,
   scrollY,
-  collapseAt = 44 + 41,
+  collapseAt = 4 + 41,
 }: InlineTitleBarProps) {
   const fade = useAnimatedStyle(() => ({
     opacity: interpolate(
