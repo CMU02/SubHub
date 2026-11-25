@@ -30,6 +30,16 @@ const detectDeviceLocale = (): SupportedLocale => {
     : defaultLocale;
 };
 
+/** 점 경로(keys)를 따라 번역 문자열을 찾음. 없거나 문자열이 아니면 undefined */
+const lookup = (dict: unknown, keys: string[]): string | undefined => {
+  let node: unknown = dict;
+  for (const k of keys) {
+    if (typeof node !== "object" || node === null || !(k in node)) return undefined;
+    node = (node as Record<string, unknown>)[k];
+  }
+  return typeof node === "string" ? node : undefined;
+};
+
 export default function LocalizationProvider({ children }: LocalizationProviderProps) {
   const [locale, setLocale] = useState<SupportedLocale>(defaultLocale);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -86,59 +96,33 @@ export default function LocalizationProvider({ children }: LocalizationProviderP
     try {
       // 중첩된 키 경로 지원 (예: 'auth.loginScreen.welcome') (Requirement 2.3)
       const keys = key.split(".");
-      let translation: any = translations[locale];
-
-      // 키 경로를 따라 번역 찾기
-      for (const k of keys) {
-        if (translation && typeof translation === "object" && k in translation) {
-          translation = translation[k];
-        } else {
-          translation = undefined;
-          break;
-        }
-      }
+      let translation = lookup(translations[locale], keys);
 
       // 번역을 찾지 못한 경우 영어로 폴백 (Requirement 2.5)
-      if (typeof translation !== "string") {
+      if (translation === undefined) {
         if (__DEV__) {
           console.warn(`번역 키 누락: "${key}" (언어: ${locale}), 영어로 폴백합니다.`);
         }
-
-        // 영어 번역에서 찾기
-        let fallbackTranslation: any = translations[defaultLocale];
-        for (const k of keys) {
-          if (
-            fallbackTranslation &&
-            typeof fallbackTranslation === "object" &&
-            k in fallbackTranslation
-          ) {
-            fallbackTranslation = fallbackTranslation[k];
-          } else {
-            fallbackTranslation = undefined;
-            break;
-          }
-        }
+        translation = lookup(translations[defaultLocale], keys);
 
         // 영어에도 없으면 키 자체를 반환
-        if (typeof fallbackTranslation !== "string") {
+        if (translation === undefined) {
           if (__DEV__) {
             console.warn(`번역 키 누락: "${key}" (영어에도 없음)`);
           }
           return key;
         }
-
-        translation = fallbackTranslation;
       }
 
       // 플레이스홀더 치환 ({{variableName}} 형식) (Requirement 2.4)
+      let text = translation;
       if (params) {
-        Object.keys(params).forEach((paramKey) => {
-          const placeholder = `{{${paramKey}}}`;
-          translation = translation.replace(new RegExp(placeholder, "g"), params[paramKey]);
-        });
+        for (const [paramKey, value] of Object.entries(params)) {
+          text = text.replace(new RegExp(`{{${paramKey}}}`, "g"), value);
+        }
       }
 
-      return translation;
+      return text;
     } catch (error) {
       console.error(`번역 오류 (키: ${key}):`, error);
       return key;

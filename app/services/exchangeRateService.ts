@@ -28,16 +28,12 @@ const API_ENDPOINT = "https://api.exchangerate-api.com/v4/latest/USD";
  * @param data API 응답 데이터
  * @returns 유효한 응답인지 여부
  */
-export function validateResponse(data: any): boolean {
-  return (
-    data &&
-    typeof data === "object" &&
-    data.rates &&
-    typeof data.rates.KRW === "number" &&
-    typeof data.rates.JPY === "number" &&
-    data.rates.KRW > 0 &&
-    data.rates.JPY > 0
-  );
+export function validateResponse(data: unknown): boolean {
+  if (typeof data !== "object" || data === null) return false;
+  const rates = (data as { rates?: unknown }).rates;
+  if (typeof rates !== "object" || rates === null) return false;
+  const { KRW, JPY } = rates as { KRW?: unknown; JPY?: unknown };
+  return typeof KRW === "number" && typeof JPY === "number" && KRW > 0 && JPY > 0;
 }
 
 /**

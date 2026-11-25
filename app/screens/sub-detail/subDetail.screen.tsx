@@ -275,9 +275,16 @@ function HeaderCard({
 
 // ---------- 보기 ----------
 
-function ViewBody({ data, onDelete }: { data: DetailData; onDelete: () => void }) {
+function ViewBody({
+  data,
+  subscription: sub,
+  onDelete,
+}: {
+  data: DetailData;
+  subscription: Subscription;
+  onDelete: () => void;
+}) {
   const { t } = useTranslation();
-  const sub = data.subscription!;
   const currency = (sub.currency || "KRW").toUpperCase();
   const cycle = normalizeBillingCycle(sub.billingCycle);
   const notSet = t("detail.notSet");
@@ -633,11 +640,11 @@ export default function SubDetailScreen(props: SubDetailScreenProps) {
           automaticallyAdjustKeyboardInsets
           contentContainerStyle={{ paddingTop: 4, paddingBottom: bottomPadding }}
         >
-          {ready ? (
+          {ready && data.subscription ? (
             editing ? (
               <EditBody {...props} />
             ) : (
-              <ViewBody data={data} onDelete={props.onDelete} />
+              <ViewBody data={data} subscription={data.subscription} onDelete={props.onDelete} />
             )
           ) : data.status === "notFound" || data.status === "error" ? (
             <View className="mx-4 mt-2 p-4 rounded-panel bg-surface gap-3">

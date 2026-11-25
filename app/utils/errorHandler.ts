@@ -54,12 +54,34 @@ const ERROR_MESSAGES: Record<string, string> = {
   unknown_error: "작업에 실패했습니다. 다시 시도해주세요",
 };
 
+/** 에러처럼 생긴 값에서 읽는 필드 (Supabase·fetch·Error 공통). 없거나 타입이 다르면 undefined */
+interface ErrorLike {
+  code?: string;
+  message?: string;
+  name?: string;
+  status?: number;
+}
+
+const asErrorLike = (error: unknown): ErrorLike => {
+  if (typeof error !== "object" || error === null) return {};
+  const e = error as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+  return {
+    code: str(e.code),
+    message: str(e.message),
+    name: str(e.name),
+    status: typeof e.status === "number" ? e.status : undefined,
+  };
+};
+
+const lowerMessage = (error: ErrorLike) => error.message?.toLowerCase() ?? "";
+
 /**
  * Supabase 데이터베이스 에러 처리
  */
-const handleDatabaseError = (error: any): string => {
+const handleDatabaseError = (error: ErrorLike): string => {
   // PostgreSQL 에러 코드 매핑
-  if (error?.code) {
+  if (error.code) {
     switch (error.code) {
       case "23505": // unique_violation
         return ERROR_MESSAGES.duplicate_key;
@@ -77,7 +99,7 @@ const handleDatabaseError = (error: any): string => {
   }
 
   // 메시지 기반 매칭
-  const message = error?.message?.toLowerCase() || "";
+  const message = lowerMessage(error);
 
   if (message.includes("permission") || message.includes("policy")) {
     return ERROR_MESSAGES.permission_denied;
@@ -97,8 +119,8 @@ const handleDatabaseError = (error: any): string => {
 /**
  * 스토리지 에러 처리
  */
-const handleStorageError = (error: any): string => {
-  const message = error?.message?.toLowerCase() || "";
+const handleStorageError = (error: ErrorLike): string => {
+  const message = lowerMessage(error);
 
   if (message.includes("size") || message.includes("large")) {
     return ERROR_MESSAGES.file_too_large;
@@ -122,8 +144,8 @@ const handleStorageError = (error: any): string => {
 /**
  * 네트워크 에러 처리
  */
-const handleNetworkError = (error: any): string => {
-  const message = error?.message?.toLowerCase() || "";
+const handleNetworkError = (error: ErrorLike): string => {
+  const message = lowerMessage(error);
 
   if (message.includes("timeout") || message.includes("timed out")) {
     return ERROR_MESSAGES.timeout;
@@ -143,14 +165,15 @@ const handleNetworkError = (error: any): string => {
 /**
  * 에러 타입 감지
  */
-const detectErrorType = (error: any): ErrorType => {
+const detectErrorType = (raw: unknown): ErrorType => {
+  const error = asErrorLike(raw);
   // AuthError 타입 체크
-  if (error?.name === "AuthError" || error?.status === 401 || error?.status === 403) {
+  if (error.name === "AuthError" || error.status === 401 || error.status === 403) {
     return ErrorType.AUTH;
   }
 
   // 네트워크 에러 체크
-  const message = error?.message?.toLowerCase() || "";
+  const message = lowerMessage(error);
   if (
     message.includes("network") ||
     message.includes("fetch") ||
@@ -167,9 +190,9 @@ const detectErrorType = (error: any): ErrorType => {
 
   // 데이터베이스 에러 체크
   if (
-    error?.code?.startsWith("23") || // PostgreSQL constraint violations
-    error?.code?.startsWith("42") || // PostgreSQL syntax/permission errors
-    error?.code?.startsWith("PGRST") || // PostgREST errors
+    error.code?.startsWith("23") || // PostgreSQL constraint violations
+    error.code?.startsWith("42") || // PostgreSQL syntax/permission errors
+    error.code?.startsWith("PGRST") || // PostgREST errors
     message.includes("database") ||
     message.includes("table") ||
     message.includes("column")
@@ -193,7 +216,7 @@ const detectErrorType = (error: any): ErrorType => {
  * @param customMessage 커스텀 에러 메시지 (선택사항)
  * @returns 한국어 에러 메시지
  */
-export const handleError = (error: any, customMessage?: string): string => {
+export const handleError = (error: unknown, customMessage?: string): string => {
   // 커스텀 메시지가 제공된 경우 우선 사용
   if (customMessage) {
     return customMessage;
@@ -211,19 +234,20 @@ export const handleError = (error: any, customMessage?: string): string => {
 
   // 에러 타입 감지
   const errorType = detectErrorType(error);
+  const errorLike = asErrorLike(error);
 
   // 에러 타입별 처리
   switch (errorType) {
     case ErrorType.DATABASE:
-      return handleDatabaseError(error);
+      return handleDatabaseError(errorLike);
     case ErrorType.STORAGE:
-      return handleStorageError(error);
+      return handleStorageError(errorLike);
     case ErrorType.NETWORK:
-      return handleNetworkError(error);
+      return handleNetworkError(errorLike);
     case ErrorType.VALIDATION:
       return ERROR_MESSAGES.validation_error;
     default:
-      return error?.message || ERROR_MESSAGES.unknown_error;
+      return errorLike.message || ERROR_MESSAGES.unknown_error;
   }
 };
 
@@ -237,7 +261,7 @@ export const getErrorMessage = (code: string): string => {
 /**
  * 에러 로깅 (개발 환경에서만)
  */
-export const logError = (error: any, context?: string): void => {
+export const logError = (error: unknown, context?: string): void => {
   if (__DEV__) {
     console.error(`[Error${context ? ` - ${context}` : ""}]:`, error);
   }
@@ -247,7 +271,7 @@ export const logError = (error: any, context?: string): void => {
  * Sentry로 에러 로그 전송
  * - 원본 에러 객체·사용자 입력 등 개인정보가 담길 수 있는 값은 보내지 않는다
  */
-export const sendErrorLog = (error: any, eventName: string, screenName?: string): void => {
+export const sendErrorLog = (error: unknown, eventName: string, screenName?: string): void => {
   try {
     // Error 객체가 아닌 경우 Error 객체로 변환
     const errorObj = error instanceof Error ? error : new Error(String(error));
@@ -271,7 +295,7 @@ export const sendErrorLog = (error: any, eventName: string, screenName?: string)
  * 에러 객체 생성 헬퍼
  */
 export const createError = (code: string, message?: string): Error => {
-  const error = new Error(message || ERROR_MESSAGES[code] || ERROR_MESSAGES.unknown_error);
-  (error as any).code = code;
-  return error;
+  return Object.assign(new Error(message || ERROR_MESSAGES[code] || ERROR_MESSAGES.unknown_error), {
+    code,
+  });
 };

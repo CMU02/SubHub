@@ -11,7 +11,9 @@ const RATES = { USD_KRW: 1450, USD_JPY: 150, lastUpdated: 0 };
 const makeT =
   (dict: object) =>
   (key: string, params: Record<string, string> = {}) => {
-    const value = key.split(".").reduce<any>((node, part) => node?.[part], dict);
+    const value = key
+      .split(".")
+      .reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], dict);
     if (typeof value !== "string") throw new Error(`missing ${key}`);
     return value.replace(/\{\{(\w+)\}\}/g, (_, name) => params[name] ?? "");
   };
