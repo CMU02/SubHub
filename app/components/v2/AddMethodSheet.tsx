@@ -64,7 +64,7 @@ function MethodRow({ leading, tone, title, subtitle, chip, onPress, accessibilit
       </View>
       {chip ? (
         <View className="h-6 px-2 rounded-chip bg-surface-2 justify-center">
-          <Text className="type-caption-strong text-ink-2" maxFontSizeMultiplier={1.3}>
+          <Text className="type-caption-strong text-ink-2" numberOfLines={1} maxFontSizeMultiplier={1.3}>
             {chip}
           </Text>
         </View>
