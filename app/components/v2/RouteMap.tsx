@@ -1,17 +1,28 @@
 // 결제 노선도 카드 (DESIGN.md "Route Map", 시그니처)
 // 흰 surface 카드: 머리 줄 → 156 높이 트랙(6pt 민트 선, 오늘 점, 7·14·21·30일 눈금, 정류장) → 눈금 줄.
 // 정류장 위치·묶음·라벨 방향은 domain/route.ts(layoutRoute)가 정하고, 여기서는 그 결과만 그림
+// 날짜가 바뀌면 정류장 층이 지난 날수만큼 왼쪽으로 미끄러짐 (200ms, standard easing). 동작 줄이기에서는 교차 페이드
 import { createContext, useContext, useMemo, useState } from "react";
-import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
+import Animated, {
+  Easing,
+  FadeIn,
+  FadeOut,
+  useReducedMotion,
+  withTiming,
+  type EntryExitAnimationFunction,
+} from "react-native-reanimated";
 import Svg, { Line } from "react-native-svg";
 import {
   ROUTE_WINDOW_DAYS,
   dayRange,
   layoutRoute,
+  routeShift,
   shortName,
   stopX,
   type RouteOrigin,
   type RoutePayment,
+  type RouteShift,
   type RouteStop as RouteStopModel,
 } from "../../domain/route";
 import { DEFAULT_DISPLAY_CURRENCY, formatMoney, type DisplayCurrency } from "../../domain/money";
@@ -64,6 +75,23 @@ const EMPTY_TRACK_HEIGHT = 40;
 // 트랙 안 글자는 정해진 픽셀 폭으로 배치하므로 글자 크기 확대를 따르지 않음
 const FIXED = { allowFontScaling: false } as const;
 
+// 날짜가 바뀔 때의 이동 (design.json motion: 200ms, standard easing cubic-bezier(0.2, 0, 0, 1))
+const SHIFT_DURATION = 200;
+const SHIFT = { duration: SHIFT_DURATION, easing: Easing.bezier(0.2, 0, 0, 1) };
+// 미끄러져 들어오는 정류장을 카드 안쪽 여백(p-4)까지만 보이게 자름
+const CARD_PADDING = 16;
+
+/** 새 날의 정류장 층: 어제 자리(dx만큼 오른쪽)에서 시작해 제자리로 */
+const slideIn =
+  (dx: number): EntryExitAnimationFunction =>
+  () => {
+    "worklet";
+    return {
+      initialValues: { transform: [{ translateX: dx }] },
+      animations: { transform: [{ translateX: withTiming(0, SHIFT) }] },
+    };
+  };
+
 const colorsOf = (members: RoutePayment[], subGray: string): string[] => {
   if (members.length <= 1) return [members[0]?.color ?? subGray];
   return [members[0].color, members.length >= 3 ? subGray : members[1].color];
@@ -89,8 +117,22 @@ export default function RouteMap({
   onPressMore,
 }: RouteMapProps) {
   const { t } = useTranslation();
+  const reduceMotion = useReducedMotion();
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
+
+  // 오늘이 바뀐 렌더에서만 이동을 정함 (첫 표시에는 움직이지 않음). 이전 날은 state로 기억
+  const dayKey = today.getTime();
+  const [shift, setShift] = useState<{ dayKey: number; value: RouteShift }>({
+    dayKey,
+    value: { kind: "none" },
+  });
+  if (shift.dayKey !== dayKey) {
+    setShift({
+      dayKey,
+      value: width > 0 ? routeShift(new Date(shift.dayKey), today, width, reduceMotion) : { kind: "none" },
+    });
+  }
 
   const layout = useMemo(
     () => (width > 0 ? layoutRoute(payments, { trackWidth: width }) : null),
@@ -148,7 +190,16 @@ export default function RouteMap({
             empty ? (
               <EmptyTrack width={width} todayLabel={t("home.route.today")} />
             ) : (
-              layout && <Track width={width} origin={layout.origin} stops={layout.stops} />
+              layout && (
+                <Track
+                  width={width}
+                  origin={layout.origin}
+                  stops={layout.stops}
+                  dayKey={dayKey}
+                  shift={shift.value}
+                  reduceMotion={reduceMotion}
+                />
+              )
             )
           ) : (
             <View style={{ height: empty ? EMPTY_TRACK_HEIGHT : TRACK_HEIGHT }} />
@@ -227,10 +278,17 @@ function Track<P extends RouteMapPayment>({
   width,
   origin,
   stops,
+  dayKey,
+  shift,
+  reduceMotion,
 }: {
   width: number;
   origin: RouteOrigin<P>;
   stops: RouteStopModel<P>[];
+  /** 오늘(0시)의 시각. 바뀌면 정류장 층을 새로 그려 들어오는 애니메이션을 돌림 */
+  dayKey: number;
+  shift: RouteShift;
+  reduceMotion: boolean;
 }) {
   const { t } = useTranslation();
   const tokens = useTokenColors();
@@ -246,10 +304,28 @@ function Track<P extends RouteMapPayment>({
       />
       <Ticks width={width} centerY={MID} />
 
-      {/* 정류장: 원판 → 줄기 → 라벨 */}
-      {stops.map((stop) => (
-        <StopView key={stop.members.map((m) => m.id).join("|")} stop={stop} width={width} />
-      ))}
+      {/* 정류장: 원판 → 줄기 → 라벨. 선·눈금·오늘 점은 그대로 두고 이 층만 날짜에 따라 움직임 */}
+      <View style={styles.clip} pointerEvents="box-none">
+        <Animated.View
+          key={dayKey}
+          style={[styles.stops, { width }]}
+          pointerEvents="box-none"
+          entering={
+            shift.kind === "slide"
+              ? slideIn(shift.dx)
+              : shift.kind === "fade"
+                ? FadeIn.duration(SHIFT_DURATION)
+                : undefined
+          }
+          // 사라지는 층의 exiting은 그 층이 마지막으로 그려질 때의 값이 쓰이므로, 동작 줄이기에서는 늘 걸어 둠
+          // (그래야 다음 날 바뀔 때 어제 층이 사라지며 교차 페이드가 됨. 미끄러질 때는 어제 층을 바로 치움)
+          exiting={reduceMotion ? FadeOut.duration(SHIFT_DURATION) : undefined}
+        >
+          {stops.map((stop) => (
+            <StopView key={stop.members.map((m) => m.id).join("|")} stop={stop} width={width} />
+          ))}
+        </Animated.View>
+      </View>
 
       {/* 오늘 점 (오늘·내일 결제가 있으면 링을 두르고 큰 라벨) */}
       <OriginView origin={origin} x={x0} width={width} subGray={tokens.subGray} />
@@ -608,3 +684,16 @@ function Scale({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  // 카드 안쪽 여백까지 넓힌 자르기 상자: 오른쪽 끝 이름이 여백으로 조금 넘쳐도 잘리지 않음
+  clip: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: -CARD_PADDING,
+    right: -CARD_PADDING,
+    overflow: "hidden",
+  },
+  stops: { position: "absolute", top: 0, bottom: 0, left: CARD_PADDING },
+});

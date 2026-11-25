@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { dayRange, layoutRoute, stopX, type RoutePayment } from "../route";
+import { dayRange, layoutRoute, routeShift, stopX, type RoutePayment } from "../route";
 
 // iPhone 393pt: 카드 inset 16 + padding 16 → 트랙 폭 329
 const W = 329;
@@ -179,3 +179,42 @@ test("촘촘해도 새 정류장은 점으로 줄지 않음", () => {
   expect(fresh.side).toBeDefined();
 });
 
+
+describe("날짜가 바뀔 때 노선 이동 (DESIGN.md Route Map motion)", () => {
+  const W = 322;
+  const day = (d: number) => new Date(2026, 10, d);
+  const dayWidth = stopX(1, W) - stopX(0, W);
+
+  test("같은 날이면 움직이지 않음", () => {
+    expect(routeShift(day(25), day(25), W, false)).toEqual({ kind: "none" });
+  });
+
+  test("하루 지나면 하루 폭만큼 밀림", () => {
+    const s = routeShift(day(25), day(26), W, false);
+    expect(s.kind).toBe("slide");
+    if (s.kind === "slide") expect(s.dx).toBeCloseTo(dayWidth, 5);
+  });
+
+  test("며칠 만에 열면 그 날수만큼 밀림", () => {
+    const s = routeShift(day(25), day(28), W, false);
+    if (s.kind !== "slide") throw new Error("slide 아님");
+    expect(s.dx).toBeCloseTo(dayWidth * 3, 5);
+  });
+
+  test("동작 줄이기가 켜져 있으면 교차 페이드", () => {
+    expect(routeShift(day(25), day(26), W, true)).toEqual({ kind: "fade" });
+  });
+
+  test("창(30일) 이상 지났거나 날짜가 거꾸로 가면 교차 페이드", () => {
+    expect(routeShift(day(1), new Date(2026, 11, 1), W, false)).toEqual({ kind: "fade" });
+    expect(routeShift(day(26), day(25), W, false)).toEqual({ kind: "fade" });
+  });
+
+  test("서머타임처럼 하루가 23·25시간이어도 하루로 셈", () => {
+    const prev = new Date(2026, 10, 25);
+    const next = new Date(prev.getTime() + 23 * 3600 * 1000);
+    const s = routeShift(prev, next, W, false);
+    if (s.kind !== "slide") throw new Error("slide 아님");
+    expect(s.dx).toBeCloseTo(dayWidth, 5);
+  });
+});

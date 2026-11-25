@@ -267,3 +267,28 @@ export const dayRange = (members: readonly RoutePayment[]): { min: number; max: 
   const days = members.map((m) => m.daysUntil);
   return { min: Math.min(...days), max: Math.max(...days) };
 };
+
+// ─── 날짜가 바뀔 때 노선 이동 (DESIGN.md "Route Map" motion) ───────────────────
+
+/** 오늘이 바뀌었을 때 정류장 층을 어떻게 옮길지: 그대로 / n일 폭만큼 왼쪽으로 / 교차 페이드 */
+export type RouteShift = { kind: "none" } | { kind: "slide"; dx: number } | { kind: "fade" };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * prevDay → nextDay(둘 다 그날 0시)로 바뀔 때의 이동.
+ * 하루~29일 지났으면 그 날수만큼의 폭(dx)에서 제자리로 미끄러지고,
+ * 동작 줄이기가 켜져 있거나 30일 이상 지났거나 날짜가 거꾸로 가면 교차 페이드.
+ */
+export const routeShift = (
+  prevDay: Date,
+  nextDay: Date,
+  trackWidth: number,
+  reduceMotion: boolean,
+): RouteShift => {
+  // 서머타임으로 하루가 23·25시간이어도 하루로 세도록 반올림
+  const days = Math.round((nextDay.getTime() - prevDay.getTime()) / DAY_MS);
+  if (days === 0) return { kind: "none" };
+  if (reduceMotion || days < 0 || days >= ROUTE_WINDOW_DAYS) return { kind: "fade" };
+  return { kind: "slide", dx: stopX(days, trackWidth) - stopX(0, trackWidth) };
+};
