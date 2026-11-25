@@ -13,6 +13,8 @@ import { useAIPhotoStore } from "./stores/useAIPhotoStore";
 import { useSettingsStore } from "./stores/useSettingsStore";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import { StatusBar } from "expo-status-bar";
+import * as SystemUI from "expo-system-ui";
+import { useCSSVariable } from "uniwind";
 import { LogBox } from "react-native";
 import * as Sentry from "@sentry/react-native";
 
@@ -57,6 +59,13 @@ const heroConfig: HeroUINativeConfig = {
 // ThemeProvider 내부에서 isDark를 읽어야 하므로 별도 컴포넌트로 분리
 function ThemedApp() {
   const { isDark } = useTheme();
+  const background = useCSSVariable("--background") as string | undefined;
+
+  // 창(root view) 배경을 앱 배경색과 맞춤. Android에서는 투명한 시스템 내비게이션 바 뒤와
+  // 화면 전환 중 드러나는 바탕이 이 색이라, 다크 모드에서 흰 띠가 보이지 않게 함
+  useEffect(() => {
+    if (background) SystemUI.setBackgroundColorAsync(background).catch(() => {});
+  }, [background]);
 
   // Zustand AIPhoto store 초기화, 저장된 표시 통화(설정 → 통화) 읽기
   useEffect(() => {
