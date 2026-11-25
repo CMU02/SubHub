@@ -13,6 +13,7 @@ import { useAIPhotoStore } from "./stores/useAIPhotoStore";
 import { useSettingsStore } from "./stores/useSettingsStore";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import { StatusBar } from "expo-status-bar";
+import { NavigationBar } from "expo-navigation-bar";
 import * as SystemUI from "expo-system-ui";
 import { useCSSVariable } from "uniwind";
 import { LogBox } from "react-native";
@@ -76,6 +77,10 @@ function ThemedApp() {
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
+      {/* Android 시스템 내비게이션 바(버튼 색·대비 막)를 앱 테마에 맞춤. 시스템이 라이트여도 앱에서 다크를
+          고르면 어두운 바가 되도록 직접 지정 (Appearance만 바꿔서는 바뀌지 않음). iOS에서는 아무 일도 안 함.
+          style은 StatusBar처럼 버튼(내용) 색: "light" = 밝은 버튼·어두운 바 */}
+      <NavigationBar style={isDark ? "light" : "dark"} />
       <AppNaviContainer />
       {/* 확인 알림 ("구독을 추가했어요"): 화면 위, 탭 바 바로 위에 뜸 */}
       <NoticeHost />
