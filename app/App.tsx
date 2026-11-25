@@ -8,7 +8,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import FontLoader from "./components/FontLoader";
 import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider, { useTheme } from "./context/ThemeProvider";
-import NoticeHost from "./components/v2/NoticeHost";
+import NoticeHost from "./components/NoticeHost";
 import { useAIPhotoStore } from "./stores/useAIPhotoStore";
 import { useSettingsStore } from "./stores/useSettingsStore";
 import AppNaviContainer from "./navigations/AppNaviContainer";

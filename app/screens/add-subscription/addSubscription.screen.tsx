@@ -20,15 +20,15 @@ import {
   CURRENCY_VALUES,
   PAYMENT_METHOD_VALUES,
 } from "../../utils/subscriptionOptions";
-import NavBar from "../../components/v2/NavBar";
-import TopAppBar from "../../components/v2/TopAppBar";
-import ListGroup from "../../components/v2/ListGroup";
-import IconTile, { useIconName } from "../../components/v2/IconTile";
-import Segmented from "../../components/v2/Segmented";
-import ProvenanceTag from "../../components/v2/ProvenanceTag";
-import NavListItem from "../../components/v2/NavListItem";
-import FormSelect from "../../components/v2/FormSelect";
-import SelectMenu, { type SelectMenuOption } from "../../components/v2/SelectMenu";
+import NavBar from "../../components/NavBar";
+import TopAppBar from "../../components/TopAppBar";
+import ListGroup from "../../components/ListGroup";
+import IconTile, { useIconName } from "../../components/IconTile";
+import Segmented from "../../components/Segmented";
+import ProvenanceTag from "../../components/ProvenanceTag";
+import NavListItem from "../../components/NavListItem";
+import FormSelect from "../../components/FormSelect";
+import SelectMenu, { type SelectMenuOption } from "../../components/SelectMenu";
 import {
   CurrencyPill,
   FormAmountRow,
@@ -36,10 +36,10 @@ import {
   FormSegmentRow,
   FormTextRow,
   type Provenance,
-} from "../../components/v2/FormRow";
-import { OutlinedSelectField, OutlinedTextField } from "../../components/v2/OutlinedField";
-import ColorPicker, { useColorName } from "../../components/v2/ColorPicker";
-import { useTokenColors } from "../../components/v2/useTokenColors";
+} from "../../components/FormRow";
+import { OutlinedSelectField, OutlinedTextField } from "../../components/OutlinedField";
+import ColorPicker, { useColorName } from "../../components/ColorPicker";
+import { useTokenColors } from "../../components/useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
 

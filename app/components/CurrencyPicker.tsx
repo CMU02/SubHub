@@ -6,7 +6,7 @@ import { Text, View } from "react-native";
 import Sheet, { SheetHeader } from "./Sheet";
 import ListGroup from "./ListGroup";
 import { ChoiceRow } from "./ListRow";
-import { DISPLAY_CURRENCIES, type DisplayCurrency } from "../../domain/money";
+import { DISPLAY_CURRENCIES, type DisplayCurrency } from "../domain/money";
 
 interface CurrencyPickerProps {
   visible: boolean;

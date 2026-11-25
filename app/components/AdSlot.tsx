@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { BannerAd, BannerAdSize, TestIds } from "react-native-google-mobile-ads";
-import AdsConsentService from "../../services/adsConsentService";
+import AdsConsentService from "../services/adsConsentService";
 
 // 개발 중에는 테스트 광고 단위
 const AD_UNIT_ID = __DEV__

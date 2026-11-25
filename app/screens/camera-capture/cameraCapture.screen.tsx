@@ -10,10 +10,10 @@ import { StatusBar } from "expo-status-bar";
 import { ScopedTheme } from "uniwind";
 import { CameraView, type CameraType } from "expo-camera";
 import { useTranslation } from "../../hooks/useTranslation";
-import CameraPermission from "../../components/v2/CameraPermission";
-import { CameraBottomBar, CameraTopBar, Viewfinder } from "../../components/v2/CameraChrome";
-import { CaptureFailureAlert, ScanningHud } from "../../components/v2/CaptureFeedback";
-import AIPhotoLimitSheet from "../../components/v2/AIPhotoLimitSheet";
+import CameraPermission from "../../components/CameraPermission";
+import { CameraBottomBar, CameraTopBar, Viewfinder } from "../../components/CameraChrome";
+import { CaptureFailureAlert, ScanningHud } from "../../components/CaptureFeedback";
+import AIPhotoLimitSheet from "../../components/AIPhotoLimitSheet";
 
 /** 권한 화면: 확인 중 / 물어보기 / 설정으로 보내기 / 허용됨 */
 export type PermissionView = "loading" | "ask" | "settings" | "granted";

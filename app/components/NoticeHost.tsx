@@ -19,9 +19,9 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CircleCheck } from "lucide-react-native";
-import { showNotice, useNoticeStore, type NoticeItem } from "../../stores/useNoticeStore";
-import { useTranslation } from "../../hooks/useTranslation";
-import { ANDROID_NAV_BAR } from "../../navigations/tabBarInset";
+import { showNotice, useNoticeStore, type NoticeItem } from "../stores/useNoticeStore";
+import { useTranslation } from "../hooks/useTranslation";
+import { ANDROID_NAV_BAR } from "../navigations/tabBarInset";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -37,9 +37,9 @@ const RISE = 12;
 export const SNACKBAR_LIFT = 48 + 16;
 
 // 개발 빌드: 추가 완료 화면 확인용으로 켤 때 알림을 띄우고 사라지지 않게 고정 (screens/camera-capture/devSample.ts)
-const DEV_PINNED: boolean = __DEV__ ? require("../../screens/camera-capture/devSample").DEV_NOTICE_PINNED : false;
+const DEV_PINNED: boolean = __DEV__ ? require("../screens/camera-capture/devSample").DEV_NOTICE_PINNED : false;
 const devLaunchNotice = (): boolean =>
-  __DEV__ ? require("../../screens/camera-capture/devSample").takeLaunchNotice() : false;
+  __DEV__ ? require("../screens/camera-capture/devSample").takeLaunchNotice() : false;
 
 /** 탭 바 위쪽 끝에서 화면 아래까지 */
 function useTabBarTop(): number {

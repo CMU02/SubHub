@@ -5,8 +5,8 @@
 // 정류장 위치는 실제 남은 일수로만 정하고, 겹치는 라벨은 숨기거나 카드 안으로 맞춤 (domain/miniRoute.ts)
 import { useState } from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
-import { layoutScaleLabels, miniRoute, miniRouteX } from "../../domain/miniRoute";
-import type { TemplatePart } from "../../utils/templateParts";
+import { layoutScaleLabels, miniRoute, miniRouteX } from "../domain/miniRoute";
+import type { TemplatePart } from "../utils/templateParts";
 import { StopDisc, discSize } from "./RouteStop";
 
 const TRACK = 24; // 정류장(오늘 결제 24)이 들어가는 줄 높이

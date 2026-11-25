@@ -204,7 +204,7 @@ export function FormNavRow({ label, value, onPress, accessibilityLabel, accessib
 interface FormSegmentRowProps {
   label: string;
   provenance?: Provenance;
-  /** 오른쪽 세그먼트 (components/v2/Segmented) */
+  /** 오른쪽 세그먼트 (components/Segmented) */
   children: ReactNode;
 }
 

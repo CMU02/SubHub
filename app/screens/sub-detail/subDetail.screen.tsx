@@ -38,21 +38,21 @@ import {
   CURRENCY_VALUES,
   PAYMENT_METHOD_VALUES,
 } from "../../utils/subscriptionOptions";
-import NavBar from "../../components/v2/NavBar";
-import TopAppBar from "../../components/v2/TopAppBar";
-import IconTile, { useIconName } from "../../components/v2/IconTile";
-import MiniRoute from "../../components/v2/MiniRoute";
-import ListGroup from "../../components/v2/ListGroup";
-import Button from "../../components/v2/Button";
-import { DestructiveRow, InfoRow } from "../../components/v2/InfoRow";
-import { FormNavRow, FormTextRow } from "../../components/v2/FormRow";
-import { OutlinedTextField } from "../../components/v2/OutlinedField";
-import FormSelect from "../../components/v2/FormSelect";
-import NavListItem from "../../components/v2/NavListItem";
-import type { SelectMenuOption } from "../../components/v2/SelectMenu";
-import ConfirmDialog from "../../components/v2/ConfirmDialog";
-import ColorPicker, { useColorName } from "../../components/v2/ColorPicker";
-import { useTokenColors } from "../../components/v2/useTokenColors";
+import NavBar from "../../components/NavBar";
+import TopAppBar from "../../components/TopAppBar";
+import IconTile, { useIconName } from "../../components/IconTile";
+import MiniRoute from "../../components/MiniRoute";
+import ListGroup from "../../components/ListGroup";
+import Button from "../../components/Button";
+import { DestructiveRow, InfoRow } from "../../components/InfoRow";
+import { FormNavRow, FormTextRow } from "../../components/FormRow";
+import { OutlinedTextField } from "../../components/OutlinedField";
+import FormSelect from "../../components/FormSelect";
+import NavListItem from "../../components/NavListItem";
+import type { SelectMenuOption } from "../../components/SelectMenu";
+import ConfirmDialog from "../../components/ConfirmDialog";
+import ColorPicker, { useColorName } from "../../components/ColorPicker";
+import { useTokenColors } from "../../components/useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
 

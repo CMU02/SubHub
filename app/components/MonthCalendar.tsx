@@ -15,9 +15,9 @@ import {
   selectedWeekRoute,
   type CalendarDay,
   type CalendarPayment,
-} from "../../domain/upcoming";
-import { startOfDay } from "../../domain/billing";
-import { useTranslation } from "../../hooks/useTranslation";
+} from "../domain/upcoming";
+import { startOfDay } from "../domain/billing";
+import { useTranslation } from "../hooks/useTranslation";
 import { DOT_SIZE, StopDisc } from "./RouteStop";
 import { useTokenColors } from "./useTokenColors";
 

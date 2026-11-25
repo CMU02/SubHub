@@ -19,16 +19,16 @@ import { formatMoney, type DisplayCurrency } from "../../domain/money";
 import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
 import { templateParts } from "../../utils/templateParts";
 import { andParticle, subjectParticle } from "../../utils/koreanParticle";
-import TabHeader from "../../components/v2/TabHeader";
-import InlineTitleBar from "../../components/v2/InlineTitleBar";
-import Segmented from "../../components/v2/Segmented";
-import InsightBanner from "../../components/v2/InsightBanner";
-import RankRow from "../../components/v2/RankRow";
-import CumulativeFence from "../../components/v2/CumulativeFence";
-import AnalyticsEmptyCard from "../../components/v2/AnalyticsEmptyCard";
-import Button from "../../components/v2/Button";
-import AddMethodSheet from "../../components/v2/AddMethodSheet";
-import AIPhotoLimitSheet from "../../components/v2/AIPhotoLimitSheet";
+import TabHeader from "../../components/TabHeader";
+import InlineTitleBar from "../../components/InlineTitleBar";
+import Segmented from "../../components/Segmented";
+import InsightBanner from "../../components/InsightBanner";
+import RankRow from "../../components/RankRow";
+import CumulativeFence from "../../components/CumulativeFence";
+import AnalyticsEmptyCard from "../../components/AnalyticsEmptyCard";
+import Button from "../../components/Button";
+import AddMethodSheet from "../../components/AddMethodSheet";
+import AIPhotoLimitSheet from "../../components/AIPhotoLimitSheet";
 
 const IS_ANDROID = Platform.OS === "android";
 

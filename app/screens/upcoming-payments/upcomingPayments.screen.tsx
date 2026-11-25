@@ -17,12 +17,12 @@ import {
 } from "../../domain/upcoming";
 import { templateParts } from "../../utils/templateParts";
 import { billingWhenLabel } from "../../utils/billingLabel";
-import TabHeader from "../../components/v2/TabHeader";
-import InlineTitleBar from "../../components/v2/InlineTitleBar";
-import MonthCalendar from "../../components/v2/MonthCalendar";
-import StopCard, { type StopCardRow } from "../../components/v2/StopCard";
-import ReminderRow from "../../components/v2/ReminderRow";
-import Button from "../../components/v2/Button";
+import TabHeader from "../../components/TabHeader";
+import InlineTitleBar from "../../components/InlineTitleBar";
+import MonthCalendar from "../../components/MonthCalendar";
+import StopCard, { type StopCardRow } from "../../components/StopCard";
+import ReminderRow from "../../components/ReminderRow";
+import Button from "../../components/Button";
 import type { ReminderState } from "./useReminder";
 
 const IS_ANDROID = Platform.OS === "android";

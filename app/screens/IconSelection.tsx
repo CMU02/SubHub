@@ -11,10 +11,10 @@ import type { IconSelectionParams } from "../navigations/types";
 import { useBottomContentPadding, useInSheet, useScreenTopInset } from "../navigations/tabBarInset";
 import { entertainmentIcons, financeIcons, lifestyleIcons, workIcons, type IconItem } from "../components/Icons";
 import { useTranslation } from "../hooks/useTranslation";
-import NavBar from "../components/v2/NavBar";
-import TopAppBar from "../components/v2/TopAppBar";
-import IconTile, { useIconName } from "../components/v2/IconTile";
-import { useTokenColors } from "../components/v2/useTokenColors";
+import NavBar from "../components/NavBar";
+import TopAppBar from "../components/TopAppBar";
+import IconTile, { useIconName } from "../components/IconTile";
+import { useTokenColors } from "../components/useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
 

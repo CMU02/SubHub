@@ -7,7 +7,7 @@
 // 보상은 촬영 1회뿐이며 게임 같은 보상 표현은 쓰지 않음 (PRODUCT.md)
 import { Text, View } from "react-native";
 import { CircleCheck } from "lucide-react-native";
-import { useTranslation } from "../../hooks/useTranslation";
+import { useTranslation } from "../hooks/useTranslation";
 import Button from "./Button";
 import { useTokenColors } from "./useTokenColors";
 

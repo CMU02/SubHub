@@ -24,9 +24,9 @@ import {
   type RoutePayment,
   type RouteShift,
   type RouteStop as RouteStopModel,
-} from "../../domain/route";
-import { DEFAULT_DISPLAY_CURRENCY, formatMoney, type DisplayCurrency } from "../../domain/money";
-import { useTranslation } from "../../hooks/useTranslation";
+} from "../domain/route";
+import { DEFAULT_DISPLAY_CURRENCY, formatMoney, type DisplayCurrency } from "../domain/money";
+import { useTranslation } from "../hooks/useTranslation";
 import Button from "./Button";
 import {
   CountBadge,

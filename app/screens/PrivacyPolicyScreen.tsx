@@ -10,9 +10,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Check } from "lucide-react-native";
 import { useBottomContentPadding } from "../navigations/tabBarInset";
 import { useTranslation } from "../hooks/useTranslation";
-import NavBar from "../components/v2/NavBar";
-import TopAppBar from "../components/v2/TopAppBar";
-import { useTokenColors } from "../components/v2/useTokenColors";
+import NavBar from "../components/NavBar";
+import TopAppBar from "../components/TopAppBar";
+import { useTokenColors } from "../components/useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
 

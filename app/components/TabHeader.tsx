@@ -3,7 +3,7 @@
 // 요약 줄은 스크린 리더가 한 문장으로 읽음 ("이번 달 남은 결제 12,290원, 2건").
 // 합계에 외화가 들어가면 그 아래 환율 안내(Footnote ink-3, 4 아래)
 import { Platform, Text, View } from "react-native";
-import type { TemplatePart } from "../../utils/templateParts";
+import type { TemplatePart } from "../utils/templateParts";
 import TopAppBar from "./TopAppBar";
 
 const IS_ANDROID = Platform.OS === "android";

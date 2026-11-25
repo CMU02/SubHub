@@ -9,7 +9,7 @@ import AddSubscription from "../screens/add-subscription";
 import IconSelection from "../screens/IconSelection";
 import type { AddFlowStackList, RootStackList } from "./types";
 import { InSheetProvider } from "./tabBarInset";
-import { MenuHost } from "../components/v2/SelectMenu";
+import { MenuHost } from "../components/SelectMenu";
 import { useStackScreenOptions } from "./useStackScreenOptions";
 
 const Stack = createNativeStackNavigator<AddFlowStackList>();

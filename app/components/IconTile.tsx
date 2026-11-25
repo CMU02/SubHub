@@ -2,10 +2,10 @@
 // 글리프 색은 타일 색으로 정함 (밝은 orange·green·teal·yellow → on-light-tile, 나머지 → 흰색)
 import { View } from "react-native";
 import { LayoutGrid } from "lucide-react-native";
-import { getIconById } from "../Icons";
-import { FALLBACK_TILE_COLOR, tileGlyphTone } from "../../domain/tileGlyph";
+import { getIconById } from "./Icons";
+import { FALLBACK_TILE_COLOR, tileGlyphTone } from "../domain/tileGlyph";
 import { useTokenColors } from "./useTokenColors";
-import { useTranslation } from "../../hooks/useTranslation";
+import { useTranslation } from "../hooks/useTranslation";
 
 interface IconTileProps {
   color?: string;

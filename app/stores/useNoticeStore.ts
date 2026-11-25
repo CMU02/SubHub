@@ -1,7 +1,7 @@
 /**
  * 잠깐 떴다 사라지는 확인 알림 (DESIGN.md Overlays → Notice iOS / Snackbar Android)
  * - "구독을 추가했어요"처럼 방금 한 일을 확인해 줄 때만 씀. 행동 버튼은 없음
- * - 화면은 components/v2/NoticeHost.tsx가 그림 (앱 맨 위에 한 번만 둠)
+ * - 화면은 components/NoticeHost.tsx가 그림 (앱 맨 위에 한 번만 둠)
  * - 저장소에 쓰지 않는 메모리 상태
  */
 import { create } from "zustand";

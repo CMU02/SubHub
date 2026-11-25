@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import { Camera, ChevronRight, Pencil } from "lucide-react-native";
-import { useTranslation } from "../../hooks/useTranslation";
+import { useTranslation } from "../hooks/useTranslation";
 import Sheet, { SheetHeader } from "./Sheet";
 import ListGroup from "./ListGroup";
 import { useTokenColors } from "./useTokenColors";
