@@ -82,8 +82,14 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
 
   // 시트를 닫은 뒤 할 일. iOS는 시트(모달)가 내려가는 중에 다른 모달·시트를 띄우면 OS가 무시하므로
   // 시트가 완전히 내려간 뒤(onAddMethodSheetClosed)에 실행함
+  // 시트 없이 부른 경우(홈 빈 화면의 "AI 사진 촬영"·"직접 입력")에는 닫힐 시트가 없어 onAddMethodSheetClosed가
+  // 오지 않으므로 바로 실행함
   const pendingRef = useRef<(() => void) | null>(null);
   const closeSheetThen = (action: () => void) => {
+    if (!showAddMethodSheet) {
+      action();
+      return;
+    }
     pendingRef.current = action;
     setShowAddMethodSheet(false);
   };
