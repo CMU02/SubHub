@@ -26,6 +26,7 @@ export default function ListGroup({
   return (
     <View className={`mx-4 rounded-panel bg-surface overflow-hidden ${className}`}>
       {items.map((child, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: children 순서대로 그리는 고정 행
         <Fragment key={i}>
           {child}
           {i < items.length - 1 ? <View className={SEPARATOR[separatorInset]} /> : null}

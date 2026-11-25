@@ -74,10 +74,9 @@ export function useHomeData(): HomeData {
 
   useEffect(() => {
     if (!focused) return;
-    const now = new Date();
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    // 자정 직후 1초에 확인 (타이머가 조금 일찍 깨어나도 날이 바뀐 뒤가 되도록)
-    const id = setTimeout(refreshToday, midnight.getTime() - now.getTime() + 1000);
+    // 보고 있는 날의 다음 자정 직후 1초에 확인 (타이머가 조금 일찍 깨어나도 날이 바뀐 뒤가 되도록)
+    const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    const id = setTimeout(refreshToday, Math.max(0, midnight.getTime() - Date.now() + 1000));
     return () => clearTimeout(id);
   }, [focused, today, refreshToday]);
 

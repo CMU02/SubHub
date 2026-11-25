@@ -62,6 +62,7 @@ export default function TabHeader({
         >
           {summary.map((part, i) =>
             part.param ? (
+              // biome-ignore lint/suspicious/noArrayIndexKey: 번역 문구를 나눈 조각이라 순서가 고정
               <Text key={i} className="type-callout-strong text-ink">
                 {part.text}
               </Text>

@@ -56,6 +56,7 @@ function Rings({ colors }: { colors: string[] }) {
   return (
     <View className="flex-row items-center">
       {shown.map((color, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: 겹쳐 그리는 색 고리는 순서가 곧 위치이고 같은 색이 겹칠 수 있음
         <View key={i} className={i < shown.length - 1 ? "-mr-1.5" : ""}>
           <RouteRing color={color} />
         </View>
@@ -71,6 +72,7 @@ function ShareBar({ segments, ratio }: { segments: ShareSegment[]; ratio: number
       <View className="h-full rounded-chip overflow-hidden flex-row" style={{ width }}>
         {segments.map((segment, i) => (
           <View
+            // biome-ignore lint/suspicious/noArrayIndexKey: 비율 막대 구간은 순서가 곧 위치
             key={i}
             className="h-full"
             style={{

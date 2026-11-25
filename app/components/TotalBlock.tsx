@@ -43,6 +43,7 @@ export default function TotalBlock({
       <Text className="type-callout text-ink-2 mt-1.5" maxFontSizeMultiplier={1.5}>
         {summary.map((part, i) =>
           part.param ? (
+            // biome-ignore lint/suspicious/noArrayIndexKey: 번역 문구를 나눈 조각이라 순서가 고정
             <Text key={i} className="type-callout-strong text-ink">
               {part.text}
             </Text>

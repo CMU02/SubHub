@@ -104,7 +104,10 @@ test("같은 날 두 개는 하나의 정류장", () => {
 
 test("라벨은 같은 줄에서 겹치지 않음 (무작위 30개 시나리오)", () => {
   let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
   for (let n = 0; n < 30; n++) {
     const ps = Array.from({ length: 1 + Math.floor(rnd() * 9) }, (_, i) =>
       pay(`Svc${i}${"가".repeat(Math.floor(rnd() * 6))}`, Math.floor(rnd() * 30)),

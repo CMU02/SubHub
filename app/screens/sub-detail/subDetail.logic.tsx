@@ -7,6 +7,7 @@
 
 import { type RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState } from "react";
+// biome-ignore lint/correctness/useReactNativePlatformComponents: ActionSheetIOS는 Platform.OS === "ios"일 때만 부름
 import { ActionSheetIOS, Alert, BackHandler, Platform } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { useTheme } from "../../context/ThemeProvider";
@@ -210,10 +211,9 @@ const SubDetailLogic = () => {
   }, [data.status, data.initialMode, subscription, askDelete]);
 
   // 개발 빌드: 제목을 길게 누르면 다음 샘플
-  const devCycleSample =
-    dev && dev.isDevId(subscriptionId)
-      ? () => navigation.setParams({ subscriptionId: dev.nextDevSampleId(subscriptionId) })
-      : undefined;
+  const devCycleSample = dev?.isDevId(subscriptionId)
+    ? () => navigation.setParams({ subscriptionId: dev.nextDevSampleId(subscriptionId) })
+    : undefined;
 
   return (
     <SubDetailScreen

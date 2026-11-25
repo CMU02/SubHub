@@ -84,8 +84,8 @@ function SwatchGrid({ selected, onPick }: { selected: string; onPick: (hex: stri
   const rows = [SUBSCRIPTION_COLORS.slice(0, 5), SUBSCRIPTION_COLORS.slice(5)];
   return (
     <View className="gap-3">
-      {rows.map((row, i) => (
-        <View key={i} className="flex-row justify-between">
+      {rows.map((row) => (
+        <View key={row[0].hex} className="flex-row justify-between">
           {row.map((c) => {
             const isSelected = sameColor(c.hex, selected);
             const name = t(`design.colors.${c.name}`);

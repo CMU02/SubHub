@@ -172,14 +172,14 @@ class RewardedAdService {
    */
   private notifyListeners(): void {
     const state = this.getState();
-    this.listeners.forEach((listener) => listener(state));
+    for (const listener of this.listeners) listener(state);
   }
 
   /**
    * 리소스 정리
    */
   private cleanup(): void {
-    this.unsubscribers.forEach((unsub) => unsub());
+    for (const unsub of this.unsubscribers) unsub();
     this.unsubscribers = [];
   }
 }

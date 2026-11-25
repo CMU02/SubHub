@@ -18,7 +18,7 @@ let sdkInitPromise: Promise<void> | null = null;
 const listeners = new Set<AdsReadyListener>();
 
 const notify = () => {
-  listeners.forEach((listener) => listener(canRequestAds));
+  for (const listener of listeners) listener(canRequestAds);
 };
 
 const updateFromConsentInfo = (info: {

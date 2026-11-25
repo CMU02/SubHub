@@ -95,6 +95,7 @@ export default function MonthCalendar({
       {/* 요일 줄 */}
       <View className="flex-row px-1 mt-3" importantForAccessibility="no-hide-descendants">
         {weekdays.map((w, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: 요일 7칸은 위치가 고정이고, 번역에 따라 이름이 겹칠 수 있음
           <Text key={i} {...FIXED} className="flex-1 type-caption text-ink-2 text-center">
             {w}
           </Text>

@@ -63,12 +63,11 @@ export default function NoticeHost() {
   const progress = useSharedValue(0);
   const { t } = useTranslation();
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 켤 때 한 번만 띄우는 개발용 알림
   useEffect(() => {
     if (!devLaunchNotice()) return;
     const timer = setTimeout(() => showNotice(t("toast.subscriptionAdded")), 1200);
     return () => clearTimeout(timer);
-    // 켤 때 한 번만
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

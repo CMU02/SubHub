@@ -2,13 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getLocales } from "expo-localization";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { STORAGE_KEYS } from "../constants/storageKeys";
-import {
-  defaultLocale,
-  type SupportedLocale,
-  supportedLocales,
-  TranslationKeys,
-  translations,
-} from "../locales";
+import { defaultLocale, type SupportedLocale, supportedLocales, translations } from "../locales";
 
 // LocalizationContext 타입 정의
 interface LocalizationContextProps {

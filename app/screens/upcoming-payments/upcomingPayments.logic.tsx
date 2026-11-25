@@ -37,6 +37,7 @@ const UpcomingPaymentsLogic = () => {
   const [view, setView] = useState<ViewState>(initialView);
 
   // 개발 샘플이 바뀌면 그 샘플의 처음 상태로
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 샘플이 바뀔 때만 (자정에 오늘이 바뀌어도 보던 달은 그대로)
   useEffect(() => {
     setView(initialView());
   }, [sample]); // 샘플이 바뀔 때만 (자정에 오늘이 바뀌어도 보던 달은 그대로)

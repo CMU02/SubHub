@@ -5,7 +5,7 @@ import {
   NavigationContainer,
   type Theme,
 } from "@react-navigation/native";
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useCSSVariable } from "uniwind";
 import { useTheme } from "../context/ThemeProvider";
 import MainStack from "./MainStack";

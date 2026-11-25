@@ -147,6 +147,7 @@ function CountdownLine({ parts, accent }: { parts: TemplatePart[]; accent: strin
     <Text className="type-callout text-ink-2">
       {parts.map((part, i) =>
         part.param === accent ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: 번역 문구를 나눈 조각이라 순서가 고정
           <Text key={i} className="type-callout text-countdown-ink">
             {part.text}
           </Text>

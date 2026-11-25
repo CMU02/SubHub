@@ -12,6 +12,7 @@ export default function DevPreview() {
         <View className="mt-2 gap-3">
           {LINES.map((w, i) => (
             <View
+              // biome-ignore lint/suspicious/noArrayIndexKey: 개발용 고정 자리 표시 줄
               key={i}
               className="h-2 rounded-full bg-ink-3/60"
               style={{ width: `${w * 100}%` }}

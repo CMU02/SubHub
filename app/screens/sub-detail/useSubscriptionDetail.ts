@@ -46,7 +46,7 @@ export interface DetailData {
 }
 
 export function useSubscriptionDetail(subscriptionId: string): DetailData {
-  const isDev = dev != null && dev.isDevId(subscriptionId);
+  const isDev = dev?.isDevId(subscriptionId);
   const devSubscription = dev?.useDevDetailStore((s) => s.subscriptions[subscriptionId]) ?? null;
   const loadSubscriptions = useSubscriptionStore((s) => s.loadSubscriptions);
   const { rates } = useExchangeRate();
