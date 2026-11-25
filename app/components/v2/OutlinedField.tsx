@@ -72,7 +72,13 @@ function DropArrow({ color }: { color: string }) {
 interface OutlinedTextFieldProps
   extends Pick<
     TextInputProps,
-    "keyboardType" | "maxLength" | "autoCapitalize" | "returnKeyType" | "autoFocus" | "onSubmitEditing"
+    | "keyboardType"
+    | "maxLength"
+    | "autoCapitalize"
+    | "returnKeyType"
+    | "autoFocus"
+    | "onSubmitEditing"
+    | "selectTextOnFocus"
   > {
   label: string;
   value: string;
@@ -117,11 +123,21 @@ export function OutlinedTextField({
   const state: FieldState = error ? "error" : focused ? "focused" : "rest";
   // M3: 비어 있고 포커스·오류가 없으면 라벨이 상자 안에 쉼(자리표시 자리). 오류일 때는 라벨을 올리고 자리표시를 보여 줌
   const resting = !value && !focused && !error && !prefix;
+  // 상자를 눌러 포커스하면 Android는 커서를 맨 앞에 둠. 칸이 꽉 찬 입력(maxLength)은 그 상태로 숫자를 치거나
+  // 지워도 바뀌지 않으므로 커서를 값 끝으로 옮김 (전체 선택하는 칸은 선택을 그대로 둠)
+  const focusAtEnd = () => {
+    const field = inputRef.current;
+    if (!field) return;
+    field.focus();
+    if (input.selectTextOnFocus) return;
+    const end = value?.length ?? 0;
+    field.setSelection(end, end);
+  };
   return (
     <View className={containerClassName}>
       {/* 상자 어디를 눌러도(라벨·₩ 포함) 입력 칸에 포커스 (M3) */}
       <Pressable
-        onPress={() => inputRef.current?.focus()}
+        onPress={focusAtEnd}
         accessible={false}
         className={`h-14 rounded-chip flex-row items-center ${BOX[state]}`}
       >

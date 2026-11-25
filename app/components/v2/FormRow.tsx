@@ -57,7 +57,13 @@ function ErrorLine({ message }: { message: string }) {
 interface FormTextRowProps
   extends Pick<
     TextInputProps,
-    "keyboardType" | "maxLength" | "onFocus" | "onBlur" | "autoCapitalize" | "returnKeyType"
+    | "keyboardType"
+    | "maxLength"
+    | "onFocus"
+    | "onBlur"
+    | "autoCapitalize"
+    | "returnKeyType"
+    | "selectTextOnFocus"
   > {
   label: string;
   value: string;

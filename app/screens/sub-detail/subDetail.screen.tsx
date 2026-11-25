@@ -384,6 +384,8 @@ function EditBody(props: SubDetailScreenProps) {
     placeholder: t("detail.dayPlaceholder"),
     keyboardType: "number-pad" as const,
     maxLength: 2,
+    // 두 자리뿐이라 들어가면 전체 선택: 숫자 사이를 눌러도 새로 친 값으로 바로 바뀜 (그대로면 꽉 차서 입력이 막힘)
+    selectTextOnFocus: true,
     error: err(errors.paymentDate),
     errorA11y: errA11y(errors.paymentDate),
   };
