@@ -26,7 +26,7 @@ All four, confirmed by the user, together form the position:
 - Light, dark, and system theme; Korean, English, Japanese UI.
 
 ## Capabilities and Constraints
-- Stack (existing): React Native 0.81 + Expo 54, TypeScript, styled-components, React Navigation native-stack, Reanimated, expo-notifications, Google Mobile Ads. Runs on iOS and Android; iOS `supportsTablet: true`.
+- Stack: React Native 0.81 + Expo 54, TypeScript, Uniwind (Tailwind CSS v4) + HeroUI Native, React Navigation (native bottom tabs with a native stack per tab), Reanimated, expo-notifications, Google Mobile Ads. Runs on iOS and Android; iOS `supportsTablet: true`.
 - Subscription fields: service name, category (streaming, music, cloud, productivity, shopping, other), price, currency (KRW/USD/EUR/JPY), billing cycle (monthly/yearly), payment day, payment method, point color, icon.
 - Ads are required: a rewarded ad for AI-capture refills, and an AdMob banner. The banner may move to a better position but must stay.
 - Data never leaves the device except the OCR image; never imply cloud sync, accounts, or backup.

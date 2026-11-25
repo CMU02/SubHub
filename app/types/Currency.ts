@@ -16,6 +16,8 @@ export type BillingCycle = "monthly" | "yearly";
 export interface ExchangeRates {
   USD_KRW: number;
   USD_JPY: number;
+  /** 1달러당 유로. 예전 버전이 남긴 캐시에는 없을 수 있음 (없으면 유로는 환산하지 않음) */
+  USD_EUR?: number;
   lastUpdated: number; // timestamp
 }
 
@@ -68,6 +70,7 @@ export const STORAGE_KEYS = {
 export const FALLBACK_RATES: ExchangeRates = {
   USD_KRW: 1400,
   USD_JPY: 150,
+  USD_EUR: 0.92,
   lastUpdated: Date.now(),
 };
 

@@ -2,20 +2,15 @@
   "expo": {
     "name": "SubHub",
     "slug": "SubHub",
-    "version": "1.0.0",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/images/app_icon.png",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "scheme": "subhub",
-    "splash": {
-      "image": "./assets/images/app_icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.hyeonjun1968.SubHub"
+      "bundleIdentifier": "com.hyeonjun1968.SubHub",
+      "appleTeamId": "5JKMP6D4C5"
     },
     "android": {
       "icon": "./assets/images/app_icon.png",
@@ -23,7 +18,6 @@
         "foregroundImage": "./assets/images/app_icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.hyeonjun1968.SubHub",
       "permissions": [
@@ -133,19 +127,22 @@
       [
         "expo-localization"
       ],
-      "./plugins/withPodsMinDeploymentTarget",
       [
         "@sentry/react-native/expo",
         {
           "url": "https://sentry.io/",
           "note": "organization/project/authToken은 SENTRY_ORG, SENTRY_PROJECT, SENTRY_AUTH_TOKEN 환경변수로 설정"
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "extra": {
       "eas": {
         "projectId": "e1ba2bb4-a645-4ad0-acf6-c2e4b3dc941f"
       }
+    },
+    "experiments": {
+      "reactCompiler": true
     }
   }
 }

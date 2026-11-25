@@ -1,14 +1,22 @@
+import "./global.css";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { HeroUINativeProvider, type HeroUINativeConfig } from "heroui-native";
 import AdsConsentService from "./services/adsConsentService";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import FontLoader from "./components/FontLoader";
 import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider, { useTheme } from "./context/ThemeProvider";
-import ToastProvider from "./context/ToastProvider";
+import NoticeHost from "./components/v2/NoticeHost";
 import { useAIPhotoStore } from "./stores/useAIPhotoStore";
+import { useSettingsStore } from "./stores/useSettingsStore";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import { StatusBar } from "expo-status-bar";
+import { NavigationBar } from "expo-navigation-bar";
+import * as SystemUI from "expo-system-ui";
+import { useCSSVariable } from "uniwind";
+import { LogBox } from "react-native";
 import * as Sentry from "@sentry/react-native";
 
 // Sentry 오류 수집 (DSN이 설정된 릴리스 빌드에서만 활성화)
@@ -36,21 +44,46 @@ const queryClient = new QueryClient({
   },
 });
 
+// 개발 빌드에서는 UMP 동의 폼이 없어 매번 실패 로그가 뜨므로 화면 경고만 숨김 (콘솔에는 남음)
+if (__DEV__) LogBox.ignoreLogs(["[AdsConsent]"]);
+
+// HeroUI Native 전역 설정
+// - 글자 크기 접근성 설정은 따르되 레이아웃이 무너지지 않도록 1.5배로 제한
+// - 확인 알림은 v2 NoticeHost(iOS Notice / Android Snackbar)가 담당하므로 HeroUI 토스트는 끔
+const heroConfig: HeroUINativeConfig = {
+  textProps: { maxFontSizeMultiplier: 1.5 },
+  textInputProps: { maxFontSizeMultiplier: 1.5 },
+  toast: false,
+  devInfo: { stylingPrinciples: false },
+};
+
 // ThemeProvider 내부에서 isDark를 읽어야 하므로 별도 컴포넌트로 분리
 function ThemedApp() {
   const { isDark } = useTheme();
+  const background = useCSSVariable("--background") as string | undefined;
 
-  // Zustand AIPhoto store 초기화
+  // 창(root view) 배경을 앱 배경색과 맞춤. Android에서는 투명한 시스템 내비게이션 바 뒤와
+  // 화면 전환 중 드러나는 바탕이 이 색이라, 다크 모드에서 흰 띠가 보이지 않게 함
+  useEffect(() => {
+    if (background) SystemUI.setBackgroundColorAsync(background).catch(() => {});
+  }, [background]);
+
+  // Zustand AIPhoto store 초기화, 저장된 표시 통화(설정 → 통화) 읽기
   useEffect(() => {
     useAIPhotoStore.getState().initialize();
+    useSettingsStore.getState().loadDisplayCurrency();
   }, []);
 
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
-      <ToastProvider>
-        <AppNaviContainer />
-      </ToastProvider>
+      {/* Android 시스템 내비게이션 바(버튼 색·대비 막)를 앱 테마에 맞춤. 시스템이 라이트여도 앱에서 다크를
+          고르면 어두운 바가 되도록 직접 지정 (Appearance만 바꿔서는 바뀌지 않음). iOS에서는 아무 일도 안 함.
+          style은 StatusBar처럼 버튼(내용) 색: "light" = 밝은 버튼·어두운 바 */}
+      <NavigationBar style={isDark ? "light" : "dark"} />
+      <AppNaviContainer />
+      {/* 확인 알림 ("구독을 추가했어요"): 화면 위, 탭 바 바로 위에 뜸 */}
+      <NoticeHost />
     </>
   );
 }
@@ -62,17 +95,21 @@ function App() {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <FontLoader>
-        <SafeAreaProvider>
-          <LocalizationProvider>
-            <ThemeProvider>
-              <ThemedApp />
-            </ThemeProvider>
-          </LocalizationProvider>
-        </SafeAreaProvider>
-      </FontLoader>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <FontLoader>
+          <SafeAreaProvider>
+            <LocalizationProvider>
+              <ThemeProvider>
+                <HeroUINativeProvider config={heroConfig}>
+                  <ThemedApp />
+                </HeroUINativeProvider>
+              </ThemeProvider>
+            </LocalizationProvider>
+          </SafeAreaProvider>
+        </FontLoader>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
 

@@ -1,0 +1,164 @@
+import { describe, expect, test } from "bun:test";
+import {
+  buildCreateInput,
+  finishPriceInput,
+  isHexColor,
+  newSubscriptionForm,
+  normalizeHexInput,
+  toNewSubscription,
+  validateForm,
+  type SubscriptionForm,
+} from "../subscriptionForm";
+import { getNextPaymentDate } from "../billing";
+
+const TODAY = new Date(2026, 10, 23); // 2026-11-23 (월요일)
+const NOW = new Date("2026-11-23T03:00:00.000Z");
+
+const form = (extra: Partial<SubscriptionForm> = {}): SubscriptionForm => ({
+  ...newSubscriptionForm(TODAY).form,
+  serviceName: "샐러드 정기배송",
+  price: "39000",
+  ...extra,
+});
+
+describe("새 구독 폼", () => {
+  test("직접 입력: 빈 이름·요금, 원화·매월, 결제일과 요일은 오늘, AI 표시 없음", () => {
+    const { form: f, aiFilled } = newSubscriptionForm(TODAY);
+    expect(f).toMatchObject({
+      serviceName: "",
+      price: "",
+      currency: "KRW",
+      billingCycle: "monthly",
+      paymentDate: "23",
+      paymentWeekday: 1,
+      category: "",
+      paymentMethod: "",
+    });
+    expect(aiFilled).toEqual([]);
+  });
+
+  test("사진에서 읽은 값: 실제로 채운 칸만 AI 표시, 달러는 소수 둘째 자리까지", () => {
+    const { form: f, aiFilled } = newSubscriptionForm(TODAY, {
+      serviceName: " ChatGPT Plus ",
+      price: 20,
+      currency: "usd",
+      category: "Productivity",
+    });
+    expect(f.serviceName).toBe("ChatGPT Plus");
+    expect(f.price).toBe("20.00");
+    expect(f.currency).toBe("USD");
+    expect(f.category).toBe("productivity");
+    expect(aiFilled).toEqual(["serviceName", "category", "price"]);
+  });
+
+  test("사진 화면 기본값(금액 0·KRW·빈 카테고리)은 읽은 값으로 치지 않음", () => {
+    const { form: f, aiFilled } = newSubscriptionForm(TODAY, {
+      serviceName: "넷플릭스",
+      price: 0,
+      currency: "USD",
+      category: "",
+    });
+    expect(aiFilled).toEqual(["serviceName"]);
+    expect(f.price).toBe("");
+    expect(f.currency).toBe("KRW");
+  });
+
+  test("모르는 카테고리는 그대로, 모르는 통화는 원화", () => {
+    const { form: f } = newSubscriptionForm(TODAY, { price: "12,000", currency: "GBP", category: "교육" });
+    expect(f.category).toBe("교육");
+    expect(f.currency).toBe("KRW");
+    expect(f.price).toBe("12000");
+  });
+});
+
+describe("요금 입력 마무리", () => {
+  test("달러·유로는 소수 둘째 자리, 원·엔은 정수", () => {
+    expect(finishPriceInput("20", "USD")).toBe("20.00");
+    expect(finishPriceInput("9.9", "EUR")).toBe("9.90");
+    expect(finishPriceInput("20.", "USD")).toBe("20.00");
+    expect(finishPriceInput("13500", "KRW")).toBe("13500");
+    expect(finishPriceInput("", "USD")).toBe("");
+    expect(finishPriceInput(".", "USD")).toBe("");
+  });
+});
+
+describe("새 구독 저장 값", () => {
+  test("매주: 요일을 저장하고 결제일은 비움", () => {
+    const input = buildCreateInput(form({ billingCycle: "weekly", paymentWeekday: 3 }));
+    expect(input.paymentWeekday).toBe(3);
+    expect(input.paymentDate).toBeUndefined();
+    expect(input.billingCycle).toBe("weekly");
+  });
+
+  test("매월: 결제일을 저장하고 요일은 비움", () => {
+    const input = buildCreateInput(form({ paymentDate: "5", paymentWeekday: 3 }));
+    expect(input.paymentDate).toBe(5);
+    expect(input.paymentWeekday).toBeUndefined();
+  });
+
+  test("이름은 앞뒤 공백을 지우고, 빈 카테고리·결제 수단은 저장하지 않음", () => {
+    const input = buildCreateInput(form({ serviceName: "  Notion  ", price: "5000" }));
+    expect(input).toMatchObject({ serviceName: "Notion", price: 5000, currency: "KRW" });
+    expect(input.category).toBeUndefined();
+    expect(input.paymentMethod).toBeUndefined();
+  });
+
+  test("레코드: 매주 결제 요일을 저장함 (예전에는 빠졌음)", () => {
+    const record = toNewSubscription(
+      buildCreateInput(form({ billingCycle: "weekly", paymentWeekday: 3 })),
+      "id-1",
+      NOW,
+    );
+    expect(record.paymentWeekday).toBe(3);
+    expect(record.paymentDate).toBeUndefined();
+    expect(record).toMatchObject({
+      id: "id-1",
+      userId: "local-user",
+      createdAt: NOW.toISOString(),
+      updatedAt: NOW.toISOString(),
+    });
+    // 저장한 요일로 다음 결제일을 계산 (등록한 월요일이 아니라 수요일)
+    expect(getNextPaymentDate(record, TODAY)).toEqual(new Date(2026, 10, 25));
+  });
+
+  test("레코드: 입력한 값을 그대로 옮김", () => {
+    const input = buildCreateInput(
+      form({ category: "shopping", paymentMethod: "credit_card", color: "#34C759", icon: "shopping" }),
+    );
+    expect(toNewSubscription(input, "id-2", NOW)).toMatchObject({
+      serviceName: "샐러드 정기배송",
+      category: "shopping",
+      price: 39000,
+      currency: "KRW",
+      billingCycle: "monthly",
+      paymentDate: 23,
+      paymentMethod: "credit_card",
+      color: "#34C759",
+      icon: "shopping",
+    });
+  });
+
+  test("새 폼은 이름·요금을 넣기 전까지 오류", () => {
+    expect(validateForm(newSubscriptionForm(TODAY).form)).toEqual({
+      serviceName: "serviceNameRequired",
+      price: "priceInvalid",
+    });
+    expect(validateForm(form())).toEqual({});
+  });
+});
+
+describe("색상 직접 입력", () => {
+  test("대문자·# 하나·여섯 자리까지", () => {
+    expect(normalizeHexInput("ff5733")).toBe("#FF5733");
+    expect(normalizeHexInput("#ff57339")).toBe("#FF5733");
+    expect(normalizeHexInput("#zz12")).toBe("#12");
+    expect(normalizeHexInput("")).toBe("");
+  });
+
+  test("HEX 색상 판별", () => {
+    expect(isHexColor("#00C7BE")).toBe(true);
+    expect(isHexColor("#00c7be")).toBe(true);
+    expect(isHexColor("#00C7B")).toBe(false);
+    expect(isHexColor("00C7BE")).toBe(false);
+  });
+});

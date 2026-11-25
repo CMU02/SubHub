@@ -9,6 +9,7 @@ import { ExchangeRates } from "../types/Currency";
 export const FALLBACK_RATES: ExchangeRates = {
   USD_KRW: 1400,
   USD_JPY: 150,
+  USD_EUR: 0.92,
   lastUpdated: Date.now(),
 };
 
@@ -85,9 +86,12 @@ async function fetchRatesOnce(): Promise<ExchangeRates> {
       throw new Error("Invalid API response structure");
     }
 
+    // 유로는 있으면 함께 받음 (없어도 원·엔 환율만으로 동작)
+    const eur = data.rates.EUR;
     return {
       USD_KRW: data.rates.KRW,
       USD_JPY: data.rates.JPY,
+      ...(typeof eur === "number" && eur > 0 ? { USD_EUR: eur } : null),
       lastUpdated: Date.now(),
     };
   } catch (error) {

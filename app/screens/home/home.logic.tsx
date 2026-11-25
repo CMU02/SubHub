@@ -1,138 +1,53 @@
-import { useState, useRef } from "react";
-import { Alert } from "react-native";
 import HomeScreen from "./home.screen";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { MainStackList } from "../../navigations/MainStack";
-import { useAIPhotoStore } from "../../stores/useAIPhotoStore";
-import { useTranslation } from "../../hooks/useTranslation";
+import { useHomeData } from "./useHomeData";
+import { useCallback } from "react";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
+import type { HomeStackList, TabStackNavigationProp } from "../../navigations/types";
+import { useAddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 
 const HomeLogic = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<MainStackList>>();
-  const { t } = useTranslation();
-  const [showAddMethodSheet, setShowAddMethodSheet] = useState<boolean>(false);
-  const [showLimitModal, setShowLimitModal] = useState<boolean>(false);
+  const navigation = useNavigation<TabStackNavigationProp<HomeStackList, "HomeRoot">>();
+  const data = useHomeData();
+  // 추가 버튼(iOS 상단 + / Android FAB) → 추가 방법 시트 → AI 사진 촬영 또는 직접 입력 (분석 탭과 공용)
+  const add = useAddSubscriptionFlow();
 
-  // 광고 시청 후 카메라 이동 플래그
-  const shouldNavigateToCameraRef = useRef(false);
+  // 새 정류장 표시는 추가를 마치고 돌아온 이 순간만: 홈을 떠나면(상세·다른 탭·추가 흐름) 지움
+  useFocusEffect(
+    useCallback(() => () => useAddCompletionStore.getState().clear(), []),
+  );
 
-  // AI 촬영 Zustand store 사용 (전역 상태)
-  const {
-    count,
-    maxCount,
-    hasRemainingCount,
-    incrementCount,
-    canWatchAd,
-    dailyAdCount,
-    maxDailyAdCount,
-    isAdLoaded,
-    isAdLoading,
-    showAd,
-  } = useAIPhotoStore();
-
-  const changeShowAddMethodSheet = () => {
-    setShowAddMethodSheet(false);
+  /** 구독 행 → 상세 (홈 탭 스택에 쌓여 탭 바가 보임) */
+  const handleOpenSubscription = (subscriptionId: string) => {
+    navigation.navigate("SubscriptionDetail", { subscriptionId });
   };
 
-  /**
-   * 플로팅 액션 버튼(FAB) 클릭 핸들러
-   */
-  const handleFABPress = () => {
-    setShowAddMethodSheet(true);
-  };
-
-  /**
-   * [AI 사진 촬영] 선택 핸들러
-   */
-  const handleSelectCamera = () => {
-    setShowAddMethodSheet(false);
-
-    if (!hasRemainingCount) {
-      setShowLimitModal(true);
-      return;
-    }
-
-    navigation.navigate("CameraCapture");
-  };
-
-  /**
-   * [직접 입력] 선택 핸들러
-   */
-  const handleSelectManual = () => {
-    setShowAddMethodSheet(false);
-    navigation.navigate("AddSubscription", {});
-  };
-
-  /**
-   * 광고 시청 후 카메라 이동 핸들러
-   */
-  const handleWatchAdAndNavigate = async () => {
-    if (!canWatchAd) {
-      Alert.alert(t("common.info"), t("aiPhoto.dailyAdLimitReached"));
-      return;
-    }
-
-    if (!isAdLoaded) {
-      Alert.alert(t("common.error"), t("aiPhoto.adLoadingError"));
-      return;
-    }
-
-    // 카메라 이동 플래그 설정
-    shouldNavigateToCameraRef.current = true;
-
-    const success = await showAd(() => {
-      // 보상 획득 시 촬영 횟수 증가
-      incrementCount();
-
-      // 카메라 이동 플래그가 설정되어 있으면 카메라로 이동
-      if (shouldNavigateToCameraRef.current) {
-        shouldNavigateToCameraRef.current = false;
-        setShowLimitModal(false);
-        setTimeout(() => {
-          navigation.navigate("CameraCapture");
-        }, 300);
-      } else {
-        Alert.alert(t("common.success"), t("aiPhoto.adRewardReceived"));
-      }
-    });
-
-    if (!success) {
-      shouldNavigateToCameraRef.current = false;
-    }
-  };
-
-  /**
-   * 모달에서 직접 입력 선택
-   */
-  const handleModalManualInput = () => {
-    setShowLimitModal(false);
-    navigation.navigate("AddSubscription", {});
-  };
-
-  /**
-   * 모달 닫기
-   */
-  const handleCloseLimitModal = () => {
-    setShowLimitModal(false);
+  /** 노선도 "+n개 더" → 결제 예정 탭 */
+  const handleOpenUpcoming = () => {
+    navigation.navigate("UpcomingPayments");
   };
 
   return (
     <HomeScreen
-      handleFabPress={handleFABPress}
-      handleSelectCamera={handleSelectCamera}
-      handleSelectManual={handleSelectManual}
-      showAddMethodSheet={showAddMethodSheet}
-      changeShowAddMethodSheet={changeShowAddMethodSheet}
-      aiPhotoCount={count}
-      aiPhotoMaxCount={maxCount}
-      showLimitModal={showLimitModal}
-      onCloseLimitModal={handleCloseLimitModal}
-      onWatchAd={handleWatchAdAndNavigate}
-      onModalManualInput={handleModalManualInput}
-      isAdLoading={isAdLoading}
-      canWatchAd={canWatchAd}
-      dailyAdCount={dailyAdCount}
-      maxDailyAdCount={maxDailyAdCount}
+      data={data}
+      onOpenSubscription={handleOpenSubscription}
+      onOpenUpcoming={handleOpenUpcoming}
+      handleFabPress={add.openAddMethodSheet}
+      handleSelectCamera={add.handleSelectCamera}
+      handleSelectManual={add.handleSelectManual}
+      showAddMethodSheet={add.showAddMethodSheet}
+      changeShowAddMethodSheet={add.closeAddMethodSheet}
+      onAddMethodSheetClosed={add.onAddMethodSheetClosed}
+      aiPhotoCount={add.aiPhotoCount}
+      showLimitModal={add.showLimitModal}
+      onCloseLimitModal={add.closeLimitModal}
+      onWatchAd={add.watchAdAndNavigate}
+      onModalManualInput={add.modalManualInput}
+      onLimitSheetClosed={add.onLimitSheetClosed}
+      isAdLoading={add.isAdLoading}
+      canWatchAd={add.canWatchAd}
+      nextResetDate={add.nextResetDate}
+      aiPhotoMaxCount={add.aiPhotoMaxCount}
     />
   );
 };

@@ -85,6 +85,13 @@
       "skillPath": "skills/explain-interface/SKILL.md",
       "computedHash": "21ac62910306392f1ba935a1fd1d80dfd87e4ba0d83fefcfc3206043fd8d2c2e"
     },
+    "heroui-native": {
+      "source": "heroui-inc/heroui",
+      "commit": "796b6923abb77c63d7e237faf0a029db525927d3",
+      "sourceType": "github",
+      "skillPath": "skills/heroui-native/SKILL.md",
+      "computedHash": "f1769079a8b741a65bcc2a0b052e2d26c3fc5959b43df0a39cdaacffff59558d"
+    },
     "interface-review": {
       "source": "jakubkrehel/skills",
       "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
@@ -98,6 +105,13 @@
       "sourceType": "github",
       "skillPath": "skills/state-machine/SKILL.md",
       "computedHash": "36cc762e0b394918deb6785ece94a416996194f1c51df785ccea978fd6321625"
+    },
+    "uniwind": {
+      "source": "uni-stack/uniwind",
+      "commit": "b26cc9af168869770aff49e0bb1346716c121022",
+      "sourceType": "github",
+      "skillPath": "skills/uniwind/SKILL.md",
+      "computedHash": "f2809bbc8bcee500eda187d1ad17e1bd993c1f63c3cee55a40482c8671a63d7e"
     },
     "upskill": {
       "source": "jakubkrehel/skills",

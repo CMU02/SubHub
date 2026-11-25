@@ -13,6 +13,8 @@ export const STORAGE_KEYS = {
   NICKNAME: "@subhub_nickname",
   THEME_PREFERENCE: "@subhub_theme_preference",
   LOCALE_PREFERENCE: "@subhub_locale_preference",
+  /** 합계를 보여 줄 통화 ("KRW" | "USD" | "JPY" 문자열 그대로). v1과 같은 키·형식 (types/Currency.ts와 동일) */
+  CURRENCY_PREFERENCE: "@subhub_currency_preference",
 
   // 알림 설정
   NOTIFICATION_SETTINGS: "@subhub_notification_settings",

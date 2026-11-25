@@ -32,6 +32,9 @@ interface AIPhotoState {
   maxDailyAdCount: number;
   canWatchAd: boolean;
 
+  /** 마지막 주간 충전 날짜 (YYYY-MM-DD). 다음 충전일 안내용. 불러오기 전에는 null */
+  lastResetDate: string | null;
+
   // 광고 상태
   isAdLoaded: boolean;
   isAdLoading: boolean;
@@ -79,6 +82,7 @@ export const useAIPhotoStore = create<AIPhotoState>((set, get) => {
     dailyAdCount: 0,
     maxDailyAdCount: MAX_DAILY_AD_REWARDS,
     canWatchAd: true,
+    lastResetDate: null,
     isAdLoaded: initialAdState.isLoaded,
     isAdLoading: initialAdState.isLoading,
 
@@ -104,8 +108,10 @@ export const useAIPhotoStore = create<AIPhotoState>((set, get) => {
           set({
             count: MAX_AI_PHOTO_COUNT,
             hasRemainingCount: true,
+            lastResetDate: today,
           });
         } else {
+          set({ lastResetDate });
           const savedCount = values.get(AI_PHOTO_COUNT_KEY);
           if (savedCount !== null && savedCount !== undefined) {
             const parsed = parseInt(savedCount, 10);
@@ -115,6 +121,7 @@ export const useAIPhotoStore = create<AIPhotoState>((set, get) => {
               [AI_PHOTO_COUNT_KEY, MAX_AI_PHOTO_COUNT.toString()],
               [LAST_RESET_DATE_KEY, today],
             ]);
+            set({ lastResetDate: today });
           }
         }
 

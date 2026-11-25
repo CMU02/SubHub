@@ -21,6 +21,8 @@ interface LocalizationContextProps {
   locale: SupportedLocale;
   t: (key: string, params?: Record<string, string>) => string;
   changeLanguage: (locale: SupportedLocale) => Promise<void>;
+  /** 저장된 언어를 지운 뒤 기기 언어로 되돌림 (모든 데이터 삭제 뒤 처음 켠 것처럼). 바뀐 언어를 돌려줌 */
+  resetLanguage: () => Promise<SupportedLocale>;
   isLoading: boolean;
 }
 
@@ -33,6 +35,14 @@ const LocalizationContext = createContext<LocalizationContextProps | undefined>(
 );
 
 const LOCALE_STORAGE_KEY = STORAGE_KEYS.LOCALE_PREFERENCE;
+
+/** 기기 언어가 지원 언어면 그 언어, 아니면 영어 (Requirements 1.1~1.3) */
+const detectDeviceLocale = (): SupportedLocale => {
+  const deviceLanguage = getLocales()[0]?.languageCode;
+  return deviceLanguage && supportedLocales.includes(deviceLanguage as SupportedLocale)
+    ? (deviceLanguage as SupportedLocale)
+    : defaultLocale;
+};
 
 export default function LocalizationProvider({
   children,
@@ -52,23 +62,10 @@ export default function LocalizationProvider({
         ) {
           setLocale(savedLocale as SupportedLocale);
         } else {
-          // 2. 저장된 설정이 없으면 기기 언어 감지 (Requirement 1.1)
-          const deviceLocales = getLocales();
-          const deviceLanguage = deviceLocales[0]?.languageCode;
-
-          // 3. 지원하는 언어인지 확인 (Requirement 1.2, 1.3)
-          if (
-            deviceLanguage &&
-            supportedLocales.includes(deviceLanguage as SupportedLocale)
-          ) {
-            setLocale(deviceLanguage as SupportedLocale);
-            // 감지된 언어를 저장
-            await AsyncStorage.setItem(LOCALE_STORAGE_KEY, deviceLanguage);
-          } else {
-            // 지원하지 않는 언어는 영어로 폴백 (Requirement 1.3)
-            setLocale(defaultLocale);
-            await AsyncStorage.setItem(LOCALE_STORAGE_KEY, defaultLocale);
-          }
+          // 2. 저장된 설정이 없으면 기기 언어 감지 후 저장 (지원하지 않으면 영어)
+          const detected = detectDeviceLocale();
+          setLocale(detected);
+          await AsyncStorage.setItem(LOCALE_STORAGE_KEY, detected);
         }
       } catch (error) {
         console.error("언어 설정 초기화 오류:", error);
@@ -93,6 +90,14 @@ export default function LocalizationProvider({
       console.error("언어 변경 오류:", error);
       throw error;
     }
+  };
+
+  // 모든 데이터 삭제 뒤: 다음에 앱을 켤 때처럼 기기 언어를 따름 (저장소 키는 이미 지워져 있음)
+  const resetLanguage = async (): Promise<SupportedLocale> => {
+    const detected = detectDeviceLocale();
+    setLocale(detected);
+    await AsyncStorage.setItem(LOCALE_STORAGE_KEY, detected);
+    return detected;
   };
 
   // 번역 함수 (Requirements: 2.3, 2.4, 2.5)
@@ -172,6 +177,7 @@ export default function LocalizationProvider({
     locale,
     t,
     changeLanguage,
+    resetLanguage,
     isLoading,
   };
 
