@@ -66,6 +66,7 @@ export interface SettingsScreenProps {
     count: number;
     maxCount: number;
     refillsLeft: number;
+    isAdLoading: boolean;
     onWatchAd: () => void;
   };
   version: string;
@@ -192,6 +193,7 @@ export default function SettingsScreen(props: SettingsScreenProps) {
           count={props.aiPhoto.count}
           maxCount={props.aiPhoto.maxCount}
           refillsLeft={props.aiPhoto.refillsLeft}
+          isAdLoading={props.aiPhoto.isAdLoading}
           onWatchAd={props.aiPhoto.onWatchAd}
         />
       </Section>

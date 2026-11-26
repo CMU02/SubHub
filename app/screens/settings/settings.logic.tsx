@@ -63,6 +63,7 @@ const SettingsLogic = () => {
   const maxCount = useAIPhotoStore((s) => s.maxCount);
   const dailyAdCount = useAIPhotoStore((s) => s.dailyAdCount);
   const maxDailyAdCount = useAIPhotoStore((s) => s.maxDailyAdCount);
+  const isAdLoading = useAIPhotoStore((s) => s.isAdLoading);
   const devAI = DEV?.devAIPhoto(DEV_STATE) ?? null;
   const aiCount = devAI?.count ?? count;
   const refillsLeft = devAI?.refillsLeft ?? Math.max(0, maxDailyAdCount - dailyAdCount);
@@ -204,7 +205,13 @@ const SettingsLogic = () => {
       }}
       themePreference={themePreference}
       onChangeTheme={setThemePreference}
-      aiPhoto={{ count: aiCount, maxCount, refillsLeft, onWatchAd: handleWatchAd }}
+      aiPhoto={{
+        count: aiCount,
+        maxCount,
+        refillsLeft,
+        isAdLoading: devAI ? false : isAdLoading,
+        onWatchAd: handleWatchAd,
+      }}
       version={APP_VERSION}
       onOpenPrivacyPolicy={() => navigation.navigate("PrivacyPolicy")}
       adPrivacy={{
