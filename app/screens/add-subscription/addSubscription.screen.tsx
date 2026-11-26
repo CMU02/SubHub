@@ -1,6 +1,6 @@
 // 구독 추가 v2 (Figma add-form·add-form-error·add-category·add-color, DESIGN.md Inputs, Lists → FormRow iOS, Navigation)
-// 순서: (사진으로 채웠으면 안내) → 기본 정보(서비스 이름·카테고리) → 디자인(아이콘·포인트 색상)
-//       → 요금 정보(요금·통화, 환율 안내) → 결제 정보(결제 주기·결제일 또는 요일·결제 수단)
+// 순서: (사진으로 채웠으면 안내) → 기본 정보(서비스 이름·카테고리) → 요금 정보(요금·통화, 환율 안내)
+//       → 결제 정보(결제 주기·결제일 또는 요일·결제 수단) → 디자인(아이콘·포인트 색상, 선택)
 // - iOS: 시트. 유리 취소 / 구독 추가 / 민트 추가. sheet-grouped 바탕 위 inset-grouped FormRow
 // - Android: M3 전체 화면 대화상자. ✕ / 구독 추가 / 저장(brand-ink). surface 바탕 위 M3 outlined 필드
 // 사진(OCR)이 채운 칸에는 "AI로 채움" (iOS 라벨 아래, Android 필드 아래). 사용자가 고치면 사라짐
@@ -284,22 +284,6 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
           />
         </View>
 
-        <GroupTitle title={t("design.title")} />
-        <NavListItem
-          leading={<IconTile color={form.color} icon={form.icon} />}
-          label={t("design.icon")}
-          value={iconName}
-          onPress={props.onOpenIcon}
-          accessibilityLabel={iconA11y}
-        />
-        <NavListItem
-          leading={<Swatch color={form.color} />}
-          label={t("design.pointColor")}
-          value={form.color.toUpperCase()}
-          onPress={props.colorPicker.open}
-          accessibilityLabel={colorA11y}
-        />
-
         <GroupTitle title={t("addSubscription.pricingInfo")} />
         <View className="flex-row gap-3 mx-4">
           <OutlinedTextField
@@ -367,6 +351,22 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
             {...menu("paymentMethod")}
           />
         </View>
+
+        <GroupTitle title={t("design.title")} />
+        <NavListItem
+          leading={<IconTile color={form.color} icon={form.icon} />}
+          label={t("design.icon")}
+          value={iconName}
+          onPress={props.onOpenIcon}
+          accessibilityLabel={iconA11y}
+        />
+        <NavListItem
+          leading={<Swatch color={form.color} />}
+          label={t("design.pointColor")}
+          value={form.color.toUpperCase()}
+          onPress={props.colorPicker.open}
+          accessibilityLabel={colorA11y}
+        />
       </View>
     );
   } else {
@@ -388,27 +388,6 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
             placeholder={t("addSubscription.selectCategory")}
             provenance={tagFor("category")}
             {...menu("category")}
-          />
-        </ListGroup>
-
-        <GroupTitle title={t("design.title")} />
-        <ListGroup separatorInset="text">
-          <FormNavRow
-            label={t("design.icon")}
-            value={<IconTile color={form.color} icon={form.icon} />}
-            onPress={props.onOpenIcon}
-            accessibilityLabel={iconA11y}
-          />
-          <FormNavRow
-            label={t("design.pointColor")}
-            value={
-              <>
-                <Swatch color={form.color} />
-                <Text className="type-body text-ink-2 ml-1">{form.color.toUpperCase()}</Text>
-              </>
-            }
-            onPress={props.colorPicker.open}
-            accessibilityLabel={colorA11y}
           />
         </ListGroup>
 
@@ -463,6 +442,27 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
             onChange={props.onChangePaymentMethod}
             placeholder={t("addSubscription.selectPaymentMethod")}
             {...menu("paymentMethod")}
+          />
+        </ListGroup>
+
+        <GroupTitle title={t("design.title")} />
+        <ListGroup separatorInset="text">
+          <FormNavRow
+            label={t("design.icon")}
+            value={<IconTile color={form.color} icon={form.icon} />}
+            onPress={props.onOpenIcon}
+            accessibilityLabel={iconA11y}
+          />
+          <FormNavRow
+            label={t("design.pointColor")}
+            value={
+              <>
+                <Swatch color={form.color} />
+                <Text className="type-body text-ink-2 ml-1">{form.color.toUpperCase()}</Text>
+              </>
+            }
+            onPress={props.colorPicker.open}
+            accessibilityLabel={colorA11y}
           />
         </ListGroup>
       </View>
