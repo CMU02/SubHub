@@ -41,7 +41,7 @@ env:
     timeout: 10000
 
 # iOS 숫자 키패드는 내릴 키가 없고 아래쪽 칸을 가리므로, 다음 칸이 늘 키패드 위에 보이는 순서로 입력:
-# 이름(Return으로 키보드 내림) → 맨 아래 결제일 → 그 위 요금
+# 이름(Return으로 키보드 내림) → 결제 정보의 결제일 → 그 위 요금
 - tapOn: ${NAME_FIELD}
 - inputText: ${NAME}
 - pressKey: Enter

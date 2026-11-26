@@ -11,7 +11,7 @@ interface TotalBlockProps {
   /** 요약 줄 조각. param이 있는 조각은 강조 */
   summary: TemplatePart[];
   fxNote?: string;
-  /** 홈에서는 상단 줄이 이름을 대신하므로 생략 */
+  /** 홈에서는 상단 줄이 이름을 대신하므로 보통 생략. 매월이 아닌 구독이 합계에 있으면 "월 환산" */
   label?: string;
   accessibilityLabel: string;
 }
