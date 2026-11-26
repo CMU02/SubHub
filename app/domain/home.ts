@@ -6,6 +6,7 @@ import {
   daysBetween,
   getDaysUntilPayment,
   getPaymentDatesInRange,
+  normalizeBillingCycle,
   startOfDay,
   toMonthlyAmount,
 } from "./billing";
@@ -36,6 +37,11 @@ export interface HomeModel {
   display: DisplayCurrency;
   /** 표시 통화로 환산한 월 합계 (표시 통화 자릿수로 반올림) */
   monthly: number;
+  /**
+   * 합계에 매월이 아닌 주기(연간·주간)가 들어가 월 합계가 "월 환산" 금액인지.
+   * true면 홈이 합계 위에 "월 환산"을 붙여 이번 달 실제 청구액으로 읽히지 않게 함
+   */
+  monthlyEquivalent: boolean;
   yearly: number;
   /** 가장 가까운 결제까지 남은 일수. 결제일을 알 수 없으면 null */
   nextDays: number | null;
@@ -66,6 +72,14 @@ export interface BuildHomeOptions {
 }
 
 const FALLBACK_COLOR = "#8E8E93";
+
+/**
+ * 매월이 아닌 주기(연간·주간)가 하나라도 있는지. 알 수 없는 주기는 매월로 합산하므로 세지 않음
+ * (billing.ts normalizeBillingCycle과 같은 기준)
+ */
+export const hasNonMonthlyCycle = (
+  subscriptions: readonly Pick<Subscription, "billingCycle">[],
+): boolean => subscriptions.some((sub) => normalizeBillingCycle(sub.billingCycle) !== "monthly");
 
 const validPrice = (sub: Subscription): boolean =>
   typeof sub.price === "number" && Number.isFinite(sub.price) && sub.price >= 0;
@@ -128,6 +142,10 @@ export const buildHomeModel = (
     count: subs.length,
     display,
     monthly,
+    // 합계에 실제로 들어간 구독만 봄 (잘못된 금액·환율 없는 통화는 합계에서 빠지므로 제외)
+    monthlyEquivalent: hasNonMonthlyCycle(
+      rows.filter((r) => r.monthly != null).map((r) => r.subscription),
+    ),
     yearly: roundMoney(monthly * 12, display),
     nextDays: days.length ? Math.min(...days) : null,
     todayTotal: roundMoney(

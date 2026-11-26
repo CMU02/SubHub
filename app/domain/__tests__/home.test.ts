@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Subscription } from "../../types/Subscription";
-import { buildHomeModel } from "../home";
+import { buildHomeModel, hasNonMonthlyCycle } from "../home";
 import { convertMoney, formatKrw, formatMoney, formatNumber } from "../money";
 import { relativeLuminance, tileGlyphTone } from "../tileGlyph";
 
@@ -184,5 +184,54 @@ describe("buildHomeModel 경계", () => {
       newIds: new Set(["주간 신문"]),
     });
     expect(w.payments.map((p) => !!p.isNew)).toEqual([true, false, false, false]);
+  });
+});
+
+describe("월 환산 표시 (hasNonMonthlyCycle · monthlyEquivalent)", () => {
+  test("빈 목록과 매월만 있으면 false", () => {
+    expect(hasNonMonthlyCycle([])).toBe(false);
+    expect(hasNonMonthlyCycle(FIGMA)).toBe(false);
+  });
+
+  test("연간·주간이 하나라도 있으면 true", () => {
+    expect(
+      hasNonMonthlyCycle([...FIGMA, sub("도메인", 24000, 10, { billingCycle: "yearly" })]),
+    ).toBe(true);
+    expect(
+      hasNonMonthlyCycle([
+        sub("주간 신문", 1000, 0, { billingCycle: "weekly", paymentWeekday: 3 }),
+      ]),
+    ).toBe(true);
+    expect(hasNonMonthlyCycle([sub("도메인", 24000, 10, { billingCycle: "YEARLY" })])).toBe(true);
+  });
+
+  test("알 수 없는 주기·대소문자 다른 매월은 매월로 합산되므로 false", () => {
+    expect(
+      hasNonMonthlyCycle([
+        sub("A", 1000, 1, { billingCycle: "Monthly" }),
+        sub("B", 1000, 1, { billingCycle: "daily" }),
+        sub("C", 1000, 1, { billingCycle: "" }),
+      ]),
+    ).toBe(false);
+  });
+
+  test("홈 모델: 매월만이면 false, 연간이 합계에 들어가면 true", () => {
+    expect(buildHomeModel(FIGMA, { today: TODAY, rates: RATES }).monthlyEquivalent).toBe(false);
+    expect(buildHomeModel([], { today: TODAY, rates: RATES }).monthlyEquivalent).toBe(false);
+    const yearly = sub("도메인", 24000, 10, { billingCycle: "yearly" });
+    expect(
+      buildHomeModel([...FIGMA, yearly], { today: TODAY, rates: RATES }).monthlyEquivalent,
+    ).toBe(true);
+  });
+
+  test("홈 모델: 합계에서 빠진 구독(잘못된 금액·환율 없는 통화)은 세지 않음", () => {
+    const badPrice = sub("도메인", Number.NaN, 10, { billingCycle: "yearly" });
+    expect(
+      buildHomeModel([...FIGMA, badPrice], { today: TODAY, rates: RATES }).monthlyEquivalent,
+    ).toBe(false);
+    const noRate = sub("유로 연간", 120, 10, { billingCycle: "yearly", currency: "EUR" });
+    expect(
+      buildHomeModel([...FIGMA, noRate], { today: TODAY, rates: RATES }).monthlyEquivalent,
+    ).toBe(false);
   });
 });

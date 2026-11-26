@@ -178,15 +178,25 @@ export default function HomeScreen({
 
         {ready ? (
           <TotalBlock
+            // 연간·주간 구독이 합계에 있으면 합계가 이번 달 실제 청구액이 아니라 월 환산임을 밝힘.
+            // 매월만 있으면 라벨 없음 (iOS 상단 줄·Android 탑 앱 바 모두 같은 합계 블록)
+            label={model.monthlyEquivalent ? t("home.monthlyEquivalent") : undefined}
             figure={formatFigure(model.monthly, display)}
             currencyMark={currencySymbol(display) ?? undefined}
             summary={summary}
             fxNote={fxNote}
-            accessibilityLabel={t("home.totalA11y", {
-              month,
-              amount: spokenMoney(model.monthly, display, t),
-              count: String(model.count),
-            })}
+            accessibilityLabel={
+              model.monthlyEquivalent
+                ? t("home.totalA11yEquivalent", {
+                    amount: spokenMoney(model.monthly, display, t),
+                    count: String(model.count),
+                  })
+                : t("home.totalA11y", {
+                    month,
+                    amount: spokenMoney(model.monthly, display, t),
+                    count: String(model.count),
+                  })
+            }
           />
         ) : null}
 

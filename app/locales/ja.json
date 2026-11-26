@@ -464,6 +464,8 @@
     "monthNames": "1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月",
     "title": "{{month}}のサブスク料 · {{count}}件",
     "totalA11y": "{{month}}のサブスク料 {{amount}}、サブスク{{count}}件",
+    "monthlyEquivalent": "月換算",
+    "totalA11yEquivalent": "月換算のサブスク料 {{amount}}、サブスク{{count}}件",
     "summaryNext": "年間 {{yearly}} · 次の支払いまで {{days}}",
     "summaryToday": "年間 {{yearly}} · 本日の支払い {{today}}",
     "summaryYearly": "年間 {{yearly}}",

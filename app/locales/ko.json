@@ -463,6 +463,8 @@
     "monthNames": "1월,2월,3월,4월,5월,6월,7월,8월,9월,10월,11월,12월",
     "title": "{{month}} 구독료 · {{count}}개",
     "totalA11y": "{{month}} 구독료 {{amount}}, 구독 {{count}}개",
+    "monthlyEquivalent": "월 환산",
+    "totalA11yEquivalent": "월 환산 구독료 {{amount}}, 구독 {{count}}개",
     "summaryNext": "연간 {{yearly}} · 다음 결제까지 {{days}}",
     "summaryToday": "연간 {{yearly}} · 오늘 결제 {{today}}",
     "summaryYearly": "연간 {{yearly}}",

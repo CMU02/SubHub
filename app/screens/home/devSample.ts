@@ -1,7 +1,7 @@
 // ⚠️ 개발 전용: 홈 화면 상태(Figma default·dense·today·changed·empty)를 실제 저장소를 건드리지 않고 확인하는 샘플.
 // - useHomeData가 `if (__DEV__)` 분기 안에서만 require하므로 릴리스 번들에는 들어가지 않음
 // - AsyncStorage(@subhub_subscriptions)에 쓰지 않고 메모리에서 목록만 바꿔 보여 줌
-// - 개발 빌드에서 상단 제목을 길게 누르면 실제 데이터 → default → changed → today → dense → empty 순으로 바뀜
+// - 개발 빌드에서 상단 제목을 길게 누르면 실제 데이터 → default → changed → today → dense → empty → edge → completion 순으로 바뀜
 // 지울 때: 이 파일과 useHomeData.ts의 __DEV__ 분기만 지우면 됨
 import { useMemo } from "react";
 import { create } from "zustand";
@@ -103,6 +103,7 @@ const DENSE = [
 ];
 
 // 경계 확인용 (Figma에 없는 조합): 같은 날 두 건, 먼 묶음, 긴 이름, 엔화, 연간, 색·아이콘 없음
+// 연간 구독이 있어 합계 위에 "월 환산" 라벨이 붙음 (매월만인 default 등에서는 없음)
 // (주간 결제는 30일에 4번 찍혀 촘촘한 상태가 되므로 "dense"에서 확인)
 const EDGE: Subscription[] = [
   sub("same1", "Apple Music", 10900, 26, C.red, "music", "music"),

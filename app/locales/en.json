@@ -463,6 +463,8 @@
     "monthNames": "January,February,March,April,May,June,July,August,September,October,November,December",
     "title": "{{month}} · {{count}} subscriptions",
     "totalA11y": "{{month}} subscriptions {{amount}}, {{count}} subscriptions",
+    "monthlyEquivalent": "Monthly equivalent",
+    "totalA11yEquivalent": "Monthly equivalent {{amount}}, {{count}} subscriptions",
     "summaryNext": "{{yearly}} a year · next payment in {{days}}",
     "summaryToday": "{{yearly}} a year · due today {{today}}",
     "summaryYearly": "{{yearly}} a year",

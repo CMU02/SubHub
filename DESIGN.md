@@ -558,7 +558,7 @@ Single-column phone layout on a 4px base (spacing 4, 8, 12, 16, 20, 24, 32).
 - **Home order:**
   1. status bar;
   2. top row (iOS: the caption "11월 구독료 · n개" plus the 44pt add button; Android: a 64dp top app bar titled "11월 구독료 · n개", with the FAB as the add action);
-  3. total block (its label is hidden on Home, because the top row names it);
+  3. total block (its label is hidden on Home, because the top row names it, except the "월 환산" qualifier when a yearly or weekly subscription is in the total);
   4. route card;
   5. ad slot;
   6. section header "전체 구독 / 금액 순";
@@ -575,7 +575,7 @@ Single-column phone layout on a 4px base (spacing 4, 8, 12, 16, 20, 24, 32).
 - **Platform frames:**
   - **iOS:** 393pt wide, with a 54pt status bar and a 34pt home indicator. Scroll content needs 120pt bottom padding to clear the floating tab bar.
   - **Android:** 412dp wide and edge-to-edge, with a 40dp status bar, an 80dp navigation bar and a 24dp gesture inset (192 bottom padding on Home with the FAB).
-- **Accessibility labels:** a composite figure is read as one sentence with spelled-out units, for example the Home total: "11월 구독료 81,680원, 구독 6개".
+- **Accessibility labels:** a composite figure is read as one sentence with spelled-out units, for example the Home total: "11월 구독료 81,680원, 구독 6개" (or "월 환산 구독료 …" when the Monthly Equivalent qualifier shows; see Total Block).
 - **Screen inventory (Figma "v2 ·" pages):**
   - **Foundations:** tokens, type ramp, shared components, Light and Dark examples.
   - **Home:** default, changed, today, dense, full scroll, empty; Light and Dark; iOS and Android.
@@ -672,7 +672,8 @@ A white surface card: inset 16, radius 16, padding 16, gap 8. It is 242 tall wit
 Motion (contract intent; Figma is static): on day change, the line shifts one day left (200ms, standard easing), with a crossfade under Reduce Motion. Otherwise only platform push and sheet transitions are used.
 
 ### Total Block
-- **Label:** "이번 달 구독료" (Callout, ink-2). It is hidden on Home.
+- **Label:** "이번 달 구독료" (Callout, ink-2). On Home the top row names the total, so the label is hidden, with one exception below.
+- **Monthly Equivalent qualifier:** the Home figure is a monthly equivalent (yearly ÷ 12, weekly × 52/12). When any subscription counted in the total has a non-monthly cycle, Home shows the label slot as "월 환산" (en "Monthly equivalent", ja "月換算") in the same Callout ink-2, and the spoken label becomes "월 환산 구독료 …" instead of "11월 구독료 …". With monthly-only subscriptions (or none), nothing changes. No new color, weight or icon; the figure stays tabular. Subscriptions left out of the total (no exchange rate, invalid price) do not trigger it. The flag comes from `domain/home.ts` (`monthlyEquivalent`).
 - **Figure:** the ₩ mark (Title, ink-3) beside the figure (Display, ink).
 - **Sub line:** "연간 ₩980,160 · 다음 결제까지 2일" in Callout ink-2, with the figures in Callout Strong ink.
 - **FX note:** optional, Footnote ink-3.
