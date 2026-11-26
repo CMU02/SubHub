@@ -21,13 +21,13 @@ export default function NavListItem({
   onPress,
   accessibilityLabel,
 }: NavListItemProps) {
-  const { ink2 } = useTokenColors();
+  const { ink2, ripple } = useTokenColors();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      android_ripple={{ color: "#0F172A1F" }}
+      android_ripple={{ color: ripple }}
       className="min-h-[72px] flex-row items-center gap-4 px-4 py-2"
     >
       <View className="w-10 items-center">{leading}</View>

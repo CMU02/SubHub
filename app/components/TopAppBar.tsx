@@ -22,7 +22,7 @@ interface TopAppBarProps {
 }
 
 export default function TopAppBar({ title, onLongPressTitle, navigation, action }: TopAppBarProps) {
-  const { ink } = useTokenColors();
+  const { ink, ripple } = useTokenColors();
   const NavIcon = navigation?.kind === "close" ? X : ArrowLeft;
   return (
     <View
@@ -33,7 +33,7 @@ export default function TopAppBar({ title, onLongPressTitle, navigation, action 
           onPress={navigation.onPress}
           accessibilityRole="button"
           accessibilityLabel={navigation.label}
-          android_ripple={{ color: "#0F172A1F", borderless: true, radius: 24 }}
+          android_ripple={{ color: ripple, borderless: true, radius: 24 }}
           className="size-12 items-center justify-center"
         >
           <NavIcon size={24} color={ink} />
@@ -54,7 +54,7 @@ export default function TopAppBar({ title, onLongPressTitle, navigation, action 
           accessibilityRole="button"
           accessibilityLabel={action.label}
           accessibilityState={{ disabled: !!action.disabled }}
-          android_ripple={{ color: "#0F172A1F", borderless: true, radius: 24 }}
+          android_ripple={{ color: ripple, borderless: true, radius: 24 }}
           className={
             action.icon
               ? "size-12 items-center justify-center"

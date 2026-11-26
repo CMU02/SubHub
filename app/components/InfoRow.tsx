@@ -3,6 +3,7 @@
 // - Android: 56 이상. 라벨(Body ink) 아래 보조 줄(Footnote ink-2). 색 견본은 끝에 둠
 // - 위험 행: 라벨만 danger ("구독 삭제")
 import { Platform, Pressable, Text, View } from "react-native";
+import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
 
@@ -73,13 +74,14 @@ interface DestructiveRowProps {
 }
 
 export function DestructiveRow({ label, onPress, accessibilityHint }: DestructiveRowProps) {
+  const { ripple } = useTokenColors();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      android_ripple={{ color: "#0F172A1F" }}
+      android_ripple={{ color: ripple }}
       className="min-h-14 ios:min-h-[52px] justify-center px-4 py-2.5 ios:active:bg-surface-2"
     >
       <Text className="type-body text-danger">{label}</Text>

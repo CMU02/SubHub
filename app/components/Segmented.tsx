@@ -87,7 +87,7 @@ function AndroidSegmented<T extends string>({
   className = "",
   groupLabel,
 }: SegmentedProps<T>) {
-  const { onBrandContainer } = useTokenColors();
+  const { onBrandContainer, ripple } = useTokenColors();
   return (
     <View className={`h-12 justify-center ${className}`}>
       <View
@@ -109,7 +109,7 @@ function AndroidSegmented<T extends string>({
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
                 accessibilityLabel={optionA11y(option.label, groupLabel)}
-                android_ripple={{ color: "#0F172A1F" }}
+                android_ripple={{ color: ripple }}
                 className="flex-1 flex-row items-center justify-center gap-2 px-3"
               >
                 {selected ? <Check size={18} strokeWidth={2.25} color={onBrandContainer} /> : null}

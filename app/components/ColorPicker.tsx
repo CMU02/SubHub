@@ -210,12 +210,13 @@ function IosColorSheet({ visible, selected, onSelect, onClose }: ColorPickerProp
 }
 
 function TextAction({ label, onPress }: { label: string; onPress: () => void }) {
+  const { ripple } = useTokenColors();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      android_ripple={{ color: "#0F172A1F", borderless: false }}
+      android_ripple={{ color: ripple, borderless: false }}
       className="h-10 min-w-12 px-3 rounded-circle items-center justify-center overflow-hidden"
     >
       <Text className="type-body-strong text-brand-ink">{label}</Text>

@@ -7,6 +7,7 @@
 
 import { Dialog } from "heroui-native";
 import { Platform, Pressable, Text, View } from "react-native";
+import { useTokenColors } from "./useTokenColors";
 
 // M3 Level 3 (DESIGN.md Shadow Vocabulary). Android 대화상자에만 씀
 export const LEVEL_3 = { boxShadow: "0 1px 3px rgba(0,0,0,0.30), 0 4px 8px 3px rgba(0,0,0,0.15)" };
@@ -32,12 +33,13 @@ export function TextAction({
   tone: string;
   onPress: () => void;
 }) {
+  const { ripple } = useTokenColors();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      android_ripple={{ color: "#0F172A1F", borderless: false }}
+      android_ripple={{ color: ripple, borderless: false }}
       className="h-10 min-w-12 px-3 rounded-circle items-center justify-center overflow-hidden"
     >
       <Text className={`type-body-strong ${tone}`}>{label}</Text>

@@ -45,7 +45,7 @@ function MethodRow({
   onPress,
   accessibilityLabel,
 }: MethodRowProps) {
-  const { ink3 } = useTokenColors();
+  const { ink3, ripple } = useTokenColors();
   const well = tone === "brand" ? "bg-brand" : "bg-surface-2";
   return (
     <Pressable
@@ -53,7 +53,7 @@ function MethodRow({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={subtitle}
-      android_ripple={{ color: "#0F172A1F" }}
+      android_ripple={{ color: ripple }}
       className={
         IS_ANDROID
           ? "min-h-[72px] flex-row items-center gap-4 px-6 py-2"

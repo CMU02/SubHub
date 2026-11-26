@@ -12,7 +12,6 @@ import { Platform, Pressable, Text, View } from "react-native";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
-const RIPPLE = { color: "#0F172A1F" };
 
 interface PushRowProps {
   label: string;
@@ -22,7 +21,7 @@ interface PushRowProps {
 }
 
 export function PushRow({ label, value, onPress, accessibilityHint }: PushRowProps) {
-  const { ink2 } = useTokenColors();
+  const { ink2, ripple } = useTokenColors();
   const a11y = value ? `${label}, ${value}` : label;
   if (IS_ANDROID) {
     return (
@@ -31,7 +30,7 @@ export function PushRow({ label, value, onPress, accessibilityHint }: PushRowPro
         accessibilityRole="button"
         accessibilityLabel={a11y}
         accessibilityHint={accessibilityHint}
-        android_ripple={RIPPLE}
+        android_ripple={{ color: ripple }}
         className="min-h-14 justify-center px-4 py-2"
       >
         <Text className="type-body text-ink">{label}</Text>
@@ -86,7 +85,7 @@ function Radio({ selected }: { selected: boolean }) {
 }
 
 export function ChoiceRow({ label, selected, onPress, groupLabel }: ChoiceRowProps) {
-  const { brandInk } = useTokenColors();
+  const { brandInk, ripple } = useTokenColors();
   const a11y = groupLabel ? `${groupLabel}, ${label}` : label;
   if (IS_ANDROID) {
     return (
@@ -95,7 +94,7 @@ export function ChoiceRow({ label, selected, onPress, groupLabel }: ChoiceRowPro
         accessibilityRole="radio"
         accessibilityState={{ checked: selected }}
         accessibilityLabel={a11y}
-        android_ripple={RIPPLE}
+        android_ripple={{ color: ripple }}
         className="min-h-14 flex-row items-center gap-4 px-4 py-2"
       >
         {/* 라디오는 40 칸 가운데 (M3 목록 앞쪽 요소) */}
