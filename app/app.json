@@ -123,7 +123,9 @@
         "@sentry/react-native/expo",
         {
           "url": "https://sentry.io/",
-          "note": "organization/project/authToken은 SENTRY_ORG, SENTRY_PROJECT, SENTRY_AUTH_TOKEN 환경변수로 설정"
+          "organization": "cmu02studio",
+          "project": "subhub",
+          "note": "authToken은 EAS 비밀 환경 변수 SENTRY_AUTH_TOKEN, DSN은 EXPO_PUBLIC_SENTRY_DSN"
         }
       ],
       "expo-status-bar"
