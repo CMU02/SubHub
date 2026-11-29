@@ -9,10 +9,10 @@ env:
   HOME_TAB: "홈|Home|ホーム"
   UPCOMING_TAB: "결제 예정|Upcoming|支払い予定"
   ADD: "구독 추가|Add subscription|サブスクを追加"
-  MANUAL: "직접 입력|Enter Manually|手動で入力"
+  MANUAL: "직접 입력|Enter Manually|Type it in|手動で入力"
   NAME_FIELD: "서비스 이름|Service Name|サービス名"
   PRICE_FIELD: "요금|Price|料金"
-  DAY_FIELD: "매월 결제일|Monthly Payment Date|毎月の支払日"
+  DAY_FIELD: "매월 결제일|Monthly [Pp]ayment [Dd]a(te|y)|毎月の支払日"
   SAVE: "추가|저장|Add|Save|追加|保存"
 ---
 - extendedWaitUntil:
