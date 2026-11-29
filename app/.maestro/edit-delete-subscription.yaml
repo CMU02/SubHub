@@ -1,0 +1,169 @@
+# 구독 상세 → 수정 → 저장 반영 확인 → 삭제 → 홈 목록에서 제거 확인
+# 홈에 대상 구독(기본 "Maestro Test")이 이미 있으면 그대로 사용하고, 없으면 먼저 추가한 뒤 진행
+appId: com.hyeonjun1968.SubHub
+name: 구독 수정 및 삭제
+env:
+  NAME: ${NAME || "Maestro Test"}
+  EDITED_NAME: ${EDITED_NAME || "Maestro Edited"}
+  PRICE: ${PRICE || "9900"}
+  EDITED_PRICE: ${EDITED_PRICE || "15000"}
+  DAY: ${DAY || "27"}
+  HOME_TAB: "홈|Home|ホーム"
+  UPCOMING_TAB: "결제 예정|Upcoming|支払い予定"
+  ADD: "구독 추가|Add subscription|サブスクを追加"
+  MANUAL: "직접 입력|Enter Manually|Type it in|手動で入力"
+  NAME_FIELD: "서비스 이름|Service Name|サービス名"
+  PRICE_FIELD: "요금|Price|料金"
+  DAY_FIELD: "매월 결제일|Monthly [Pp]ayment [Dd]a(te|y)|毎月の支払日"
+  ADD_SAVE: "추가|저장|Add|Save|追加|保存"
+  EDIT: "편집|Edit|編集"
+  EDIT_SAVE_IOS: "완료|Done|完了"
+  EDIT_SAVE_ANDROID: "저장|Save|保存"
+  BACK: "뒤로|Back|戻る"
+  DELETE_ROW: "구독 삭제|Delete Subscription|サブスクを削除"
+  DELETE_CONFIRM_ANDROID: "삭제|Delete|削除"
+---
+- extendedWaitUntil:
+    visible: ${UPCOMING_TAB}
+    timeout: 60000
+- tapOn:
+    text: ${HOME_TAB}
+    leftOf: ${UPCOMING_TAB}
+- waitForAnimationToEnd
+
+# 대상 구독이 목록에 없으면 먼저 직접 입력으로 추가
+- runFlow:
+    when:
+      notVisible: ^${NAME}(,|、).*
+    commands:
+      - runFlow:
+          when:
+            visible: ${MANUAL}
+          commands:
+            - tapOn: ${MANUAL}
+      - runFlow:
+          when:
+            notVisible: ${NAME_FIELD}
+          commands:
+            - tapOn: ${ADD}
+            - waitForAnimationToEnd
+            - tapOn: ${MANUAL}
+      - extendedWaitUntil:
+          visible: ${NAME_FIELD}
+          timeout: 10000
+      - tapOn: ${NAME_FIELD}
+      - inputText: ${NAME}
+      - pressKey: Enter
+      - tapOn: ${DAY_FIELD}
+      - eraseText: 3
+      - inputText: ${DAY}
+      - tapOn: ${PRICE_FIELD}
+      - inputText: ${PRICE}
+      - tapOn: ${ADD_SAVE}
+      - extendedWaitUntil:
+          notVisible: ${NAME_FIELD}
+          timeout: 10000
+
+# 홈 목록에서 대상 구독 행을 찾아 상세 화면 진입 (노선도 라벨과 구분되도록 쉼표/독점 포함 패턴 사용)
+- scrollUntilVisible:
+    element:
+      text: ^${NAME}(,|、).*
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    text: ^${NAME}(,|、).*
+- extendedWaitUntil:
+    visible: ${EDIT}
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 1-detail
+
+# 편집 모드 진입 → 이름·요금 수정 → 저장
+- tapOn: ${EDIT}
+- extendedWaitUntil:
+    visible: ${NAME_FIELD}
+    timeout: 10000
+- tapOn: ${NAME_FIELD}
+- eraseText: 30
+- inputText: ${EDITED_NAME}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Enter
+- tapOn: ${PRICE_FIELD}
+- eraseText: 15
+- inputText: ${EDITED_PRICE}
+- takeScreenshot: 2-edit-form
+# iOS는 "완료/Done", Android는 "저장/Save" (Android 키보드 우측 하단 "Done" 키와 겹치지 않게 분리)
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: ${EDIT_SAVE_IOS}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: ${EDIT_SAVE_ANDROID}
+
+# 편집 종료 및 상세 화면에 수정된 이름·금액 반영 확인
+- extendedWaitUntil:
+    notVisible: ${NAME_FIELD}
+    timeout: 10000
+- extendedWaitUntil:
+    visible: .*${EDITED_NAME}.*
+    timeout: 10000
+# 화면 금액은 세 자리 쉼표가 붙으므로(15000 → 15,000) 같은 형식으로 바꿔 확인
+- assertVisible: .*${Number(EDITED_PRICE).toLocaleString("en-US")}.*
+- waitForAnimationToEnd
+- takeScreenshot: 3-detail-updated
+
+# 홈 목록으로 돌아가 수정 반영 확인
+- tapOn: ${BACK}
+- extendedWaitUntil:
+    visible: ${UPCOMING_TAB}
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: ^${EDITED_NAME}(,|、).*
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: 4-home-updated
+
+# 다시 상세로 들어가 삭제 진행
+- tapOn:
+    text: ^${EDITED_NAME}(,|、).*
+- extendedWaitUntil:
+    visible: ${EDIT}
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: ${DELETE_ROW}
+    direction: DOWN
+    timeout: 10000
+- tapOn: ${DELETE_ROW}
+- waitForAnimationToEnd
+- takeScreenshot: 5-delete-confirm
+
+# iOS는 ActionSheetIOS("구독 삭제"), Android는 ConfirmDialog("삭제")
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: ${DELETE_ROW}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: ${DELETE_CONFIRM_ANDROID}
+
+# 홈으로 돌아오고 삭제된 구독이 사라졌는지 확인
+- extendedWaitUntil:
+    notVisible: ${EDIT}
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible: .*${EDITED_NAME}.*
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 6-home-deleted

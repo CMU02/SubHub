@@ -1,0 +1,88 @@
+# 설정 탭: 닉네임 시트·표시 통화 시트·테마 전환(복원)·개인정보처리방침 확인
+appId: com.hyeonjun1968.SubHub
+name: 설정 화면 상호작용
+env:
+  HOME_TAB: "홈|Home|ホーム"
+  UPCOMING_TAB: "결제 예정|Upcoming|支払い予定"
+  SETTINGS_TAB: "설정|Settings|設定"
+  NICKNAME: "닉네임|Nickname|ニックネーム"
+  CURRENCY_ROW: "표시 통화|Display currency|表示通貨"
+  CURRENCY_SHEET_FOOTER: "구독 금액은 등록한 통화 그대로 보여요|Each subscription still shows the currency it was added in|各サブスクは登録した通貨のまま表示されます"
+  THEME_DARK: "다크|Dark|ダーク"
+  THEME_LIGHT: "라이트|Light|ライト"
+  THEME_SYSTEM: "시스템|System|システム"
+  PRIVACY: "개인정보처리방침|Privacy Policy|プライバシーポリシー"
+  CANCEL: "취소|Cancel|キャンセル"
+  CLOSE: "닫기|Close|閉じる"
+  BACK: "뒤로|Back|戻る"
+---
+- extendedWaitUntil:
+    visible: ${UPCOMING_TAB}
+    timeout: 60000
+- tapOn: ${SETTINGS_TAB}
+- waitForAnimationToEnd
+
+# 1. 닉네임 편집 시트/대화상자 열기 → 취소 (이전 실행에서 아래로 스크롤된 상태일 수 있어 위로 탐색)
+- scrollUntilVisible:
+    element:
+      text: .*(${NICKNAME}).*
+    direction: UP
+    timeout: 10000
+- tapOn: .*(${NICKNAME}).*
+- extendedWaitUntil:
+    visible: ${CANCEL}
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 1-nickname-editor
+- tapOn: ${CANCEL}
+- waitForAnimationToEnd
+
+# 2. 표시 통화 시트 열기 → 닫기 (iOS는 닫기 버튼, Android는 뒤로 키)
+- tapOn: .*(${CURRENCY_ROW}).*
+# 시트에만 있는 안내 문구로 확인 (통화 이름은 설정 행에도 보여서 시트가 안 열려도 통과할 수 있음)
+- extendedWaitUntil:
+    visible: ${CURRENCY_SHEET_FOOTER}
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 2-currency-picker
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: ${CLOSE}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- waitForAnimationToEnd
+
+# 3. 테마 다크 → 라이트 → 시스템 복원 (Segmented는 "테마, 다크" 형태로 접근성 라벨 제공)
+- tapOn: .*(${THEME_DARK}).*
+- waitForAnimationToEnd
+- takeScreenshot: 3-theme-dark
+- tapOn: .*(${THEME_LIGHT}).*
+- waitForAnimationToEnd
+- takeScreenshot: 4-theme-light
+- tapOn: .*(${THEME_SYSTEM}).*
+- waitForAnimationToEnd
+
+# 4. 개인정보처리방침 화면 진입 → 뒤로 가기
+- scrollUntilVisible:
+    element:
+      text: .*(${PRIVACY}).*
+    direction: DOWN
+    timeout: 10000
+- tapOn: .*(${PRIVACY}).*
+- extendedWaitUntil:
+    visible: ${BACK}
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 5-privacy-policy
+- tapOn: ${BACK}
+- waitForAnimationToEnd
+
+# 홈 탭으로 복귀
+- tapOn:
+    text: ${HOME_TAB}
+    leftOf: ${UPCOMING_TAB}

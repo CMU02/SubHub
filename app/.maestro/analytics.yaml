@@ -1,0 +1,27 @@
+# 분석 탭: 구독별 ↔ 카테고리별 세그먼트 전환 확인 및 캡처
+appId: com.hyeonjun1968.SubHub
+name: 분석 탭 전환
+env:
+  UPCOMING_TAB: "결제 예정|Upcoming|支払い予定"
+  ANALYTICS_TAB: "분석|Analytics|分析"
+  BY_SUB: "구독별|By subscription|サブスク別"
+  BY_CAT: "카테고리별|By category|カテゴリー別"
+---
+- extendedWaitUntil:
+    visible: ${UPCOMING_TAB}
+    timeout: 60000
+- tapOn: ${ANALYTICS_TAB}
+- waitForAnimationToEnd
+- takeScreenshot: 1-analytics-subscription
+
+# 구독 데이터가 있을 때만 세그먼트가 표시됨
+- runFlow:
+    when:
+      visible: ${BY_CAT}
+    commands:
+      - tapOn: ${BY_CAT}
+      - waitForAnimationToEnd
+      - takeScreenshot: 2-analytics-category
+      - tapOn: ${BY_SUB}
+      - waitForAnimationToEnd
+      - takeScreenshot: 3-analytics-back
