@@ -12,6 +12,10 @@ import { useStackScreenOptions } from "./useStackScreenOptions";
 
 const Stack = createNativeStackNavigator<RootStackList>();
 
+// 카메라 화면은 앱 테마와 상관없이 항상 어두우므로 iOS 상태 표시줄 글자를 밝게 고정
+// (iOS는 화면 안의 expo-status-bar StatusBar 대신 이 화면 옵션을 따름. useStackScreenOptions 참고)
+const CAMERA_OPTIONS = { statusBarStyle: "light" } as const;
+
 const ADD_FLOW_OPTIONS =
   Platform.OS === "ios"
     ? ({
@@ -27,7 +31,7 @@ export default function MainStack() {
   return (
     <Stack.Navigator initialRouteName="MainTabs" screenOptions={screenOptions}>
       <Stack.Screen name="MainTabs" component={MainTabs} />
-      <Stack.Screen name="CameraCapture" component={CameraCapture} />
+      <Stack.Screen name="CameraCapture" component={CameraCapture} options={CAMERA_OPTIONS} />
       <Stack.Screen name="AddSubscription" component={AddFlowStack} options={ADD_FLOW_OPTIONS} />
     </Stack.Navigator>
   );
