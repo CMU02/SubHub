@@ -189,8 +189,29 @@ describe("presetListStatus (받은 목록이 비었을 때)", () => {
 
 describe("defaultPlan", () => {
   test("isDefault인 요금제, 없으면 첫 요금제", () => {
-    expect(defaultPlan(netflix).id).toBe("std");
-    expect(defaultPlan(claude).id).toBe("pro");
+    expect(defaultPlan(netflix, "KRW").id).toBe("std");
+    expect(defaultPlan(claude, "KRW").id).toBe("pro");
+  });
+
+  // 디즈니+: 미국엔 광고 없는 스탠다드 단독이 없어 기본 요금제에 USD가 없음
+  const disney = service({
+    id: "disney-plus",
+    plans: [
+      plan({ id: "ads", prices: { KRW: 7000, USD: 12.49 } }),
+      plan({ id: "std", prices: { KRW: 11500, JPY: 1250 }, isDefault: true }),
+      plan({ id: "premium", prices: { KRW: 16500, USD: 21.49, JPY: 1670 } }),
+    ],
+  });
+
+  test("기본 요금제에 표시 통화 가격이 없으면 표시 통화 가격이 있는 첫 요금제", () => {
+    expect(defaultPlan(disney, "USD").id).toBe("ads");
+    expect(defaultPlan(disney, "KRW").id).toBe("std");
+    expect(defaultPlan(disney, "JPY").id).toBe("std");
+  });
+
+  test("표시 통화 가격이 있는 요금제가 없으면 isDefault, 없으면 첫 요금제", () => {
+    expect(defaultPlan(netflix, "JPY").id).toBe("std");
+    expect(defaultPlan(claude, "JPY").id).toBe("pro");
   });
 });
 
@@ -421,7 +442,7 @@ describe("presetColor·presetIcon (목록 행 타일과 저장 값이 같게)", 
 
   test("presetToForm과 같은 값", () => {
     const isKnownIcon = (id: string) => id === "tv";
-    const f = presetToForm(netflix, defaultPlan(netflix), {
+    const f = presetToForm(netflix, defaultPlan(netflix, "KRW"), {
       locale: "ko",
       display: "KRW",
       today: new Date(2026, 11, 4),

@@ -287,9 +287,16 @@ export const presetListStatus = (
   return status;
 };
 
-/** 처음 고를 요금제: isDefault인 것, 없으면 첫 요금제 */
-export const defaultPlan = (service: PresetService): PresetPlan =>
-  service.plans.find((p) => p.isDefault) ?? service.plans[0];
+/**
+ * 처음 고를 요금제: 표시 통화 가격이 있는 isDefault 요금제, 없으면 표시 통화 가격이 있는 첫 요금제.
+ * 표시 통화 가격이 있는 요금제가 하나도 없으면 isDefault, 그것도 없으면 첫 요금제.
+ * (예: 디즈니+ 기본인 스탠다드는 미국에 없어 USD가 없음 → USD 사용자에겐 USD 요금제를 미리 고름)
+ */
+export const defaultPlan = (service: PresetService, display: PresetCurrency): PresetPlan => {
+  const isDefault = service.plans.find((p) => p.isDefault);
+  if (isDefault?.prices[display] != null) return isDefault;
+  return service.plans.find((p) => p.prices[display] != null) ?? isDefault ?? service.plans[0];
+};
 
 // ---------- 폼 값 ----------
 

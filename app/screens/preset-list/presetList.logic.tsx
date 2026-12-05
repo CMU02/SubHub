@@ -109,7 +109,8 @@ const PresetListLogic = () => {
   );
 
   const selectedPlan = selectedService
-    ? (selectedService.plans.find((p) => p.id === selectedPlanId) ?? defaultPlan(selectedService))
+    ? (selectedService.plans.find((p) => p.id === selectedPlanId) ??
+      defaultPlan(selectedService, displayCurrency))
     : null;
   const planRows = useMemo(
     () =>
@@ -141,7 +142,7 @@ const PresetListLogic = () => {
     pendingRef.current = null;
     closingRef.current = false;
     setSelectedService(service);
-    setSelectedPlanId(defaultPlan(service).id);
+    setSelectedPlanId(defaultPlan(service, displayCurrency).id);
     setDay(String(new Date().getDate()));
     setSubmitted(false);
     setSheetVisible(true);
