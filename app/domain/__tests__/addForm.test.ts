@@ -100,6 +100,19 @@ describe("새 구독 폼", () => {
     });
   });
 
+  test("넘어온 결제일은 1~31일 때만 쓰고, 범위 밖이면 오늘", () => {
+    const day = (paymentDate: string) =>
+      newSubscriptionForm(TODAY, { paymentDate }).form.paymentDate;
+    expect(day("1")).toBe("1");
+    expect(day("31")).toBe("31");
+    expect(day("05")).toBe("5");
+    // 오늘(23일)로 대체
+    expect(day("0")).toBe("23");
+    expect(day("32")).toBe("23");
+    expect(day("123")).toBe("23"); // 12일로 잘리지 않음
+    expect(day("")).toBe("23");
+  });
+
   test("넘어온 아이콘은 아는 id일 때만 쓰고, 모르면 기본 아이콘", () => {
     const isKnownIcon = (id: string) => id === "tv";
     expect(newSubscriptionForm(TODAY, { icon: " tv " }, { isKnownIcon }).form.icon).toBe("tv");
