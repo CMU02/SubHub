@@ -8,6 +8,7 @@
 //   iOS는 RN Modal이 내려가는 중에 화면을 옮기면 무시되므로, 할 일을 pending에 두고 시트의 onClosed에서 실행함
 
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import type { PresetService } from "@subhub/shared";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Keyboard } from "react-native";
 import { getIconById } from "../../components/Icons";
@@ -52,7 +53,9 @@ const PresetListLogic = () => {
 
   // ---------- 확인 시트 ----------
   // 누른 서비스·요금제·결제일. 시트가 내려가는 동안 내용이 비지 않도록 닫아도 그대로 두고, 다음에 열 때 바꿈
-  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  // 서비스는 누른 때의 값을 그대로 들고 있음: 저장본을 보여 주는 중(refreshing)에 새 목록이 와서
+  // 그 서비스가 빠지거나 요금제가 바뀌어도, 열린 시트의 내용과 [추가하기]·[더 고치기]는 그대로 동작함
+  const [selectedService, setSelectedService] = useState<PresetService | null>(null);
   const [selectedPlanId, setSelectedPlanId] = useState("");
   const [day, setDay] = useState("");
   const [sheetVisible, setSheetVisible] = useState(false);
@@ -100,7 +103,6 @@ const PresetListLogic = () => {
     [catalog, query, displayCurrency, locale, t],
   );
 
-  const selectedService = catalog?.services.find((s) => s.id === selectedServiceId) ?? null;
   const selectedPlan = selectedService
     ? (selectedService.plans.find((p) => p.id === selectedPlanId) ?? defaultPlan(selectedService))
     : null;
@@ -130,7 +132,7 @@ const PresetListLogic = () => {
     if (!service || busyRef.current) return;
     // 검색 칸의 키보드가 떠 있으면 내림 (시트가 검색 키보드 위로 올라가지 않게)
     Keyboard.dismiss();
-    setSelectedServiceId(id);
+    setSelectedService(service);
     setSelectedPlanId(defaultPlan(service).id);
     setDay(String(new Date().getDate()));
     setSubmitted(false);
