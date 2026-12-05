@@ -54,13 +54,9 @@ INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_u
   ('disney-plus-standard', 'disney-plus', '스탠다드', 'Standard', 'スタンダード', 11500, NULL, 1250, 1, 20),
   ('disney-plus-premium', 'disney-plus', '프리미엄', 'Premium', 'プレミアム', 16500, 21.49, 1670, 0, 30);
 
--- 확인: 2026-12-05 https://help.watcha.com/hc/ko/articles/12820787376409
---   검토 필요: 가격표가 아니라 고객센터 글의 '(예시)' 문구에서 가져온 값
-INSERT INTO services (id, name_ko, name_en, name_ja, aliases, category, color, icon, sort_order) VALUES
-  ('watcha', '왓챠', 'WATCHA', NULL, '왓챠,왓챠플레이,watcha', 'streaming', '#FF2D55', 'play', 150);
-INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_usd, price_jpy, is_default, sort_order) VALUES
-  ('watcha-basic', 'watcha', '베이직', 'Basic', NULL, 7900, NULL, NULL, 1, 10),
-  ('watcha-premium', 'watcha', '프리미엄', 'Premium', NULL, 12900, NULL, NULL, 0, 20);
+-- 왓챠는 넣지 않음: 공식 가격표에서 월 요금을 확인하지 못함(watcha.com 페이지 HTML에는 가격이 없고,
+--   help.watcha.com은 자동 요청을 막음). 고객센터 글의 '(예시)' 금액은 공식 가격이 아니라서 쓰지 않음.
+--   사용자가 공식 가격을 확인하면 그때 추가
 
 -- 확인: 2026-12-05 https://help.laftel.net/hc/ko/articles/12373459822991
 --   웹사이트 결제 가격. 인앱 결제는 더 비쌈(베이직 Google 11,650원·Apple 14,500원)
