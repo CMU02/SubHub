@@ -238,6 +238,24 @@ export const presetPlanRows = (
     };
   });
 
+/** 목록 받기 상태 (hooks/usePresetCatalog의 PresetCatalogStatus와 같은 값) */
+export type PresetListStatus = "loading" | "ready" | "refreshing" | "error";
+
+/**
+ * 목록 화면에 보여 줄 상태. 받은 목록 자체가 비었으면 "검색 결과 없음"으로 보이지 않게 바꿈
+ * - ready인데 서비스가 0개: error (불러오지 못함 + [다시 시도] + 직접 입력)
+ * - 저장본이 빈 목록이고 새로 받는 중: loading (열 때마다 오류가 잠깐 보이지 않게)
+ */
+export const presetListStatus = (
+  status: PresetListStatus,
+  serviceCount: number,
+): PresetListStatus => {
+  if (serviceCount > 0) return status;
+  if (status === "ready") return "error";
+  if (status === "refreshing") return "loading";
+  return status;
+};
+
 /** 처음 고를 요금제: isDefault인 것, 없으면 첫 요금제 */
 export const defaultPlan = (service: PresetService): PresetPlan =>
   service.plans.find((p) => p.isDefault) ?? service.plans[0];

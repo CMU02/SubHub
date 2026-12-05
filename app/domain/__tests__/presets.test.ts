@@ -12,6 +12,7 @@ import {
   presetColor,
   presetEditParams,
   presetIcon,
+  presetListStatus,
   presetName,
   presetPlanRows,
   presetToForm,
@@ -160,6 +161,26 @@ describe("groupByCategory", () => {
     const a = service({ id: "a", category: "music" });
     const b = service({ id: "b", category: "music" });
     expect(groupByCategory([b, a])[0].services.map((s) => s.id)).toEqual(["b", "a"]);
+  });
+});
+
+describe("presetListStatus (받은 목록이 비었을 때)", () => {
+  test("ready인데 서비스가 0개면 error (검색 결과 없음 문구 대신 다시 시도)", () => {
+    expect(presetListStatus("ready", 0)).toBe("error");
+  });
+
+  test("저장본이 빈 목록이고 새로 받는 중이면 loading", () => {
+    expect(presetListStatus("refreshing", 0)).toBe("loading");
+  });
+
+  test("서비스가 있으면 그대로", () => {
+    expect(presetListStatus("ready", 3)).toBe("ready");
+    expect(presetListStatus("refreshing", 3)).toBe("refreshing");
+  });
+
+  test("loading·error는 그대로", () => {
+    expect(presetListStatus("loading", 0)).toBe("loading");
+    expect(presetListStatus("error", 0)).toBe("error");
   });
 });
 

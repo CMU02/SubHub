@@ -20,6 +20,7 @@ import {
   presetColor,
   presetEditParams,
   presetIcon,
+  presetListStatus,
   presetName,
   presetPlanRows,
   presetToForm,
@@ -191,7 +192,8 @@ const PresetListLogic = () => {
 
   return (
     <PresetListScreen
-      status={status}
+      // 받은 목록이 비었으면 검색 결과 없음이 아니라 불러오지 못함으로 보여 줌
+      status={presetListStatus(status, catalog?.services.length ?? 0)}
       groups={groups}
       query={query}
       onChangeQuery={setQuery}

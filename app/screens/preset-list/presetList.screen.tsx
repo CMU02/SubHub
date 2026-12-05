@@ -294,7 +294,7 @@ export default function PresetListScreen({
       </View>
     );
   } else if (groups.length === 0) {
-    // 검색 결과가 없거나 받은 목록이 비었음
+    // 검색 결과가 없음 (받은 목록이 빈 경우는 로직에서 error로 바꿔 넘김)
     body = (
       <View>
         <View className="pt-12 pb-8">
