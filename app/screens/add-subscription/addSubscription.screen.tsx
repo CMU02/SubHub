@@ -50,6 +50,8 @@ interface AddSubscriptionScreenProps {
   form: SubscriptionForm;
   errors: FormErrors;
   aiFilled: ReadonlySet<AiFilledField>;
+  /** 채운 칸의 출처: 사진(ai)이면 "AI로 채움", 인기 서비스 목록(preset)이면 "목록에서 채움" */
+  provenanceKind: "ai" | "preset";
   /** 사진에서 채운 폼이면 맨 위 안내 */
   showAiBanner: boolean;
   /** "≈ ₩29,000" (외화일 때) */
@@ -111,7 +113,7 @@ function AiBanner({ text }: { text: string }) {
   );
 }
 
-/** Android 필드 아래 줄: 왼쪽 "AI로 채움", 오른쪽 환산 금액 */
+/** Android 필드 아래 줄: 왼쪽 출처 표시("AI로 채움"·"목록에서 채움"), 오른쪽 환산 금액 */
 function Supporting({ provenance, right }: { provenance?: Provenance; right?: string }) {
   if (!provenance && !right) return null;
   return (
@@ -120,6 +122,7 @@ function Supporting({ provenance, right }: { provenance?: Provenance; right?: st
         <ProvenanceTag
           label={provenance.label}
           accessibilityLabel={provenance.accessibilityLabel}
+          kind={provenance.kind}
         />
       ) : (
         <View />
@@ -142,10 +145,18 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
   const bottomPadding = useBottomContentPadding(32);
   const { form, errors, aiFilled, openMenu, onOpenMenuChange } = props;
 
-  const provenance: Provenance = {
-    label: t("addForm.aiFilled"),
-    accessibilityLabel: t("addForm.aiFilledA11y"),
-  };
+  const provenance: Provenance =
+    props.provenanceKind === "preset"
+      ? {
+          label: t("addForm.presetFilled"),
+          accessibilityLabel: t("addForm.presetFilledA11y"),
+          kind: "preset",
+        }
+      : {
+          label: t("addForm.aiFilled"),
+          accessibilityLabel: t("addForm.aiFilledA11y"),
+          kind: "ai",
+        };
   const tagFor = (field: AiFilledField): Provenance | undefined =>
     aiFilled.has(field) ? provenance : undefined;
   const menu = (key: AddMenuKey) => ({
@@ -320,6 +331,7 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
             <ProvenanceTag
               label={provenance.label}
               accessibilityLabel={provenance.accessibilityLabel}
+              kind={provenance.kind}
             />
           ) : null}
         </View>

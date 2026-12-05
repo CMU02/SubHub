@@ -573,6 +573,8 @@
     "aiBanner": "Filled in from your photo.\nIf anything looks wrong, fix it right here.",
     "aiFilled": "Filled by AI",
     "aiFilledA11y": "Filled in by AI from your photo",
+    "presetFilled": "Filled from list",
+    "presetFilledA11y": "Filled from the popular services list",
     "daySuffix": "",
     "saveError": "Couldn't add the subscription. Please try again.",
     "currencyA11y": "Currency, {{currency}}",

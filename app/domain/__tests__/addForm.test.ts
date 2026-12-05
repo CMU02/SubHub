@@ -73,6 +73,27 @@ describe("새 구독 폼", () => {
     expect(f.currency).toBe("KRW");
     expect(f.price).toBe("12000");
   });
+
+  test("인기 서비스 목록에서 채운 값: 색·아이콘·결제일도 채우되 출처 표시는 이름·분류·금액만", () => {
+    const today = new Date(2026, 11, 4); // 2026-12-04
+    const { form: f, aiFilled } = newSubscriptionForm(today, {
+      serviceName: "넷플릭스",
+      price: "13500",
+      currency: "KRW",
+      category: "streaming",
+      color: "#ff3b30",
+      icon: "tv",
+      paymentDate: "15",
+    });
+    expect(f).toMatchObject({ color: "#FF3B30", icon: "tv", paymentDate: "15" });
+    // 색·아이콘·결제일은 표시 없음
+    expect(aiFilled).toEqual(["serviceName", "category", "price"]);
+    // 모르는 색은 기본 색, 숫자가 아닌 결제일은 오늘
+    expect(newSubscriptionForm(today, { color: "#123456", paymentDate: "x" }).form).toMatchObject({
+      color: "#007AFF",
+      paymentDate: "4",
+    });
+  });
 });
 
 describe("요금 입력 마무리", () => {

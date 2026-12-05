@@ -1,5 +1,6 @@
 // 구독 추가 v2: 폼 상태, 입력 검사, 저장 흐름
 // - 사진 촬영(CameraCapture)이 넘긴 값으로 시작하면 실제로 채운 칸에만 "AI로 채움". 그 칸을 고치면 표시를 지움
+// - 인기 서비스 목록(fromPreset)에서 왔으면 같은 칸에 "목록에서 채움"을 붙이고 AI 안내는 띄우지 않음
 // - 오류는 건드린 칸만 보여 주고, [추가]/[저장]을 누르면 모두 보여 줌 (버튼은 막지 않음: Figma add-form-error)
 // - 저장(hooks/useCreateSubscription): 구독을 만들고 → 알림이 켜져 있으면 결제 알림 예약 → 목록 새로 읽기 → 확인 알림 → 홈 탭으로 돌아가 새 정류장 표시
 // - iOS 시트는 고친 내용이 있으면 밀어서 닫기를 막음 ([취소]로만 닫힘)
@@ -38,7 +39,7 @@ const devRates = (): typeof FALLBACK_RATES | null =>
 
 type ErrorField = keyof FormErrors;
 
-/** 고친 칸 → 지울 "AI로 채움" 표시 */
+/** 고친 칸 → 지울 출처 표시 ("AI로 채움"·"목록에서 채움") */
 const PROVENANCE_OF: Partial<Record<keyof SubscriptionForm, AiFilledField>> = {
   serviceName: "serviceName",
   category: "category",
@@ -57,6 +58,7 @@ const AddSubscriptionLogic = () => {
   const { create, saving, finish } = useCreateSubscription();
   const { rates: liveRates } = useExchangeRate();
   const { displayCurrency } = useDisplayCurrency();
+  const provenanceKind = params.fromPreset === true ? "preset" : "ai";
 
   // 개발 상태(screens/add-subscription/devSample.ts)로 열었는지. 이렇게 연 폼은 저장소·알림을 건드리지 않음
   const [devState] = useState(() => dev?.takeLaunchState() ?? null);
@@ -179,7 +181,8 @@ const AddSubscriptionLogic = () => {
       form={form}
       errors={shownErrors}
       aiFilled={aiFilled}
-      showAiBanner={params.fromAICapture === true}
+      provenanceKind={provenanceKind}
+      showAiBanner={provenanceKind === "ai" && params.fromAICapture === true}
       convertedLabel={convertedLabel}
       fxNote={fxNoteFor(form.currency, displayCurrency, rates, t)}
       saving={saving}

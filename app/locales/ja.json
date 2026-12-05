@@ -574,6 +574,8 @@
     "aiBanner": "写真から読み取った内容で入力しました。\n違っていたらすぐに直してください。",
     "aiFilled": "AIで入力",
     "aiFilledA11y": "写真からAIが入力した値です",
+    "presetFilled": "リストから入力",
+    "presetFilledA11y": "人気サービスのリストから入力した値です",
     "daySuffix": "日",
     "saveError": "サブスクを追加できませんでした。もう一度お試しください。",
     "currencyA11y": "通貨、{{currency}}",

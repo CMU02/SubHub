@@ -573,6 +573,8 @@
     "aiBanner": "사진에서 읽은 내용으로 채웠어요.\n정확하지 않으면 바로 고쳐 주세요.",
     "aiFilled": "AI로 채움",
     "aiFilledA11y": "사진에서 AI로 채운 값이에요",
+    "presetFilled": "목록에서 채움",
+    "presetFilledA11y": "인기 서비스 목록에서 채운 값이에요",
     "daySuffix": "일",
     "saveError": "구독을 추가하지 못했어요. 다시 시도해 주세요.",
     "currencyA11y": "통화, {{currency}}",

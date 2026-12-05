@@ -11,6 +11,7 @@ import {
   type SubscriptionBillingCycle,
   type Weekday,
 } from "./billing";
+import { SUBSCRIPTION_COLOR_HEXES } from "./color";
 import { currencyDecimals } from "./money";
 import { priceChangeOnSave } from "./priceChange";
 
@@ -153,12 +154,20 @@ export const buildUpdateInput = (
 
 // ---------- 구독 추가 ----------
 
-/** 사진(OCR)에서 받아 올 수 있는 값. CameraCapture가 구독 추가 화면 파라미터로 넘김 */
+/**
+ * 폼을 미리 채울 값. 구독 추가 화면 파라미터로 넘어옴
+ * - 사진(OCR): CameraCapture가 이름·금액·통화·카테고리를 넘김
+ * - 인기 서비스 목록: 위 값에 색·아이콘·결제일까지 넘김
+ */
 export interface CapturedValues {
   serviceName?: string;
   price?: number | string;
   currency?: string;
   category?: string;
+  color?: string;
+  icon?: string;
+  /** 매월 결제일 (1~31 문자열) */
+  paymentDate?: string;
 }
 
 /** "AI로 채움" 표시를 붙일 수 있는 칸 */
@@ -187,10 +196,17 @@ const capturedCategory = (category: string | undefined): string => {
   return (CATEGORY_VALUES as readonly string[]).includes(key) ? key : value;
 };
 
+/** 넘어온 색: 구독 색 10가지 중 하나면 대문자 hex로, 아니면 기본 색 */
+const capturedColor = (color: string | undefined): string => {
+  const hex = color?.trim().toUpperCase() ?? "";
+  return (SUBSCRIPTION_COLOR_HEXES as readonly string[]).includes(hex) ? hex : FALLBACK_COLOR;
+};
+
 /**
- * 새 구독 폼. 사진에서 읽은 값이 있으면 채우고, 실제로 채운 칸만 aiFilled에 담음
+ * 새 구독 폼. 넘어온 값이 있으면 채우고, 이름·카테고리·금액 중 실제로 채운 칸만 aiFilled에 담음
  * (사진 화면은 못 읽은 값도 price 0 · "KRW" · ""로 넘기므로 값이 있는 칸만 셈)
- * 결제일·요일은 오늘로 시작 (가입한 날 추가하는 경우가 많음)
+ * 색·아이콘·결제일은 채워도 출처 표시를 붙이지 않음
+ * 결제일은 넘어온 값이 없으면 오늘, 요일은 오늘로 시작 (가입한 날 추가하는 경우가 많음)
  */
 export const newSubscriptionForm = (
   today: Date,
@@ -210,6 +226,8 @@ export const newSubscriptionForm = (
   const price = priceValue != null && priceValue > 0 ? finishPriceInput(rawPrice, currency) : "";
   if (price) aiFilled.push("price");
 
+  const paymentDate = sanitizeDayInput(captured.paymentDate ?? "") || String(today.getDate());
+
   return {
     form: {
       serviceName: serviceName.slice(0, SERVICE_NAME_MAX),
@@ -218,11 +236,11 @@ export const newSubscriptionForm = (
       // 사진에서 금액을 못 읽었으면 통화도 믿지 않음 (사진 화면 기본값이 KRW)
       currency: price ? currency : "KRW",
       billingCycle: "monthly",
-      paymentDate: String(today.getDate()),
+      paymentDate,
       paymentWeekday: today.getDay() as Weekday,
       paymentMethod: "",
-      color: FALLBACK_COLOR,
-      icon: FALLBACK_ICON,
+      color: capturedColor(captured.color),
+      icon: captured.icon?.trim() || FALLBACK_ICON,
     },
     aiFilled,
   };

@@ -39,6 +39,16 @@ export type AddSubscriptionParams = {
   parsedTexts?: string[];
   selectedIconId?: string;
   fromAICapture?: boolean; // AI 촬영에서 왔는지 여부
+  /** 인기 서비스 목록에서 고른 색 (구독 색 10가지 중 하나) */
+  color?: string;
+  /** 인기 서비스 목록에서 고른 아이콘 id */
+  icon?: string;
+  /** 인기 서비스 목록 확인 시트에서 고른 매월 결제일 */
+  paymentDate?: string;
+  /** 인기 서비스 목록에서 채운 폼인지 ("목록에서 채움" 표시) */
+  fromPreset?: boolean;
+  /** 어느 진입점에서 열었는지 */
+  entry?: "preset";
 };
 
 /** 구독 추가 흐름 안의 스택 (iOS 시트 안에서 아이콘 선택을 밀어 넣기 위해 따로 둠) */

@@ -6,7 +6,7 @@
 // - Error: 라벨이 danger, 끝 칸에 경고 아이콘, 행 아래 danger 안내 줄
 // - Segment: 라벨 + 오른쪽 기본 세그먼트(결제 주기 매월·매년·매주)
 // - Amount: 라벨 + 통화 알약(메뉴) + 오른쪽 금액 입력(Body Strong)과 원화 환산 줄
-// 사진(OCR)이 채운 칸은 라벨 아래에 "AI로 채움" 표시 (provenance)
+// 사진(OCR)·인기 서비스 목록이 채운 칸은 라벨 아래에 출처 표시 (provenance: "AI로 채움"·"목록에서 채움")
 
 import { ChevronRight, ChevronsUpDown, CircleAlert } from "lucide-react-native";
 import { forwardRef, type ReactNode, useRef } from "react";
@@ -26,10 +26,11 @@ import { useTokenColors } from "./useTokenColors";
 const ROW = "min-h-[52px] flex-row items-center gap-2 pl-4 pr-4 py-2.5";
 const NO_LINE_HEIGHT = { lineHeight: undefined };
 
-/** "AI로 채움" 표시 문구 (화면에 보일 글자 + 읽어 줄 문장) */
+/** 출처 표시 문구 (화면에 보일 글자 + 읽어 줄 문장)와 종류 (ProvenanceTag 참고) */
 export interface Provenance {
   label: string;
   accessibilityLabel: string;
+  kind?: "ai" | "preset";
 }
 
 function Label({
@@ -50,7 +51,11 @@ function Label({
   return (
     <View className="gap-0.5">
       {label}
-      <ProvenanceTag label={provenance.label} accessibilityLabel={provenance.accessibilityLabel} />
+      <ProvenanceTag
+        label={provenance.label}
+        accessibilityLabel={provenance.accessibilityLabel}
+        kind={provenance.kind}
+      />
     </View>
   );
 }
