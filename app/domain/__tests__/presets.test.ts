@@ -88,6 +88,12 @@ describe("presetName", () => {
   test("빈 이름은 다음 언어로 넘어감", () => {
     expect(presetName({ ko: "넷플릭스", en: "", ja: "" }, "ja")).toBe("넷플릭스");
   });
+
+  test("공백뿐인 이름도 다음 언어로 넘어감", () => {
+    expect(presetName({ ko: "넷플릭스", en: "   " }, "en")).toBe("넷플릭스");
+    expect(presetName({ ko: "넷플릭스", en: " ", ja: "\t" }, "ja")).toBe("넷플릭스");
+    expect(presetName({ ko: "넷플릭스", en: "Netflix", ja: "  " }, "ja")).toBe("Netflix");
+  });
 });
 
 describe("pickPlanPrice (Review Focus 1)", () => {
@@ -212,6 +218,15 @@ describe("presetToForm", () => {
     );
   });
 
+  test("공백뿐인 언어 이름은 ko로 채워 검사를 통과함", () => {
+    const f = presetToForm(service({ names: { ko: "넷플릭스", en: "   " } }), plan(), {
+      ...opts,
+      locale: "en",
+    });
+    expect(f.serviceName).toBe("넷플릭스");
+    expect(validateForm(f).serviceName).toBeUndefined();
+  });
+
   test("모르는 분류는 other", () => {
     expect(presetToForm(service({ category: "unknown" }), plan(), opts).category).toBe("other");
   });
@@ -294,6 +309,14 @@ describe("parsePresetCatalog (Review Focus 3)", () => {
     expect(parsed?.services[0].plans).toEqual([
       { id: "ok", names: { ko: "x" }, prices: { KRW: 1 }, isDefault: true },
     ]);
+  });
+
+  test("공백뿐인 en·ja 이름은 버림", () => {
+    const parsed = parsePresetCatalog({
+      version: "v",
+      services: [{ ...netflix, names: { ko: "넷플릭스", en: "  ", ja: "\n" } }],
+    });
+    expect(parsed?.services[0].names).toEqual({ ko: "넷플릭스" });
   });
 
   test("어떤 값이 와도 멈추지 않음", () => {

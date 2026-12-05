@@ -36,12 +36,12 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.trim() !== "";
 
-/** 이름: ko는 빈 값이 아닌 문자열이어야 함. en·ja는 문자열일 때만 남김 */
+/** 이름: ko는 빈 값이 아닌 문자열이어야 함. en·ja는 공백뿐이 아닌 문자열일 때만 남김 */
 const parseNames = (value: unknown): PresetNames | null => {
   if (!isRecord(value) || !isNonEmptyString(value.ko)) return null;
   const names: PresetNames = { ko: value.ko };
-  if (typeof value.en === "string") names.en = value.en;
-  if (typeof value.ja === "string") names.ja = value.ja;
+  if (isNonEmptyString(value.en)) names.en = value.en;
+  if (isNonEmptyString(value.ja)) names.ja = value.ja;
   return names;
 };
 
@@ -104,11 +104,11 @@ const NAME_ORDER: Record<PresetLocale, readonly PresetLocale[]> = {
   ja: ["ja", "en", "ko"],
 };
 
-/** 기기 언어에 맞는 이름. ja는 ja → en → ko, en은 en → ko. 빈 이름은 건너뜀 */
+/** 기기 언어에 맞는 이름. ja는 ja → en → ko, en은 en → ko. 비었거나 공백뿐인 이름은 건너뜀 */
 export const presetName = (names: PresetNames, locale: PresetLocale): string => {
   for (const lang of NAME_ORDER[locale]) {
     const name = names[lang];
-    if (name) return name;
+    if (name?.trim()) return name;
   }
   return names.ko;
 };
