@@ -1,12 +1,11 @@
 // 구독 추가 v2: 폼 상태, 입력 검사, 저장 흐름
 // - 사진 촬영(CameraCapture)이 넘긴 값으로 시작하면 실제로 채운 칸에만 "AI로 채움". 그 칸을 고치면 표시를 지움
 // - 오류는 건드린 칸만 보여 주고, [추가]/[저장]을 누르면 모두 보여 줌 (버튼은 막지 않음: Figma add-form-error)
-// - 저장: 구독을 만들고 → 알림이 켜져 있으면 결제 알림 예약 → 목록 새로 읽기 → 확인 알림 → 홈 탭으로 돌아가 새 정류장 표시
+// - 저장(hooks/useCreateSubscription): 구독을 만들고 → 알림이 켜져 있으면 결제 알림 예약 → 목록 새로 읽기 → 확인 알림 → 홈 탭으로 돌아가 새 정류장 표시
 // - iOS 시트는 고친 내용이 있으면 밀어서 닫기를 막음 ([취소]로만 닫힘)
 
 import { type RouteProp, useNavigation, useRoute } from "@react-navigation/native";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert } from "react-native";
+import { useCallback, useEffect, useState } from "react";
 import { startOfDay } from "../../domain/billing";
 import { convertMoney, formatMoney } from "../../domain/money";
 import {
@@ -22,15 +21,11 @@ import {
   sanitizePriceInput,
   validateForm,
 } from "../../domain/subscriptionForm";
+import { useCreateSubscription } from "../../hooks/useCreateSubscription";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
 import { useTranslation } from "../../hooks/useTranslation";
 import type { AddFlowNavigationProp, AddFlowStackList } from "../../navigations/types";
-import { schedulePaymentNotification } from "../../services/notificationService";
-import { createSubscription } from "../../services/subscriptionService";
-import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
-import { showNotice } from "../../stores/useNoticeStore";
 import { useDisplayCurrency } from "../../stores/useSettingsStore";
-import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { FALLBACK_RATES } from "../../types/Currency";
 import { fxNoteFor } from "../../utils/subscriptionLabels";
 import AddSubscriptionScreen, { type AddMenuKey } from "./addSubscription.screen";
@@ -59,7 +54,7 @@ const AddSubscriptionLogic = () => {
   const route = useRoute<RouteProp<AddFlowStackList, "AddForm">>();
   const params = route.params ?? {};
   const { t } = useTranslation();
-  const loadSubscriptions = useSubscriptionStore((s) => s.loadSubscriptions);
+  const { create, saving, finish } = useCreateSubscription();
   const { rates: liveRates } = useExchangeRate();
   const { displayCurrency } = useDisplayCurrency();
 
@@ -88,10 +83,8 @@ const AddSubscriptionLogic = () => {
   const [dirty, setDirty] = useState<ReadonlySet<ErrorField>>(new Set());
   const [submitted, setSubmitted] = useState(devState === "error");
   const [touched, setTouched] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [openMenu, setOpenMenu] = useState<AddMenuKey | null>(null);
   const [colorOpen, setColorOpen] = useState(false);
-  const savingRef = useRef(false);
 
   const errors = validateForm(form);
   const shownErrors: FormErrors = Object.fromEntries(
@@ -153,19 +146,8 @@ const AddSubscriptionLogic = () => {
     navigation.goBack();
   }, [navigation]);
 
-  const finish = useCallback(
-    (newSubscriptionId: string | null) => {
-      // 홈 노선도가 방금 추가한 구독을 "새 정류장"으로 보여 줌 (홈을 떠나면 지움)
-      if (newSubscriptionId) useAddCompletionStore.getState().markAdded(newSubscriptionId);
-      showNotice(t("toast.subscriptionAdded"));
-      // 시트·사진 촬영 화면을 모두 꺼내고 홈 탭을 엶
-      navigation.popTo("MainTabs", { screen: "Home" });
-    },
-    [navigation, t],
-  );
-
   const save = async () => {
-    if (savingRef.current) return;
+    if (saving) return;
     if (hasErrors(errors)) {
       setSubmitted(true);
       setOpenMenu(null);
@@ -176,29 +158,9 @@ const AddSubscriptionLogic = () => {
       finish(null);
       return;
     }
-    savingRef.current = true;
-    setSaving(true);
-    try {
-      const result = await createSubscription(buildCreateInput(form));
-      if (!result.success || !result.data) {
-        Alert.alert(t("common.error"), t("addForm.saveError"));
-        return;
-      }
-      // 알림이 꺼져 있으면 schedulePaymentNotification이 아무것도 하지 않음
-      try {
-        await schedulePaymentNotification(result.data);
-      } catch (error) {
-        console.error("결제 알림 예약 오류:", error);
-      }
-      loadSubscriptions();
-      finish(result.data.id);
-    } catch (error) {
-      console.error("구독 추가 오류:", error);
-      Alert.alert(t("common.error"), t("addForm.saveError"));
-    } finally {
-      savingRef.current = false;
-      setSaving(false);
-    }
+    // 저장 중이면 create가 바로 null을 돌려줌 (두 번 눌러도 하나만 생김)
+    const newSubscriptionId = await create(buildCreateInput(form));
+    if (newSubscriptionId !== null) finish(newSubscriptionId);
   };
 
   // 요금 아래 환산 힌트: 고른 통화가 표시 통화(설정 → 통화)와 다를 때만 "≈ ₩29,000"
