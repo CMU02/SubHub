@@ -226,3 +226,40 @@ test("GET /api/presets: 쿼리 문자열은 캐시 키에서 빼서 쿼리를 �
   expect(((await res2.json()) as { version: string }).version).toBe("v1");
   expect(sqls.length).toBe(queried); // 캐시에서 돌려주어 D1을 다시 읽지 않음
 });
+
+// D1은 정상이고 데이터가 하나 있는 환경
+function okEnv() {
+  return {
+    DB: fakeDb({
+      version: "v1",
+      services: [svc({ id: "a" })],
+      plans: [plan({ id: "a1", service_id: "a" })],
+    }),
+  };
+}
+
+test("GET /api/presets: cache.match가 실패해도 D1에서 읽어 200", async () => {
+  installCaches({
+    default: {
+      match: () => Promise.reject(new Error("cache down")),
+      put: () => Promise.reject(new Error("cache down")),
+    },
+  });
+  const { ctx, settle } = fakeCtx();
+  const res = await app.request("/api/presets", {}, okEnv(), ctx);
+  expect(res.status).toBe(200);
+  expect(((await res.json()) as { version: string }).version).toBe("v1");
+  await settle(); // put 실패가 waitUntil 밖으로 새지 않음
+});
+
+test("GET /api/presets: caches.default 접근이 실패해도 D1에서 읽어 200", async () => {
+  installCaches({
+    get default(): never {
+      throw new Error("no default cache");
+    },
+  });
+  const { ctx } = fakeCtx();
+  const res = await app.request("/api/presets", {}, okEnv(), ctx);
+  expect(res.status).toBe(200);
+  expect(((await res.json()) as { version: string }).version).toBe("v1");
+});
