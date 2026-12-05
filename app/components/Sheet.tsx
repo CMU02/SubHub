@@ -52,6 +52,11 @@ interface SheetProps {
    * (iOS는 모달이 내려가는 중에 다른 모달을 띄우면 OS가 무시함)
    */
   onClosed?: () => void;
+  /**
+   * false면 바깥 누르기·끌어 내리기·Android 뒤로 키로 닫지 않음 (저장 중처럼 닫으면 안 될 때).
+   * 끌어 내린 시트는 기준을 넘어도 제자리로 돌아옴. 기본은 true
+   */
+  dismissible?: boolean;
 }
 
 export default function Sheet({
@@ -62,6 +67,7 @@ export default function Sheet({
   androidGround = "plain",
   accessibilityLabel,
   onClosed,
+  dismissible = true,
 }: SheetProps) {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -97,7 +103,12 @@ export default function Sheet({
     }
   }, [visible, reduceMotion, progress, drag]);
 
-  // 아래로만 끌림. 높이의 30%를 넘기거나 빠르게 내리면 닫음
+  const requestClose = () => {
+    if (dismissible) onClose();
+  };
+
+  // 아래로만 끌림. 높이의 30%를 넘기거나 빠르게 내리면 닫음.
+  // 닫을 수 없을 때(dismissible false)는 제자리로 돌려 놓음 (부모가 onClose를 무시하면 끌린 자리에 멈추지 않게)
   const pan = Gesture.Pan()
     .activeOffsetY(8)
     .failOffsetX([-24, 24])
@@ -105,7 +116,7 @@ export default function Sheet({
       drag.set(Math.max(0, e.translationY));
     })
     .onEnd((e) => {
-      if (e.translationY > sheetHeight.get() * 0.3 || e.velocityY > 900) {
+      if (dismissible && (e.translationY > sheetHeight.get() * 0.3 || e.velocityY > 900)) {
         scheduleOnRN(onClose);
       } else {
         drag.set(withSpring(0, { damping: 30, stiffness: 300 }));
@@ -126,7 +137,7 @@ export default function Sheet({
       visible={mounted}
       transparent
       animationType="none"
-      onRequestClose={onClose}
+      onRequestClose={requestClose}
       onDismiss={IS_ANDROID ? undefined : onClosed}
       statusBarTranslucent
       navigationBarTranslucent
@@ -137,7 +148,7 @@ export default function Sheet({
         <Animated.View className="absolute inset-0 bg-scrim" style={scrimStyle}>
           <Pressable
             className="flex-1"
-            onPress={onClose}
+            onPress={requestClose}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
             importantForAccessibility="no"

@@ -4,7 +4,7 @@
 // - Android: M3 바텀 시트. 끌개 + 왼쪽 제목 → 요금제 라디오 행(앞쪽 라디오 · 이름 · 오른쪽 가격)
 //   → 외곽선 결제일 칸(아래 힌트) → 버튼
 // - 결제일은 숫자 키패드. 키보드가 올라오면 시트가 키보드 위로 올라감 (Sheet의 KeyboardAvoidingView)
-// - 저장 중에는 [추가하기]·[더 고치기]를 쓸 수 없음 (두 번 눌러도 하나만 생김)
+// - 저장 중에는 [추가하기]·[더 고치기]를 쓸 수 없고, 바깥·끌어 내리기로 닫히지 않음 (두 번 눌러도 하나만 생김)
 // 가격은 표 숫자(Paperlogy 숫자는 폭이 같음)로 오른쪽 정렬
 
 import { Check } from "lucide-react-native";
@@ -183,7 +183,14 @@ export default function PresetConfirmSheet({
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} onClosed={onClosed} accessibilityLabel={title}>
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      onClosed={onClosed}
+      // 저장 중에는 끌어 내려도 닫지 않고 제자리로 돌아옴 (저장이 실패하면 시트를 그대로 다시 씀)
+      dismissible={!saving}
+      accessibilityLabel={title}
+    >
       <SheetHeader title={title} onClose={onClose} closeLabel={t("common.close")} />
 
       {IS_ANDROID ? (
