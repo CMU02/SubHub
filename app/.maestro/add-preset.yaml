@@ -3,7 +3,8 @@
 #    (서버 없이 샘플 목록 사용). 끝나면 스위치를 false로 되돌릴 것
 # 흐름 1: [+] → 인기 서비스에서 고르기 → "넷플" 검색 → 넷플릭스 → 추가하기
 #         → 홈 노선도에 넷플릭스가 "새 정류장"으로 생기고 목록에 넷플릭스가 보임
-# 흐름 2: [+] → 인기 서비스에서 고르기 → Claude → 더 고치기 → "목록에서 채움"이 보임 → 취소 → 목록 제목이 보임
+# 흐름 2: [+] → 인기 서비스에서 고르기 → Claude → 더 고치기
+#         → 폼에 Claude·생산성·USD 20.00이 채워지고 "목록에서 채움"이 보임 → 취소 → 목록 제목이 보임
 # 흐름 1은 실제로 저장하므로 다시 실행하면 넷플릭스가 하나 더 생김.
 # 홈 확인은 방금 추가한 구독에만 붙는 "새 정류장"으로 하므로, 넷플릭스가 이미 있어도 저장이 안 되면 실패함
 appId: com.hyeonjun1968.SubHub
@@ -28,6 +29,14 @@ env:
   # 출처 표시: iOS는 접근성 라벨("인기 서비스 목록에서 채운 값이에요"), Android는 글자("목록에서 채움")로 보일 수 있어 둘 다 매칭
   PRESET_FILLED: ".*(목록에서 채(움|운 값이에요)|Filled from( the popular services)? list|リストから入力).*"
   NAME_FIELD: "서비스 이름|Service Name|サービス名"
+  # 폼에 채워진 Claude 값 (샘플의 Claude는 달러 가격만 있어서 표시 통화와 관계없이 USD 20)
+  # 이름·요금은 입력 칸의 값. 요금은 iOS가 "$20.00"(앞글자 포함), Android가 "20.00"(앞글자는 따로)
+  FILLED_NAME: "Claude"
+  FILLED_PRICE: ".?20[.]00"
+  # 통화: iOS 알약은 "통화, 달러 (USD)", Android 드롭다운은 "통화, USD"로 읽음
+  FILLED_CURRENCY: "^(통화|Currency|通貨)(, |、).*USD.*"
+  # 분류: 두 플랫폼 모두 "카테고리, 생산성, (목록에서 채운 값이라는 안내)"로 읽음
+  FILLED_CATEGORY: "^(카테고리|Category|カテゴリー), (생산성|Productivity|生産性), .*(목록|list|リスト).*"
   FORM_CANCEL_IOS: "취소|Cancel|キャンセル"
   FORM_CLOSE_ANDROID: "닫기|Close|閉じる"
   CLOSE: "닫기|Close|閉じる"
@@ -138,6 +147,11 @@ env:
 - extendedWaitUntil:
     visible: ${PRESET_FILLED}
     timeout: 10000
+# 출처 표시는 한 칸만 채워져도 붙으므로, 고른 서비스의 값이 칸마다 제대로 들어갔는지 따로 확인
+- assertVisible: ${FILLED_NAME}
+- assertVisible: ${FILLED_CATEGORY}
+- assertVisible: ${FILLED_PRICE}
+- assertVisible: ${FILLED_CURRENCY}
 - waitForAnimationToEnd
 - takeScreenshot: preset-5-form
 
