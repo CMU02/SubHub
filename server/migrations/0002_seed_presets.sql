@@ -129,14 +129,7 @@ INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_u
   ('flo-unlimited', 'flo', '무제한 듣기', NULL, NULL, 8690, NULL, NULL, 1, 20),
   ('flo-unlimited-offline', 'flo', '무제한 듣기 + 오프라인 재생', NULL, NULL, 11990, NULL, NULL, 0, 30);
 
--- 확인: 2026-12-05 https://vibe.naver.com/membership/vibe
---   상품 데이터는 페이지 JS 번들(cdn-vibe.pstatic.net, 빌드마다 경로가 바뀜)에서 확인. 부가세 포함
-INSERT INTO services (id, name_ko, name_en, name_ja, aliases, category, color, icon, sort_order) VALUES
-  ('vibe', '바이브', 'VIBE', NULL, '바이브,vibe,네이버 바이브,naver vibe,네이버뮤직', 'music', '#FF2D55', 'music', 250);
-INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_usd, price_jpy, is_default, sort_order) VALUES
-  ('vibe-mobile-unlimited', 'vibe', '모바일 무제한 듣기', NULL, NULL, 7700, NULL, NULL, 0, 10),
-  ('vibe-unlimited', 'vibe', '무제한 듣기', NULL, NULL, 8800, NULL, NULL, 1, 20),
-  ('vibe-unlimited-offline', 'vibe', '무제한 듣기 + 오프라인 재생', NULL, NULL, 12000, NULL, NULL, 0, 30);
+-- 네이버 바이브(VIBE)는 넣지 않음: 2026-11-27부터 신규 가입·결제가 중단됐고 2026-12-31에 서비스가 끝남(2026-08-27 네이버 발표)
 
 -- 확인: 2026-12-05 https://www.apple.com/kr/apple-music/
 --   https://www.apple.com/apple-music/
