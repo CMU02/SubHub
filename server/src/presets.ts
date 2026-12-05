@@ -99,10 +99,13 @@ export function toCatalog(
 
 /** D1에서 활성 서비스, 요금제, 데이터 버전을 읽어 카탈로그로 만듦 */
 export async function loadCatalog(db: D1Database): Promise<PresetCatalog> {
-  const [services, plans, meta] = await Promise.all([
-    db.prepare("SELECT * FROM services WHERE active = 1").all<ServiceRow>(),
-    db.prepare("SELECT * FROM plans").all<PlanRow>(),
-    db.prepare("SELECT value FROM meta WHERE key = 'version'").first<{ value: string }>(),
+  // batch는 한 트랜잭션으로 실행되므로 세 쿼리가 같은 시점의 데이터를 읽음.
+  // 따로 실행하면 그 사이에 마이그레이션이 커밋되어 새 version에 옛 행이 붙을 수 있음
+  const [services, plans, meta] = await db.batch([
+    db.prepare("SELECT * FROM services WHERE active = 1"),
+    db.prepare("SELECT * FROM plans"),
+    db.prepare("SELECT value FROM meta WHERE key = 'version'"),
   ]);
-  return toCatalog(meta?.value ?? DEFAULT_VERSION, services.results, plans.results);
+  const version = (meta.results[0] as { value: string } | undefined)?.value ?? DEFAULT_VERSION;
+  return toCatalog(version, services.results as ServiceRow[], plans.results as PlanRow[]);
 }

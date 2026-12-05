@@ -37,22 +37,25 @@ function plan(over: Partial<PlanRow> = {}): PlanRow {
 
 type FakeData = { version: string | null; services: ServiceRow[]; plans: PlanRow[] };
 
-// D1의 prepare(sql).all() / prepare(sql).first()만 흉내 냄. 실행한 SQL을 sqls에 모아 둠
-function fakeDb(data: FakeData, sqls: string[] = []): D1Database {
+// D1의 prepare(sql)과 batch([...])만 흉내 냄. 실행한 SQL을 sqls에, batch 호출마다 문장 수를 batches에 모아 둠
+// 세 쿼리를 한 스냅샷으로 읽어야 하므로 문장을 따로 all()/first()로 실행하면 실패하게 함
+function fakeDb(data: FakeData, sqls: string[] = [], batches: number[] = []): D1Database {
+  const resultOf = (sql: string) => {
+    if (/FROM services/i.test(sql)) return { results: data.services };
+    if (/FROM plans/i.test(sql)) return { results: data.plans };
+    if (/FROM meta/i.test(sql))
+      return { results: data.version === null ? [] : [{ value: data.version }] };
+    throw new Error(`예상하지 못한 쿼리: ${sql}`);
+  };
+  const outsideBatch = () => Promise.reject(new Error("batch 밖에서 쿼리를 실행함"));
   const db = {
     prepare(sql: string) {
       sqls.push(sql);
-      return {
-        async all() {
-          if (/FROM services/i.test(sql)) return { results: data.services };
-          if (/FROM plans/i.test(sql)) return { results: data.plans };
-          throw new Error(`예상하지 못한 쿼리: ${sql}`);
-        },
-        async first() {
-          if (/FROM meta/i.test(sql)) return data.version === null ? null : { value: data.version };
-          throw new Error(`예상하지 못한 쿼리: ${sql}`);
-        },
-      };
+      return { sql, all: outsideBatch, first: outsideBatch, run: outsideBatch };
+    },
+    async batch(stmts: { sql: string }[]) {
+      batches.push(stmts.length);
+      return stmts.map((st) => resultOf(st.sql));
     },
   };
   return db as unknown as D1Database;
@@ -60,13 +63,12 @@ function fakeDb(data: FakeData, sqls: string[] = []): D1Database {
 
 // 모든 쿼리가 실패하는 D1
 function brokenDb(): D1Database {
+  const fail = () => Promise.reject(new Error("D1 down"));
   const db = {
     prepare() {
-      return {
-        all: () => Promise.reject(new Error("D1 down")),
-        first: () => Promise.reject(new Error("D1 down")),
-      };
+      return { all: fail, first: fail, run: fail };
     },
+    batch: fail,
   };
   return db as unknown as D1Database;
 }
@@ -162,6 +164,31 @@ test("toCatalog: 서비스 칸(분류·색·아이콘)을 그대로 옮김", () 
 test("toCatalog: 요금제가 없는 서비스는 뺌", () => {
   const c = toCatalog("v1", [svc({ id: "a" })], []);
   expect(c.services).toEqual([]);
+});
+
+test("loadCatalog: 세 쿼리를 batch 하나로 묶어 한 스냅샷에서 읽음", async () => {
+  const batches: number[] = [];
+  const c = await loadCatalog(
+    fakeDb(
+      { version: "v3", services: [svc({ id: "a" })], plans: [plan({ id: "a1", service_id: "a" })] },
+      [],
+      batches,
+    ),
+  );
+  expect(batches).toEqual([3]); // 서비스·요금제·meta를 한 트랜잭션으로 읽음
+  expect(c.version).toBe("v3");
+  expect(c.services.map((s) => s.id)).toEqual(["a"]);
+});
+
+test("loadCatalog: meta에 version이 없으면 0", async () => {
+  const c = await loadCatalog(
+    fakeDb({
+      version: null,
+      services: [svc({ id: "a" })],
+      plans: [plan({ id: "a1", service_id: "a" })],
+    }),
+  );
+  expect(c.version).toBe("0");
 });
 
 test("loadCatalog: 활성 서비스만 조회하고 meta.version을 담음", async () => {
