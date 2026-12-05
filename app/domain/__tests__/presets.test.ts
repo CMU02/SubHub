@@ -1,0 +1,312 @@
+import { describe, expect, test } from "bun:test";
+import type { PresetPlan, PresetService } from "@subhub/shared";
+import {
+  defaultPlan,
+  filterPresets,
+  fromPrice,
+  groupByCategory,
+  parsePresetCatalog,
+  pickPlanPrice,
+  presetName,
+  presetToForm,
+} from "../presets";
+import { validateForm } from "../subscriptionForm";
+
+const plan = (extra: Partial<PresetPlan> = {}): PresetPlan => ({
+  id: "p",
+  names: { ko: "요금제" },
+  prices: { KRW: 1000 },
+  isDefault: false,
+  ...extra,
+});
+
+const service = (extra: Partial<PresetService> = {}): PresetService => ({
+  id: "s",
+  names: { ko: "서비스" },
+  aliases: [],
+  category: "other",
+  color: "#007AFF",
+  icon: "play",
+  plans: [plan()],
+  ...extra,
+});
+
+const netflix = service({
+  id: "netflix",
+  names: { ko: "넷플릭스", en: "Netflix" },
+  aliases: ["넷플"],
+  category: "streaming",
+  color: "#ff3b30",
+  icon: "tv",
+  plans: [
+    plan({ id: "ads", names: { ko: "광고형 스탠다드" }, prices: { KRW: 5500 } }),
+    plan({
+      id: "std",
+      names: { ko: "스탠다드", en: "Standard" },
+      prices: { KRW: 13500, USD: 15.49 },
+      isDefault: true,
+    }),
+  ],
+});
+
+const claude = service({
+  id: "claude",
+  names: { ko: "Claude" },
+  category: "productivity",
+  color: "#FF9500",
+  icon: "sparkles",
+  plans: [
+    plan({ id: "pro", prices: { USD: 20, KRW: 29000 } }),
+    plan({ id: "max", prices: { USD: 100 } }),
+  ],
+});
+
+const today = new Date(2026, 11, 4); // 2026-12-04 (금요일)
+const opts = {
+  locale: "ko" as const,
+  display: "KRW" as const,
+  today,
+  isKnownIcon: () => true,
+};
+
+describe("presetName", () => {
+  test("ja는 ja → en → ko, en은 en → ko, ko는 ko", () => {
+    expect(presetName({ ko: "넷플릭스", en: "Netflix" }, "ja")).toBe("Netflix");
+    expect(presetName({ ko: "넷플릭스" }, "en")).toBe("넷플릭스");
+    expect(presetName({ ko: "넷플릭스", en: "Netflix", ja: "ネットフリックス" }, "ko")).toBe(
+      "넷플릭스",
+    );
+    expect(presetName({ ko: "넷플릭스", en: "Netflix", ja: "ネットフリックス" }, "ja")).toBe(
+      "ネットフリックス",
+    );
+  });
+
+  test("빈 이름은 다음 언어로 넘어감", () => {
+    expect(presetName({ ko: "넷플릭스", en: "", ja: "" }, "ja")).toBe("넷플릭스");
+  });
+});
+
+describe("pickPlanPrice (Review Focus 1)", () => {
+  test("표시 통화 가격이 있으면 그 통화", () => {
+    expect(pickPlanPrice(netflix.plans[1], "USD")).toEqual({ amount: 15.49, currency: "USD" });
+  });
+
+  test("표시 통화 가격이 없으면 KRW → USD → JPY 순서로 처음 있는 통화", () => {
+    expect(pickPlanPrice(netflix.plans[0], "JPY")).toEqual({ amount: 5500, currency: "KRW" });
+    expect(pickPlanPrice(claude.plans[1], "KRW")).toEqual({ amount: 100, currency: "USD" });
+    expect(pickPlanPrice(plan({ prices: { JPY: 1490 } }), "USD")).toEqual({
+      amount: 1490,
+      currency: "JPY",
+    });
+  });
+
+  test("가격이 하나도 없으면 null", () => {
+    expect(pickPlanPrice(plan({ prices: {} }), "KRW")).toBeNull();
+  });
+});
+
+describe("fromPrice", () => {
+  test("어느 요금제라도 값이 있는 첫 통화로 고르고, 그 통화의 최솟값", () => {
+    expect(fromPrice(netflix, "KRW")).toEqual({ amount: 5500, currency: "KRW" });
+    expect(fromPrice(netflix, "USD")).toEqual({ amount: 15.49, currency: "USD" });
+    expect(fromPrice(claude, "KRW")).toEqual({ amount: 29000, currency: "KRW" });
+    expect(fromPrice(claude, "JPY")).toEqual({ amount: 29000, currency: "KRW" });
+  });
+
+  test("가격이 하나도 없으면 null", () => {
+    expect(fromPrice(service({ plans: [plan({ prices: {} })] }), "KRW")).toBeNull();
+  });
+});
+
+describe("filterPresets", () => {
+  test("공백·대소문자를 무시하고 세 언어 이름과 별칭에서 부분 일치", () => {
+    expect(filterPresets([netflix, claude], "NET FLIX").map((s) => s.id)).toEqual(["netflix"]);
+    expect(filterPresets([netflix, claude], "넷플").map((s) => s.id)).toEqual(["netflix"]);
+    expect(filterPresets([netflix, claude], "laud").map((s) => s.id)).toEqual(["claude"]);
+    expect(
+      filterPresets([service({ id: "jp", names: { ko: "가", ja: "ネット" } })], "ネット").map(
+        (s) => s.id,
+      ),
+    ).toEqual(["jp"]);
+    expect(filterPresets([netflix, claude], "없는서비스")).toEqual([]);
+  });
+
+  test("검색어가 비면 전체", () => {
+    expect(filterPresets([netflix, claude], " ").length).toBe(2);
+    expect(filterPresets([netflix, claude], "").length).toBe(2);
+  });
+});
+
+describe("groupByCategory", () => {
+  test("CATEGORY_VALUES 순서, 빈 묶음 제외, 모르는 분류는 other", () => {
+    const groups = groupByCategory([claude, netflix, service({ id: "x", category: "unknown" })]);
+    expect(groups.map((g) => g.category)).toEqual(["streaming", "productivity", "other"]);
+    expect(groups[2].services.map((s) => s.id)).toEqual(["x"]);
+  });
+
+  test("같은 분류 안에서는 받은 순서 유지", () => {
+    const a = service({ id: "a", category: "music" });
+    const b = service({ id: "b", category: "music" });
+    expect(groupByCategory([b, a])[0].services.map((s) => s.id)).toEqual(["b", "a"]);
+  });
+});
+
+describe("defaultPlan", () => {
+  test("isDefault인 요금제, 없으면 첫 요금제", () => {
+    expect(defaultPlan(netflix).id).toBe("std");
+    expect(defaultPlan(claude).id).toBe("pro");
+  });
+});
+
+describe("presetToForm", () => {
+  test("매월, 결제일·요일은 오늘, 결제 수단은 비움, 색은 대문자", () => {
+    const f = presetToForm(netflix, netflix.plans[1], {
+      locale: "ko",
+      display: "KRW",
+      today,
+      isKnownIcon: (id) => id === "tv",
+    });
+    expect(f).toEqual({
+      serviceName: "넷플릭스",
+      category: "streaming",
+      price: "13500",
+      currency: "KRW",
+      billingCycle: "monthly",
+      paymentDate: "4",
+      paymentWeekday: 5,
+      paymentMethod: "",
+      color: "#FF3B30",
+      icon: "tv",
+    });
+  });
+
+  test("달러는 소수 둘째 자리까지, 모르는 아이콘은 FALLBACK_ICON", () => {
+    expect(
+      presetToForm(claude, claude.plans[0], {
+        locale: "en",
+        display: "USD",
+        today,
+        isKnownIcon: () => false,
+      }),
+    ).toMatchObject({ price: "20.00", currency: "USD", icon: "play" });
+  });
+
+  test("구독 색 10가지에 없는 색은 FALLBACK_COLOR", () => {
+    expect(presetToForm(service({ color: "#123456" }), plan(), opts).color).toBe("#007AFF");
+  });
+
+  test("Review Focus 1: 표시 통화 가격이 없으면 다른 통화 가격과 그 통화로 채움", () => {
+    expect(presetToForm(netflix, netflix.plans[0], { ...opts, display: "JPY" })).toMatchObject({
+      price: "5500",
+      currency: "KRW",
+    });
+  });
+
+  test("이름은 기기 언어 기준", () => {
+    expect(presetToForm(netflix, netflix.plans[1], { ...opts, locale: "ja" }).serviceName).toBe(
+      "Netflix",
+    );
+  });
+
+  test("모르는 분류는 other", () => {
+    expect(presetToForm(service({ category: "unknown" }), plan(), opts).category).toBe("other");
+  });
+
+  test("가격이 없는 요금제는 빈 요금으로 채워 검사에서 막힘", () => {
+    const f = presetToForm(netflix, plan({ prices: {} }), opts);
+    expect(f.price).toBe("");
+    expect(validateForm(f).price).toBe("priceInvalid");
+  });
+
+  test("Review Focus 2: 결제일이 빈 칸·0·32면 검사에서 막힘", () => {
+    const f = presetToForm(netflix, netflix.plans[1], opts);
+    expect(validateForm(f)).toEqual({});
+    expect(validateForm({ ...f, paymentDate: "0" }).paymentDate).toBe("paymentDateRange");
+    expect(validateForm({ ...f, paymentDate: "" }).paymentDate).toBeDefined();
+    expect(validateForm({ ...f, paymentDate: "32" }).paymentDate).toBe("paymentDateRange");
+  });
+});
+
+describe("parsePresetCatalog (Review Focus 3)", () => {
+  test("최상위 모양이 틀리면 null", () => {
+    expect(parsePresetCatalog(null)).toBeNull();
+    expect(parsePresetCatalog(undefined)).toBeNull();
+    expect(parsePresetCatalog("catalog")).toBeNull();
+    expect(parsePresetCatalog(42)).toBeNull();
+    expect(parsePresetCatalog([])).toBeNull();
+    expect(parsePresetCatalog({ version: 1, services: [] })).toBeNull();
+    expect(parsePresetCatalog({ version: "v", services: {} })).toBeNull();
+  });
+
+  test("이전 버전 모양의 서비스는 뺌", () => {
+    expect(
+      parsePresetCatalog({ version: "v", services: [{ id: "old", name: "옛 모양", plans: [] }] }),
+    ).toEqual({ version: "v", services: [] });
+  });
+
+  test("JSON으로 오간 정상 목록은 그대로", () => {
+    const parsed = parsePresetCatalog(
+      JSON.parse(JSON.stringify({ version: "v", services: [netflix] })),
+    );
+    expect(parsed?.services[0].plans.length).toBe(2);
+    expect(parsed).toEqual({ version: "v", services: [netflix] });
+  });
+
+  test("가격이 문자열인 요금제는 버리고, 요금제가 없어진 서비스도 뺌", () => {
+    expect(
+      parsePresetCatalog({
+        version: "v",
+        services: [
+          {
+            ...netflix,
+            plans: [{ id: "p", names: { ko: "x" }, prices: { KRW: "5500" }, isDefault: false }],
+          },
+        ],
+      })?.services,
+    ).toEqual([]);
+  });
+
+  test("모양이 틀린 요금제만 빼고 나머지는 남김", () => {
+    const parsed = parsePresetCatalog({
+      version: "v",
+      services: [
+        {
+          ...netflix,
+          plans: [
+            null,
+            { id: "noprice", names: { ko: "x" }, prices: {}, isDefault: false },
+            { id: "neg", names: { ko: "x" }, prices: { KRW: -1 }, isDefault: false },
+            { id: "noname", names: {}, prices: { KRW: 1 }, isDefault: false },
+            {
+              id: "ok",
+              names: { ko: "x" },
+              prices: { KRW: 1, USD: null, EUR: 2 },
+              isDefault: true,
+            },
+          ],
+        },
+      ],
+    });
+    expect(parsed?.services[0].plans).toEqual([
+      { id: "ok", names: { ko: "x" }, prices: { KRW: 1 }, isDefault: true },
+    ]);
+  });
+
+  test("어떤 값이 와도 멈추지 않음", () => {
+    expect(
+      parsePresetCatalog({
+        version: "v",
+        services: [
+          null,
+          3,
+          "x",
+          [],
+          { ...netflix, plans: null },
+          { ...netflix, names: null },
+          { ...netflix, aliases: "넷플" },
+          { ...netflix, color: 1 },
+        ],
+      }),
+    ).toEqual({ version: "v", services: [] });
+  });
+});

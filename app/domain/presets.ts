@@ -1,0 +1,217 @@
+// 인기 서비스 목록(프리셋): 응답 검사, 언어별 이름, 가격 고르기, 검색, 분류 묶기, 폼 값 만들기. 화면과 무관한 순수 함수
+import type {
+  PresetCatalog,
+  PresetCurrency,
+  PresetLocale,
+  PresetNames,
+  PresetPlan,
+  PresetService,
+} from "@subhub/shared";
+import { CATEGORY_VALUES } from "../utils/subscriptionOptions";
+import type { Weekday } from "./billing";
+import { SUBSCRIPTION_COLOR_HEXES } from "./color";
+import {
+  FALLBACK_COLOR,
+  FALLBACK_ICON,
+  finishPriceInput,
+  SERVICE_NAME_MAX,
+  type SubscriptionForm,
+  sanitizePriceInput,
+} from "./subscriptionForm";
+
+const PRESET_CURRENCIES: readonly PresetCurrency[] = ["KRW", "USD", "JPY"];
+
+export interface PresetPrice {
+  amount: number;
+  currency: PresetCurrency;
+}
+
+// ---------- 응답 검사 ----------
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === "string" && value.trim() !== "";
+
+/** 이름: ko는 빈 값이 아닌 문자열이어야 함. en·ja는 문자열일 때만 남김 */
+const parseNames = (value: unknown): PresetNames | null => {
+  if (!isRecord(value) || !isNonEmptyString(value.ko)) return null;
+  const names: PresetNames = { ko: value.ko };
+  if (typeof value.en === "string") names.en = value.en;
+  if (typeof value.ja === "string") names.ja = value.ja;
+  return names;
+};
+
+/**
+ * 가격: 아는 통화(KRW·USD·JPY)만 봄. 값이 없거나 null이면 없는 통화로 보고,
+ * 0 이하·숫자가 아닌 값이 있으면 요금제 전체를 버림. 가격이 하나도 없어도 버림
+ */
+const parsePrices = (value: unknown): PresetPlan["prices"] | null => {
+  if (!isRecord(value)) return null;
+  const prices: PresetPlan["prices"] = {};
+  for (const currency of PRESET_CURRENCIES) {
+    const amount = value[currency];
+    if (amount == null) continue;
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) return null;
+    prices[currency] = amount;
+  }
+  return Object.keys(prices).length > 0 ? prices : null;
+};
+
+const parsePlan = (value: unknown): PresetPlan | null => {
+  if (!isRecord(value) || !isNonEmptyString(value.id)) return null;
+  const names = parseNames(value.names);
+  const prices = parsePrices(value.prices);
+  if (!names || !prices || typeof value.isDefault !== "boolean") return null;
+  return { id: value.id, names, prices, isDefault: value.isDefault };
+};
+
+/** 색·아이콘·분류는 문자열인지만 봄. 모르는 값은 presetToForm·groupByCategory가 바꿈 */
+const parseService = (value: unknown): PresetService | null => {
+  if (!isRecord(value) || !isNonEmptyString(value.id)) return null;
+  const names = parseNames(value.names);
+  if (!names || !Array.isArray(value.aliases) || !Array.isArray(value.plans)) return null;
+  const { category, color, icon } = value;
+  if (typeof category !== "string" || typeof color !== "string" || typeof icon !== "string") {
+    return null;
+  }
+  const plans = value.plans.map(parsePlan).filter((p): p is PresetPlan => p !== null);
+  if (plans.length === 0) return null;
+  const aliases = value.aliases.filter((a): a is string => typeof a === "string");
+  return { id: value.id, names, aliases, category, color, icon, plans };
+};
+
+/**
+ * 받은 응답이나 저장본을 목록으로 좁힘. 최상위 모양이 틀리면 null (저장본이 없는 것으로 봄).
+ * 모양이 틀린 서비스·요금제는 빼고, 남은 요금제가 없는 서비스도 뺌
+ */
+export const parsePresetCatalog = (data: unknown): PresetCatalog | null => {
+  if (!isRecord(data) || typeof data.version !== "string" || !Array.isArray(data.services)) {
+    return null;
+  }
+  const services = data.services.map(parseService).filter((s): s is PresetService => s !== null);
+  return { version: data.version, services };
+};
+
+// ---------- 이름·가격 ----------
+
+const NAME_ORDER: Record<PresetLocale, readonly PresetLocale[]> = {
+  ko: ["ko"],
+  en: ["en", "ko"],
+  ja: ["ja", "en", "ko"],
+};
+
+/** 기기 언어에 맞는 이름. ja는 ja → en → ko, en은 en → ko. 빈 이름은 건너뜀 */
+export const presetName = (names: PresetNames, locale: PresetLocale): string => {
+  for (const lang of NAME_ORDER[locale]) {
+    const name = names[lang];
+    if (name) return name;
+  }
+  return names.ko;
+};
+
+/** 통화 확인 순서: 표시 통화, 그다음 KRW, USD, JPY */
+const currencyOrder = (display: PresetCurrency): PresetCurrency[] => [
+  display,
+  ...PRESET_CURRENCIES.filter((c) => c !== display),
+];
+
+/** 요금제에서 보여 줄 가격. 표시 통화 가격이 없으면 KRW → USD → JPY 중 처음 있는 통화 */
+export const pickPlanPrice = (plan: PresetPlan, display: PresetCurrency): PresetPrice | null => {
+  for (const currency of currencyOrder(display)) {
+    const amount = plan.prices[currency];
+    if (amount != null) return { amount, currency };
+  }
+  return null;
+};
+
+/**
+ * 목록 행의 "…부터" 가격. 어느 요금제라도 값이 있는 첫 통화를 정하고(순서는 pickPlanPrice와 같음),
+ * 그 통화 가격이 있는 요금제 중 가장 싼 값
+ */
+export const fromPrice = (service: PresetService, display: PresetCurrency): PresetPrice | null => {
+  for (const currency of currencyOrder(display)) {
+    const amounts = service.plans
+      .map((p) => p.prices[currency])
+      .filter((a): a is number => a != null);
+    if (amounts.length > 0) return { amount: Math.min(...amounts), currency };
+  }
+  return null;
+};
+
+// ---------- 검색·분류 ----------
+
+/** 검색 비교용: 공백을 지우고 소문자로 */
+const searchKey = (text: string): string => text.normalize("NFC").replace(/\s+/g, "").toLowerCase();
+
+/** 세 언어 이름과 별칭에서 부분 일치로 찾음. 검색어가 비면 전체 */
+export const filterPresets = (services: PresetService[], query: string): PresetService[] => {
+  const q = searchKey(query);
+  if (!q) return services;
+  return services.filter((s) =>
+    [s.names.ko, s.names.en, s.names.ja, ...s.aliases].some(
+      (text) => text != null && searchKey(text).includes(q),
+    ),
+  );
+};
+
+/** 앱이 아는 분류 키. 모르는 분류는 other */
+const knownCategory = (category: string): string => {
+  const key = category.trim().toLowerCase();
+  return (CATEGORY_VALUES as readonly string[]).includes(key) ? key : "other";
+};
+
+/** CATEGORY_VALUES 순서로 묶음. 빈 묶음은 빼고, 묶음 안에서는 받은 순서를 지킴 */
+export const groupByCategory = (
+  services: PresetService[],
+): { category: string; services: PresetService[] }[] =>
+  CATEGORY_VALUES.map((category) => ({
+    category: category as string,
+    services: services.filter((s) => knownCategory(s.category) === category),
+  })).filter((g) => g.services.length > 0);
+
+/** 처음 고를 요금제: isDefault인 것, 없으면 첫 요금제 */
+export const defaultPlan = (service: PresetService): PresetPlan =>
+  service.plans.find((p) => p.isDefault) ?? service.plans[0];
+
+// ---------- 폼 값 ----------
+
+/** 구독 색 10가지 중 하나면 대문자 hex로, 아니면 FALLBACK_COLOR (대소문자 무시) */
+const subscriptionColor = (color: string): string => {
+  const upper = color.trim().toUpperCase();
+  return (SUBSCRIPTION_COLOR_HEXES as readonly string[]).includes(upper) ? upper : FALLBACK_COLOR;
+};
+
+/**
+ * 고른 서비스·요금제로 구독 폼 값을 만듦. 매월, 결제일·요일은 오늘, 결제 수단은 비움.
+ * 통화는 pickPlanPrice가 고른 통화 (표시 통화 가격이 없으면 다른 통화). 가격이 없으면 빈 요금
+ */
+export const presetToForm = (
+  service: PresetService,
+  plan: PresetPlan,
+  opts: {
+    locale: PresetLocale;
+    display: PresetCurrency;
+    today: Date;
+    isKnownIcon: (id: string) => boolean;
+  },
+): SubscriptionForm => {
+  const picked = pickPlanPrice(plan, opts.display);
+  const currency = picked?.currency ?? opts.display;
+  const price = picked
+    ? finishPriceInput(sanitizePriceInput(String(picked.amount), currency), currency)
+    : "";
+  return {
+    serviceName: presetName(service.names, opts.locale).trim().slice(0, SERVICE_NAME_MAX),
+    category: knownCategory(service.category),
+    price,
+    currency,
+    billingCycle: "monthly",
+    paymentDate: String(opts.today.getDate()),
+    paymentWeekday: opts.today.getDay() as Weekday,
+    paymentMethod: "",
+    color: subscriptionColor(service.color),
+    icon: opts.isKnownIcon(service.icon) ? service.icon : FALLBACK_ICON,
+  };
+};
