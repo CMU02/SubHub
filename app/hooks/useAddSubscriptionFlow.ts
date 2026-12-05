@@ -1,4 +1,4 @@
-// 구독 추가 흐름 (홈·분석 공용): 추가 방법 시트 → AI 사진 촬영(남은 횟수가 없으면 AI 촬영 횟수 소진 시트) 또는 직접 입력
+// 구독 추가 흐름 (홈·분석 공용): 추가 방법 시트 → AI 사진 촬영(남은 횟수가 없으면 AI 촬영 횟수 소진 시트), 직접 입력 또는 인기 서비스 목록
 // 홈 로직에 있던 처리를 그대로 옮겨 두 화면이 같은 흐름을 씀
 
 import { useNavigation } from "@react-navigation/native";
@@ -17,7 +17,9 @@ export interface AddSubscriptionFlow {
   handleSelectCamera: () => void;
   /** 시트의 [직접 입력] */
   handleSelectManual: () => void;
-  /** 시트가 완전히 내려간 뒤: 고른 방법(사진 촬영·직접 입력·광고 충전 모달)으로 넘어감 */
+  /** 시트의 [인기 서비스에서 고르기] */
+  handleSelectPreset: () => void;
+  /** 시트가 완전히 내려간 뒤: 고른 방법(사진 촬영·직접 입력·인기 서비스 목록·광고 충전 모달)으로 넘어감 */
   onAddMethodSheetClosed: () => void;
 
   // AI 촬영 횟수·횟수 소진 시트(광고 보고 1회 더 촬영)
@@ -115,6 +117,13 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
     closeSheetThen(() => navigation.navigate("AddSubscription", {}));
   };
 
+  /**
+   * [인기 서비스에서 고르기] 선택 핸들러: 추가 흐름을 목록 화면(PresetList)부터 엶
+   */
+  const handleSelectPreset = () => {
+    closeSheetThen(() => navigation.navigate("AddSubscription", { entry: "preset" }));
+  };
+
   const onAddMethodSheetClosed = () => {
     const action = pendingRef.current;
     pendingRef.current = null;
@@ -182,6 +191,7 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
     closeAddMethodSheet: () => setShowAddMethodSheet(false),
     handleSelectCamera,
     handleSelectManual,
+    handleSelectPreset,
     onAddMethodSheetClosed,
     aiPhotoCount: count,
     aiPhotoMaxCount: maxCount,

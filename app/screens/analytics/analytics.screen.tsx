@@ -327,6 +327,7 @@ export default function AnalyticsScreen({
         onClosed={add.onAddMethodSheetClosed}
         onSelectCamera={add.handleSelectCamera}
         onSelectManual={add.handleSelectManual}
+        onSelectPreset={add.handleSelectPreset}
         aiPhotoCount={add.aiPhotoCount}
       />
 

@@ -144,7 +144,8 @@ const AddSubscriptionLogic = () => {
   }, [devState]);
 
   const close = useCallback(() => {
-    // 추가 흐름 스택의 첫 화면이므로 goBack은 루트 스택의 시트(전체 화면)를 닫음
+    // 추가 흐름 스택의 첫 화면이면 goBack은 루트 스택의 시트(전체 화면)를 닫음.
+    // 인기 서비스 목록(PresetList) 위에서 열렸으면 goBack은 목록으로 돌아감
     navigation.goBack();
   }, [navigation]);
 

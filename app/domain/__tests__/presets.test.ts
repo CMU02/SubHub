@@ -7,6 +7,8 @@ import {
   groupByCategory,
   parsePresetCatalog,
   pickPlanPrice,
+  presetColor,
+  presetIcon,
   presetName,
   presetToForm,
 } from "../presets";
@@ -308,5 +310,31 @@ describe("parsePresetCatalog (Review Focus 3)", () => {
         ],
       }),
     ).toEqual({ version: "v", services: [] });
+  });
+});
+
+describe("presetColor·presetIcon (목록 행 타일과 저장 값이 같게)", () => {
+  test("구독 색 10가지면 대문자, 아니면 FALLBACK_COLOR", () => {
+    expect(presetColor("#ff3b30")).toBe("#FF3B30");
+    expect(presetColor(" #34c759 ")).toBe("#34C759");
+    expect(presetColor("#123456")).toBe("#007AFF");
+    expect(presetColor("")).toBe("#007AFF");
+  });
+
+  test("아는 아이콘은 그대로, 모르면 FALLBACK_ICON", () => {
+    expect(presetIcon("tv", (id) => id === "tv")).toBe("tv");
+    expect(presetIcon("unknown", (id) => id === "tv")).toBe("play");
+  });
+
+  test("presetToForm과 같은 값", () => {
+    const isKnownIcon = (id: string) => id === "tv";
+    const f = presetToForm(netflix, defaultPlan(netflix), {
+      locale: "ko",
+      display: "KRW",
+      today: new Date(2026, 11, 4),
+      isKnownIcon,
+    });
+    expect(presetColor(netflix.color)).toBe(f.color);
+    expect(presetIcon(netflix.icon, isKnownIcon)).toBe(f.icon);
   });
 });

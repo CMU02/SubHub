@@ -177,11 +177,18 @@ export const defaultPlan = (service: PresetService): PresetPlan =>
 
 // ---------- 폼 값 ----------
 
-/** 구독 색 10가지 중 하나면 대문자 hex로, 아니면 FALLBACK_COLOR (대소문자 무시) */
-const subscriptionColor = (color: string): string => {
+/**
+ * 구독 색 10가지 중 하나면 대문자 hex로, 아니면 FALLBACK_COLOR (대소문자 무시).
+ * 목록 행 타일도 이 값으로 칠해 저장될 색과 같게 보임
+ */
+export const presetColor = (color: string): string => {
   const upper = color.trim().toUpperCase();
   return (SUBSCRIPTION_COLOR_HEXES as readonly string[]).includes(upper) ? upper : FALLBACK_COLOR;
 };
+
+/** 앱이 아는 아이콘 id면 그대로, 아니면 FALLBACK_ICON. 목록 행 타일도 이 값으로 그림 */
+export const presetIcon = (icon: string, isKnownIcon: (id: string) => boolean): string =>
+  isKnownIcon(icon) ? icon : FALLBACK_ICON;
 
 /**
  * 고른 서비스·요금제로 구독 폼 값을 만듦. 매월, 결제일·요일은 오늘, 결제 수단은 비움.
@@ -211,7 +218,7 @@ export const presetToForm = (
     paymentDate: String(opts.today.getDate()),
     paymentWeekday: opts.today.getDay() as Weekday,
     paymentMethod: "",
-    color: subscriptionColor(service.color),
-    icon: opts.isKnownIcon(service.icon) ? service.icon : FALLBACK_ICON,
+    color: presetColor(service.color),
+    icon: presetIcon(service.icon, opts.isKnownIcon),
   };
 };

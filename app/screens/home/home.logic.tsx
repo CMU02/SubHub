@@ -9,7 +9,7 @@ import { useHomeData } from "./useHomeData";
 const HomeLogic = () => {
   const navigation = useNavigation<TabStackNavigationProp<HomeStackList, "HomeRoot">>();
   const data = useHomeData();
-  // 추가 버튼(iOS 상단 + / Android FAB) → 추가 방법 시트 → AI 사진 촬영 또는 직접 입력 (분석 탭과 공용)
+  // 추가 버튼(iOS 상단 + / Android FAB) → 추가 방법 시트 → AI 사진 촬영, 직접 입력 또는 인기 서비스 목록 (분석 탭과 공용)
   const add = useAddSubscriptionFlow();
 
   // 새 정류장 표시는 추가를 마치고 돌아온 이 순간만: 홈을 떠나면(상세·다른 탭·추가 흐름) 지움
@@ -33,6 +33,7 @@ const HomeLogic = () => {
       handleFabPress={add.openAddMethodSheet}
       handleSelectCamera={add.handleSelectCamera}
       handleSelectManual={add.handleSelectManual}
+      handleSelectPreset={add.handleSelectPreset}
       showAddMethodSheet={add.showAddMethodSheet}
       changeShowAddMethodSheet={add.closeAddMethodSheet}
       onAddMethodSheetClosed={add.onAddMethodSheetClosed}

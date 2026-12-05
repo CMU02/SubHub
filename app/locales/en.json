@@ -231,8 +231,22 @@
     "manual": "Enter Manually",
     "cameraSubtitle": "Snap a receipt and AI fills it in",
     "manualSubtitle": "Enter every field yourself",
+    "preset": "Pick from popular services",
+    "presetSubtitle": "Pick one and confirm the billing day",
     "remaining": "{{count}} left",
     "weeklyNote": "AI scans · Refilled automatically every week"
+  },
+  "presetList": {
+    "title": "Popular Services",
+    "searchPlaceholder": "Search services",
+    "clearSearch": "Clear search",
+    "planCount": "Plans: {{count}} · Monthly",
+    "fromPrice": "From {{price}}",
+    "manualRow": "Not listed? Enter manually",
+    "noResults": "No matching services",
+    "loadError": "Couldn't load the list",
+    "retry": "Try Again",
+    "loadingA11y": "Loading the list"
   },
   "aiPhoto": {
     "remainingCount": "AI Scan Count",

@@ -1,10 +1,10 @@
-// 구독 추가 방법 시트 (Figma add-method, DESIGN.md Buttons → Order: 촬영 먼저, 직접 입력 다음)
-// - iOS: sheet-grouped 바탕 위 surface 묶음 카드에 두 행. 앞쪽 40 타일(촬영은 brand 채움, 직접 입력은 surface-2), 남은 횟수 칩, › 꺾쇠
+// 구독 추가 방법 시트 (Figma add-method, DESIGN.md Buttons → Order: 촬영 먼저, 직접 입력 다음, 인기 서비스 목록 마지막)
+// - iOS: sheet-grouped 바탕 위 surface 묶음 카드에 세 행. 앞쪽 40 타일(촬영은 brand 채움, 직접 입력·인기 서비스는 surface-2), 남은 횟수 칩, › 꺾쇠
 // - Android: M3 바텀 시트의 목록 행(72). 앞쪽 40 원, 남은 횟수 칩, 꺾쇠 없음
 // 아래 Footnote로 촬영 횟수가 일주일마다 다시 생긴다는 안내
 
 import * as Haptics from "expo-haptics";
-import { Camera, ChevronRight, Pencil } from "lucide-react-native";
+import { Camera, ChevronRight, Pencil, Search } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { useTranslation } from "../hooks/useTranslation";
@@ -19,6 +19,8 @@ interface AddMethodSheetProps {
   onClose: () => void;
   onSelectCamera: () => void;
   onSelectManual: () => void;
+  /** [인기 서비스에서 고르기] */
+  onSelectPreset: () => void;
   /** 남은 AI 촬영 횟수 */
   aiPhotoCount: number;
   /** 시트가 완전히 내려간 뒤 (고른 방법으로 넘어가는 시점) */
@@ -27,7 +29,7 @@ interface AddMethodSheetProps {
 
 interface MethodRowProps {
   leading: ReactNode;
-  /** 앞쪽 바탕: 촬영은 brand(주 행동), 직접 입력은 surface-2 */
+  /** 앞쪽 바탕: 촬영은 brand(주 행동), 직접 입력·인기 서비스는 surface-2 */
   tone: "brand" | "neutral";
   title: string;
   subtitle: string;
@@ -96,6 +98,7 @@ export default function AddMethodSheet({
   onClose,
   onSelectCamera,
   onSelectManual,
+  onSelectPreset,
   aiPhotoCount,
   onClosed,
 }: AddMethodSheetProps) {
@@ -128,6 +131,15 @@ export default function AddMethodSheet({
       subtitle={t("addMethod.manualSubtitle")}
       onPress={tap(onSelectManual)}
       accessibilityLabel={t("addMethod.manual")}
+    />,
+    <MethodRow
+      key="preset"
+      tone="neutral"
+      leading={<Search size={20} color={ink2} />}
+      title={t("addMethod.preset")}
+      subtitle={t("addMethod.presetSubtitle")}
+      onPress={tap(onSelectPreset)}
+      accessibilityLabel={t("addMethod.preset")}
     />,
   ];
 

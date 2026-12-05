@@ -47,6 +47,7 @@ interface HomeScreenProps {
   handleFabPress: () => void;
   handleSelectCamera: () => void;
   handleSelectManual: () => void;
+  handleSelectPreset: () => void;
   changeShowAddMethodSheet: () => void;
   onAddMethodSheetClosed: () => void;
 
@@ -83,6 +84,7 @@ export default function HomeScreen({
   handleFabPress,
   handleSelectCamera,
   handleSelectManual,
+  handleSelectPreset,
   changeShowAddMethodSheet,
   onAddMethodSheetClosed,
   aiPhotoCount,
@@ -280,6 +282,7 @@ export default function HomeScreen({
         onClosed={onAddMethodSheetClosed}
         onSelectCamera={handleSelectCamera}
         onSelectManual={handleSelectManual}
+        onSelectPreset={handleSelectPreset}
         aiPhotoCount={aiPhotoCount}
       />
 

@@ -231,8 +231,22 @@
     "manual": "직접 입력",
     "cameraSubtitle": "영수증을 찍으면 AI가 채워요",
     "manualSubtitle": "모든 항목을 직접 입력해요",
+    "preset": "인기 서비스에서 고르기",
+    "presetSubtitle": "고르고 결제일만 확인하면 추가돼요",
     "remaining": "{{count}}회 남음",
     "weeklyNote": "AI 촬영 횟수 · 일주일마다 자동으로 충전돼요"
+  },
+  "presetList": {
+    "title": "인기 서비스",
+    "searchPlaceholder": "서비스 검색",
+    "clearSearch": "검색어 지우기",
+    "planCount": "요금제 {{count}}개 · 매월",
+    "fromPrice": "{{price}}부터",
+    "manualRow": "목록에 없으면 직접 입력",
+    "noResults": "찾는 서비스가 없어요",
+    "loadError": "목록을 불러오지 못했어요",
+    "retry": "다시 시도",
+    "loadingA11y": "목록을 불러오고 있어요"
   },
   "aiPhoto": {
     "remainingCount": "AI 촬영 횟수",

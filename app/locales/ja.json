@@ -232,8 +232,22 @@
     "manual": "手動で入力",
     "cameraSubtitle": "レシートを撮るとAIが入力します",
     "manualSubtitle": "すべての項目を自分で入力します",
+    "preset": "人気サービスから選ぶ",
+    "presetSubtitle": "選んで支払日を確認するだけで追加できます",
     "remaining": "残り{{count}}回",
     "weeklyNote": "AI撮影回数 · 毎週自動でチャージされます"
+  },
+  "presetList": {
+    "title": "人気サービス",
+    "searchPlaceholder": "サービスを検索",
+    "clearSearch": "検索語を消去",
+    "planCount": "プラン{{count}}件 · 毎月",
+    "fromPrice": "{{price}}から",
+    "manualRow": "リストにない場合は手動で入力",
+    "noResults": "該当するサービスがありません",
+    "loadError": "リストを読み込めませんでした",
+    "retry": "再試行",
+    "loadingA11y": "リストを読み込んでいます"
   },
   "aiPhoto": {
     "remainingCount": "AIスキャン回数",

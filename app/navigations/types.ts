@@ -8,6 +8,7 @@
 // ├─ CameraCapture : 탭 바를 가리는 전체 화면
 // └─ AddSubscription : 구독 추가 흐름 (iOS 시트 / Android 전체 화면). 안에 자기 스택을 가짐
 //     AddForm → IconSelection (시트 안에서 밀어 넣음)
+//     entry가 "preset"이면 PresetList(인기 서비스 목록)부터: PresetList → AddForm → IconSelection
 
 import type { NativeBottomTabNavigationProp } from "@react-navigation/bottom-tabs/unstable";
 import type {
@@ -53,6 +54,8 @@ export type AddSubscriptionParams = {
 
 /** 구독 추가 흐름 안의 스택 (iOS 시트 안에서 아이콘 선택을 밀어 넣기 위해 따로 둠) */
 export type AddFlowStackList = {
+  /** 인기 서비스 목록 (entry: "preset"으로 열었을 때의 첫 화면) */
+  PresetList: undefined;
   AddForm: AddSubscriptionParams;
   IconSelection: IconSelectionParams;
 };
