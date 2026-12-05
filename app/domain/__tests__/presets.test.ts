@@ -8,11 +8,13 @@ import {
   parsePresetCatalog,
   pickPlanPrice,
   presetColor,
+  presetEditParams,
   presetIcon,
   presetName,
+  presetPlanRows,
   presetToForm,
 } from "../presets";
-import { validateForm } from "../subscriptionForm";
+import { newSubscriptionForm, validateForm } from "../subscriptionForm";
 
 const plan = (extra: Partial<PresetPlan> = {}): PresetPlan => ({
   id: "p",
@@ -336,5 +338,47 @@ describe("presetColor·presetIcon (목록 행 타일과 저장 값이 같게)", 
     });
     expect(presetColor(netflix.color)).toBe(f.color);
     expect(presetIcon(netflix.icon, isKnownIcon)).toBe(f.icon);
+  });
+});
+
+describe("presetPlanRows (확인 시트 요금제 행)", () => {
+  test("요금제마다 이름과 그 요금제의 가격 (표시 통화가 없으면 다른 통화, 환산 없음)", () => {
+    expect(presetPlanRows(claude, { locale: "ko", display: "KRW" })).toEqual([
+      { id: "pro", name: "요금제", priceLabel: "₩29,000" },
+      { id: "max", name: "요금제", priceLabel: "$100.00" },
+    ]);
+  });
+
+  test("이름은 기기 언어 기준, 받은 순서 그대로", () => {
+    expect(presetPlanRows(netflix, { locale: "en", display: "USD" })).toEqual([
+      { id: "ads", name: "광고형 스탠다드", priceLabel: "₩5,500" },
+      { id: "std", name: "Standard", priceLabel: "$15.49" },
+    ]);
+  });
+});
+
+describe("presetEditParams ([더 고치기]로 넘길 폼 값)", () => {
+  test("넘긴 값으로 새 폼을 만들면 확인 시트의 폼과 같음", () => {
+    const f = { ...presetToForm(netflix, netflix.plans[1], opts), paymentDate: "25" };
+    const { form } = newSubscriptionForm(today, presetEditParams(f));
+    expect(form).toEqual(f);
+  });
+
+  test("달러 요금제도 금액·통화가 그대로 (Review Focus 1)", () => {
+    const f = presetToForm(claude, claude.plans[1], opts);
+    expect(presetEditParams(f)).toMatchObject({ price: "100.00", currency: "USD" });
+    expect(newSubscriptionForm(today, presetEditParams(f)).form).toMatchObject({
+      price: "100.00",
+      currency: "USD",
+      category: "productivity",
+      color: "#FF9500",
+      icon: "sparkles",
+    });
+  });
+
+  test("결제일이 비었거나 범위 밖이어도 그대로 넘김 (폼에서 고침)", () => {
+    const f = presetToForm(netflix, netflix.plans[1], opts);
+    expect(presetEditParams({ ...f, paymentDate: "0" }).paymentDate).toBe("0");
+    expect(presetEditParams({ ...f, paymentDate: "" }).paymentDate).toBe("");
   });
 });

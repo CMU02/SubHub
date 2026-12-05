@@ -3,6 +3,7 @@
 // - Android: 전체 화면. surface 바탕에 AddMethodSheet의 Android 행처럼 카드 없는 72 행(ripple)
 // - loading: 행 모양의 자리 표시 5개(움직임 없음) / error: 안내 + [다시 시도] + 직접 입력 행
 // - 검색 결과가 없으면 "찾는 서비스가 없어요" + 직접 입력 행. refreshing은 ready와 같이 그림
+// - 서비스를 누르면 확인 시트(components/PresetConfirmSheet)가 열림
 // 구독 색은 앞쪽 타일에만 씀 (DESIGN.md)
 
 import { ChevronRight, CircleX, Pencil, Search } from "lucide-react-native";
@@ -20,6 +21,9 @@ import Button from "../../components/Button";
 import IconTile from "../../components/IconTile";
 import ListGroup from "../../components/ListGroup";
 import NavBar from "../../components/NavBar";
+import PresetConfirmSheet, {
+  type PresetConfirmSheetProps,
+} from "../../components/PresetConfirmSheet";
 import SectionHeader from "../../components/SectionHeader";
 import TopAppBar from "../../components/TopAppBar";
 import { useTokenColors } from "../../components/useTokenColors";
@@ -64,6 +68,8 @@ export interface PresetListScreenProps {
   onPressManual: () => void;
   onRetry: () => void;
   onClose: () => void;
+  /** 서비스를 눌렀을 때 여는 확인 시트 (요금제·매월 결제일) */
+  confirmSheet: PresetConfirmSheetProps;
 }
 
 // 자리 표시 행 개수
@@ -241,6 +247,7 @@ export default function PresetListScreen({
   onPressManual,
   onRetry,
   onClose,
+  confirmSheet,
 }: PresetListScreenProps) {
   const { t } = useTranslation();
   const topInset = useScreenTopInset();
@@ -336,6 +343,7 @@ export default function PresetListScreen({
           {body}
         </ScrollView>
       </KeyboardAvoidingView>
+      <PresetConfirmSheet {...confirmSheet} />
     </View>
   );
 }

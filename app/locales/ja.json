@@ -249,6 +249,13 @@
     "retry": "再試行",
     "loadingA11y": "リストを読み込んでいます"
   },
+  "presetConfirm": {
+    "plans": "プラン",
+    "paymentDay": "毎月の支払日",
+    "paymentDayHint": "支払い予定と通知はこの日付で計算されます",
+    "add": "追加する",
+    "edit": "さらに編集"
+  },
   "aiPhoto": {
     "remainingCount": "AIスキャン回数",
     "countDisplay": "{{current}} / {{max}}",

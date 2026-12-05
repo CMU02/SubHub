@@ -10,7 +10,9 @@ import type {
 import { CATEGORY_VALUES } from "../utils/subscriptionOptions";
 import type { Weekday } from "./billing";
 import { SUBSCRIPTION_COLOR_HEXES } from "./color";
+import { formatMoney } from "./money";
 import {
+  type CapturedValues,
   FALLBACK_COLOR,
   FALLBACK_ICON,
   finishPriceInput,
@@ -171,6 +173,23 @@ export const groupByCategory = (
     services: services.filter((s) => knownCategory(s.category) === category),
   })).filter((g) => g.services.length > 0);
 
+/**
+ * 확인 시트의 요금제 행: 기기 언어 이름과 그 요금제의 가격 ("₩29,000", "$100.00").
+ * 가격은 요금제마다 pickPlanPrice로 고름 (환산하지 않음). 받은 순서 그대로
+ */
+export const presetPlanRows = (
+  service: PresetService,
+  opts: { locale: PresetLocale; display: PresetCurrency },
+): { id: string; name: string; priceLabel: string }[] =>
+  service.plans.map((plan) => {
+    const price = pickPlanPrice(plan, opts.display);
+    return {
+      id: plan.id,
+      name: presetName(plan.names, opts.locale),
+      priceLabel: price ? formatMoney(price.amount, price.currency) : "",
+    };
+  });
+
 /** 처음 고를 요금제: isDefault인 것, 없으면 첫 요금제 */
 export const defaultPlan = (service: PresetService): PresetPlan =>
   service.plans.find((p) => p.isDefault) ?? service.plans[0];
@@ -222,3 +241,17 @@ export const presetToForm = (
     icon: presetIcon(service.icon, opts.isKnownIcon),
   };
 };
+
+/**
+ * 확인 시트의 [더 고치기]로 추가 폼에 넘길 값. 폼은 이 값으로 같은 폼을 다시 만듦 (newSubscriptionForm).
+ * 결제일은 검사하지 않고 그대로 넘김 (빈 칸이면 폼이 오늘로 채우고, 범위 밖이면 폼이 오류를 보여 줌)
+ */
+export const presetEditParams = (form: SubscriptionForm): CapturedValues => ({
+  serviceName: form.serviceName,
+  price: form.price,
+  currency: form.currency,
+  category: form.category,
+  color: form.color,
+  icon: form.icon,
+  paymentDate: form.paymentDate,
+});

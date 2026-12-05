@@ -248,6 +248,13 @@
     "retry": "다시 시도",
     "loadingA11y": "목록을 불러오고 있어요"
   },
+  "presetConfirm": {
+    "plans": "요금제",
+    "paymentDay": "매월 결제일",
+    "paymentDayHint": "결제 예정과 알림이 이 날짜로 계산돼요",
+    "add": "추가하기",
+    "edit": "더 고치기"
+  },
   "aiPhoto": {
     "remainingCount": "AI 촬영 횟수",
     "countDisplay": "{{current}} / {{max}}",

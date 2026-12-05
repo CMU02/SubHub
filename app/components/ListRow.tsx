@@ -72,7 +72,7 @@ interface ChoiceRowProps {
 }
 
 /** M3 라디오 (20 원, 2 테두리, 선택이면 안쪽 10 점) */
-function Radio({ selected }: { selected: boolean }) {
+export function Radio({ selected }: { selected: boolean }) {
   return (
     <View
       className={`size-5 rounded-full border-2 items-center justify-center ${

@@ -248,6 +248,13 @@
     "retry": "Try Again",
     "loadingA11y": "Loading the list"
   },
+  "presetConfirm": {
+    "plans": "Plan",
+    "paymentDay": "Monthly billing day",
+    "paymentDayHint": "Upcoming payments and reminders use this day",
+    "add": "Add",
+    "edit": "Edit More"
+  },
   "aiPhoto": {
     "remainingCount": "AI Scan Count",
     "countDisplay": "{{current}} / {{max}}",
