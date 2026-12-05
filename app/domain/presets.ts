@@ -10,18 +10,26 @@ import type {
 import { CATEGORY_VALUES } from "../utils/subscriptionOptions";
 import type { Weekday } from "./billing";
 import { SUBSCRIPTION_COLOR_HEXES } from "./color";
-import { formatMoney } from "./money";
+import { currencyDecimals, formatMoney } from "./money";
 import {
   type CapturedValues,
   FALLBACK_COLOR,
   FALLBACK_ICON,
-  finishPriceInput,
   SERVICE_NAME_MAX,
   type SubscriptionForm,
-  sanitizePriceInput,
 } from "./subscriptionForm";
 
 const PRESET_CURRENCIES: readonly PresetCurrency[] = ["KRW", "USD", "JPY"];
+
+/** 가격 상한(미만). 월 구독료로 있을 수 없는 값과 지수 표기("1e+21")가 되는 값을 막음 */
+const PRESET_PRICE_MAX = 1_000_000_000;
+
+/**
+ * 가격을 폼의 요금 문자열로 ("13500", "20.00"). 통화의 소수 자릿수로 반올림해
+ * 목록에 보이는 금액(formatNumber)과 같게 맞춤
+ */
+const presetPriceInput = (amount: number, currency: PresetCurrency): string =>
+  amount.toFixed(currencyDecimals(currency));
 
 export interface PresetPrice {
   amount: number;
@@ -47,7 +55,8 @@ const parseNames = (value: unknown): PresetNames | null => {
 
 /**
  * 가격: 아는 통화(KRW·USD·JPY)만 봄. 값이 없거나 null이면 없는 통화로 보고,
- * 0 이하·숫자가 아닌 값이 있으면 요금제 전체를 버림. 가격이 하나도 없어도 버림
+ * 숫자가 아니거나 폼 요금으로 옮길 수 없는 값(통화의 최소 단위로 0이 되는 값,
+ * PRESET_PRICE_MAX 이상)이 있으면 요금제 전체를 버림. 가격이 하나도 없어도 버림
  */
 const parsePrices = (value: unknown): PresetPlan["prices"] | null => {
   if (!isRecord(value)) return null;
@@ -55,7 +64,8 @@ const parsePrices = (value: unknown): PresetPlan["prices"] | null => {
   for (const currency of PRESET_CURRENCIES) {
     const amount = value[currency];
     if (amount == null) continue;
-    if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) return null;
+    if (typeof amount !== "number" || !Number.isFinite(amount)) return null;
+    if (amount >= PRESET_PRICE_MAX || Number(presetPriceInput(amount, currency)) <= 0) return null;
     prices[currency] = amount;
   }
   return Object.keys(prices).length > 0 ? prices : null;
@@ -225,9 +235,7 @@ export const presetToForm = (
 ): SubscriptionForm => {
   const picked = pickPlanPrice(plan, opts.display);
   const currency = picked?.currency ?? opts.display;
-  const price = picked
-    ? finishPriceInput(sanitizePriceInput(String(picked.amount), currency), currency)
-    : "";
+  const price = picked ? presetPriceInput(picked.amount, picked.currency) : "";
   return {
     serviceName: presetName(service.names, opts.locale).trim().slice(0, SERVICE_NAME_MAX),
     category: knownCategory(service.category),

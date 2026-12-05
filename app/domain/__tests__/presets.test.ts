@@ -319,6 +319,48 @@ describe("parsePresetCatalog (Review Focus 3)", () => {
     expect(parsed?.services[0].names).toEqual({ ko: "넷플릭스" });
   });
 
+  test("폼 금액으로 옮길 수 없는 가격은 요금제를 버림", () => {
+    const plansOf = (prices: Record<string, number>) =>
+      parsePresetCatalog({
+        version: "v",
+        services: [
+          { ...netflix, plans: [{ id: "p", names: { ko: "x" }, prices, isDefault: true }] },
+        ],
+      })?.services ?? [];
+    // 너무 커서 지수 표기("1e+21")가 되는 값
+    expect(plansOf({ KRW: 1e21 })).toEqual([]);
+    expect(plansOf({ KRW: 1e9 })).toEqual([]);
+    // 통화의 최소 단위보다 작아 0이 되는 값
+    expect(plansOf({ USD: 0.001 })).toEqual([]);
+    expect(plansOf({ USD: 1e-7 })).toEqual([]);
+    expect(plansOf({ KRW: 0.4 })).toEqual([]);
+    expect(plansOf({ JPY: 0.1 })).toEqual([]);
+    // 한 통화라도 틀리면 요금제 전체를 버림
+    expect(plansOf({ KRW: 5500, USD: 0.001 })).toEqual([]);
+  });
+
+  test("통화의 최소 단위 가격은 남기고 폼 검사를 통과함", () => {
+    for (const [prices, display, price] of [
+      [{ USD: 0.01 }, "USD", "0.01"],
+      [{ KRW: 1 }, "KRW", "1"],
+      [{ JPY: 1 }, "JPY", "1"],
+      [{ KRW: 999_999_999 }, "KRW", "999999999"],
+    ] as const) {
+      const parsed = parsePresetCatalog({
+        version: "v",
+        services: [
+          { ...netflix, plans: [{ id: "p", names: { ko: "x" }, prices, isDefault: true }] },
+        ],
+      });
+      const s = parsed?.services[0];
+      expect(s).toBeDefined();
+      if (!s) continue;
+      const f = presetToForm(s, s.plans[0], { ...opts, display });
+      expect(f.price).toBe(price);
+      expect(validateForm(f)).toEqual({});
+    }
+  });
+
   test("어떤 값이 와도 멈추지 않음", () => {
     expect(
       parsePresetCatalog({
