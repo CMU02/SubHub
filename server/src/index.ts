@@ -13,7 +13,10 @@ const app = new Hono<{ Bindings: Bindings }>()
     try {
       // Workers에서만 Cache API가 있음 (bun test에는 없음)
       const cache = typeof caches !== "undefined" ? caches.default : undefined;
-      const cacheKey = new Request(c.req.url);
+      // 매개변수가 없는 라우트이므로 쿼리 문자열은 키에서 뺌 (쿼리를 바꿔 캐시를 우회하지 못하게)
+      const keyUrl = new URL(c.req.url);
+      keyUrl.search = "";
+      const cacheKey = new Request(keyUrl.toString());
       if (cache) {
         const hit = await cache.match(cacheKey);
         if (hit) return hit;

@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterEach, expect, test } from "bun:test";
 import app from "./index";
 import { loadCatalog, type PlanRow, type ServiceRow, toCatalog } from "./presets";
 
@@ -69,6 +69,42 @@ function brokenDb(): D1Database {
     },
   };
   return db as unknown as D1Database;
+}
+
+// bun test에는 Cache API가 없으므로 caches.default를 Map으로 흉내 냄. put한 키의 URL을 keys에 모아 둠
+function fakeCache(keys: string[] = []) {
+  const store = new Map<string, Response>();
+  return {
+    async match(req: Request) {
+      return store.get(req.url)?.clone();
+    },
+    async put(req: Request, res: Response) {
+      keys.push(req.url);
+      store.set(req.url, res);
+    },
+  };
+}
+
+// globalThis.caches를 바꿔 끼움. afterEach에서 지움
+function installCaches(storage: unknown) {
+  Object.defineProperty(globalThis, "caches", { value: storage, configurable: true });
+}
+
+afterEach(() => {
+  Reflect.deleteProperty(globalThis, "caches");
+});
+
+// waitUntil로 넘긴 작업을 모아 두는 ExecutionContext
+function fakeCtx() {
+  const pending: Promise<unknown>[] = [];
+  const ctx = {
+    waitUntil: (p: Promise<unknown>) => {
+      pending.push(p);
+    },
+    passThroughOnException: () => {},
+    props: {},
+  };
+  return { ctx: ctx as unknown as ExecutionContext, settle: () => Promise.all(pending) };
 }
 
 test("toCatalog: 서비스·요금제를 sort_order로 정렬하고 NULL 가격·이름을 뺌", () => {
@@ -164,4 +200,29 @@ test("GET /api/presets: D1 오류면 503", async () => {
   const res = await app.request("/api/presets", {}, { DB: brokenDb() });
   expect(res.status).toBe(503);
   expect(await res.json()).toEqual({ error: "unavailable" });
+});
+
+test("GET /api/presets: 쿼리 문자열은 캐시 키에서 빼서 쿼리를 바꿔도 캐시를 씀", async () => {
+  const keys: string[] = [];
+  installCaches({ default: fakeCache(keys) });
+  const sqls: string[] = [];
+  const env = {
+    DB: fakeDb(
+      { version: "v1", services: [svc({ id: "a" })], plans: [plan({ id: "a1", service_id: "a" })] },
+      sqls,
+    ),
+  };
+
+  const first = fakeCtx();
+  const res1 = await app.request("/api/presets?x=1", {}, env, first.ctx);
+  expect(res1.status).toBe(200);
+  await first.settle();
+  expect(keys).toEqual(["http://localhost/api/presets"]);
+  const queried = sqls.length;
+
+  const second = fakeCtx();
+  const res2 = await app.request("/api/presets?x=2", {}, env, second.ctx);
+  expect(res2.status).toBe(200);
+  expect(((await res2.json()) as { version: string }).version).toBe("v1");
+  expect(sqls.length).toBe(queried); // 캐시에서 돌려주어 D1을 다시 읽지 않음
 });
