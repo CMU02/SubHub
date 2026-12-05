@@ -16,19 +16,12 @@ import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider, { useTheme } from "./context/ThemeProvider";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import AdsConsentService from "./services/adsConsentService";
+import { buildSentryOptions } from "./services/sentryOptions";
 import { useAIPhotoStore } from "./stores/useAIPhotoStore";
 import { useSettingsStore } from "./stores/useSettingsStore";
 
-// Sentry 오류 수집 (DSN이 설정된 릴리스 빌드에서만 활성화)
-// - 개인정보 보호: 기본 PII 전송 끔, 세션 리플레이·성능 추적 미사용
-const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
-Sentry.init({
-  dsn: SENTRY_DSN,
-  enabled: !!SENTRY_DSN && !__DEV__,
-  environment: __DEV__ ? "development" : "production",
-  sendDefaultPii: false,
-  tracesSampleRate: 0,
-});
+// Sentry 오류 수집 (옵션은 services/sentryOptions.ts: 릴리스 빌드에서만 켜고, 추적·추적 헤더 없음)
+Sentry.init(buildSentryOptions({ dsn: process.env.EXPO_PUBLIC_SENTRY_DSN, isDev: __DEV__ }));
 
 // QueryClient 인스턴스 생성
 const queryClient = new QueryClient({
