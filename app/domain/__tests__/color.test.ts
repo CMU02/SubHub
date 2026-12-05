@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { withAlpha } from "../color";
+import { SUBSCRIPTION_COLOR_HEXES, withAlpha } from "../color";
 
 describe("withAlpha", () => {
   test("6자리 hex", () => {
@@ -23,5 +23,24 @@ describe("withAlpha", () => {
     expect(withAlpha("oklch(0.2 0.03 260)", 0.12)).toBe("rgba(0, 0, 0, 0.12)");
     expect(withAlpha("transparent", 0.2)).toBe("rgba(0, 0, 0, 0.2)");
     expect(withAlpha("", 0.12)).toBe("rgba(0, 0, 0, 0.12)");
+  });
+});
+
+describe("SUBSCRIPTION_COLOR_HEXES", () => {
+  test("견본 순서대로 10가지, 모두 대문자 6자리 hex이고 겹치지 않음", () => {
+    expect(SUBSCRIPTION_COLOR_HEXES).toEqual([
+      "#007AFF",
+      "#FF3B30",
+      "#34C759",
+      "#FF9500",
+      "#AF52DE",
+      "#FF2D55",
+      "#5856D6",
+      "#00C7BE",
+      "#FFD60A",
+      "#8E8E93",
+    ]);
+    for (const hex of SUBSCRIPTION_COLOR_HEXES) expect(hex).toMatch(/^#[0-9A-F]{6}$/);
+    expect(new Set(SUBSCRIPTION_COLOR_HEXES).size).toBe(10);
   });
 });

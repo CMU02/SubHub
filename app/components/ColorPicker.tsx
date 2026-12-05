@@ -8,6 +8,7 @@ import { Dialog } from "heroui-native";
 import { Check } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, Text, TextInput, View } from "react-native";
+import { SUBSCRIPTION_COLOR_HEXES } from "../domain/color";
 import { isHexColor, normalizeHexInput } from "../domain/subscriptionForm";
 import { useTranslation } from "../hooks/useTranslation";
 import Button from "./Button";
@@ -20,19 +21,24 @@ const IS_ANDROID = Platform.OS === "android";
 // M3 Level 3 (DESIGN.md Shadow Vocabulary). Android 대화상자에만 씀
 const LEVEL_3 = { boxShadow: "0 1px 3px rgba(0,0,0,0.30), 0 4px 8px 3px rgba(0,0,0,0.15)" };
 
-/** 구독 노선 색 (DESIGN.md Subscription route colors). 이름은 접근성 문장용 */
-export const SUBSCRIPTION_COLORS = [
-  { name: "blue", hex: "#007AFF" },
-  { name: "red", hex: "#FF3B30" },
-  { name: "green", hex: "#34C759" },
-  { name: "orange", hex: "#FF9500" },
-  { name: "purple", hex: "#AF52DE" },
-  { name: "pink", hex: "#FF2D55" },
-  { name: "indigo", hex: "#5856D6" },
-  { name: "teal", hex: "#00C7BE" },
-  { name: "yellow", hex: "#FFD60A" },
-  { name: "gray", hex: "#8E8E93" },
-] as const;
+/** 구독 노선 색 (DESIGN.md Subscription route colors). 이름은 접근성 문장용, hex는 domain/color.ts */
+const COLOR_NAMES = [
+  "blue",
+  "red",
+  "green",
+  "orange",
+  "purple",
+  "pink",
+  "indigo",
+  "teal",
+  "yellow",
+  "gray",
+] as const satisfies { length: typeof SUBSCRIPTION_COLOR_HEXES.length };
+
+export const SUBSCRIPTION_COLORS = COLOR_NAMES.map((name, i) => ({
+  name,
+  hex: SUBSCRIPTION_COLOR_HEXES[i],
+}));
 
 const sameColor = (a: string, b: string) => a.toUpperCase() === b.toUpperCase();
 const isPaletteColor = (hex: string) => SUBSCRIPTION_COLORS.some((c) => sameColor(c.hex, hex));

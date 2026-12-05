@@ -1,5 +1,19 @@
 // 색 문자열 계산 (화면과 무관한 순수 함수)
 
+/** 구독 노선 색 10가지 (DESIGN.md Subscription route colors). 순서는 ColorPicker 견본 순서 */
+export const SUBSCRIPTION_COLOR_HEXES = [
+  "#007AFF",
+  "#FF3B30",
+  "#34C759",
+  "#FF9500",
+  "#AF52DE",
+  "#FF2D55",
+  "#5856D6",
+  "#00C7BE",
+  "#FFD60A",
+  "#8E8E93",
+] as const;
+
 const toByte = (n: number) => Math.min(255, Math.max(0, Math.round(n)));
 
 /**
