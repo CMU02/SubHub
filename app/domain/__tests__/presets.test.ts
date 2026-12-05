@@ -17,6 +17,8 @@ import {
   presetName,
   presetPlanRows,
   presetToForm,
+  readCachedCatalog,
+  shouldReplaceCatalog,
 } from "../presets";
 import { newSubscriptionForm, validateForm } from "../subscriptionForm";
 
@@ -539,6 +541,79 @@ describe("parseCachedCatalog (Review Focus 3: 저장본)", () => {
         services: [{ ...netflix, plans: [...netflix.plans, { id: "old", price: 1000 }] }],
       }),
     ).toBeNull();
+  });
+});
+
+describe("readCachedCatalog · shouldReplaceCatalog (원본 저장본과 바꿀지 판단)", () => {
+  // 이 빌드가 모르는 모양의 요금제 (예: 아직 지원하지 않는 통화 가격만 있음)
+  const eurOnly = { id: "eur", names: { ko: "유럽" }, prices: { EUR: 9.99 }, isDefault: false };
+  const rawWithUnknownPlan = JSON.parse(
+    JSON.stringify({
+      version: "V",
+      services: [{ ...netflix, plans: [...netflix.plans, eurOnly] }],
+    }),
+  );
+
+  test("빠진 것 없는 원본은 complete", () => {
+    const raw = JSON.parse(JSON.stringify({ version: "V", services: [netflix] }));
+    expect(readCachedCatalog(raw)).toEqual({
+      catalog: { version: "V", services: [netflix] },
+      complete: true,
+    });
+  });
+
+  test("이 빌드가 모르는 요금제가 있으면 아는 것만 보여 주되 complete가 아님", () => {
+    expect(readCachedCatalog(rawWithUnknownPlan)).toEqual({
+      catalog: { version: "V", services: [netflix] },
+      complete: false,
+    });
+  });
+
+  test("이 빌드가 모르는 서비스가 있어도 아는 것만 보여 주되 complete가 아님", () => {
+    const raw = { version: "V", services: [netflix, { id: "new", name: "새 모양", plans: [] }] };
+    expect(readCachedCatalog(raw)).toEqual({
+      catalog: { version: "V", services: [netflix] },
+      complete: false,
+    });
+  });
+
+  test("모양이 틀렸거나 남은 서비스가 없으면 null", () => {
+    expect(readCachedCatalog(null)).toBeNull();
+    expect(readCachedCatalog({ version: "V", services: [] })).toBeNull();
+    expect(
+      readCachedCatalog({ version: "V", services: [{ id: "old", name: "옛", plans: [] }] }),
+    ).toBeNull();
+  });
+
+  test("같은 version이어도 저장본이 일부만 읽혔으면 새로 받은 목록으로 바꿈", () => {
+    const cached = readCachedCatalog(rawWithUnknownPlan);
+    const fresh = { version: "V", services: [netflix] };
+    expect(shouldReplaceCatalog(cached, fresh)).toBe(true);
+  });
+
+  test("이전 빌드가 걸러 낸 행도 원본을 저장했으므로 새 빌드는 모두 읽음", () => {
+    // 저장은 받은 원본 그대로이므로, 그 행을 아는 빌드라면 빠짐없이 읽혀 complete
+    const withKnownPlan = JSON.parse(
+      JSON.stringify({
+        version: "V",
+        services: [{ ...netflix, plans: [...netflix.plans, plan({ id: "new" })] }],
+      }),
+    );
+    const cached = readCachedCatalog(withKnownPlan);
+    expect(cached?.complete).toBe(true);
+    expect(cached?.catalog.services[0]?.plans.map((p) => p.id)).toEqual(["ads", "std", "new"]);
+  });
+
+  test("빠진 것 없는 저장본은 version이 같으면 그대로, 다르면 바꿈", () => {
+    const cached = readCachedCatalog({ version: "V", services: [netflix] });
+    expect(shouldReplaceCatalog(cached, { version: "V", services: [netflix] })).toBe(false);
+    expect(shouldReplaceCatalog(cached, { version: "W", services: [netflix] })).toBe(true);
+  });
+
+  test("저장본이 없으면 받은 목록으로, 받기에 실패하면 바꾸지 않음", () => {
+    expect(shouldReplaceCatalog(null, { version: "V", services: [netflix] })).toBe(true);
+    expect(shouldReplaceCatalog(readCachedCatalog(rawWithUnknownPlan), null)).toBe(false);
+    expect(shouldReplaceCatalog(null, null)).toBe(false);
   });
 });
 

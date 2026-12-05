@@ -24,9 +24,24 @@ const json = (body: unknown, status = 200) =>
   });
 
 describe("인기 서비스 목록 받아오기", () => {
-  test("성공: 파싱한 카탈로그", async () => {
+  test("성공: 파싱한 카탈로그와 받은 원본", async () => {
     const fetchImpl: PresetFetch = async () => json(catalog);
-    expect(await fetchPresetCatalog({ fetchImpl })).toEqual(catalog);
+    expect(await fetchPresetCatalog({ fetchImpl })).toEqual({ catalog, raw: catalog });
+  });
+
+  test("원본은 이 빌드가 모르는 행·필드까지 그대로 (저장본으로 씀)", async () => {
+    const body = {
+      ...catalog,
+      extra: 1,
+      services: [
+        ...catalog.services,
+        { id: "new", name: "새 모양", plans: [{ id: "p", prices: { EUR: 9.99 } }] },
+      ],
+    };
+    const fetchImpl: PresetFetch = async () => json(body);
+    const result = await fetchPresetCatalog({ fetchImpl });
+    expect(result?.catalog).toEqual(catalog);
+    expect(result?.raw).toEqual(body);
   });
 
   test("요청에 매개변수·본문·헤더가 없음", async () => {

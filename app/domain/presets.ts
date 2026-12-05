@@ -110,7 +110,7 @@ export const parsePresetCatalog = (data: unknown): PresetCatalog | null => {
 
 /**
  * 서버에서 받은 응답 검사. 남은 서비스가 0개면 null (받기 실패로 보고 저장본을 그대로 씀).
- * 빈 목록을 저장하면 다음에 열 때 parseCachedCatalog가 버리므로, 저장본을 빈 목록으로 덮어쓰지 않게 막음.
+ * 빈 목록을 저장하면 다음에 열 때 readCachedCatalog가 버리므로, 저장본을 빈 목록으로 덮어쓰지 않게 막음.
  * 일부만 빠진 응답은 남은 서비스로 씀: 새 모양의 행을 모르는 이전 빌드도 아는 서비스는 보여 주게 함
  */
 export const parseFetchedCatalog = (data: unknown): PresetCatalog | null => {
@@ -119,8 +119,8 @@ export const parseFetchedCatalog = (data: unknown): PresetCatalog | null => {
 };
 
 /**
- * 기기 저장본 검사. parsePresetCatalog보다 엄격함: 빠진 서비스·요금제가 하나라도 있거나 서비스가 0개면 null.
- * version은 데이터 버전이라 앱의 모양이 바뀌어도 그대로일 수 있음 → 일부만 남은 저장본을 쓰지 않고 새로 받게 함
+ * 엄격한 검사: 이 빌드가 빼낸 서비스·요금제가 하나라도 있거나 서비스가 0개면 null.
+ * 저장본은 받은 원본 그대로이므로(readCachedCatalog), 이 검사로 이 빌드가 모두 읽었는지 앎
  */
 export const parseCachedCatalog = (data: unknown): PresetCatalog | null => {
   const catalog = parsePresetCatalog(data);
@@ -145,6 +145,35 @@ export const parseCachedCatalog = (data: unknown): PresetCatalog | null => {
   });
   return allPlansKept ? catalog : null;
 };
+
+/** 기기 저장본(받은 원본 그대로)을 읽은 결과 */
+export interface CachedCatalog {
+  /** 보여 줄 목록. 이 빌드가 모르는 모양의 서비스·요금제는 빠짐 */
+  catalog: PresetCatalog;
+  /** 빠진 서비스·요금제 없이 모두 읽었는지 (parseCachedCatalog를 통과함) */
+  complete: boolean;
+}
+
+/**
+ * 기기 저장본 읽기. 저장본은 걸러 낸 목록이 아니라 받은 원본이라, 이전 빌드가 몰라서 뺀 행도
+ * 그 행을 아는 새 빌드에서는 읽힘. 일부만 읽혀도 아는 서비스는 보여 줌(받기에 실패했을 때 씀).
+ * 모양이 틀렸거나 남은 서비스가 없으면 null (저장본이 없는 것으로 보고 새로 받음)
+ */
+export const readCachedCatalog = (data: unknown): CachedCatalog | null => {
+  const catalog = parseFetchedCatalog(data);
+  return catalog ? { catalog, complete: parseCachedCatalog(data) !== null } : null;
+};
+
+/**
+ * 새로 받은 목록으로 화면과 저장본을 바꿀지. 받기에 실패하면 바꾸지 않음.
+ * version은 데이터 버전이라 앱이 바뀌어도 그대로일 수 있음 → 저장본이 일부만 읽혔으면 version이 같아도 바꿈
+ */
+export const shouldReplaceCatalog = (
+  cached: CachedCatalog | null,
+  fresh: PresetCatalog | null,
+): boolean =>
+  fresh !== null &&
+  (cached === null || !cached.complete || fresh.version !== cached.catalog.version);
 
 // ---------- 이름·가격 ----------
 

@@ -1,6 +1,8 @@
-// 인기 서비스 목록: 저장본을 먼저 보여 주고, 서버에서 새로 받아 버전이 바뀌었으면 바꿔 저장함
+// 인기 서비스 목록: 저장본을 먼저 보여 주고, 서버에서 새로 받아 버전이 바뀌었거나
+// 저장본이 일부만 읽혔으면 바꿔 저장함 (저장본은 받은 원본 그대로)
 import type { PresetCatalog } from "@subhub/shared";
 import { useCallback, useEffect, useState } from "react";
+import { shouldReplaceCatalog } from "../domain/presets";
 import { fetchPresetCatalog } from "../services/presetApi";
 import { loadCachedCatalog, saveCachedCatalog } from "../services/presetService";
 
@@ -53,18 +55,20 @@ export function usePresetCatalog(): UsePresetCatalogReturn {
     const run = async () => {
       const cached = await loadCachedCatalog();
       if (cancelled) return;
-      setState({ status: cached ? "refreshing" : "loading", catalog: cached });
+      setState({ status: cached ? "refreshing" : "loading", catalog: cached?.catalog ?? null });
 
       const fresh = await fetchPresetCatalog();
-      if (fresh && fresh.version !== cached?.version) {
+      if (fresh && shouldReplaceCatalog(cached, fresh.catalog)) {
         // 화면을 떠났어도 저장은 해 둠 (다음에 열 때 바로 보임)
-        await saveCachedCatalog(fresh);
-        if (!cancelled) setState({ status: "ready", catalog: fresh });
+        await saveCachedCatalog(fresh.raw);
+        if (!cancelled) setState({ status: "ready", catalog: fresh.catalog });
         return;
       }
       if (cancelled) return;
-      // 버전이 같거나 받기에 실패함: 저장본이 있으면 그대로 보여 주고, 없으면 오류
-      setState(cached ? { status: "ready", catalog: cached } : { status: "error", catalog: null });
+      // 버전이 같거나 받기에 실패함: 저장본이 있으면(일부만 읽혔어도) 그대로 보여 주고, 없으면 오류
+      setState(
+        cached ? { status: "ready", catalog: cached.catalog } : { status: "error", catalog: null },
+      );
     };
 
     void run();
