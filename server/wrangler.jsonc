@@ -2,5 +2,14 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "subhub-server",
   "main": "src/index.ts",
-  "compatibility_date": "2026-11-01"
+  "compatibility_date": "2026-11-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "subhub",
+      // 실제 id는 D1을 만든 뒤 넣는다 (wrangler d1 create subhub)
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

@@ -1,0 +1,152 @@
+import { expect, test } from "bun:test";
+import app from "./index";
+import { loadCatalog, type PlanRow, type ServiceRow, toCatalog } from "./presets";
+
+// 기본값이 채워진 서비스 행
+function svc(over: Partial<ServiceRow> = {}): ServiceRow {
+  return {
+    id: "svc",
+    name_ko: "이름",
+    name_en: "Name",
+    name_ja: null,
+    aliases: "",
+    category: "streaming",
+    color: "#FF3B30",
+    icon: "play",
+    sort_order: 0,
+    ...over,
+  };
+}
+
+// 기본값이 채워진 요금제 행
+function plan(over: Partial<PlanRow> = {}): PlanRow {
+  return {
+    id: "plan",
+    service_id: "svc",
+    name_ko: "이름",
+    name_en: null,
+    name_ja: null,
+    price_krw: 13500,
+    price_usd: 9.99,
+    price_jpy: 1490,
+    is_default: 0,
+    sort_order: 0,
+    ...over,
+  };
+}
+
+type FakeData = { version: string | null; services: ServiceRow[]; plans: PlanRow[] };
+
+// D1의 prepare(sql).all() / prepare(sql).first()만 흉내 냄. 실행한 SQL을 sqls에 모아 둠
+function fakeDb(data: FakeData, sqls: string[] = []): D1Database {
+  const db = {
+    prepare(sql: string) {
+      sqls.push(sql);
+      return {
+        async all() {
+          if (/FROM services/i.test(sql)) return { results: data.services };
+          if (/FROM plans/i.test(sql)) return { results: data.plans };
+          throw new Error(`예상하지 못한 쿼리: ${sql}`);
+        },
+        async first() {
+          if (/FROM meta/i.test(sql)) return data.version === null ? null : { value: data.version };
+          throw new Error(`예상하지 못한 쿼리: ${sql}`);
+        },
+      };
+    },
+  };
+  return db as unknown as D1Database;
+}
+
+// 모든 쿼리가 실패하는 D1
+function brokenDb(): D1Database {
+  const db = {
+    prepare() {
+      return {
+        all: () => Promise.reject(new Error("D1 down")),
+        first: () => Promise.reject(new Error("D1 down")),
+      };
+    },
+  };
+  return db as unknown as D1Database;
+}
+
+test("toCatalog: 서비스·요금제를 sort_order로 정렬하고 NULL 가격·이름을 뺌", () => {
+  const c = toCatalog(
+    "v1",
+    [
+      svc({ id: "b", sort_order: 2 }),
+      svc({ id: "a", sort_order: 1, name_en: null, aliases: "netflix, 넷플 " }),
+    ],
+    [
+      plan({ id: "a2", service_id: "a", sort_order: 2, price_usd: null }),
+      plan({ id: "a1", service_id: "a", sort_order: 1, is_default: 1 }),
+      plan({ id: "b1", service_id: "b" }),
+    ],
+  );
+  expect(c.version).toBe("v1");
+  expect(c.services.map((s) => s.id)).toEqual(["a", "b"]);
+  expect(c.services[0].names).toEqual({ ko: "이름" }); // en/ja NULL이면 키가 없음
+  expect(c.services[1].names).toEqual({ ko: "이름", en: "Name" });
+  expect(c.services[0].aliases).toEqual(["netflix", "넷플"]); // 쉼표로 나누고 공백·빈 값 제거
+  expect(c.services[1].aliases).toEqual([]);
+  expect(c.services[0].plans.map((p) => p.id)).toEqual(["a1", "a2"]);
+  expect(c.services[0].plans[0].isDefault).toBe(true);
+  expect(c.services[0].plans[1].isDefault).toBe(false);
+  expect(c.services[0].plans[0].prices).toEqual({ KRW: 13500, USD: 9.99, JPY: 1490 });
+  expect(c.services[0].plans[1].prices).toEqual({ KRW: 13500, JPY: 1490 }); // USD NULL은 키 없음
+  expect(c.services[1].plans.map((p) => p.id)).toEqual(["b1"]);
+});
+
+test("toCatalog: 서비스 칸(분류·색·아이콘)을 그대로 옮김", () => {
+  const c = toCatalog(
+    "v1",
+    [svc({ id: "a", category: "music", color: "#34C759", icon: "music" })],
+    [plan({ id: "a1", service_id: "a", name_en: "Basic", name_ja: "ベーシック" })],
+  );
+  expect(c.services[0]).toMatchObject({ category: "music", color: "#34C759", icon: "music" });
+  expect(c.services[0].plans[0].names).toEqual({ ko: "이름", en: "Basic", ja: "ベーシック" });
+});
+
+test("toCatalog: 요금제가 없는 서비스는 뺌", () => {
+  const c = toCatalog("v1", [svc({ id: "a" })], []);
+  expect(c.services).toEqual([]);
+});
+
+test("loadCatalog: 활성 서비스만 조회하고 meta.version을 담음", async () => {
+  const sqls: string[] = [];
+  const c = await loadCatalog(
+    fakeDb(
+      { version: "v2", services: [svc({ id: "a" })], plans: [plan({ id: "a1", service_id: "a" })] },
+      sqls,
+    ),
+  );
+  expect(c.version).toBe("v2");
+  expect(c.services.map((s) => s.id)).toEqual(["a"]);
+  expect(sqls.find((s) => /FROM services/i.test(s))).toMatch(/WHERE active = 1/i);
+});
+
+test("GET /api/presets: 카탈로그 JSON과 Cache-Control", async () => {
+  const res = await app.request(
+    "/api/presets",
+    {},
+    {
+      DB: fakeDb({
+        version: "v1",
+        services: [svc({ id: "a" })],
+        plans: [plan({ id: "a1", service_id: "a" })],
+      }),
+    },
+  );
+  expect(res.status).toBe(200);
+  expect(res.headers.get("Cache-Control")).toBe("public, max-age=3600");
+  const body = (await res.json()) as { version: string; services: { id: string }[] };
+  expect(body.version).toBe("v1");
+  expect(body.services.map((s) => s.id)).toEqual(["a"]);
+});
+
+test("GET /api/presets: D1 오류면 503", async () => {
+  const res = await app.request("/api/presets", {}, { DB: brokenDb() });
+  expect(res.status).toBe(503);
+  expect(await res.json()).toEqual({ error: "unavailable" });
+});
