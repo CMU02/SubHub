@@ -144,9 +144,11 @@ export default function Sheet({
             accessibilityElementsHidden
           />
         </Animated.View>
+        {/* 입력 칸에 키보드가 올라오면 시트를 키보드 위로 올림.
+            Android Modal도 화면 끝까지 그리므로(statusBarTranslucent·navigationBarTranslucent) 창이 줄지 않아 padding으로 비움 */}
         <KeyboardAvoidingView
           className="flex-1 justify-end"
-          behavior={IS_ANDROID ? undefined : "padding"}
+          behavior="padding"
           pointerEvents="box-none"
         >
           <GestureDetector gesture={pan}>
