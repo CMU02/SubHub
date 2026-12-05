@@ -31,8 +31,11 @@ export type PlanRow = {
 // meta에 version이 없을 때 쓰는 값 (0001 마이그레이션의 첫 값과 같음)
 const DEFAULT_VERSION = "0";
 
-const bySortOrder = (a: { sort_order: number }, b: { sort_order: number }) =>
-  a.sort_order - b.sort_order;
+// sort_order가 같으면 id로 한 번 더 비교함. SQL에 ORDER BY가 없어 D1 행 순서에 기대면 순서가 바뀔 수 있음
+const bySortOrder = (
+  a: { id: string; sort_order: number },
+  b: { id: string; sort_order: number },
+) => a.sort_order - b.sort_order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 // NULL인 언어는 키를 넣지 않음
 function toNames(row: { name_ko: string; name_en: string | null; name_ja: string | null }) {
@@ -59,7 +62,7 @@ function toAliases(aliases: string) {
     .filter((a) => a.length > 0);
 }
 
-/** 서비스·요금제 행을 카탈로그로 묶음. 각각 sort_order 순서이고 요금제가 없는 서비스는 뺌 */
+/** 서비스·요금제 행을 카탈로그로 묶음. 각각 sort_order(같으면 id) 순서이고 요금제가 없는 서비스는 뺌 */
 export function toCatalog(
   version: string,
   services: ServiceRow[],

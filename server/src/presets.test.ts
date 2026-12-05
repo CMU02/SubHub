@@ -98,6 +98,21 @@ test("toCatalog: 서비스·요금제를 sort_order로 정렬하고 NULL 가격�
   expect(c.services[1].plans.map((p) => p.id)).toEqual(["b1"]);
 });
 
+test("toCatalog: sort_order가 같으면 id 순서로 정렬함 (D1 행 순서에 기대지 않음)", () => {
+  const c = toCatalog(
+    "v1",
+    [svc({ id: "c" }), svc({ id: "a" }), svc({ id: "b" })],
+    [
+      plan({ id: "c1", service_id: "c" }),
+      plan({ id: "a2", service_id: "a" }),
+      plan({ id: "a1", service_id: "a" }),
+      plan({ id: "b1", service_id: "b" }),
+    ],
+  );
+  expect(c.services.map((s) => s.id)).toEqual(["a", "b", "c"]);
+  expect(c.services[0].plans.map((p) => p.id)).toEqual(["a1", "a2"]);
+});
+
 test("toCatalog: 서비스 칸(분류·색·아이콘)을 그대로 옮김", () => {
   const c = toCatalog(
     "v1",
