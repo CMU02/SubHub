@@ -3,10 +3,12 @@ import { loadCatalog } from "./presets";
 
 type Bindings = { DB: D1Database };
 
-// 인기 서비스 목록은 자주 바뀌지 않으므로 1시간 동안 캐시함
+// 인기 서비스 목록은 자주 바뀌지 않으므로 1시간 동안 캐시함.
+// workers.dev에서는 wrangler.jsonc의 Workers Cache가 이 헤더를 보고 Worker를 실행하지 않고 돌려줌
 const PRESETS_CACHE_CONTROL = "public, max-age=3600";
 
-// Workers에서만 Cache API가 있음 (bun test에는 없음). 캐시는 덤이라 접근이 실패하면 캐시 없이 처리함
+// Cache API(caches.default)는 커스텀 도메인·라우트에서만 저장·조회됨. workers.dev에서는 아무 효과가 없고
+// bun test에는 caches가 없음. 캐시는 덤이라 접근이 실패하면 캐시 없이 처리함
 function defaultCache(): Cache | undefined {
   try {
     return typeof caches !== "undefined" ? caches.default : undefined;
@@ -29,7 +31,8 @@ const app = new Hono<{ Bindings: Bindings }>()
   // 요청 매개변수 없음. 요청을 기록하거나 저장하지 않음
   .get("/api/presets", async (c) => {
     const cache = defaultCache();
-    // 매개변수가 없는 라우트이므로 쿼리 문자열은 키에서 뺌 (쿼리를 바꿔 캐시를 우회하지 못하게)
+    // 매개변수가 없는 라우트이므로 쿼리 문자열은 키에서 뺌 (쿼리를 바꿔 캐시를 우회하지 못하게).
+    // Workers Cache 키에는 쿼리 문자열이 들어가므로 이 보장은 Cache API가 동작하는 커스텀 도메인에서만 성립함
     const keyUrl = new URL(c.req.url);
     keyUrl.search = "";
     const cacheKey = new Request(keyUrl.toString());
@@ -40,7 +43,8 @@ const app = new Hono<{ Bindings: Bindings }>()
 
     // 503은 D1에서 읽지 못했을 때만 돌려줌
     const catalog = await loadCatalog(c.env.DB).catch(() => null);
-    if (!catalog) return c.json({ error: "unavailable" }, 503);
+    // 장애 응답은 어느 캐시에도 남기지 않음
+    if (!catalog) return c.json({ error: "unavailable" }, 503, { "Cache-Control": "no-store" });
 
     const res = c.json(catalog, 200, { "Cache-Control": PRESETS_CACHE_CONTROL });
     if (cache) {

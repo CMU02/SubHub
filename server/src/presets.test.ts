@@ -226,6 +226,8 @@ test("GET /api/presets: 카탈로그 JSON과 Cache-Control", async () => {
 test("GET /api/presets: D1 오류면 503", async () => {
   const res = await app.request("/api/presets", {}, { DB: brokenDb() });
   expect(res.status).toBe(503);
+  // Workers Cache가 장애 응답을 저장하지 않게 함
+  expect(res.headers.get("Cache-Control")).toBe("no-store");
   expect(await res.json()).toEqual({ error: "unavailable" });
 });
 
