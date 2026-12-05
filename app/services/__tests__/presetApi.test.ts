@@ -1,6 +1,22 @@
 import { describe, expect, test } from "bun:test";
 import { fetchPresetCatalog, PRESET_API_BASE_URL, type PresetFetch } from "../presetApi";
 
+/** 모양이 맞는 목록 (서비스 1개) */
+const catalog = {
+  version: "v",
+  services: [
+    {
+      id: "netflix",
+      names: { ko: "넷플릭스" },
+      aliases: [],
+      category: "streaming",
+      color: "#FF3B30",
+      icon: "tv",
+      plans: [{ id: "std", names: { ko: "스탠다드" }, prices: { KRW: 13500 }, isDefault: true }],
+    },
+  ],
+};
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -9,8 +25,8 @@ const json = (body: unknown, status = 200) =>
 
 describe("인기 서비스 목록 받아오기", () => {
   test("성공: 파싱한 카탈로그", async () => {
-    const fetchImpl: PresetFetch = async () => json({ version: "v", services: [] });
-    expect(await fetchPresetCatalog({ fetchImpl })).toEqual({ version: "v", services: [] });
+    const fetchImpl: PresetFetch = async () => json(catalog);
+    expect(await fetchPresetCatalog({ fetchImpl })).toEqual(catalog);
   });
 
   test("요청에 매개변수·본문·헤더가 없음", async () => {
@@ -19,7 +35,7 @@ describe("인기 서비스 목록 받아오기", () => {
     const fetchImpl: PresetFetch = async (url, init) => {
       calledUrl = url;
       calledInit = init;
-      return json({ version: "v", services: [] });
+      return json(catalog);
     };
     await fetchPresetCatalog({ fetchImpl });
     expect(calledUrl).toBe(`${PRESET_API_BASE_URL}/api/presets`);
@@ -29,12 +45,26 @@ describe("인기 서비스 목록 받아오기", () => {
   });
 
   test("500이면 null", async () => {
-    const fetchImpl: PresetFetch = async () => json({ version: "v", services: [] }, 500);
+    const fetchImpl: PresetFetch = async () => json(catalog, 500);
     expect(await fetchPresetCatalog({ fetchImpl })).toBeNull();
   });
 
   test("모양이 틀리면 null", async () => {
     const fetchImpl: PresetFetch = async () => json({ foo: 1 });
+    expect(await fetchPresetCatalog({ fetchImpl })).toBeNull();
+  });
+
+  test("서비스가 모두 모양이 틀려 빠지면 null (저장본을 그대로 씀)", async () => {
+    const fetchImpl: PresetFetch = async () =>
+      json({
+        version: "2027-01-01.1",
+        services: [{ id: "netflix", name: "넷플릭스", plans: [{ id: "p", price: 1 }] }],
+      });
+    expect(await fetchPresetCatalog({ fetchImpl })).toBeNull();
+  });
+
+  test("서비스가 하나도 없으면 null", async () => {
+    const fetchImpl: PresetFetch = async () => json({ version: "v", services: [] });
     expect(await fetchPresetCatalog({ fetchImpl })).toBeNull();
   });
 

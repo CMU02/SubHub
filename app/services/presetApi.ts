@@ -1,8 +1,8 @@
 // 인기 서비스 목록(프리셋) 받아오기. RN 모듈을 쓰지 않아 bun test로 확인함 (services/__tests__/presetApi.test.ts)
 // - 요청은 매개변수·본문·식별 헤더 없는 GET 하나뿐. 검색어와 고른 서비스는 서버로 보내지 않음
-// - 실패(2xx가 아님, 시간 초과, 네트워크 오류, 모양이 틀림)는 모두 null로 돌려줌. 예외를 올리지 않음
+// - 실패(2xx가 아님, 시간 초과, 네트워크 오류, 모양이 틀림, 남은 서비스가 없음)는 모두 null로 돌려줌. 예외를 올리지 않음
 import type { PresetCatalog } from "@subhub/shared";
-import { parsePresetCatalog } from "../domain/presets";
+import { parseFetchedCatalog } from "../domain/presets";
 
 /** 목록 서버 주소 (배포 주소는 Task 10에서 확인) */
 export const PRESET_API_BASE_URL = "https://subhub-server.hyeonjun1968.workers.dev";
@@ -23,7 +23,7 @@ export interface FetchPresetCatalogOptions {
 }
 
 /**
- * 서버에서 목록을 받아 parsePresetCatalog로 검사함. 실패하면 null.
+ * 서버에서 목록을 받아 parseFetchedCatalog로 검사함. 실패하거나 남은 서비스가 없으면 null.
  * 시간 제한이 지나면 AbortController로 요청을 끊고, fetch가 끊기를 무시해도 null로 끝냄 (로딩이 끝나지 않는 일이 없게)
  */
 export const fetchPresetCatalog = async ({
@@ -47,7 +47,7 @@ export const fetchPresetCatalog = async ({
       });
       if (!response.ok) return null;
       const data: unknown = await response.json();
-      return parsePresetCatalog(data);
+      return parseFetchedCatalog(data);
     } catch {
       return null;
     }

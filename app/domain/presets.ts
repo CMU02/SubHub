@@ -107,6 +107,16 @@ export const parsePresetCatalog = (data: unknown): PresetCatalog | null => {
 };
 
 /**
+ * 서버에서 받은 응답 검사. 남은 서비스가 0개면 null (받기 실패로 보고 저장본을 그대로 씀).
+ * 빈 목록을 저장하면 다음에 열 때 parseCachedCatalog가 버리므로, 저장본을 빈 목록으로 덮어쓰지 않게 막음.
+ * 일부만 빠진 응답은 남은 서비스로 씀: 새 모양의 행을 모르는 이전 빌드도 아는 서비스는 보여 주게 함
+ */
+export const parseFetchedCatalog = (data: unknown): PresetCatalog | null => {
+  const catalog = parsePresetCatalog(data);
+  return catalog && catalog.services.length > 0 ? catalog : null;
+};
+
+/**
  * 기기 저장본 검사. parsePresetCatalog보다 엄격함: 빠진 서비스·요금제가 하나라도 있거나 서비스가 0개면 null.
  * version은 데이터 버전이라 앱의 모양이 바뀌어도 그대로일 수 있음 → 일부만 남은 저장본을 쓰지 않고 새로 받게 함
  */

@@ -6,6 +6,7 @@ import {
   fromPrice,
   groupByCategory,
   parseCachedCatalog,
+  parseFetchedCatalog,
   parsePresetCatalog,
   pickPlanPrice,
   presetColor,
@@ -487,5 +488,39 @@ describe("parseCachedCatalog (Review Focus 3: 저장본)", () => {
         services: [{ ...netflix, plans: [...netflix.plans, { id: "old", price: 1000 }] }],
       }),
     ).toBeNull();
+  });
+});
+
+describe("parseFetchedCatalog (받은 응답)", () => {
+  test("정상 응답은 그대로", () => {
+    const raw = JSON.parse(JSON.stringify({ version: "v", services: [netflix] }));
+    expect(parseFetchedCatalog(raw)).toEqual({ version: "v", services: [netflix] });
+  });
+
+  test("최상위 모양이 틀리면 null", () => {
+    expect(parseFetchedCatalog(null)).toBeNull();
+    expect(parseFetchedCatalog({ foo: 1 })).toBeNull();
+  });
+
+  test("서비스가 모두 빠지면 null (저장본을 빈 목록으로 덮어쓰지 않게 함)", () => {
+    expect(
+      parseFetchedCatalog({
+        version: "2027-01-01.1",
+        services: [{ id: "netflix", name: "넷플릭스", plans: [{ id: "p", price: 1 }] }],
+      }),
+    ).toBeNull();
+  });
+
+  test("서비스가 하나도 없는 응답도 null", () => {
+    expect(parseFetchedCatalog({ version: "v", services: [] })).toBeNull();
+  });
+
+  test("일부만 빠지면 남은 서비스로 씀 (새 모양의 행을 모르는 이전 빌드)", () => {
+    expect(
+      parseFetchedCatalog({
+        version: "v",
+        services: [netflix, { id: "new", name: "새 모양", plans: [] }],
+      }),
+    ).toEqual({ version: "v", services: [netflix] });
   });
 });
