@@ -19,6 +19,7 @@ import {
   fromPrice,
   groupByCategory,
   presetColor,
+  presetEditDayError,
   presetEditParams,
   presetIcon,
   presetListStatus,
@@ -149,8 +150,13 @@ const PresetListLogic = () => {
     if (busyRef.current) return;
     const form = confirmForm();
     if (!form) return;
+    // 범위 밖 결제일(0, 32)은 폼이 오늘 날짜로 조용히 바꾸므로 시트에서 [추가하기]와 같은 오류를 보여 주고 멈춤.
+    // 빈 칸은 그대로 넘김 (폼이 오늘로 채움)
+    if (presetEditDayError(form)) {
+      setSubmitted(true);
+      return;
+    }
     setBusyState(true);
-    // 결제일은 검사하지 않고 그대로 넘김 (폼이 빈 칸은 오늘로 채우고, 범위 밖은 오류로 보여 줌)
     closeSheetThen(() =>
       navigation.navigate("AddForm", { ...presetEditParams(form), fromPreset: true }),
     );

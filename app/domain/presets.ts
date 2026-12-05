@@ -15,8 +15,10 @@ import {
   type CapturedValues,
   FALLBACK_COLOR,
   FALLBACK_ICON,
+  type FormErrorCode,
   SERVICE_NAME_MAX,
   type SubscriptionForm,
+  validateForm,
 } from "./subscriptionForm";
 
 const PRESET_CURRENCIES: readonly PresetCurrency[] = ["KRW", "USD", "JPY"];
@@ -308,7 +310,8 @@ export const presetToForm = (
 
 /**
  * 확인 시트의 [더 고치기]로 추가 폼에 넘길 값. 폼은 이 값으로 같은 폼을 다시 만듦 (newSubscriptionForm).
- * 결제일은 검사하지 않고 그대로 넘김 (빈 칸이면 폼이 오늘로 채우고, 범위 밖이면 폼이 오류를 보여 줌)
+ * 결제일은 검사하지 않고 그대로 넘김. 빈 칸이나 1~31 밖이면 폼이 오늘 날짜로 채우므로,
+ * 범위 밖 값은 넘기기 전에 presetEditDayError로 시트에서 막음
  */
 export const presetEditParams = (form: SubscriptionForm): CapturedValues => ({
   serviceName: form.serviceName,
@@ -319,3 +322,11 @@ export const presetEditParams = (form: SubscriptionForm): CapturedValues => ({
   icon: form.icon,
   paymentDate: form.paymentDate,
 });
+
+/**
+ * [더 고치기] 전에 확인 시트에 보여 줄 결제일 오류. 범위 밖(0, 32)은 폼이 오류 없이 오늘 날짜로 바꾸므로
+ * 사용자가 넣은 값이 조용히 사라지지 않게 시트에서 고치게 함. 빈 칸은 넣은 값이 없어 통과 (폼이 오늘로 채움)
+ * 이름·요금 등 다른 칸의 오류는 보지 않음 (폼에서 고침)
+ */
+export const presetEditDayError = (form: SubscriptionForm): FormErrorCode | undefined =>
+  form.paymentDate === "" ? undefined : validateForm(form).paymentDate;

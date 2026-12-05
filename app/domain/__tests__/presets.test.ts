@@ -10,6 +10,7 @@ import {
   parsePresetCatalog,
   pickPlanPrice,
   presetColor,
+  presetEditDayError,
   presetEditParams,
   presetIcon,
   presetListStatus,
@@ -468,10 +469,39 @@ describe("presetEditParams ([더 고치기]로 넘길 폼 값)", () => {
     });
   });
 
-  test("결제일이 비었거나 범위 밖이어도 그대로 넘김 (폼에서 고침)", () => {
+  test("결제일은 검사하지 않고 그대로 넘김 (빈 칸은 폼이 오늘로 채움)", () => {
     const f = presetToForm(netflix, netflix.plans[1], opts);
     expect(presetEditParams({ ...f, paymentDate: "0" }).paymentDate).toBe("0");
     expect(presetEditParams({ ...f, paymentDate: "" }).paymentDate).toBe("");
+  });
+});
+
+describe("presetEditDayError ([더 고치기] 전에 시트에서 막을 결제일)", () => {
+  const f = presetToForm(netflix, netflix.plans[1], opts);
+
+  test("1~31은 통과", () => {
+    expect(presetEditDayError({ ...f, paymentDate: "1" })).toBeUndefined();
+    expect(presetEditDayError({ ...f, paymentDate: "31" })).toBeUndefined();
+  });
+
+  test("빈 칸은 통과 (폼이 오늘로 채움, 사용자가 넣은 값이 없음)", () => {
+    expect(presetEditDayError({ ...f, paymentDate: "" })).toBeUndefined();
+    expect(
+      newSubscriptionForm(today, presetEditParams({ ...f, paymentDate: "" })).form.paymentDate,
+    ).toBe(String(today.getDate()));
+  });
+
+  test("범위 밖은 오류: 폼으로 넘기면 오늘 날짜로 조용히 바뀌므로 시트에서 고치게 함", () => {
+    expect(presetEditDayError({ ...f, paymentDate: "0" })).toBe("paymentDateRange");
+    expect(presetEditDayError({ ...f, paymentDate: "32" })).toBe("paymentDateRange");
+    // 막지 않으면 폼이 입력한 값 대신 오늘 날짜를 씀
+    expect(
+      newSubscriptionForm(today, presetEditParams({ ...f, paymentDate: "32" })).form.paymentDate,
+    ).toBe(String(today.getDate()));
+  });
+
+  test("다른 칸의 오류는 보지 않음 (이름·요금은 폼에서 고침)", () => {
+    expect(presetEditDayError({ ...f, price: "", paymentDate: "5" })).toBeUndefined();
   });
 });
 
