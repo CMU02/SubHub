@@ -68,6 +68,10 @@ const PresetListLogic = () => {
   const [busy, setBusy] = useState(false);
   // 시트가 다 내려간 뒤 할 일 (홈으로 / 추가 폼으로)
   const pendingRef = useRef<(() => void) | null>(null);
+  // 바깥·닫기·끌어 내리기로 닫는 중. Modal이 내려가는 동안(약 220ms)에도 버튼이 눌리므로,
+  // 그 사이 [추가하기]·[더 고치기]·요금제 고르기를 무시함 (저장이 onClosed보다 늦게 끝나면 홈으로 갈 때를 놓침).
+  // busy와 달리 버튼을 흐리게 하지 않음 (보통 닫기 때마다 버튼이 깜빡이지 않게)
+  const closingRef = useRef(false);
 
   const setBusyState = (value: boolean) => {
     busyRef.current = value;
@@ -133,6 +137,9 @@ const PresetListLogic = () => {
     if (!service || busyRef.current) return;
     // 검색 칸의 키보드가 떠 있으면 내림 (시트가 검색 키보드 위로 올라가지 않게)
     Keyboard.dismiss();
+    // 지난 시트의 할 일이 남아 있어도 새 시트를 닫을 때 실행되지 않게 비움
+    pendingRef.current = null;
+    closingRef.current = false;
     setSelectedService(service);
     setSelectedPlanId(defaultPlan(service).id);
     setDay(String(new Date().getDate()));
@@ -147,7 +154,7 @@ const PresetListLogic = () => {
   };
 
   const handleEdit = () => {
-    if (busyRef.current) return;
+    if (busyRef.current || closingRef.current) return;
     const form = confirmForm();
     if (!form) return;
     // 범위 밖 결제일(0, 32)은 폼이 오늘 날짜로 조용히 바꾸므로 시트에서 [추가하기]와 같은 오류를 보여 주고 멈춤.
@@ -163,7 +170,7 @@ const PresetListLogic = () => {
   };
 
   const handleAdd = async () => {
-    if (busyRef.current) return;
+    if (busyRef.current || closingRef.current) return;
     const form = confirmForm();
     if (!form) return;
     const errors = validateForm(form);
@@ -187,12 +194,14 @@ const PresetListLogic = () => {
   // 저장 중에는 닫지 않음 (먼저 닫히면 저장이 끝난 뒤 홈으로 갈 때를 놓침)
   const handleCloseSheet = () => {
     if (busyRef.current) return;
+    closingRef.current = true;
     setSheetVisible(false);
   };
 
   const handleSheetClosed = () => {
     const next = pendingRef.current;
     pendingRef.current = null;
+    closingRef.current = false;
     setBusyState(false);
     setSubmitted(false);
     next?.();
@@ -216,7 +225,7 @@ const PresetListLogic = () => {
         plans: planRows,
         selectedPlanId: selectedPlan?.id ?? "",
         onSelectPlan: (id) => {
-          if (!busyRef.current) setSelectedPlanId(id);
+          if (!busyRef.current && !closingRef.current) setSelectedPlanId(id);
         },
         day,
         onChangeDay: (text) => setDay(sanitizeDayInput(text)),
