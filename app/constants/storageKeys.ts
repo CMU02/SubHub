@@ -25,4 +25,7 @@ export const STORAGE_KEYS = {
 
   // 환율 캐시 (Currency.ts의 STORAGE_KEYS.EXCHANGE_RATE_CACHE와 동일)
   EXCHANGE_RATE_CACHE: "@subhub_exchange_rate_cache",
+
+  // 인기 서비스 목록 캐시 (사용자 데이터가 아님. 서버 GET /api/presets 응답을 그대로 저장)
+  PRESET_CATALOG: "@subhub_preset_catalog",
 } as const;

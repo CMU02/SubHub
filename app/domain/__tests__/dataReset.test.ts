@@ -22,6 +22,10 @@ describe("모든 데이터 삭제", () => {
     expect(WIPED_KEYS).toContain(STORAGE_KEYS.SCHEDULED_NOTIFICATIONS);
   });
 
+  test("인기 서비스 목록 저장본은 캐시라 함께 지움 (다음에 열 때 새로 받음)", () => {
+    expect(WIPED_KEYS).toContain(STORAGE_KEYS.PRESET_CATALOG);
+  });
+
   test("AI 촬영 횟수와 광고 충전 기록은 남김 (삭제로 촬영 횟수를 되돌릴 수 없게)", () => {
     expect(KEPT_KEYS).toEqual([
       STORAGE_KEYS.AI_PHOTO_COUNT,
