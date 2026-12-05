@@ -54,6 +54,19 @@ INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_u
   ('disney-plus-standard', 'disney-plus', '스탠다드', 'Standard', 'スタンダード', 11500, NULL, 1250, 1, 20),
   ('disney-plus-premium', 'disney-plus', '프리미엄', 'Premium', 'プレミアム', 16500, 21.49, 1670, 0, 30);
 
+-- 확인: 2026-12-05 https://www.coupangplay.com/promotion/sportspass
+--   https://www.coupangplay.com/faq
+--   쿠팡플레이 스포츠 패스. 와우 회원 가격은 와우 월회비(쿠팡 와우 7,890원)와 따로 결제되는 추가 요금이라
+--   쿠팡 와우의 요금제가 아니라 별도 서비스로 둠(구독 이름이 '쿠팡 와우'로 저장되거나 회비가 빠지지 않게)
+--   와우 회원은 쿠팡 와우와 이 서비스를 각각 추가함. 요금제 이름에 '와우 월회비 별도'를 적어 둠
+--   한국 전용 서비스라 USD/JPY 없음
+--   검토 필요: 2026-12-05 재확인 시 coupangplay.com이 자동 요청을 막아(403) 가격은 처음 확인한 값을 그대로 씀
+INSERT INTO services (id, name_ko, name_en, name_ja, aliases, category, color, icon, sort_order) VALUES
+  ('coupang-play-sports-pass', '쿠팡플레이 스포츠 패스', 'Coupang Play Sports Pass', NULL, '쿠팡플레이 스포츠 패스,쿠팡플레이 스포츠,쿠플 스포츠,스포츠 패스,스포츠패스,쿠팡플레이,쿠플,coupang play sports pass,coupang play,coupangplay,sports pass', 'streaming', '#34C759', 'tv', 150);
+INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_usd, price_jpy, is_default, sort_order) VALUES
+  ('coupang-play-sports-pass-wow', 'coupang-play-sports-pass', '와우 회원 (와우 월회비 별도)', 'WOW members (WOW fee billed separately)', NULL, 12400, NULL, NULL, 1, 10),
+  ('coupang-play-sports-pass-general', 'coupang-play-sports-pass', '일반 회원', 'Non-WOW members', NULL, 19300, NULL, NULL, 0, 20);
+
 -- 왓챠는 넣지 않음: 공식 가격표에서 월 요금을 확인하지 못함(watcha.com 페이지 HTML에는 가격이 없고,
 --   help.watcha.com은 자동 요청을 막음). 고객센터 글의 '(예시)' 금액은 공식 가격이 아니라서 쓰지 않음.
 --   사용자가 공식 가격을 확인하면 그때 추가
@@ -236,15 +249,14 @@ INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_u
 -- ===== shopping =====
 
 -- 확인: 2026-12-05 https://www.coupangplay.com/faq
---   https://www.coupangplay.com/promotion/sportspass
 --   와우 멤버십은 쿠팡플레이와 같은 상품이라 하나로 합침(쿠팡플레이는 aliases로 검색됨)
---   coupang.com은 자동 요청을 막아 쿠팡플레이 FAQ 문구로 확인. 스포츠 패스는 쿠팡플레이 추가 요금
+--   coupang.com은 자동 요청을 막아 쿠팡플레이 FAQ 문구로 확인
+--   스포츠 패스는 와우 월회비와 따로 결제되는 추가 요금이라 이 서비스의 요금제가 아니라
+--   별도 서비스(coupang-play-sports-pass, streaming)로 둠
 INSERT INTO services (id, name_ko, name_en, name_ja, aliases, category, color, icon, sort_order) VALUES
   ('coupang-wow', '쿠팡 와우', 'Coupang WOW', NULL, '쿠팡,와우,쿠팡와우,와우 멤버십,로켓와우,coupang,coupang wow,wow,rocket wow,쿠팡플레이,쿠플,coupang play,coupangplay', 'shopping', '#007AFF', 'shopping', 500);
 INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_usd, price_jpy, is_default, sort_order) VALUES
-  ('coupang-wow-membership', 'coupang-wow', '와우 멤버십', 'WOW Membership', NULL, 7890, NULL, NULL, 1, 10),
-  ('coupang-play-sports-pass-wow', 'coupang-wow', '쿠팡플레이 스포츠 패스 (와우 회원)', 'Coupang Play Sports Pass (WOW members)', NULL, 12400, NULL, NULL, 0, 20),
-  ('coupang-play-sports-pass', 'coupang-wow', '쿠팡플레이 스포츠 패스 (일반 회원)', 'Coupang Play Sports Pass', NULL, 19300, NULL, NULL, 0, 30);
+  ('coupang-wow-membership', 'coupang-wow', '와우 멤버십', 'WOW Membership', NULL, 7890, NULL, NULL, 1, 10);
 
 -- 확인: 2026-12-05 https://nid.naver.com/membership/join
 --   월간 이용권. 한국 전용이라 USD/JPY 없음
