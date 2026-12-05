@@ -4,11 +4,13 @@
 // - Android: M3 바텀 시트. 끌개 + 왼쪽 제목 → 요금제 라디오 행(앞쪽 라디오 · 이름 · 오른쪽 가격)
 //   → 외곽선 결제일 칸(아래 힌트) → 버튼
 // - 결제일은 숫자 키패드. 키보드가 올라오면 시트가 키보드 위로 올라감 (Sheet의 KeyboardAvoidingView)
+//   요금제가 많아 화면을 넘으면 머리·결제일·버튼은 그대로 두고 요금제 목록만 줄어들어 스크롤됨 (SheetScrollView).
+//   요금제를 누르거나 목록을 끌면 키보드가 내려감 (숫자 키패드에는 닫는 키가 없음)
 // - 저장 중에는 [추가하기]·[더 고치기]를 쓸 수 없고, 바깥·끌어 내리기로 닫히지 않음 (두 번 눌러도 하나만 생김)
 // 가격은 표 숫자(Paperlogy 숫자는 폭이 같음)로 오른쪽 정렬
 
 import { Check } from "lucide-react-native";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Keyboard, Platform, Pressable, Text, View } from "react-native";
 import { useTranslation } from "../hooks/useTranslation";
 import Button from "./Button";
 import { FormTextRow } from "./FormRow";
@@ -16,7 +18,7 @@ import ListGroup from "./ListGroup";
 import { Radio } from "./ListRow";
 import { OutlinedTextField } from "./OutlinedField";
 import SectionHeader from "./SectionHeader";
-import Sheet, { SheetHeader } from "./Sheet";
+import Sheet, { SheetHeader, SheetScrollView } from "./Sheet";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -163,7 +165,10 @@ export default function PresetConfirmSheet({
       plan={plan}
       selected={plan.id === selectedPlanId}
       groupLabel={plansLabel}
-      onPress={() => onSelectPlan(plan.id)}
+      onPress={() => {
+        Keyboard.dismiss();
+        onSelectPlan(plan.id);
+      }}
     />
   ));
 
@@ -193,22 +198,24 @@ export default function PresetConfirmSheet({
     >
       <SheetHeader title={title} onClose={onClose} closeLabel={t("common.close")} />
 
-      {IS_ANDROID ? (
-        <View>
-          <Text
-            className="type-callout-strong text-ink-2 px-6 pt-1 pb-1"
-            accessibilityRole="header"
-          >
-            {plansLabel}
-          </Text>
-          {rows}
-        </View>
-      ) : (
-        <View>
-          <SectionHeader title={plansLabel} />
-          <ListGroup separatorInset="text">{rows}</ListGroup>
-        </View>
-      )}
+      <SheetScrollView>
+        {IS_ANDROID ? (
+          <View>
+            <Text
+              className="type-callout-strong text-ink-2 px-6 pt-1 pb-1"
+              accessibilityRole="header"
+            >
+              {plansLabel}
+            </Text>
+            {rows}
+          </View>
+        ) : (
+          <View>
+            <SectionHeader title={plansLabel} />
+            <ListGroup separatorInset="text">{rows}</ListGroup>
+          </View>
+        )}
+      </SheetScrollView>
 
       {IS_ANDROID ? (
         <View className="mt-5">
