@@ -250,10 +250,11 @@ INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_u
 
 -- 확인: 2026-12-05 https://nid.naver.com/membership/join
 --   월간 이용권. 한국 전용이라 USD/JPY 없음
+--   2026-12-01부로 '네이버플러스 멤버십'에서 '네이버 멤버십'으로 이름이 바뀜(가격 그대로). 옛 이름은 aliases에 넣음
 INSERT INTO services (id, name_ko, name_en, name_ja, aliases, category, color, icon, sort_order) VALUES
-  ('naver-plus', '네이버플러스 멤버십', 'Naver Plus Membership', NULL, '네이버플러스,네이버 플러스,네이버 멤버십,네플멤,엔플러스,naver plus,naverplus,naver membership,n+', 'shopping', '#34C759', 'shopping', 510);
+  ('naver-membership', '네이버 멤버십', 'Naver Membership', NULL, '네이버 멤버십,네이버멤버십,네이버플러스,네이버 플러스,네이버플러스 멤버십,네플멤,엔플러스,naver membership,naver plus,naverplus,naver plus membership,n+', 'shopping', '#34C759', 'shopping', 510);
 INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_usd, price_jpy, is_default, sort_order) VALUES
-  ('naver-plus-monthly', 'naver-plus', '월간 이용권', 'Monthly', NULL, 4900, NULL, NULL, 1, 10);
+  ('naver-membership-monthly', 'naver-membership', '월간 이용권', 'Monthly', NULL, 4900, NULL, NULL, 1, 10);
 
 -- ===== other =====
 
