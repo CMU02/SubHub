@@ -106,7 +106,19 @@ export default function Sheet({
   // 안의 SheetScrollView가 내려가 있는 정도, 목록이 맨 위에 닿았을 때의 끌기 위치
   const scrollY = useSharedValue(0);
   const dragFrom = useSharedValue(0);
-  const scrollGesture = useMemo(() => Gesture.Native(), []);
+  // 손가락이 SheetScrollView 안에서 눌렸는지. 목록 밖(머리·끌개·버튼)에서 끌면 목록 위치와 상관없이 시트를 끎
+  const touchInScroll = useSharedValue(false);
+  const scrollGesture = useMemo(
+    () =>
+      Gesture.Native()
+        .onBegin(() => {
+          touchInScroll.set(true);
+        })
+        .onFinalize(() => {
+          touchInScroll.set(false);
+        }),
+    [touchInScroll],
+  );
   // SheetScrollView가 있을 때만 시트가 줄어듦. 없으면 지금처럼 내용 높이 그대로 (줄면 내용이 아래로 넘쳐 가려짐)
   const [scrollAreas, setScrollAreas] = useState(0);
   const register = useCallback(() => {
@@ -150,7 +162,8 @@ export default function Sheet({
 
   // 아래로만 끌림. 높이의 30%를 넘기거나 빠르게 내리면 닫음.
   // 닫을 수 없을 때(dismissible false)는 제자리로 돌려 놓음 (부모가 onClose를 무시하면 끌린 자리에 멈추지 않게)
-  // 안의 SheetScrollView와 함께 움직임: 목록이 내려가 있으면 목록이 먼저 올라가고, 맨 위에 닿은 뒤부터 시트가 끌림
+  // 안의 SheetScrollView와 함께 움직임: 목록 안에서 끌 때 목록이 내려가 있으면 목록이 먼저 올라가고,
+  // 맨 위에 닿은 뒤부터 시트가 끌림. 목록 밖에서 끌면 늘 시트가 끌림
   const pan = Gesture.Pan()
     .activeOffsetY(8)
     .failOffsetX([-24, 24])
@@ -159,7 +172,7 @@ export default function Sheet({
       dragFrom.set(0);
     })
     .onUpdate((e) => {
-      if (scrollY.get() > 0) {
+      if (touchInScroll.get() && scrollY.get() > 0) {
         dragFrom.set(e.translationY);
         return;
       }
@@ -220,7 +233,8 @@ export default function Sheet({
         >
           <GestureDetector gesture={pan}>
             <Animated.View
-              className={`${shape} overflow-visible ${scrollAreas > 0 ? "shrink" : ""}`}
+              // 줄어들 때 아래부터 쌓음: 스크롤 부분이 0까지 줄어도 넘치는 쪽이 아래(키보드 밑 버튼)가 아니라 위가 되게
+              className={`${shape} overflow-visible ${scrollAreas > 0 ? "shrink justify-end" : ""}`}
               style={[
                 sheetStyle,
                 IS_ANDROID ? LEVEL_3 : null,
