@@ -7,6 +7,7 @@
 
 import { type RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
+import { getIconById } from "../../components/Icons";
 import { startOfDay } from "../../domain/billing";
 import { convertMoney, formatMoney } from "../../domain/money";
 import {
@@ -63,7 +64,9 @@ const AddSubscriptionLogic = () => {
   // 개발 상태(screens/add-subscription/devSample.ts)로 열었는지. 이렇게 연 폼은 저장소·알림을 건드리지 않음
   const [devState] = useState(() => dev?.takeLaunchState() ?? null);
   const [initial] = useState(() => {
-    const start = newSubscriptionForm(startOfDay(new Date()), params);
+    const start = newSubscriptionForm(startOfDay(new Date()), params, {
+      isKnownIcon: (id) => getIconById(id) !== undefined,
+    });
     if (!dev || !devState || devState === "form" || devState === "method") return start;
     const form = { ...start.form, ...dev.DEV_FORM_OVERRIDES };
     return {

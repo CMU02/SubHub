@@ -202,15 +202,27 @@ const capturedColor = (color: string | undefined): string => {
   return (SUBSCRIPTION_COLOR_HEXES as readonly string[]).includes(hex) ? hex : FALLBACK_COLOR;
 };
 
+/** 넘어온 아이콘: 아는 id면 그대로, 모르거나 판별 함수가 없으면 기본 아이콘 */
+const capturedIcon = (
+  icon: string | undefined,
+  isKnownIcon: ((id: string) => boolean) | undefined,
+): string => {
+  const id = icon?.trim() ?? "";
+  return id && isKnownIcon?.(id) === true ? id : FALLBACK_ICON;
+};
+
 /**
  * 새 구독 폼. 넘어온 값이 있으면 채우고, 이름·카테고리·금액 중 실제로 채운 칸만 aiFilled에 담음
  * (사진 화면은 못 읽은 값도 price 0 · "KRW" · ""로 넘기므로 값이 있는 칸만 셈)
  * 색·아이콘·결제일은 채워도 출처 표시를 붙이지 않음
  * 결제일은 넘어온 값이 없으면 오늘, 요일은 오늘로 시작 (가입한 날 추가하는 경우가 많음)
+ * 아이콘은 isKnownIcon이 아는 id일 때만 쓰고, 아니면 기본 아이콘
+ * (domain은 components/Icons를 불러올 수 없으므로 판별 함수를 받음. 없으면 넘어온 아이콘을 쓰지 않음)
  */
 export const newSubscriptionForm = (
   today: Date,
   captured: CapturedValues = {},
+  opts: { isKnownIcon?: (id: string) => boolean } = {},
 ): { form: SubscriptionForm; aiFilled: AiFilledField[] } => {
   const aiFilled: AiFilledField[] = [];
   const serviceName = captured.serviceName?.trim() ?? "";
@@ -240,7 +252,7 @@ export const newSubscriptionForm = (
       paymentWeekday: today.getDay() as Weekday,
       paymentMethod: "",
       color: capturedColor(captured.color),
-      icon: captured.icon?.trim() || FALLBACK_ICON,
+      icon: capturedIcon(captured.icon, opts.isKnownIcon),
     },
     aiFilled,
   };

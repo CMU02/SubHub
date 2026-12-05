@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { getNextPaymentDate } from "../billing";
 import {
   buildCreateInput,
+  FALLBACK_ICON,
   finishPriceInput,
   isHexColor,
   newSubscriptionForm,
@@ -76,15 +77,19 @@ describe("새 구독 폼", () => {
 
   test("인기 서비스 목록에서 채운 값: 색·아이콘·결제일도 채우되 출처 표시는 이름·분류·금액만", () => {
     const today = new Date(2026, 11, 4); // 2026-12-04
-    const { form: f, aiFilled } = newSubscriptionForm(today, {
-      serviceName: "넷플릭스",
-      price: "13500",
-      currency: "KRW",
-      category: "streaming",
-      color: "#ff3b30",
-      icon: "tv",
-      paymentDate: "15",
-    });
+    const { form: f, aiFilled } = newSubscriptionForm(
+      today,
+      {
+        serviceName: "넷플릭스",
+        price: "13500",
+        currency: "KRW",
+        category: "streaming",
+        color: "#ff3b30",
+        icon: "tv",
+        paymentDate: "15",
+      },
+      { isKnownIcon: (id) => id === "tv" },
+    );
     expect(f).toMatchObject({ color: "#FF3B30", icon: "tv", paymentDate: "15" });
     // 색·아이콘·결제일은 표시 없음
     expect(aiFilled).toEqual(["serviceName", "category", "price"]);
@@ -93,6 +98,17 @@ describe("새 구독 폼", () => {
       color: "#007AFF",
       paymentDate: "4",
     });
+  });
+
+  test("넘어온 아이콘은 아는 id일 때만 쓰고, 모르면 기본 아이콘", () => {
+    const isKnownIcon = (id: string) => id === "tv";
+    expect(newSubscriptionForm(TODAY, { icon: " tv " }, { isKnownIcon }).form.icon).toBe("tv");
+    expect(newSubscriptionForm(TODAY, { icon: "unknown_icon" }, { isKnownIcon }).form.icon).toBe(
+      FALLBACK_ICON,
+    );
+    expect(newSubscriptionForm(TODAY, { icon: "" }, { isKnownIcon }).form.icon).toBe(FALLBACK_ICON);
+    // 판별 함수가 없으면 넘어온 아이콘을 믿지 않음
+    expect(newSubscriptionForm(TODAY, { icon: "tv" }).form.icon).toBe(FALLBACK_ICON);
   });
 });
 
