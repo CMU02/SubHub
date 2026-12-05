@@ -426,14 +426,18 @@ describe("presetPlanRows (확인 시트 요금제 행)", () => {
 describe("presetEditParams ([더 고치기]로 넘길 폼 값)", () => {
   test("넘긴 값으로 새 폼을 만들면 확인 시트의 폼과 같음", () => {
     const f = { ...presetToForm(netflix, netflix.plans[1], opts), paymentDate: "25" };
-    const { form } = newSubscriptionForm(today, presetEditParams(f));
+    const { form } = newSubscriptionForm(today, presetEditParams(f), {
+      isKnownIcon: opts.isKnownIcon,
+    });
     expect(form).toEqual(f);
   });
 
   test("달러 요금제도 금액·통화가 그대로 (Review Focus 1)", () => {
     const f = presetToForm(claude, claude.plans[1], opts);
     expect(presetEditParams(f)).toMatchObject({ price: "100.00", currency: "USD" });
-    expect(newSubscriptionForm(today, presetEditParams(f)).form).toMatchObject({
+    expect(
+      newSubscriptionForm(today, presetEditParams(f), { isKnownIcon: opts.isKnownIcon }).form,
+    ).toMatchObject({
       price: "100.00",
       currency: "USD",
       category: "productivity",
