@@ -92,7 +92,7 @@ INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_u
 INSERT INTO services (id, name_ko, name_en, name_ja, aliases, category, color, icon, sort_order) VALUES
   ('youtube-music', '유튜브 뮤직', 'YouTube Music Premium', 'YouTube Music Premium', '유튜브뮤직,유튜브 뮤직,유뮤,youtube music,yt music,유튜브 뮤직 프리미엄,youtube music premium', 'music', '#FF3B30', 'music', 210);
 INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_usd, price_jpy, is_default, sort_order) VALUES
-  ('youtube-music-individual', 'youtube-music', '개인', 'Individual', NULL, 11990, NULL, NULL, 1, 10);
+  ('youtube-music-individual', 'youtube-music', '개인', 'Individual', '個人', 11990, NULL, NULL, 1, 10);
 
 -- 확인: 2026-12-05 https://pay.genie.co.kr/buy/recommend
 --   프로모션 제외한 표시가. 페이지에 정기결제라고 명시되진 않음
@@ -105,15 +105,17 @@ INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_u
 -- 확인: 2026-12-05 https://www.spotify.com/kr-ko/premium/
 --   https://www.spotify.com/us/premium/
 --   https://www.spotify.com/jp/premium/
---   체험 기간 이후 월 요금. 패밀리는 한국 페이지에 없어 KRW NULL이고 한국어 이름은 임의로 붙임. 베이직은 한국 전용
+--   https://www.spotify.com/kr-en/premium/
+--   체험 기간 이후 월 요금. 베이직은 한국 전용(영문 표기는 kr-en 페이지의 'Premium Basic')
+--   패밀리는 한국 페이지에 없어 KRW NULL이고, 공식 한국어 표기가 없어 한국어 이름도 영문 공식 표기를 씀
 INSERT INTO services (id, name_ko, name_en, name_ja, aliases, category, color, icon, sort_order) VALUES
   ('spotify', '스포티파이', 'Spotify', 'Spotify', '스포티파이,스포티,spotify,spotify premium,스포티파이 프리미엄', 'music', '#34C759', 'music', 230);
 INSERT INTO plans (id, service_id, name_ko, name_en, name_ja, price_krw, price_usd, price_jpy, is_default, sort_order) VALUES
   ('spotify-student', 'spotify', 'Premium 학생', 'Premium Student', 'Premium Student', 6600, 6.99, 580, 0, 10),
-  ('spotify-basic', 'spotify', 'Premium 베이직', NULL, NULL, 8690, NULL, NULL, 0, 20),
+  ('spotify-basic', 'spotify', 'Premium 베이직', 'Premium Basic', NULL, 8690, NULL, NULL, 0, 20),
   ('spotify-individual', 'spotify', 'Premium 개인', 'Premium Individual', 'Premium Standard', 11990, 12.99, 1080, 1, 30),
   ('spotify-duo', 'spotify', 'Premium 듀오', 'Premium Duo', 'Premium Duo', 17985, 18.99, 1480, 0, 40),
-  ('spotify-family', 'spotify', 'Premium 패밀리', 'Premium Family', 'Premium Family', NULL, 21.99, 1880, 0, 50);
+  ('spotify-family', 'spotify', 'Premium Family', 'Premium Family', 'Premium Family', NULL, 21.99, 1880, 0, 50);
 
 -- 확인: 2026-12-05 https://www.music-flo.com/purchase/voucher
 --   https://www.music-flo.com/api/purchase/v2/product/display/general
