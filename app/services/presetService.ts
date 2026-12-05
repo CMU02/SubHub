@@ -2,17 +2,18 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { PresetCatalog } from "@subhub/shared";
 import { STORAGE_KEYS } from "../constants/storageKeys";
-import { parsePresetCatalog } from "../domain/presets";
+import { parseCachedCatalog } from "../domain/presets";
 
 /**
- * 저장본을 읽어 parsePresetCatalog로 검사함.
- * 없거나, JSON이 깨졌거나, 모양이 다르면(예: 이전 버전) null → 저장본이 없는 것으로 보고 새로 받음
+ * 저장본을 읽어 parseCachedCatalog로 검사함.
+ * 없거나, JSON이 깨졌거나, 모양이 다르거나(예: 이전 버전), 일부만 남거나 비었으면 null
+ * → 저장본이 없는 것으로 보고 새로 받음 (버전이 같아도 새 목록으로 바꿈)
  */
 export async function loadCachedCatalog(): Promise<PresetCatalog | null> {
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEYS.PRESET_CATALOG);
     if (raw == null) return null;
-    return parsePresetCatalog(JSON.parse(raw));
+    return parseCachedCatalog(JSON.parse(raw));
   } catch (error) {
     if (__DEV__) console.warn("[presetService] 저장본을 읽지 못함:", error);
     return null;

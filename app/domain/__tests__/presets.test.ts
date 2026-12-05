@@ -5,6 +5,7 @@ import {
   filterPresets,
   fromPrice,
   groupByCategory,
+  parseCachedCatalog,
   parsePresetCatalog,
   pickPlanPrice,
   presetColor,
@@ -445,5 +446,42 @@ describe("presetEditParams ([더 고치기]로 넘길 폼 값)", () => {
     const f = presetToForm(netflix, netflix.plans[1], opts);
     expect(presetEditParams({ ...f, paymentDate: "0" }).paymentDate).toBe("0");
     expect(presetEditParams({ ...f, paymentDate: "" }).paymentDate).toBe("");
+  });
+});
+
+describe("parseCachedCatalog (Review Focus 3: 저장본)", () => {
+  test("정상 저장본은 그대로", () => {
+    const raw = JSON.parse(JSON.stringify({ version: "v", services: [netflix] }));
+    expect(parseCachedCatalog(raw)).toEqual({ version: "v", services: [netflix] });
+  });
+
+  test("최상위 모양이 틀리면 null", () => {
+    expect(parseCachedCatalog(null)).toBeNull();
+    expect(parseCachedCatalog({ version: 1, services: [] })).toBeNull();
+  });
+
+  test("서비스가 하나도 없으면 null (새로 받게 함)", () => {
+    expect(parseCachedCatalog({ version: "v", services: [] })).toBeNull();
+  });
+
+  test("이전 모양의 서비스가 하나라도 빠지면 null", () => {
+    expect(
+      parseCachedCatalog({ version: "v", services: [{ id: "old", name: "옛 모양", plans: [] }] }),
+    ).toBeNull();
+    expect(
+      parseCachedCatalog({
+        version: "v",
+        services: [netflix, { id: "old", name: "옛 모양", plans: [] }],
+      }),
+    ).toBeNull();
+  });
+
+  test("요금제가 하나라도 빠지면 null", () => {
+    expect(
+      parseCachedCatalog({
+        version: "v",
+        services: [{ ...netflix, plans: [...netflix.plans, { id: "old", price: 1000 }] }],
+      }),
+    ).toBeNull();
   });
 });

@@ -106,6 +106,34 @@ export const parsePresetCatalog = (data: unknown): PresetCatalog | null => {
   return { version: data.version, services };
 };
 
+/**
+ * 기기 저장본 검사. parsePresetCatalog보다 엄격함: 빠진 서비스·요금제가 하나라도 있거나 서비스가 0개면 null.
+ * version은 데이터 버전이라 앱의 모양이 바뀌어도 그대로일 수 있음 → 일부만 남은 저장본을 쓰지 않고 새로 받게 함
+ */
+export const parseCachedCatalog = (data: unknown): PresetCatalog | null => {
+  const catalog = parsePresetCatalog(data);
+  if (
+    !catalog ||
+    catalog.services.length === 0 ||
+    !isRecord(data) ||
+    !Array.isArray(data.services)
+  ) {
+    return null;
+  }
+  const raw = data.services;
+  if (catalog.services.length !== raw.length) return null;
+  // 서비스가 모두 남았으면 순서가 그대로이므로 같은 자리끼리 요금제 수를 비교함
+  const allPlansKept = catalog.services.every((service, i) => {
+    const rawService = raw[i];
+    return (
+      isRecord(rawService) &&
+      Array.isArray(rawService.plans) &&
+      rawService.plans.length === service.plans.length
+    );
+  });
+  return allPlansKept ? catalog : null;
+};
+
 // ---------- 이름·가격 ----------
 
 const NAME_ORDER: Record<PresetLocale, readonly PresetLocale[]> = {
