@@ -564,7 +564,7 @@ Single-column phone layout on a 4px base (spacing 4, 8, 12, 16, 20, 24, 32).
   6. section header "전체 구독 / 금액 순";
   7. grouped list;
   8. tab bar or navigation bar.
-- **Ad placement:** the required 320x50 AdMob banner sits below the route card, never above the total.
+- **Ad placement:** the required AdMob banner sits below the route card, never above the total.
 - **Tab screens:** a large title (iOS) or top app bar (Android), then a summary line, then content cards. The summary line follows the displayed period:
   - Upcoming, current month: "이번 달 남은 결제 ₩12,290 · 2건".
   - Upcoming, a future month: "12월 결제 예정 ₩81,680 · 6건".
@@ -759,7 +759,7 @@ A white card titled "비싼 순 · n개".
   - by category: 35 / 35 / 15 / 10 / 5.
 
 ### Ad Slot
-A placeholder for the required 320x50 AdMob banner: surface-2 with a dashed outline, full card width, below the route card.
+The required AdMob banner, below the route card: surface-2 with a dashed outline at full card width. The banner is an inline adaptive banner requested at the slot's inner width (at most 90 tall), so it fills the slot with no side gaps; the slot is at least 52 tall and is hidden when ads can't be requested or fail to load.
 
 ## Do's and Don'ts
 
