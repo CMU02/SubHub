@@ -13,7 +13,15 @@ const AD_UNIT_ID = __DEV__
       android: "ca-app-pub-8997458763895605/3287316968",
     }) as string);
 
-// 스크롤 안의 배너라 인라인 적응형을 쓰되, 노선 카드와 목록 사이에서 너무 커지지 않게 높이 상한을 둠
+// 자리 폭을 꽉 채우는 크기가 플랫폼마다 달라 따로 고름
+// - iOS: 인라인 적응형이 폭에 맞는 광고를 받음(대형 앵커는 320×50을 위아래 검은 띠와 함께 받음)
+// - Android: 인라인 적응형은 320×100을 양옆 검은 띠와 함께 받고, 대형 앵커가 폭에 맞게 채움
+//   (Android SDK는 일반 앵커 적응형을 지원 중단하고 대형 앵커로 옮김)
+const BANNER_SIZE =
+  Platform.OS === "ios"
+    ? BannerAdSize.INLINE_ADAPTIVE_BANNER
+    : BannerAdSize.LARGE_ANCHORED_ADAPTIVE_BANNER;
+// 인라인 적응형이 노선 카드와 목록 사이에서 너무 커지지 않게 둔 높이 상한(앵커형에는 쓰이지 않음)
 const MAX_BANNER_HEIGHT = 90;
 
 interface AdSlotProps {
@@ -47,7 +55,7 @@ export default function AdSlot({ className = "" }: AdSlotProps) {
           // 폭이 바뀌면(회전 등) 새 크기로 다시 요청
           key={width}
           unitId={AD_UNIT_ID}
-          size={BannerAdSize.INLINE_ADAPTIVE_BANNER}
+          size={BANNER_SIZE}
           width={width}
           maxHeight={MAX_BANNER_HEIGHT}
           onAdFailedToLoad={(error) => {

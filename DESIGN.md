@@ -759,7 +759,7 @@ A white card titled "비싼 순 · n개".
   - by category: 35 / 35 / 15 / 10 / 5.
 
 ### Ad Slot
-The required AdMob banner, below the route card: surface-2 with a dashed outline at full card width. The banner is an inline adaptive banner requested at the slot's inner width (at most 90 tall), so it fills the slot with no side gaps; the slot is at least 52 tall and is hidden when ads can't be requested or fail to load.
+The required AdMob banner, below the route card: surface-2 with a dashed outline at full card width. The banner is requested at the slot's inner width so it fills the slot with no side gaps: inline adaptive on iOS (at most 90 tall) and large anchored adaptive on Android, the size that filled the width on each platform; the slot is at least 52 tall and is hidden when ads can't be requested or fail to load.
 
 ## Do's and Don'ts
 
