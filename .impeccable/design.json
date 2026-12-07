@@ -1,0 +1,1652 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-24T07:11:03+00:00",
+  "title": "Design System: SubHub",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Cool Paper",
+        "canonical": "#F3F5F7",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262627",
+          "#444546",
+          "#656668",
+          "#88898B",
+          "#ADAEAF",
+          "#D0D1D2",
+          "#EEEEEF"
+        ]
+      },
+      "bg-dark": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#0E141C",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#23272B",
+          "#40454C",
+          "#606770",
+          "#838A93",
+          "#A9AEB6",
+          "#CDD1D6",
+          "#ECEFF2"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Night Surface",
+        "canonical": "#161E29",
+        "tonalRamp": [
+          "#090B0E",
+          "#23272C",
+          "#3F464E",
+          "#5E6773",
+          "#818A96",
+          "#A8AFB8",
+          "#CDD1D8",
+          "#ECEFF3"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Tonal Surface",
+        "canonical": "#E9EDF1",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252728",
+          "#434548",
+          "#63666A",
+          "#86898D",
+          "#ACAEB1",
+          "#CFD1D3",
+          "#EDEEF0"
+        ]
+      },
+      "surface-2-dark": {
+        "role": "neutral",
+        "displayName": "Night Tonal Surface",
+        "canonical": "#1E2835",
+        "tonalRamp": [
+          "#090B0E",
+          "#22272D",
+          "#3E4650",
+          "#5C6775",
+          "#808A98",
+          "#A7AFB9",
+          "#CCD1D9",
+          "#EBEFF4"
+        ]
+      },
+      "surface-sheet": {
+        "role": "neutral",
+        "displayName": "Sheet Surface",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "surface-sheet-dark": {
+        "role": "neutral",
+        "displayName": "Lifted Night Sheet",
+        "canonical": "#1C2532",
+        "tonalRamp": [
+          "#090B0E",
+          "#22272D",
+          "#3F4650",
+          "#5D6775",
+          "#808A98",
+          "#A7AFB9",
+          "#CCD1D9",
+          "#EBEFF4"
+        ]
+      },
+      "sheet-grouped": {
+        "role": "neutral",
+        "displayName": "Sheet Grouped (alias bg)",
+        "canonical": "#F3F5F7",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262627",
+          "#444546",
+          "#656668",
+          "#88898B",
+          "#ADAEAF",
+          "#D0D1D2",
+          "#EEEEEF"
+        ]
+      },
+      "sheet-grouped-dark": {
+        "role": "neutral",
+        "displayName": "Sheet Grouped (alias bg)",
+        "canonical": "#0E141C",
+        "tonalRamp": [
+          "#1F252E",
+          "#313E4F",
+          "#425875",
+          "#5375A2",
+          "#7B95B7",
+          "#A6B5C9",
+          "#CED5DE",
+          "#F0F2F4"
+        ]
+      },
+      "control-fill": {
+        "role": "neutral",
+        "displayName": "Control Fill (alias surface-2)",
+        "canonical": "#E9EDF1",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252728",
+          "#434548",
+          "#63666A",
+          "#86898D",
+          "#ACAEB1",
+          "#CFD1D3",
+          "#EDEEF0"
+        ]
+      },
+      "control-fill-dark": {
+        "role": "neutral",
+        "displayName": "Night Control Fill",
+        "canonical": "#303C4E",
+        "tonalRamp": [
+          "#090B0F",
+          "#21272F",
+          "#3D4653",
+          "#5B6779",
+          "#7E8A9C",
+          "#A5AFBD",
+          "#CBD1DB",
+          "#EBEFF5"
+        ]
+      },
+      "segmented-thumb": {
+        "role": "neutral",
+        "displayName": "Segmented Thumb",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "segmented-thumb-dark": {
+        "role": "neutral",
+        "displayName": "Night Segmented Thumb (system grey)",
+        "canonical": "#636366",
+        "tonalRamp": [
+          "#262627",
+          "#3F3F40",
+          "#5B5B5D",
+          "#79797C",
+          "#98989A",
+          "#B7B7B8",
+          "#D6D6D7",
+          "#F2F2F2"
+        ]
+      },
+      "ios-fill": {
+        "role": "neutral",
+        "displayName": "iOS Fill (system grey 16%)",
+        "canonical": "#78788029",
+        "tonalRamp": [
+          "#262627",
+          "#3E3E41",
+          "#59595E",
+          "#77777E",
+          "#96969C",
+          "#B6B6B9",
+          "#D5D5D7",
+          "#F2F2F2"
+        ]
+      },
+      "ios-fill-dark": {
+        "role": "neutral",
+        "displayName": "iOS Fill Dark (system grey 32%)",
+        "canonical": "#78788052",
+        "tonalRamp": [
+          "#262627",
+          "#3E3E41",
+          "#59595E",
+          "#77777E",
+          "#96969C",
+          "#B6B6B9",
+          "#D5D5D7",
+          "#F2F2F2"
+        ]
+      },
+      "ios-fill-tertiary": {
+        "role": "neutral",
+        "displayName": "iOS Fill Tertiary (system grey 12%)",
+        "canonical": "#7676801F",
+        "tonalRamp": [
+          "#252527",
+          "#3E3E42",
+          "#59595F",
+          "#76767F",
+          "#95959D",
+          "#B5B5BA",
+          "#D5D5D7",
+          "#F2F2F2"
+        ]
+      },
+      "ios-fill-tertiary-dark": {
+        "role": "neutral",
+        "displayName": "iOS Fill Tertiary Dark (system grey 24%)",
+        "canonical": "#7676803D",
+        "tonalRamp": [
+          "#252527",
+          "#3E3E42",
+          "#59595F",
+          "#76767F",
+          "#95959D",
+          "#B5B5BA",
+          "#D5D5D7",
+          "#F2F2F2"
+        ]
+      },
+      "inverse-surface": {
+        "role": "neutral",
+        "displayName": "Inverse Surface",
+        "canonical": "#1E2835",
+        "tonalRamp": [
+          "#090B0E",
+          "#22272D",
+          "#3E4650",
+          "#5C6775",
+          "#808A98",
+          "#A7AFB9",
+          "#CCD1D9",
+          "#EBEFF4"
+        ]
+      },
+      "inverse-surface-dark": {
+        "role": "neutral",
+        "displayName": "Inverse Surface (Dark)",
+        "canonical": "#E8EEF5",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#242729",
+          "#424549",
+          "#62676C",
+          "#858A8F",
+          "#ABAEB2",
+          "#CFD1D4",
+          "#EDEFF0"
+        ]
+      },
+      "inverse-ink": {
+        "role": "neutral",
+        "displayName": "Inverse Ink",
+        "canonical": "#E8EEF5",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#242729",
+          "#424549",
+          "#62676C",
+          "#858A8F",
+          "#ABAEB2",
+          "#CFD1D4",
+          "#EDEFF0"
+        ]
+      },
+      "inverse-ink-dark": {
+        "role": "neutral",
+        "displayName": "Inverse Ink (Dark)",
+        "canonical": "#0F172A",
+        "tonalRamp": [
+          "#090B10",
+          "#222630",
+          "#3E4555",
+          "#5C667C",
+          "#7F899E",
+          "#A6AEBF",
+          "#CBD1DD",
+          "#EBEEF6"
+        ]
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Ink-Navy Scrim 40%",
+        "canonical": "#0E141C66",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#23272B",
+          "#40454C",
+          "#606770",
+          "#838A93",
+          "#A9AEB6",
+          "#CDD1D6",
+          "#ECEFF2"
+        ]
+      },
+      "scrim-dark": {
+        "role": "neutral",
+        "displayName": "Black Scrim 55%",
+        "canonical": "#0000008C",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0F172A",
+        "tonalRamp": [
+          "#090B10",
+          "#222630",
+          "#3E4555",
+          "#5C667C",
+          "#7F899E",
+          "#A6AEBF",
+          "#CBD1DD",
+          "#EBEEF6"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#E8EEF5",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#242729",
+          "#424549",
+          "#62676C",
+          "#858A8F",
+          "#ABAEB2",
+          "#CFD1D4",
+          "#EDEFF0"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#4D5B6E",
+        "tonalRamp": [
+          "#090B0F",
+          "#21272F",
+          "#3C4653",
+          "#5A6779",
+          "#7D8A9C",
+          "#A5AFBD",
+          "#CBD2DB",
+          "#EAEFF5"
+        ]
+      },
+      "ink-2-dark": {
+        "role": "neutral",
+        "displayName": "Night Ink 2",
+        "canonical": "#AEBACA",
+        "tonalRamp": [
+          "#090B0E",
+          "#22272D",
+          "#3F464F",
+          "#5D6774",
+          "#808A97",
+          "#A7AFB9",
+          "#CCD1D9",
+          "#EBEFF3"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#5B6B80",
+        "tonalRamp": [
+          "#080B10",
+          "#202730",
+          "#3B4654",
+          "#59677B",
+          "#7C8A9D",
+          "#A4AFBE",
+          "#CAD2DC",
+          "#EAEFF6"
+        ]
+      },
+      "ink-3-dark": {
+        "role": "neutral",
+        "displayName": "Night Ink 3",
+        "canonical": "#8F9DB0",
+        "tonalRamp": [
+          "#090B0F",
+          "#21272E",
+          "#3D4651",
+          "#5B6777",
+          "#7F8A9A",
+          "#A6AFBB",
+          "#CBD2DA",
+          "#EBEFF4"
+        ]
+      },
+      "separator": {
+        "role": "neutral",
+        "displayName": "Separator",
+        "canonical": "#E6E8EC",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#262628",
+          "#444547",
+          "#646669",
+          "#88898C",
+          "#ADAEB0",
+          "#D0D1D3",
+          "#EEEEEF"
+        ]
+      },
+      "separator-dark": {
+        "role": "neutral",
+        "displayName": "Night Separator",
+        "canonical": "#263243",
+        "tonalRamp": [
+          "#090B0F",
+          "#21272F",
+          "#3D4652",
+          "#5B6779",
+          "#7E8A9B",
+          "#A5AFBC",
+          "#CBD2DB",
+          "#EAEFF5"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Outline",
+        "canonical": "#C5CED8",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#23272A",
+          "#40464B",
+          "#60676F",
+          "#838A92",
+          "#A9AFB5",
+          "#CDD1D6",
+          "#ECEFF1"
+        ]
+      },
+      "outline-dark": {
+        "role": "neutral",
+        "displayName": "Night Outline",
+        "canonical": "#3A4A5E",
+        "tonalRamp": [
+          "#080B10",
+          "#202730",
+          "#3B4654",
+          "#58687B",
+          "#7B8B9E",
+          "#A3AFBE",
+          "#C9D2DC",
+          "#EAEFF6"
+        ]
+      },
+      "field-outline": {
+        "role": "neutral",
+        "displayName": "Field Outline",
+        "canonical": "#7A8899",
+        "tonalRamp": [
+          "#090B0F",
+          "#21272E",
+          "#3D4651",
+          "#5B6776",
+          "#7E8A99",
+          "#A6AFBA",
+          "#CBD2DA",
+          "#EBEFF4"
+        ]
+      },
+      "field-outline-dark": {
+        "role": "neutral",
+        "displayName": "Night Field Outline",
+        "canonical": "#6B7A8E",
+        "tonalRamp": [
+          "#090B0F",
+          "#21272F",
+          "#3C4653",
+          "#5A6779",
+          "#7D8A9C",
+          "#A5AFBD",
+          "#CAD2DB",
+          "#EAEFF5"
+        ]
+      },
+      "brand": {
+        "role": "primary",
+        "displayName": "SubHub Mint",
+        "canonical": "#1FD1A7",
+        "tonalRamp": [
+          "#001009",
+          "#003122",
+          "#00563D",
+          "#007D5B",
+          "#00A17F",
+          "#6CC1A6",
+          "#A7DFCB",
+          "#D5F8EB"
+        ]
+      },
+      "on-brand": {
+        "role": "primary",
+        "displayName": "Deep Mint Ink",
+        "canonical": "#062B25",
+        "tonalRamp": [
+          "#060D0B",
+          "#1B2A27",
+          "#334A45",
+          "#4D6E67",
+          "#72918A",
+          "#9CB4AE",
+          "#C5D5D1",
+          "#E7F1EF"
+        ]
+      },
+      "brand-ink": {
+        "role": "primary",
+        "displayName": "Mint Ink",
+        "canonical": "#0B7A61",
+        "tonalRamp": [
+          "#010F0A",
+          "#052E23",
+          "#0F5140",
+          "#1A775F",
+          "#4E9A83",
+          "#85BBA9",
+          "#B6DBCD",
+          "#DEF5EC"
+        ]
+      },
+      "brand-ink-dark": {
+        "role": "primary",
+        "displayName": "Mint Ink (Dark = mint)",
+        "canonical": "#1FD1A7",
+        "tonalRamp": [
+          "#001009",
+          "#003122",
+          "#00563D",
+          "#007D5B",
+          "#00A17F",
+          "#6CC1A6",
+          "#A7DFCB",
+          "#D5F8EB"
+        ]
+      },
+      "brand-container": {
+        "role": "primary",
+        "displayName": "Mint Container",
+        "canonical": "#C9F2E6",
+        "tonalRamp": [
+          "#060D0B",
+          "#1B2A26",
+          "#324B44",
+          "#4C6E65",
+          "#719188",
+          "#9CB4AD",
+          "#C4D5D0",
+          "#E6F1EE"
+        ]
+      },
+      "brand-container-dark": {
+        "role": "primary",
+        "displayName": "Night Mint Container",
+        "canonical": "#0F4A3E",
+        "tonalRamp": [
+          "#040E0B",
+          "#152B26",
+          "#2A4D44",
+          "#407165",
+          "#669488",
+          "#94B7AD",
+          "#BFD7D0",
+          "#E3F2EE"
+        ]
+      },
+      "on-brand-container": {
+        "role": "primary",
+        "displayName": "On Mint Container",
+        "canonical": "#062B25",
+        "tonalRamp": [
+          "#060D0B",
+          "#1B2A27",
+          "#334A45",
+          "#4D6E67",
+          "#72918A",
+          "#9CB4AE",
+          "#C5D5D1",
+          "#E7F1EF"
+        ]
+      },
+      "on-brand-container-dark": {
+        "role": "primary",
+        "displayName": "On Night Mint Container",
+        "canonical": "#CFF7EC",
+        "tonalRamp": [
+          "#060D0B",
+          "#1B2A26",
+          "#334B45",
+          "#4D6E65",
+          "#729189",
+          "#9CB4AD",
+          "#C5D5D1",
+          "#E7F1EE"
+        ]
+      },
+      "insight-container": {
+        "role": "primary",
+        "displayName": "Insight Tint",
+        "canonical": "#DFF6EF",
+        "tonalRamp": [
+          "#080C0B",
+          "#202926",
+          "#3B4844",
+          "#586B65",
+          "#7C8E88",
+          "#A4B2AD",
+          "#CAD3D0",
+          "#EAF0EE"
+        ]
+      },
+      "insight-container-dark": {
+        "role": "primary",
+        "displayName": "Night Insight Tint",
+        "canonical": "#12302A",
+        "tonalRamp": [
+          "#070D0B",
+          "#1D2A26",
+          "#364A45",
+          "#506D66",
+          "#759089",
+          "#9FB3AE",
+          "#C6D5D1",
+          "#E8F1EE"
+        ]
+      },
+      "on-insight-container": {
+        "role": "primary",
+        "displayName": "On Insight Tint",
+        "canonical": "#0B5546",
+        "tonalRamp": [
+          "#030E0B",
+          "#112C25",
+          "#244E43",
+          "#387364",
+          "#609687",
+          "#90B8AC",
+          "#BDD8D0",
+          "#E2F3ED"
+        ]
+      },
+      "on-insight-container-dark": {
+        "role": "primary",
+        "displayName": "On Night Insight Tint",
+        "canonical": "#A6EBD8",
+        "tonalRamp": [
+          "#030E0B",
+          "#102C26",
+          "#224E44",
+          "#357364",
+          "#5E9687",
+          "#8FB8AC",
+          "#BCD8D0",
+          "#E1F3EE"
+        ]
+      },
+      "route": {
+        "role": "primary",
+        "displayName": "Route Mint (alias brand)",
+        "canonical": "#1FD1A7",
+        "tonalRamp": [
+          "#001009",
+          "#003122",
+          "#00563D",
+          "#007D5B",
+          "#00A17F",
+          "#6CC1A6",
+          "#A7DFCB",
+          "#D5F8EB"
+        ]
+      },
+      "stop-fill": {
+        "role": "neutral",
+        "displayName": "Stop Fill (alias surface)",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "stop-fill-dark": {
+        "role": "neutral",
+        "displayName": "Night Stop Fill (alias surface)",
+        "canonical": "#161E29",
+        "tonalRamp": [
+          "#090B0E",
+          "#23272C",
+          "#3F464E",
+          "#5E6773",
+          "#818A96",
+          "#A8AFB8",
+          "#CDD1D8",
+          "#ECEFF3"
+        ]
+      },
+      "today-dot": {
+        "role": "neutral",
+        "displayName": "Today Dot (alias ink)",
+        "canonical": "#0F172A",
+        "tonalRamp": [
+          "#090B10",
+          "#222630",
+          "#3E4555",
+          "#5C667C",
+          "#7F899E",
+          "#A6AEBF",
+          "#CBD1DD",
+          "#EBEEF6"
+        ]
+      },
+      "today-dot-dark": {
+        "role": "neutral",
+        "displayName": "Night Today Dot (alias ink)",
+        "canonical": "#E8EEF5",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#242729",
+          "#424549",
+          "#62676C",
+          "#858A8F",
+          "#ABAEB2",
+          "#CFD1D4",
+          "#EDEFF0"
+        ]
+      },
+      "countdown-ink": {
+        "role": "secondary",
+        "displayName": "Countdown Ochre",
+        "canonical": "#9A6700",
+        "tonalRamp": [
+          "#130900",
+          "#362200",
+          "#5E3D00",
+          "#8A5B00",
+          "#AC803E",
+          "#CAA879",
+          "#E5CDAD",
+          "#FBECD8"
+        ]
+      },
+      "countdown-ink-dark": {
+        "role": "secondary",
+        "displayName": "Countdown Amber",
+        "canonical": "#FFB21C",
+        "tonalRamp": [
+          "#160800",
+          "#3C1F00",
+          "#673900",
+          "#965500",
+          "#B97B00",
+          "#D4A55D",
+          "#EDCB9C",
+          "#FFEBCD"
+        ]
+      },
+      "changed-ink": {
+        "role": "secondary",
+        "displayName": "Changed Rust",
+        "canonical": "#A8480A",
+        "tonalRamp": [
+          "#180601",
+          "#411904",
+          "#6F300B",
+          "#A14916",
+          "#C47046",
+          "#DE9C7D",
+          "#F5C5AF",
+          "#FFE7D9"
+        ]
+      },
+      "changed-ink-dark": {
+        "role": "secondary",
+        "displayName": "Changed Ember",
+        "canonical": "#FF8A4C",
+        "tonalRamp": [
+          "#190500",
+          "#441600",
+          "#742C00",
+          "#A74300",
+          "#CB6B38",
+          "#E49A75",
+          "#F9C4AA",
+          "#FFE6D6"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Danger Red",
+        "canonical": "#C8281C",
+        "tonalRamp": [
+          "#1D0201",
+          "#4B0A05",
+          "#7F180F",
+          "#B8271B",
+          "#DC5849",
+          "#F38E7F",
+          "#FFBCB0",
+          "#FFE2DA"
+        ]
+      },
+      "danger-dark": {
+        "role": "status",
+        "displayName": "Night Danger",
+        "canonical": "#FF8378",
+        "tonalRamp": [
+          "#190403",
+          "#441411",
+          "#742824",
+          "#A83E37",
+          "#CC675E",
+          "#E5968D",
+          "#FAC1BA",
+          "#FFE5E0"
+        ]
+      },
+      "on-danger": {
+        "role": "status",
+        "displayName": "On Danger",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "on-danger-dark": {
+        "role": "status",
+        "displayName": "On Night Danger",
+        "canonical": "#2A0603",
+        "tonalRamp": [
+          "#120907",
+          "#34211D",
+          "#5A3C37",
+          "#845A52",
+          "#A77E76",
+          "#C6A59F",
+          "#E2CBC6",
+          "#FAEBE8"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Warning Rust",
+        "canonical": "#A8480A",
+        "tonalRamp": [
+          "#180601",
+          "#411904",
+          "#6F300B",
+          "#A14916",
+          "#C47046",
+          "#DE9C7D",
+          "#F5C5AF",
+          "#FFE7D9"
+        ]
+      },
+      "warning-dark": {
+        "role": "status",
+        "displayName": "Warning Amber",
+        "canonical": "#FDB022",
+        "tonalRamp": [
+          "#160800",
+          "#3C1F00",
+          "#673900",
+          "#965500",
+          "#B97B00",
+          "#D4A55F",
+          "#EDCB9D",
+          "#FFEBCE"
+        ]
+      },
+      "glass-fill": {
+        "role": "material",
+        "displayName": "Glass Fill (white 82%)",
+        "canonical": "#FFFFFFD1",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "glass-fill-dark": {
+        "role": "material",
+        "displayName": "Glass Fill (night 60%)",
+        "canonical": "#0E141C99",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#23272B",
+          "#40454C",
+          "#606770",
+          "#838A93",
+          "#A9AEB6",
+          "#CDD1D6",
+          "#ECEFF2"
+        ]
+      },
+      "glass-stroke": {
+        "role": "material",
+        "displayName": "Glass Highlight (white 70%)",
+        "canonical": "#FFFFFFB2",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "glass-stroke-dark": {
+        "role": "material",
+        "displayName": "Glass Highlight (white 15%)",
+        "canonical": "#FFFFFF26",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "glass-pill": {
+        "role": "material",
+        "displayName": "Glass Pill (mint 8%)",
+        "canonical": "#1FD1A714",
+        "tonalRamp": [
+          "#001009",
+          "#003122",
+          "#00563D",
+          "#007D5B",
+          "#00A17F",
+          "#6CC1A6",
+          "#A7DFCB",
+          "#D5F8EB"
+        ]
+      },
+      "glass-pill-dark": {
+        "role": "material",
+        "displayName": "Glass Pill (white 12%)",
+        "canonical": "#FFFFFF1F",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "on-sub": {
+        "role": "subscription",
+        "displayName": "Glyph on Dark Tile",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "on-light-tile": {
+        "role": "subscription",
+        "displayName": "Glyph on Light Tile (alias on-brand)",
+        "canonical": "#062B25",
+        "tonalRamp": [
+          "#060D0B",
+          "#1B2A27",
+          "#334A45",
+          "#4D6E67",
+          "#72918A",
+          "#9CB4AE",
+          "#C5D5D1",
+          "#E7F1EF"
+        ]
+      },
+      "sub-blue": {
+        "role": "subscription",
+        "displayName": "Route Blue",
+        "canonical": "#007AFF",
+        "tonalRamp": [
+          "#000A21",
+          "#002455",
+          "#00418F",
+          "#0060CD",
+          "#3E87EE",
+          "#79B0FE",
+          "#ADD3FF",
+          "#D8F1FF"
+        ]
+      },
+      "sub-red": {
+        "role": "subscription",
+        "displayName": "Route Red",
+        "canonical": "#FF3B30",
+        "tonalRamp": [
+          "#1D0101",
+          "#4C0906",
+          "#801610",
+          "#B9241C",
+          "#DD5749",
+          "#F48D7F",
+          "#FFBCB1",
+          "#FFE2DA"
+        ]
+      },
+      "sub-green": {
+        "role": "subscription",
+        "displayName": "Route Green",
+        "canonical": "#34C759",
+        "tonalRamp": [
+          "#001101",
+          "#003204",
+          "#00570D",
+          "#007F17",
+          "#2BA348",
+          "#75C380",
+          "#ACE1B1",
+          "#D8F9DB"
+        ]
+      },
+      "sub-orange": {
+        "role": "subscription",
+        "displayName": "Route Orange",
+        "canonical": "#FF9500",
+        "tonalRamp": [
+          "#180600",
+          "#421900",
+          "#713000",
+          "#A44900",
+          "#C77100",
+          "#E09E60",
+          "#F6C79D",
+          "#FFE8CE"
+        ]
+      },
+      "sub-purple": {
+        "role": "subscription",
+        "displayName": "Route Purple",
+        "canonical": "#AF52DE",
+        "tonalRamp": [
+          "#13041B",
+          "#361348",
+          "#5E267A",
+          "#893BB0",
+          "#AC65D2",
+          "#C995E8",
+          "#E5C1FB",
+          "#FBE5FF"
+        ]
+      },
+      "sub-pink": {
+        "role": "subscription",
+        "displayName": "Route Pink",
+        "canonical": "#FF2D55",
+        "tonalRamp": [
+          "#1D0104",
+          "#4B0713",
+          "#801227",
+          "#B81F3C",
+          "#DD5461",
+          "#F48B8F",
+          "#FFBABC",
+          "#FFE1E1"
+        ]
+      },
+      "sub-indigo": {
+        "role": "subscription",
+        "displayName": "Route Indigo",
+        "canonical": "#5856D6",
+        "tonalRamp": [
+          "#070720",
+          "#1E1E53",
+          "#38378B",
+          "#5453C8",
+          "#757BE9",
+          "#9DA6FA",
+          "#C4CCFF",
+          "#E6ECFF"
+        ]
+      },
+      "sub-teal": {
+        "role": "subscription",
+        "displayName": "Route Teal",
+        "canonical": "#00C7BE",
+        "tonalRamp": [
+          "#00100E",
+          "#00302D",
+          "#00544F",
+          "#007B74",
+          "#009E97",
+          "#6BBFB8",
+          "#A7DED8",
+          "#D5F7F3"
+        ]
+      },
+      "sub-yellow": {
+        "role": "subscription",
+        "displayName": "Route Yellow",
+        "canonical": "#FFD60A",
+        "tonalRamp": [
+          "#120A00",
+          "#342400",
+          "#5B4100",
+          "#856100",
+          "#A78600",
+          "#C5AD51",
+          "#E1D196",
+          "#F9EFCA"
+        ]
+      },
+      "sub-gray": {
+        "role": "subscription",
+        "displayName": "Route Gray",
+        "canonical": "#8E8E93",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#262628",
+          "#454548",
+          "#66666A",
+          "#89898D",
+          "#ADADB1",
+          "#D1D1D3",
+          "#EEEEF0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display 52 Bold",
+        "purpose": "The monthly total figure only."
+      },
+      "large-title": {
+        "displayName": "Large Title 34 Bold",
+        "purpose": "iOS large navigation titles on top-level tabs."
+      },
+      "title": {
+        "displayName": "Title 28 Bold",
+        "purpose": "The ₩ mark beside the total."
+      },
+      "headline-small": {
+        "displayName": "Headline Small 24 SemiBold",
+        "purpose": "Android dialog titles."
+      },
+      "countdown": {
+        "displayName": "Countdown 22 Bold",
+        "purpose": "D-n, \"오늘 결제\" and dense ranges (\"D-3~6\") on near route stops; Upcoming stop-card D-n."
+      },
+      "title-medium": {
+        "displayName": "Title 22 SemiBold",
+        "purpose": "Android top app bar title (M3 Title Large), e.g. \"11월 구독료 · 6개\"."
+      },
+      "headline": {
+        "displayName": "Headline 17 SemiBold",
+        "purpose": "Empty-state title, inline iOS nav title, sheet titles."
+      },
+      "body-17": {
+        "displayName": "Body 17 Regular",
+        "purpose": "iOS 17pt controls: NavBar buttons, alert actions."
+      },
+      "body": {
+        "displayName": "Body 16 Regular",
+        "purpose": "Body copy, list labels."
+      },
+      "body-reading": {
+        "displayName": "Body 16 Regular LH26",
+        "purpose": "Long-form reading only (privacy policy)."
+      },
+      "body-strong": {
+        "displayName": "Body 16 SemiBold",
+        "purpose": "Row names, amounts, button labels."
+      },
+      "callout": {
+        "displayName": "Callout 15 Medium",
+        "purpose": "Summary lines, iOS top-row caption."
+      },
+      "callout-strong": {
+        "displayName": "Callout 15 SemiBold",
+        "purpose": "Section headers, emphasized figures."
+      },
+      "footnote": {
+        "displayName": "Footnote 13 Regular",
+        "purpose": "Row details, converted amounts, FX note."
+      },
+      "footnote-medium": {
+        "displayName": "Footnote 13 Medium",
+        "purpose": "Route card header and count."
+      },
+      "footnote-strong": {
+        "displayName": "Footnote 13 SemiBold",
+        "purpose": "Selected iOS segment label."
+      },
+      "caption": {
+        "displayName": "Caption 12 Medium",
+        "purpose": "Far-stop names, 오늘 caption, end date, nav labels."
+      },
+      "caption-strong": {
+        "displayName": "Caption 12 SemiBold",
+        "purpose": "Near-stop \"name ₩amount\", cluster detail, \"요금 변경\", \"새 정류장\", \"+n\" badges, active nav label."
+      },
+      "tab": {
+        "displayName": "Tab 11 Medium",
+        "purpose": "iOS tab labels, route scale."
+      }
+    },
+    "shadows": [
+      {
+        "name": "liquid-glass-ambient",
+        "value": "0 8px 24px rgba(15, 23, 42, 0.10)",
+        "purpose": "Only with the iOS Liquid Glass material (tab bar, system menus). Kept by user decision as part of the system material."
+      },
+      {
+        "name": "m3-level-2",
+        "value": "0 1px 2px rgba(0,0,0,0.30), 0 2px 6px 2px rgba(0,0,0,0.15)",
+        "purpose": "Figma effect style v2/Elevation/M3 Level 2. Android menus (category dropdown) only."
+      },
+      {
+        "name": "m3-level-3",
+        "value": "0 1px 3px rgba(0,0,0,0.30), 0 4px 8px 3px rgba(0,0,0,0.15)",
+        "purpose": "Figma effect style v2/Elevation/M3 Level 3. Android Dialog and BottomSheet only."
+      },
+      {
+        "name": "ios-switch-knob",
+        "value": "0 3px 8px rgba(0,0,0,0.15), 0 3px 1px rgba(0,0,0,0.06)",
+        "purpose": "Native iOS switch knob shadow, reproduced only to match the OS."
+      },
+      {
+        "name": "ios-segmented-thumb",
+        "value": "0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04)",
+        "purpose": "Native iOS segmented thumb shadow, reproduced only to match the OS."
+      }
+    ],
+    "effects": [
+      {
+        "name": "v2/Material/Liquid Glass",
+        "value": "Figma GLASS: frost 24, refraction 0.6, depth 16, dispersion 0.1, light 0.6 @ -45deg; fill color/glass-fill; 1px inner color/glass-stroke; + liquid-glass-ambient shadow",
+        "purpose": "iOS 26 tab bar capsule, NavBar glass buttons (back circle, text capsules, mint confirm capsule) and system menus only."
+      },
+      {
+        "name": "v2/Elevation/M3 Level 2 / Level 3",
+        "value": "see shadows m3-level-2 / m3-level-3",
+        "purpose": "Android-only elevation: Level 2 menus, Level 3 Dialog and BottomSheet. iOS stays flat except Liquid Glass."
+      }
+    ],
+    "motion": [
+      {
+        "name": "route-day-shift",
+        "value": "200ms, standard easing (cubic-bezier(0.2, 0, 0, 1)), line shifts one day left",
+        "purpose": "Contract intent (Figma is static): on day change; crossfade under Reduce Motion."
+      },
+      {
+        "name": "navigation",
+        "value": "platform default",
+        "purpose": "Push and sheet transitions only."
+      }
+    ],
+    "modes": {
+      "light": "Figma mode 65:0",
+      "dark": "Figma mode 65:1",
+      "convention": "frontmatter keys ending in -dark hold the Dark value; unsuffixed keys are Light or mode-invariant"
+    },
+    "tileGlyph": {
+      "collection": "SubHub v2 · Tile glyph (VariableCollectionId:108:9188)",
+      "variable": "glyph/on-tile",
+      "modes": {
+        "On dark tile": "color/on-sub #FFFFFF — red, pink, blue, indigo, purple, gray",
+        "On light tile": "color/on-brand #062B25 — orange, green, teal, yellow"
+      },
+      "rule": "Fixed per tile colour, never per Light/Dark."
+    },
+    "aliases": {
+      "route": "color/brand",
+      "stop-fill": "color/surface",
+      "today-dot": "color/ink",
+      "sheet-grouped": "color/bg (Light and Dark)",
+      "control-fill": "L color/surface-2, D #303C4E",
+      "on-light-tile": "color/on-brand"
+    },
+    "reserved": {
+      "countdown": "#FFB21C amber fill, reserved, unused in v2",
+      "on-countdown": "#13233A, reserved",
+      "bar": "#F9FAFBF0 / #161E29F0 v1 tab-bar stand-in; superseded by glass-fill (not verified per node)"
+    },
+    "routeGeometry": {
+      "trackHeight": 156,
+      "lineY": 78,
+      "lineWidth": 6,
+      "trackStartX": 12,
+      "stopX": "12 + (trackWidth - 22) * dayOffset / 30",
+      "window": "today + 29 days",
+      "ticks": "7, 14, 21 days (ink-3 1.5x14) + terminus at 30",
+      "nearLabelGap": 34,
+      "farLabelGap": 14,
+      "labelClearance": "10pt horizontal / 4pt vertical",
+      "clusterBelowDays": 2,
+      "dotModeAtStops": 10,
+      "cardHeight": {
+        "Stops": 242,
+        "Stops+More": 268,
+        "Empty": 246
+      },
+      "clusterLabel": "range \"D-3~6\" (Countdown 22, countdown-ink) + \"+n\" badge + \"first 외 n · ₩sum\" (Caption Strong); D-1 merges into Origin",
+      "newStop": "Far + 2px brand-ink ring 28x28 + \"새 정류장\" Caption 12 SemiBold brand-ink (add completion)"
+    },
+    "platforms": {
+      "ios": {
+        "width": "393pt",
+        "statusBar": "54pt",
+        "tabBar": "floating 345x62 capsule, 24 side inset, 8 above 34pt home indicator; component 393x104",
+        "scrollBottomPadding": 120,
+        "icons": "lucide, 24 grid, stroke 2 (1.75 in tabs)",
+        "controls": "iOS 26: Liquid Glass tab bar and NavBar buttons; native switch (off track ios-fill) and segmented (track ios-fill-tertiary, thumb segmented-thumb with native shadow)"
+      },
+      "android": {
+        "width": "412dp",
+        "statusBar": "40dp edge-to-edge",
+        "topAppBar": "64dp small",
+        "fab": "56dp",
+        "navigationBar": "80dp + 24dp gesture",
+        "scrollBottomPadding": 192,
+        "icons": "Material Symbols Rounded, wght 400, FILL 0 / FILL 1 active, 24dp",
+        "elevation": "M3 Level 2 menus; M3 Level 3 Dialog, BottomSheet; nothing else"
+      }
+    },
+    "iconStyles": {
+      "v2/Icon/Material 24": "Material Symbols Rounded FILL 0, 24dp (Android)",
+      "v2/Icon/Material 24 Filled": "FILL 1, active nav item"
+    },
+    "fontStandIn": {
+      "brand": "Paperlogy 400/500/600/700, tnum",
+      "figmaStandIn": "Gothic A1 renders in Figma and every v2 screenshot only because Paperlogy is not installed there; not an app fallback. Paperlogy is binding (PRODUCT.md)."
+    },
+    "source": {
+      "figmaFileKey": "wU1zXXk4Wl6vGYUYGewUHW",
+      "pages": {
+        "v2 · Foundations": "65:366",
+        "v2 · Home": "65:367",
+        "v2 · Upcoming": "103:366",
+        "v2 · Analytics": "101:3696",
+        "v2 · Detail": "99:4536",
+        "v2 · Settings": "99:10827",
+        "v2 · Add Flow": "100:882",
+        "v2 · Capture & Feedback": "100:1012"
+      },
+      "variableCollections": [
+        "VariableCollectionId:65:368",
+        "VariableCollectionId:108:9188"
+      ],
+      "notDocumented": "app/ code and un-prefixed v1 Figma pages",
+      "componentIds": {
+        "v2/Button Secondary": "188:7023",
+        "v2/Icon/Material/check_circle": "188:2012",
+        "RouteStop State=New": "188:6968..188:7003"
+      }
+    },
+    "voice": {
+      "ui": "해요체 (e.g. 구독을 추가했어요 / 아직 구독이 없어요 / Netflix 구독을 삭제할까요? / 유효한 금액을 입력해 주세요)",
+      "legal": "합니다체 (privacy policy and legal documents)"
+    },
+    "accessibility": {
+      "homeTotalLabel": "11월 구독료 81,680원, 구독 6개"
+    },
+    "shareRounding": "largest remainder; displayed shares sum to 100; 누적 = running sum of displayed shares"
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action of a view: mint fill, on-brand label, 48 tall. Capture-first action (\"AI 사진 촬영\", \"광고 보고 1회 더 촬영\").",
+      "html": "<button class=\"ds-btn-primary\">AI 사진 촬영</button>",
+      "css": ".ds-btn-primary{font-family:Paperlogy,sans-serif;font-variant-numeric:tabular-nums;background:#1FD1A7;color:#062B25;font-size:16px;font-weight:600;line-height:22px;height:48px;padding:0 24px;border:none;border-radius:16px;cursor:pointer;transition:opacity .15s}.ds-btn-primary:hover{opacity:.92}.ds-btn-primary:active{opacity:.8}.ds-btn-primary:focus-visible{outline:2px solid #0B7A61;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button (iOS)",
+      "kind": "button",
+      "refersTo": "button-secondary-ios",
+      "description": "v2/Button Secondary iOS: control-fill with ink label; Disabled label ink-3.",
+      "html": "<button class=\"ds-btn-sec-ios\">광고 보고 1회 더 받기</button>",
+      "css": ".ds-btn-sec-ios { background: #E9EDF1; color: #0F172A; font-family: Paperlogy, sans-serif; font-weight: 600; font-size: 16px; line-height: 22px; height: 48px; padding: 0 24px; border: none; border-radius: 16px; transition: filter 0.15s; } .ds-btn-sec-ios:hover { filter: brightness(0.97); } .ds-btn-sec-ios:active { filter: brightness(0.93); } .ds-btn-sec-ios:focus-visible { outline: 2px solid #0B7A61; outline-offset: 2px; } .ds-btn-sec-ios:disabled { color: #5B6B80; }"
+    },
+    {
+      "name": "Secondary Button (Android)",
+      "kind": "button",
+      "refersTo": "button-secondary-android",
+      "description": "v2/Button Secondary Android: M3 tonal, brand-container with on-brand-container label; Disabled ink 12% container / 38% label.",
+      "html": "<button class=\"ds-btn-sec-and\">광고 보고 1회 더 받기</button>",
+      "css": ".ds-btn-sec-and { background: #C9F2E6; color: #062B25; font-family: Paperlogy, sans-serif; font-weight: 600; font-size: 16px; line-height: 22px; height: 48px; padding: 0 24px; border: none; border-radius: 16px; transition: filter 0.15s; } .ds-btn-sec-and:hover { filter: brightness(0.97); } .ds-btn-sec-and:focus-visible { outline: 2px solid #0B7A61; outline-offset: 2px; } .ds-btn-sec-and:disabled { background: rgba(15,23,42,0.12); color: rgba(15,23,42,0.38); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on white surfaces: transparent, 1px ink-3 stroke, ink label.",
+      "html": "<button class=\"ds-btn-outline\">직접 입력</button>",
+      "css": ".ds-btn-outline{font-family:Paperlogy,sans-serif;font-variant-numeric:tabular-nums;background:transparent;color:#0F172A;font-size:16px;font-weight:600;line-height:22px;height:48px;padding:0 24px;border:1px solid #5B6B80;border-radius:16px;cursor:pointer;transition:background .15s}.ds-btn-outline:hover{background:#F3F5F7}.ds-btn-outline:focus-visible{outline:2px solid #0B7A61;outline-offset:2px}"
+    },
+    {
+      "name": "Route Map",
+      "kind": "custom",
+      "refersTo": "route-map",
+      "description": "Signature: 30-day mint route from 오늘; stops at real day offsets; near labels (D-n countdown-ink + name ₩amount), far labels (short name), Changed marker, ticks and scale.",
+      "html": "<div class=\"ds-rm\"><div class=\"ds-rm-h\"><span>결제 노선 · 앞으로 30일</span><span class=\"ds-rm-c\">6개 정류장</span></div><div class=\"ds-rm-t\"><div class=\"ds-rm-line\"></div><i class=\"ds-tick\" style=\"left:calc(12px + (100% - 22px)*0.2333)\"></i><i class=\"ds-tick\" style=\"left:calc(12px + (100% - 22px)*0.4667)\"></i><i class=\"ds-tick\" style=\"left:calc(12px + (100% - 22px)*0.7)\"></i><span class=\"ds-today\"></span><span class=\"ds-today-c\">오늘</span><span class=\"ds-stop\" style=\"left:calc(12px + (100% - 22px)*0.0667 - 8px);border-color:#FF9500\"></span><div class=\"ds-near ds-up\" style=\"left:calc(12px + (100% - 22px)*0.0667 - 8px)\"><b>D-2</b><span>쿠팡 와우 ₩7,890</span></div><span class=\"ds-stop\" style=\"left:calc(12px + (100% - 22px)*0.1667 - 8px);border-color:#007AFF;box-shadow:0 0 0 1px #5B6B80,0 0 0 3px #fff,0 0 0 5px #A8480A\"></span><div class=\"ds-near ds-dn\" style=\"left:calc(12px + (100% - 22px)*0.1667 - 8px)\"><b>D-5</b><span>iCloud+ ₩4,400 <em>요금 변경</em></span></div><span class=\"ds-stop\" style=\"left:calc(12px + (100% - 22px)*0.4 - 8px);border-color:#FF3B30\"></span><span class=\"ds-far ds-fu\" style=\"left:calc(12px + (100% - 22px)*0.4 - 20px)\">Netflix</span><span class=\"ds-stop\" style=\"left:calc(12px + (100% - 22px)*0.6333 - 8px);border-color:#FF2D55\"></span><span class=\"ds-far ds-fd\" style=\"left:calc(12px + (100% - 22px)*0.6333 - 26px)\">YouTube</span><span class=\"ds-stop\" style=\"left:calc(12px + (100% - 22px)*0.9333 - 8px);border-color:#00C7BE\"></span><span class=\"ds-far ds-fd\" style=\"left:calc(12px + (100% - 22px)*0.9333 - 44px)\">ChatGPT</span></div><div class=\"ds-rm-s\"><span style=\"left:calc(12px + (100% - 22px)*0.2333 - 8px)\">7일</span><span style=\"left:calc(12px + (100% - 22px)*0.4667 - 10px)\">14일</span><span style=\"left:calc(12px + (100% - 22px)*0.7 - 10px)\">21일</span><span class=\"ds-end\">12/22</span></div></div>",
+      "css": ".ds-rm{font-family:Paperlogy,sans-serif;font-variant-numeric:tabular-nums;background:#FFFFFF;border-radius:16px;padding:16px;width:329px;color:#0F172A}.ds-rm-h{display:flex;justify-content:space-between;font-size:13px;font-weight:500;line-height:18px;color:#4D5B6E}.ds-rm-c{color:#0B7A61}.ds-rm-t{position:relative;height:156px}.ds-rm-line{position:absolute;left:12px;right:10px;top:75px;height:6px;border-radius:3px;background:#1FD1A7}.ds-tick{position:absolute;top:71px;width:1.5px;height:14px;background:#5B6B80}.ds-today{position:absolute;left:3px;top:69px;width:18px;height:18px;border-radius:9px;background:#0F172A}.ds-today-c{position:absolute;left:0;top:92px;font-size:12px;font-weight:500;color:#4D5B6E}.ds-stop{position:absolute;top:70px;width:8px;height:8px;border:4px solid;border-radius:50%;background:#FFFFFF;box-shadow:0 0 0 1px #5B6B80}.ds-near{position:absolute;width:150px;display:flex;flex-direction:column}.ds-near b{font-size:22px;line-height:26px;font-weight:700;letter-spacing:-.003em;color:#9A6700}.ds-near span{font-size:12px;font-weight:600;line-height:16px}.ds-near em{font-style:normal;color:#A8480A}.ds-up{top:2px}.ds-dn{top:112px}.ds-far{position:absolute;font-size:12px;font-weight:500;line-height:16px;color:#4D5B6E}.ds-fu{top:46px}.ds-fd{top:94px}.ds-rm-s{position:relative;height:18px;border-top:1px solid #E6E8EC;font-size:11px;font-weight:500;line-height:13px;color:#4D5B6E}.ds-rm-s span{position:absolute;top:4px}.ds-rm-s .ds-end{right:0;font-size:12px}.ds-stop:hover{transform:scale(1.15);transition:transform .2s cubic-bezier(.2,0,0,1)}"
+    },
+    {
+      "name": "Total Block",
+      "kind": "custom",
+      "refersTo": "total-block",
+      "description": "Monthly total: ₩ + Display 52 figure, sub line, optional FX note.",
+      "html": "<div class=\"ds-total\"><div class=\"ds-tl\">이번 달 구독료</div><div class=\"ds-tf\"><span class=\"ds-won\">₩</span>81,680</div><div class=\"ds-ts\">연간 <b>₩980,160</b> · 다음 결제까지 <b>2일</b></div><div class=\"ds-fx\">환율 1,450원/$ 기준</div></div>",
+      "css": ".ds-total{font-family:Paperlogy,sans-serif;font-variant-numeric:tabular-nums;background:#F3F5F7;color:#0F172A;padding:4px 20px 20px}.ds-tl{font-size:15px;font-weight:500;line-height:20px;color:#4D5B6E}.ds-tf{font-size:52px;font-weight:700;line-height:56px;letter-spacing:-.015em}.ds-won{font-size:28px;line-height:34px;color:#5B6B80;margin-right:2px}.ds-ts{font-size:15px;font-weight:500;line-height:20px;color:#4D5B6E;margin-top:4px}.ds-ts b{font-weight:600;color:#0F172A}.ds-fx{font-size:13px;line-height:18px;color:#5B6B80;margin-top:4px}"
+    },
+    {
+      "name": "Subscription Row",
+      "kind": "card",
+      "refersTo": "subscription-row",
+      "description": "Icon tile (glyph colour by tile colour), name + detail, right-aligned amount; foreign currency with converted line; Changed marker in changed-ink.",
+      "html": "<div class=\"ds-list\"><div class=\"ds-sr\"><div class=\"ds-tile\" style=\"background:#00C7BE\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#062B25\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/></svg></div><div class=\"ds-st\"><div class=\"ds-sn\">ChatGPT Plus</div><div class=\"ds-sd\">매월 21일 · 생산성</div></div><div class=\"ds-sa\"><div>$20.00</div><div class=\"ds-cv\">≈ ₩29,000</div></div></div><div class=\"ds-sr\"><div class=\"ds-tile\" style=\"background:#007AFF\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z\"/></svg></div><div class=\"ds-st\"><div class=\"ds-sn\">iCloud+<span class=\"ds-chg\"><b></b>요금 변경</span></div><div class=\"ds-sd\">매월 28일 · 클라우드</div></div><div class=\"ds-sa\"><div>₩4,400</div></div></div></div>",
+      "css": ".ds-list{font-family:Paperlogy,sans-serif;font-variant-numeric:tabular-nums;background:#FFFFFF;border-radius:16px;width:361px;overflow:hidden}.ds-sr{display:flex;align-items:center;gap:12px;min-height:64px;padding:0 16px;position:relative;transition:background .15s}.ds-sr:hover{background:#E9EDF1}.ds-sr+.ds-sr:before{content:\"\";position:absolute;top:0;left:64px;right:0;border-top:1px solid #E6E8EC}.ds-tile{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}.ds-st{flex:1}.ds-sn{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;line-height:22px;color:#0F172A}.ds-sd{font-size:13px;line-height:18px;color:#4D5B6E}.ds-sa{text-align:right;font-size:16px;font-weight:600;line-height:22px;color:#0F172A}.ds-cv{font-size:13px;font-weight:400;line-height:18px;color:#4D5B6E}.ds-chg{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#A8480A}.ds-chg b{width:6px;height:6px;border-radius:3px;background:#A8480A}"
+    },
+    {
+      "name": "iOS Segmented",
+      "kind": "chip",
+      "refersTo": "segmented-ios-selected",
+      "description": "Native iOS segmented control: segmented-thumb (native shadow, no stroke) on an ios-fill-tertiary track.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button class=\"ds-seg-i ds-seg-on\">구독별</button><button class=\"ds-seg-i\">카테고리별</button></div>",
+      "css": ".ds-seg{font-family:Paperlogy,sans-serif;font-variant-numeric:tabular-nums;display:flex;width:361px;padding:4px;border-radius:10px;background:rgba(118,118,128,0.12)}.ds-seg-i{flex:1;height:32px;border:1px solid transparent;border-radius:6px;background:transparent;font-size:13px;font-weight:400;color:#4D5B6E;cursor:pointer}.ds-seg-i:hover{color:#0F172A}.ds-seg-on{background:#FFFFFF;border-color:transparent;box-shadow:0 3px 8px rgba(0,0,0,0.12),0 3px 1px rgba(0,0,0,0.04);font-weight:600;color:#0F172A}.ds-seg-i:focus-visible{outline:2px solid #0B7A61}"
+    },
+    {
+      "name": "Android Segmented",
+      "kind": "chip",
+      "refersTo": "segmented-android-selected",
+      "description": "M3 segmented buttons: selected = brand-container fill + check; field-outline border.",
+      "html": "<div class=\"ds-m3seg\"><button class=\"ds-m3s\">구독별</button><button class=\"ds-m3s ds-m3s-on\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#062B25\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M5 12l5 5 9-10\"/></svg>카테고리별</button></div>",
+      "css": ".ds-m3seg{font-family:Paperlogy,sans-serif;font-variant-numeric:tabular-nums;display:flex;width:380px;border:1px solid #7A8899;border-radius:20px;overflow:hidden}.ds-m3s{flex:1;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;border:none;background:transparent;font-size:15px;font-weight:500;color:#0F172A;cursor:pointer}.ds-m3s+.ds-m3s{border-left:1px solid #7A8899}.ds-m3s:hover{background:rgba(15,23,42,.06)}.ds-m3s-on{background:#C9F2E6;color:#062B25}.ds-m3s:focus-visible{outline:2px solid #0B7A61;outline-offset:-2px}"
+    },
+    {
+      "name": "Insight Banner",
+      "kind": "card",
+      "refersTo": "insight-banner",
+      "description": "Informational mint tint (Analytics insight); not a selection state.",
+      "html": "<div class=\"ds-ins\">상위 3개가 지출의 70%예요</div>",
+      "css": ".ds-ins{font-family:Paperlogy,sans-serif;font-variant-numeric:tabular-nums;width:329px;padding:12px 16px;border-radius:16px;background:#DFF6EF;color:#0B5546;font-size:15px;font-weight:600;line-height:20px}"
+    },
+    {
+      "name": "iOS Liquid Glass Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar-ios",
+      "description": "Floating glass capsule; selected item in glass-pill bubble with brand-ink; others ink-2. Liquid Glass is iOS-chrome only (tab bar, NavBar buttons, system menus).",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab ds-on\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>홈</a><a class=\"ds-tab\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/></svg>결제 예정</a><a class=\"ds-tab\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/></svg>분석</a><a class=\"ds-tab\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg>설정</a></nav>",
+      "css": ".ds-tabs{font-family:Paperlogy,sans-serif;font-variant-numeric:tabular-nums;display:flex;width:345px;height:62px;padding:4px;box-sizing:border-box;border-radius:31px;background:rgba(255,255,255,.82);backdrop-filter:blur(24px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 8px 24px rgba(15,23,42,.10)}.ds-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:27px;font-size:11px;font-weight:500;line-height:13px;color:#4D5B6E;text-decoration:none;transition:background .2s}.ds-tab:hover{color:#0F172A}.ds-tab.ds-on{background:rgba(31,209,167,.08);color:#0B7A61}.ds-tab:focus-visible{outline:2px solid #0B7A61;outline-offset:-2px}"
+    },
+    {
+      "name": "Android Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar-android",
+      "description": "M3 nav bar on surface-2, no shadow; active item brand-container pill with filled icon.",
+      "html": "<nav class=\"ds-m3\"><a class=\"ds-m3i ds-m3on\" href=\"#\"><span class=\"ds-m3p\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"#062B25\"><path d=\"M4 21V9l8-6 8 6v12h-6v-7h-4v7z\"/></svg></span>홈</a><a class=\"ds-m3i\" href=\"#\"><span class=\"ds-m3p\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#4D5B6E\" stroke-width=\"2\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16\"/></svg></span>결제 예정</a><a class=\"ds-m3i\" href=\"#\"><span class=\"ds-m3p\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#4D5B6E\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M6 20V12M12 20V5M18 20v-9\"/></svg></span>분석</a><a class=\"ds-m3i\" href=\"#\"><span class=\"ds-m3p\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#4D5B6E\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg></span>설정</a></nav>",
+      "css": ".ds-m3{font-family:Paperlogy,sans-serif;font-variant-numeric:tabular-nums;display:flex;width:412px;height:80px;background:#E9EDF1}.ds-m3i{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:500;line-height:16px;color:#4D5B6E;text-decoration:none}.ds-m3p{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;transition:background .15s}.ds-m3i:hover .ds-m3p{background:rgba(15,23,42,.06)}.ds-m3on{color:#0F172A;font-weight:600}.ds-m3on .ds-m3p{background:#C9F2E6}.ds-m3i:focus-visible{outline:2px solid #0B7A61}"
+    },
+    {
+      "name": "Android Text Field",
+      "kind": "input",
+      "refersTo": "text-field-android",
+      "description": "M3 outlined field: field-outline at rest, 2px brand-ink focused, 2px danger on error.",
+      "html": "<label class=\"ds-tf\"><span class=\"ds-tf-l\">서비스 이름</span><input class=\"ds-tf-i\" value=\"ChatGPT Plus\"></label>",
+      "css": ".ds-tf{font-family:Paperlogy,sans-serif;font-variant-numeric:tabular-nums;position:relative;display:block;width:361px}.ds-tf-l{position:absolute;left:12px;top:-8px;padding:0 4px;background:#FFFFFF;font-size:12px;font-weight:500;line-height:16px;color:#4D5B6E}.ds-tf-i{box-sizing:border-box;width:100%;height:56px;padding:0 16px;border:1px solid #7A8899;border-radius:4px;background:transparent;font:inherit;font-size:16px;color:#0F172A}.ds-tf-i:hover{border-color:#0F172A}.ds-tf-i:focus-visible{outline:none;border:2px solid #0B7A61;padding:0 15px}.ds-tf:focus-within .ds-tf-l{color:#0B7A61}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Route Line",
+    "overview": "SubHub v2 treats your month as a bus route. Each screen first answers how much you pay this month, with one very large figure on quiet neutral ground. On Home, a white card then draws one mint line that runs 30 days forward from a solid \"오늘\" dot. Each payment is a stop on that line, placed at its real day offset. The nearest stops announce themselves like the next bus: a large D-n in countdown ink, then the name and amount. Farther stops show only a short name. Everything below the card is a calm, native grouped list. The same route language appears elsewhere: the Upcoming calendar draws a short route segment between the week's paydays, the Detail header shows a mini route from 오늘 to the next payment, and the add-completion screen marks the new subscription as a \"새 정류장\".\n\nThe ground is flat and quiet. Neutral ground and ink text carry the page. Mint has three jobs: it is the route line, the action color and the mark of selection. Subscription route colors are quarantined to identity marks. Two text voices carry meaning: countdown ink means \"this many days\" and changed ink means \"the price changed\". There are no gradients, no decorative shadows and no game-like reward language. Numbers are tabular and right-aligned, so amounts line up like a timetable. UI copy speaks in 해요체.\n\nThe system is adaptive. iOS gets HIG structure on iOS 26: large titles, inset-grouped rows, sheets with a 38pt top radius, and the Liquid Glass floating tab bar and glass navigation buttons. Native switches and segmented controls use the system fills. Android gets Material 3 structure: a small top app bar, a 56dp FAB, a tonal navigation bar with a pill indicator, outlined text fields, tonal secondary buttons, dialogs and bottom sheets with a 28dp radius, M3 elevation on menus, dialogs and bottom sheets, and Material Symbols Rounded. Both platforms share the same tokens, the same route line and the same Paperlogy.",
+    "keyCharacteristics": [
+      "One big monthly total (Display 52 Bold) as the first thing read on Home. The other tabs open with a large title and a summary line.",
+      "One mint route line: a 30-day track with stops placed by real day offset, labelled in two tiers (near and far).",
+      "Countdown ink is used only for D-n. Changed ink is used only for \"요금 변경\". They never swap.",
+      "Subscription colors appear only on stop rings, payday dots, icon tiles, swatches and share bars.",
+      "Depth is flat color and tonal layering. Two platform exceptions: iOS Liquid Glass, and M3 elevation on Android menus, dialogs and bottom sheets.",
+      "Paperlogy for all text, tabular figures, amounts right-aligned, 해요체 copy."
+    ],
+    "rules": [
+      {
+        "name": "The Color Quarantine Rule",
+        "body": "Subscription colors appear only as identity marks: stop rings, calendar payday dots, icon tiles, color swatches and Analytics share bars. They are never used for text, row backgrounds or decorative fills.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mint Means Go Rule",
+        "body": "Mint fill is for actions and selection only: Primary, the add button, FAB, Switch On, the iOS NavBar confirm, and the selected tab or segment through its derivatives. The one structural exception is the route itself (line, calendar segment, Detail mini route). Informational mint uses insight-container, never brand-container.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Countdown ink is used only for D-n figures (including \"오늘 결제\" and dense ranges like \"D-3~6\"). Changed ink is used only for \"요금 변경\". Neither marks an action, and neither is ever used as a fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Timetable Figures Rule",
+        "body": "Every amount and count uses tabular figures and sits right-aligned in its column.",
+        "section": "typography"
+      },
+      {
+        "name": "The Money Format Rule",
+        "body": "KRW is written `₩13,500`, with no decimals and comma grouping. A foreign-currency subscription shows its own currency first (`$20.00`) with `≈ ₩29,000` beneath it, both right-aligned. When any foreign currency contributes to a total, the summary carries the FX note \"환율 1,450원/$ 기준\" (Footnote, ink-3) on Home, Analytics and the Add form.",
+        "section": "typography"
+      },
+      {
+        "name": "The 해요체 Rule",
+        "body": "All UI copy uses 해요체:",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Color Rule",
+        "body": "No gradients, no decorative shadows, no glows. Separation comes from tone, a hairline or a scrim. The only exceptions are the platform's own: iOS Liquid Glass and native control rendering, and M3 Level 2 and 3 on Android menus, dialogs and bottom sheets.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Platform Material Rule",
+        "body": "Liquid Glass belongs to iOS system chrome: the tab bar, NavBar buttons and system menus. M3 elevation belongs to Android menus, dialogs and bottom sheets. Never put glass or elevation on cards, lists, the route card or the ground, and never borrow one platform's material for the other.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Real Days Rule",
+        "body": "A stop's position is its real day offset on the 30-day track, and it is never nudged for layout. Collisions are resolved by side, tier, merging or collapsing to Dot, never by moving a stop.",
+        "section": "components"
+      },
+      {
+        "name": "The Text Carries Meaning Rule",
+        "body": "The mint line and the ring colors are structure. Every meaningful stop carries a text label: D-n, name, amount, \"요금 변경\" or \"새 정류장\".",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** lead Home with the total in Display 52 Bold, with the ₩ mark in Title 28 ink-3 beside it, under the title \"11월 구독료 · n개\".",
+      "**Do** place every stop at x = 12 + (track − 22) × day ÷ 30, and resolve collisions by side, tier, cluster (a range like \"D-3~6\" with \"+n\"), Origin merge or Dot, never by moving the stop.",
+      "**Do** write D-n (and \"오늘 결제\") in countdown-ink, and write \"요금 변경\" in changed-ink as a dot or ring plus the word, until the subscription is viewed.",
+      "**Do** set icon-tile glyphs by tile color: white on red, pink, blue, indigo, purple and gray; #062B25 on orange, green, teal and yellow; in both modes.",
+      "**Do** format money as `₩13,500`, and foreign amounts as `$20.00` with `≈ ₩29,000` beneath, tabular and right-aligned. Add the FX note to any total that includes a converted amount.",
+      "**Do** round shares with largest remainder, so the percentages on a screen sum to 100.",
+      "**Do** write UI copy in 해요체, and keep legal documents in 합니다체.",
+      "**Do** use HIG structure and native iOS 26 controls (glass chrome, ios-fill tracks) on iOS, and Material 3 structure (tonal Secondary, M3 Level 2 and 3 on menus, dialogs and sheets) on Android, with the same tokens and Paperlogy on both.",
+      "**Do** keep the ad banner below the route card.",
+      "**Do** use the scrim token, a sheet ground (surface-sheet or sheet-grouped) and the 38 (iOS sheet) or 28 (alerts, dialogs, bottom sheets) radius for every modal."
+    ],
+    "donts": [
+      "**Don't** use subscription colors anywhere except stop rings, payday dots, icon tiles, swatches and share bars.",
+      "**Don't** use mint fill for anything that is not an action, a selection or the route itself. Informational mint uses insight-container.",
+      "**Don't** swap the two voices: countdown-ink never marks a price change, changed-ink never marks time, and neither is used as a fill.",
+      "**Don't** put Liquid Glass anywhere except iOS system chrome (tab bar, NavBar buttons, system menus), or M3 elevation anywhere except Android menus, dialogs and bottom sheets. Don't add any other shadow, gradient or glow.",
+      "**Don't** let the route line carry meaning alone. Every meaningful stop has a text label.",
+      "**Don't** place the ad banner above the total.",
+      "**Don't** use a font other than Paperlogy for UI text (Gothic A1 is only a Figma stand-in).",
+      "**Don't** add badges-as-rewards, confetti or showy animation."
+    ]
+  }
+}

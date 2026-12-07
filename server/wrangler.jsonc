@@ -1,0 +1,17 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "subhub-server",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Workers Cache: 응답의 Cache-Control을 보고 Worker를 실행하기 전에 캐시에서 돌려줌.
+  // Cache API(caches.default)는 workers.dev에서 동작하지 않으므로 workers.dev 주소에서는 이 캐시만 쓰임
+  "cache": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "subhub",
+      "database_id": "b8237495-2790-401a-9bf0-563cf4673f5f",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

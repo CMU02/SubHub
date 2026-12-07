@@ -1,0 +1,29 @@
+# 결제 예정: 이번 달 → 다음 달 → 15일 선택 → 이전 달, 단계마다 캡처
+# 달력 숫자가 원판·링 가운데에 있는지, 결제 점·노선 구간이 원판 아래 줄에 있는지 눈으로 확인하는 용도
+appId: com.hyeonjun1968.SubHub
+name: 결제 예정 달력
+env:
+  UPCOMING_TAB: "결제 예정|Upcoming|支払い予定"
+  PREV_MONTH: "이전 달|Previous month|前の月"
+  NEXT_MONTH: "다음 달|Next month|次の月"
+  # 날짜 칸 접근성 라벨: "12월 15일 화요일" / "Tuesday, December 15" / "12月15日 火曜日"
+  DAY_15: ".* 15일 .*|.* 15(,.*)?|.*月15日.*"
+---
+- extendedWaitUntil:
+    visible: ${UPCOMING_TAB}
+    timeout: 60000
+- tapOn: ${UPCOMING_TAB}
+- waitForAnimationToEnd
+- takeScreenshot: 1-this-month
+
+- tapOn: ${NEXT_MONTH}
+- waitForAnimationToEnd
+- takeScreenshot: 2-next-month
+
+- tapOn: ${DAY_15}
+- waitForAnimationToEnd
+- takeScreenshot: 3-day-15
+
+- tapOn: ${PREV_MONTH}
+- waitForAnimationToEnd
+- takeScreenshot: 4-back

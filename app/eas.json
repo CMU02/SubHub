@@ -1,0 +1,24 @@
+{
+  "cli": {
+    "version": ">= 16.28.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "bun": "1.4.2",
+      "distribution": "internal"
+    },
+    "preview": {
+      "bun": "1.4.2",
+      "distribution": "internal"
+    },
+    "production": {
+      "bun": "1.4.2",
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

@@ -1,0 +1,182 @@
+# 인기 서비스 목록에서 구독 추가
+# ⚠️ app/screens/preset-list/devSample.ts의 `DEV_USE_SAMPLE_CATALOG = true`인 개발 빌드에서 실행
+#    (서버 없이 샘플 목록 사용). 끝나면 스위치를 false로 되돌릴 것
+# 흐름 1: [+] → 인기 서비스에서 고르기 → "넷플" 검색 → 넷플릭스 → 추가하기
+#         → 홈 노선도에 넷플릭스가 "새 정류장"으로 생기고 목록에 넷플릭스가 보임
+# 흐름 2: [+] → 인기 서비스에서 고르기 → Claude → 더 고치기
+#         → 폼에 Claude·생산성·USD 20.00이 채워지고 "목록에서 채움"이 보임 → 취소 → 목록 제목이 보임
+# 흐름 1은 실제로 저장하므로 다시 실행하면 넷플릭스가 하나 더 생김.
+# 홈 확인은 방금 추가한 구독에만 붙는 "새 정류장"으로 하므로, 넷플릭스가 이미 있어도 저장이 안 되면 실패함
+appId: com.hyeonjun1968.SubHub
+name: 인기 서비스에서 구독 추가
+env:
+  HOME_TAB: "홈|Home|ホーム"
+  UPCOMING_TAB: "결제 예정|Upcoming|支払い予定"
+  ADD: "구독 추가|Add subscription|サブスクを追加"
+  PRESET: "인기 서비스에서 고르기|Pick from popular services|人気サービスから選ぶ"
+  LIST_TITLE: "인기 서비스|Popular Services|人気サービス"
+  SEARCH_FIELD: "서비스 검색|Search services|サービスを検索"
+  # 목록 행·홈 행은 "이름, 요금제 수(주기), 금액"을 한 접근성 라벨로 읽으므로 이름으로 시작하는 요소를 찾음
+  NETFLIX_ROW: "^(넷플릭스|Netflix)(,|、).*"
+  CLAUDE_ROW: "^Claude(,|、).*"
+  # 검색 전에 늘 첫 화면에 보이는 두 번째 묶음(음악)의 행. 검색 뒤 사라지는지로 걸러짐을 확인
+  MELON_ROW: "^(멜론|Melon)(,|、).*"
+  # 홈 노선도 요약(접근성 라벨)은 방금 추가한 구독 앞에만 "새 정류장, "을 붙임 (결제일이 오늘이라 30일 안에 있음).
+  # 이미 있던 넷플릭스에는 붙지 않으므로 이번 [추가하기]로 새로 생겼는지 확인할 수 있음
+  NETFLIX_NEW_STOP: ".*(새 정류장|New stop|新しい停留所), (넷플릭스|Netflix) .*"
+  CONFIRM_ADD: "추가하기|Add|追加する"
+  CONFIRM_EDIT: "더 고치기|Edit More|さらに編集"
+  # 출처 표시: iOS는 접근성 라벨("인기 서비스 목록에서 채운 값이에요"), Android는 글자("목록에서 채움")로 보일 수 있어 둘 다 매칭
+  PRESET_FILLED: ".*(목록에서 채(움|운 값이에요)|Filled from( the popular services)? list|リストから入力).*"
+  NAME_FIELD: "서비스 이름|Service Name|サービス名"
+  # 폼에 채워진 Claude 값 (샘플의 Claude는 달러 가격만 있어서 표시 통화와 관계없이 USD 20)
+  # 이름·요금은 입력 칸의 값. 요금은 iOS가 "$20.00"(앞글자 포함), Android가 "20.00"(앞글자는 따로)
+  FILLED_NAME: "Claude"
+  FILLED_PRICE: ".?20[.]00"
+  # 통화: iOS 알약은 "통화, 달러 (USD)", Android 드롭다운은 "통화, USD"로 읽음
+  FILLED_CURRENCY: "^(통화|Currency|通貨)(, |、).*USD.*"
+  # 분류: 두 플랫폼 모두 "카테고리, 생산성, (목록에서 채운 값이라는 안내)"로 읽음
+  FILLED_CATEGORY: "^(카테고리|Category|カテゴリー), (생산성|Productivity|生産性), .*(목록|list|リスト).*"
+  FORM_CANCEL_IOS: "취소|Cancel|キャンセル"
+  FORM_CLOSE_ANDROID: "닫기|Close|閉じる"
+  CLOSE: "닫기|Close|閉じる"
+---
+- extendedWaitUntil:
+    visible: ${UPCOMING_TAB}
+    timeout: 60000
+- tapOn:
+    text: ${HOME_TAB}
+    leftOf: ${UPCOMING_TAB}
+- waitForAnimationToEnd
+
+# ---------- 흐름 1: 검색해서 바로 추가 ----------
+# 홈의 추가 버튼(iOS 위쪽 [+], Android FAB) → 추가 방법 시트 → "인기 서비스에서 고르기"
+- tapOn: ${ADD}
+- waitForAnimationToEnd
+- tapOn: ${PRESET}
+- extendedWaitUntil:
+    visible: ${SEARCH_FIELD}
+    timeout: 10000
+# 샘플 목록이 다 그려질 때까지 기다림 (불러오는 동안은 자리 표시 행만 보임)
+- extendedWaitUntil:
+    visible: ${NETFLIX_ROW}
+    timeout: 10000
+- takeScreenshot: preset-1-list
+# 검색 전에는 다른 서비스 행도 보여야 함 (없으면 아래 "사라짐" 확인이 그냥 통과해 버림)
+# 키보드가 행을 가리기 전에 확인
+- assertVisible: ${MELON_ROW}
+
+# "넷플"은 넷플릭스의 별칭. Maestro는 Android에서 한글 입력을 못 하므로 Android는 영문 별칭으로 검색
+- tapOn: ${SEARCH_FIELD}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - inputText: 넷플
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - inputText: netf
+# 검색 키로 키보드를 내려 확인 시트의 버튼을 가리지 않게 함
+- pressKey: Enter
+- extendedWaitUntil:
+    notVisible: ${MELON_ROW}
+    timeout: 5000
+- assertNotVisible: ${CLAUDE_ROW}
+- assertVisible: ${NETFLIX_ROW}
+- takeScreenshot: preset-2-search
+
+# 넷플릭스 → 확인 시트(기본 요금제·오늘 날짜가 미리 채워짐) → 추가하기
+- tapOn: ${NETFLIX_ROW}
+- extendedWaitUntil:
+    visible: ${CONFIRM_ADD}
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: preset-3-confirm
+- tapOn: ${CONFIRM_ADD}
+
+# 추가 흐름이 닫히고, 홈 노선도에 넷플릭스가 새 정류장으로 생기고, 홈 목록에 넷플릭스 행이 보이는지 확인
+- extendedWaitUntil:
+    notVisible: ${SEARCH_FIELD}
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ${UPCOMING_TAB}
+    timeout: 10000
+# 노선도는 홈 맨 위에 있으므로 목록을 내리기 전에 확인
+- extendedWaitUntil:
+    visible: ${NETFLIX_NEW_STOP}
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: ${NETFLIX_ROW}
+    direction: DOWN
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: preset-4-home
+
+# ---------- 흐름 2: 더 고치기 → 폼 → 취소하면 목록으로 ----------
+# iOS의 [+]는 화면과 함께 스크롤되므로 맨 위로 되돌림
+- scrollUntilVisible:
+    element:
+      text: ${ADD}
+    direction: UP
+    timeout: 10000
+- tapOn: ${ADD}
+- waitForAnimationToEnd
+- tapOn: ${PRESET}
+- extendedWaitUntil:
+    visible: ${SEARCH_FIELD}
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: ${CLAUDE_ROW}
+    direction: DOWN
+    timeout: 10000
+- tapOn: ${CLAUDE_ROW}
+- extendedWaitUntil:
+    visible: ${CONFIRM_EDIT}
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: ${CONFIRM_EDIT}
+
+# 폼이 열리고 목록에서 채운 칸에 출처 표시가 붙어 있어야 함
+- extendedWaitUntil:
+    visible: ${NAME_FIELD}
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ${PRESET_FILLED}
+    timeout: 10000
+# 출처 표시는 한 칸만 채워져도 붙으므로, 고른 서비스의 값이 칸마다 제대로 들어갔는지 따로 확인
+- assertVisible: ${FILLED_NAME}
+- assertVisible: ${FILLED_CATEGORY}
+- assertVisible: ${FILLED_PRICE}
+- assertVisible: ${FILLED_CURRENCY}
+- waitForAnimationToEnd
+- takeScreenshot: preset-5-form
+
+# 폼의 취소(iOS "취소", Android 닫기 아이콘) → 목록으로 돌아감
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: ${FORM_CANCEL_IOS}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: ${FORM_CLOSE_ANDROID}
+- extendedWaitUntil:
+    notVisible: ${NAME_FIELD}
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ${LIST_TITLE}
+    timeout: 10000
+- assertVisible: ${SEARCH_FIELD}
+- takeScreenshot: preset-6-back-to-list
+
+# 목록을 닫고 홈으로
+- tapOn: ${CLOSE}
+- extendedWaitUntil:
+    notVisible: ${SEARCH_FIELD}
+    timeout: 10000

@@ -1,0 +1,43 @@
+# 탭 4개(홈·결제 예정·분석·설정)를 차례로 열어 화면을 캡처
+# 실행: maestro --udid <기기> test app/.maestro/tabs.yaml --test-output-dir <출력 폴더>
+# 개발 빌드는 Metro에 붙은 상태로 열려 있어야 함 (DEV_URL을 주면 그 주소로 엶)
+appId: com.hyeonjun1968.SubHub
+name: 탭 화면 캡처
+env:
+  HOME_TAB: "홈|Home|ホーム"
+  UPCOMING_TAB: "결제 예정|Upcoming|支払い予定"
+  ANALYTICS_TAB: "분석|Analytics|分析"
+  SETTINGS_TAB: "설정|Settings|設定"
+---
+- runFlow:
+    when:
+      true: ${DEV_URL != null && DEV_URL != ''}
+    commands:
+      - stopApp
+      - openLink: ${DEV_URL}
+# 홈 탭 글자("Home")는 런처에도 있어서, 앱에만 있는 결제 예정 탭이 보일 때까지 기다림
+- extendedWaitUntil:
+    visible: ${UPCOMING_TAB}
+    timeout: 60000
+# Android 시스템 내비게이션 바에도 "Home" 버튼이 있어서, 결제 예정 탭 왼쪽에 있는 것만 누름
+- tapOn:
+    text: ${HOME_TAB}
+    leftOf: ${UPCOMING_TAB}
+- waitForAnimationToEnd
+- takeScreenshot: 1-home
+
+- tapOn: ${UPCOMING_TAB}
+- waitForAnimationToEnd
+- takeScreenshot: 2-upcoming
+
+- tapOn: ${ANALYTICS_TAB}
+- waitForAnimationToEnd
+- takeScreenshot: 3-analytics
+
+- tapOn: ${SETTINGS_TAB}
+- waitForAnimationToEnd
+- takeScreenshot: 4-settings
+
+- tapOn:
+    text: ${HOME_TAB}
+    leftOf: ${UPCOMING_TAB}

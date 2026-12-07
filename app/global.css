@@ -1,0 +1,297 @@
+/* Generated from DESIGN.md by scripts/gen-theme.py. Edit DESIGN.md, then regenerate. */
+@import "tailwindcss";
+@import "uniwind";
+@import "heroui-native/styles";
+
+/* HeroUI 내부 컴포넌트가 쓰는 유틸리티 클래스도 생성 (패키지는 저장소 루트 node_modules에 설치됨) */
+@source "../node_modules/heroui-native/lib";
+
+@theme {
+  /* Paperlogy, one family per weight (React Native has no font fallback) */
+  --font-normal: "Paperlogy-Regular";
+  --font-medium: "Paperlogy-Medium";
+  --font-semibold: "Paperlogy-SemiBold";
+  --font-bold: "Paperlogy-Bold";
+
+  /* Radius */
+  --radius-chip: 4px;
+  --radius-thumb: 6px;
+  --radius-tile: 10px;
+  --radius-panel: 16px;
+  --radius-circle: 22px;
+  --radius-dialog: 28px;
+  --radius-sheet: 38px;
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      /* HeroUI semantic variables, mapped to v2 tokens */
+      --background: #f3f5f7;
+      --foreground: #0f172a;
+      --surface: #ffffff;
+      --surface-foreground: #0f172a;
+      --surface-secondary: #e9edf1;
+      --surface-secondary-foreground: #0f172a;
+      --surface-tertiary: #e9edf1;
+      --surface-tertiary-foreground: #0f172a;
+      --overlay: #ffffff;
+      --overlay-foreground: #0f172a;
+      --backdrop: #0e141c66;
+      --muted: #5b6b80;
+      --default: #e9edf1;
+      --default-foreground: #0f172a;
+      --accent: #1fd1a7;
+      --accent-foreground: #062b25;
+      --field-background: #ffffff;
+      --field-foreground: #0f172a;
+      --field-placeholder: #5b6b80;
+      --field-border: #7a8899;
+      --success: #0b7a61;
+      --success-foreground: #062b25;
+      --warning: #a8480a;
+      --warning-foreground: #ffffff;
+      --danger: #c8281c;
+      --danger-foreground: #ffffff;
+      --segment: #ffffff;
+      --segment-foreground: #0f172a;
+      --border: #e6e8ec;
+      --separator: #e6e8ec;
+      --focus: #0b7a61;
+      --link: #0b7a61;
+      --surface-shadow: 0 0 0 0 transparent;
+      --overlay-shadow: 0 0 0 0 transparent;
+      --field-shadow: 0 0 0 0 transparent;
+
+      /* v2 tokens (DESIGN.md) */
+      --color-surface-2: #e9edf1;
+      --color-surface-sheet: #ffffff;
+      --color-sheet-grouped: #f3f5f7;
+      --color-control-fill: #e9edf1;
+      --color-segmented-thumb: #ffffff;
+      --color-ios-fill: #78788029;
+      --color-ios-fill-tertiary: #7676801f;
+      --color-inverse-surface: #1e2835;
+      --color-inverse-ink: #e8eef5;
+      --color-scrim: #0e141c66;
+      --color-ink: #0f172a;
+      --color-ink-2: #4d5b6e;
+      --color-ink-3: #5b6b80;
+      --color-outline: #c5ced8;
+      --color-field-outline: #7a8899;
+      --color-brand: #1fd1a7;
+      --color-on-brand: #062b25;
+      --color-brand-ink: #0b7a61;
+      --color-brand-container: #c9f2e6;
+      --color-on-brand-container: #062b25;
+      --color-insight-container: #dff6ef;
+      --color-on-insight-container: #0b5546;
+      --color-route: #1fd1a7;
+      --color-stop-fill: #ffffff;
+      --color-today-dot: #0f172a;
+      --color-countdown-ink: #9a6700;
+      --color-changed-ink: #a8480a;
+      --color-on-danger: #ffffff;
+      --color-glass-fill: #ffffffd1;
+      --color-glass-stroke: #ffffffb2;
+      --color-glass-pill: #1fd1a714;
+      --color-on-sub: #ffffff;
+      --color-on-light-tile: #062b25;
+      --color-sub-blue: #007aff;
+      --color-sub-red: #ff3b30;
+      --color-sub-green: #34c759;
+      --color-sub-orange: #ff9500;
+      --color-sub-purple: #af52de;
+      --color-sub-pink: #ff2d55;
+      --color-sub-indigo: #5856d6;
+      --color-sub-teal: #00c7be;
+      --color-sub-yellow: #ffd60a;
+      --color-sub-gray: #8e8e93;
+    }
+
+    @variant dark {
+      /* HeroUI semantic variables, mapped to v2 tokens */
+      --background: #0e141c;
+      --foreground: #e8eef5;
+      --surface: #161e29;
+      --surface-foreground: #e8eef5;
+      --surface-secondary: #1e2835;
+      --surface-secondary-foreground: #e8eef5;
+      --surface-tertiary: #303c4e;
+      --surface-tertiary-foreground: #e8eef5;
+      --overlay: #1c2532;
+      --overlay-foreground: #e8eef5;
+      --backdrop: #0000008c;
+      --muted: #8f9db0;
+      --default: #303c4e;
+      --default-foreground: #e8eef5;
+      --accent: #1fd1a7;
+      --accent-foreground: #062b25;
+      --field-background: #161e29;
+      --field-foreground: #e8eef5;
+      --field-placeholder: #8f9db0;
+      --field-border: #6b7a8e;
+      --success: #1fd1a7;
+      --success-foreground: #062b25;
+      --warning: #fdb022;
+      --warning-foreground: #2a0603;
+      --danger: #ff8378;
+      --danger-foreground: #2a0603;
+      --segment: #636366;
+      --segment-foreground: #e8eef5;
+      --border: #263243;
+      --separator: #263243;
+      --focus: #1fd1a7;
+      --link: #1fd1a7;
+      --surface-shadow: 0 0 0 0 transparent;
+      --overlay-shadow: 0 0 0 0 transparent;
+      --field-shadow: 0 0 0 0 transparent;
+
+      /* v2 tokens (DESIGN.md) */
+      --color-surface-2: #1e2835;
+      --color-surface-sheet: #1c2532;
+      --color-sheet-grouped: #0e141c;
+      --color-control-fill: #303c4e;
+      --color-segmented-thumb: #636366;
+      --color-ios-fill: #78788052;
+      --color-ios-fill-tertiary: #7676803d;
+      --color-inverse-surface: #e8eef5;
+      --color-inverse-ink: #0f172a;
+      --color-scrim: #0000008c;
+      --color-ink: #e8eef5;
+      --color-ink-2: #aebaca;
+      --color-ink-3: #8f9db0;
+      --color-outline: #3a4a5e;
+      --color-field-outline: #6b7a8e;
+      --color-brand: #1fd1a7;
+      --color-on-brand: #062b25;
+      --color-brand-ink: #1fd1a7;
+      --color-brand-container: #0f4a3e;
+      --color-on-brand-container: #cff7ec;
+      --color-insight-container: #12302a;
+      --color-on-insight-container: #a6ebd8;
+      --color-route: #1fd1a7;
+      --color-stop-fill: #161e29;
+      --color-today-dot: #e8eef5;
+      --color-countdown-ink: #ffb21c;
+      --color-changed-ink: #ff8a4c;
+      --color-on-danger: #2a0603;
+      --color-glass-fill: #0e141c99;
+      --color-glass-stroke: #ffffff26;
+      --color-glass-pill: #ffffff1f;
+      --color-on-sub: #ffffff;
+      --color-on-light-tile: #062b25;
+      --color-sub-blue: #007aff;
+      --color-sub-red: #ff3b30;
+      --color-sub-green: #34c759;
+      --color-sub-orange: #ff9500;
+      --color-sub-purple: #af52de;
+      --color-sub-pink: #ff2d55;
+      --color-sub-indigo: #5856d6;
+      --color-sub-teal: #00c7be;
+      --color-sub-yellow: #ffd60a;
+      --color-sub-gray: #8e8e93;
+    }
+  }
+}
+
+/* Type scale. Paperlogy digits share one advance width, so figures line up without tnum. */
+@utility type-display {
+  font-family: var(--font-bold);
+  font-size: 52px;
+  line-height: 56px;
+  letter-spacing: -0.78px;
+}
+@utility type-large-title {
+  font-family: var(--font-bold);
+  font-size: 34px;
+  line-height: 41px;
+  letter-spacing: -0.2px;
+}
+@utility type-title {
+  font-family: var(--font-bold);
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.14px;
+}
+@utility type-headline-small {
+  font-family: var(--font-semibold);
+  font-size: 24px;
+  line-height: 32px;
+}
+@utility type-countdown {
+  font-family: var(--font-bold);
+  font-size: 22px;
+  line-height: 26px;
+  letter-spacing: -0.07px;
+}
+@utility type-title-medium {
+  font-family: var(--font-semibold);
+  font-size: 22px;
+  line-height: 28px;
+}
+@utility type-headline {
+  font-family: var(--font-semibold);
+  font-size: 17px;
+  line-height: 24px;
+}
+@utility type-body-17 {
+  font-family: var(--font-normal);
+  font-size: 17px;
+  line-height: 22px;
+}
+@utility type-body {
+  font-family: var(--font-normal);
+  font-size: 16px;
+  line-height: 22px;
+}
+@utility type-body-reading {
+  font-family: var(--font-normal);
+  font-size: 16px;
+  line-height: 26px;
+}
+@utility type-body-strong {
+  font-family: var(--font-semibold);
+  font-size: 16px;
+  line-height: 22px;
+}
+@utility type-callout {
+  font-family: var(--font-medium);
+  font-size: 15px;
+  line-height: 20px;
+}
+@utility type-callout-strong {
+  font-family: var(--font-semibold);
+  font-size: 15px;
+  line-height: 20px;
+}
+@utility type-footnote {
+  font-family: var(--font-normal);
+  font-size: 13px;
+  line-height: 18px;
+}
+@utility type-footnote-medium {
+  font-family: var(--font-medium);
+  font-size: 13px;
+  line-height: 18px;
+}
+@utility type-footnote-strong {
+  font-family: var(--font-semibold);
+  font-size: 13px;
+  line-height: 18px;
+}
+@utility type-caption {
+  font-family: var(--font-medium);
+  font-size: 12px;
+  line-height: 16px;
+}
+@utility type-caption-strong {
+  font-family: var(--font-semibold);
+  font-size: 12px;
+  line-height: 16px;
+}
+@utility type-tab {
+  font-family: var(--font-medium);
+  font-size: 11px;
+  line-height: 13px;
+}

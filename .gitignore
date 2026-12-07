@@ -40,7 +40,31 @@ yarn-error.*
 *.tsbuildinfo
 
 # generated native folders
-/ios
-/android
+/app/ios
+/app/android
 
+# Superpowers
 /docs
+
+# Claude
+.claude/worktrees
+
+# Secrets / signing credentials
+.env
+.env.*
+!.env.example
+credentials.json
+*.keystore
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+
+# Local agent settings & downloaded engine binaries
+.claude/settings.local.json
+.impeccable/config.local.json
+.claude/skills/impeccable/scripts/bin/
+
+# Monorepo build outputs
+.turbo/
+.next/
+.wrangler/
