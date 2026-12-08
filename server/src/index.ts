@@ -1,7 +1,7 @@
 import { Hono } from "hono";
+import type { Bindings } from "./env";
+import { ocrRoute } from "./ocrRoute";
 import { loadCatalog } from "./presets";
-
-type Bindings = { DB: D1Database };
 
 // 인기 서비스 목록은 자주 바뀌지 않으므로 1시간 동안 캐시함.
 // workers.dev에서는 wrangler.jsonc의 Workers Cache가 이 헤더를 보고 Worker를 실행하지 않고 돌려줌
@@ -56,7 +56,8 @@ const app = new Hono<{ Bindings: Bindings }>()
       }
     }
     return res;
-  });
+  })
+  .route("/api/ocr", ocrRoute);
 
 export type AppType = typeof app;
 export default app;
