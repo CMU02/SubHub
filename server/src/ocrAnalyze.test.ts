@@ -1,0 +1,189 @@
+import { expect, test } from "bun:test";
+import type { PresetCatalog } from "@subhub/shared";
+import { type AiRunner, analyzeWithFallback } from "./ocrAnalyze";
+import { buildOcrInput } from "./ocrModels";
+
+const catalog: PresetCatalog = { version: "1", services: [] };
+
+// 테스트 예산은 실제 값보다 크게 줄임
+const base = {
+  catalog,
+  prefix: "PREFIX",
+  today: "2026-12-08",
+  imageDataUrl: "data:image/png;base64,AAAA",
+  budgets: { totalMs: 300, primaryMs: 100, minFallbackMs: 50 },
+};
+
+type Behavior = () => Promise<unknown>;
+
+// 실제 Workers AI 응답 모양. 객체는 JSON 문자열로, 문자열은 그대로 content에 넣음
+function ok(payload: unknown, usage?: Record<string, unknown>): Behavior {
+  const content = typeof payload === "string" ? payload : JSON.stringify(payload);
+  return async () => ({ choices: [{ message: { content } }], usage });
+}
+
+function throws(error: Error): Behavior {
+  return async () => {
+    throw error;
+  };
+}
+
+// 끝나지 않는 호출
+function hang(): Behavior {
+  return () => new Promise(() => {});
+}
+
+// 모델 이름별로 응답을 정하고, 받은 입력을 기록하는 가짜 AI
+function fakeAi(
+  behaviors: Record<string, Behavior>,
+  calls: { model: string; input: Record<string, unknown> }[] = [],
+): AiRunner {
+  return {
+    run(model, input) {
+      calls.push({ model, input });
+      const behavior = behaviors[model];
+      if (!behavior) throw new Error(`unexpected model ${model}`);
+      return behavior();
+    },
+  };
+}
+
+test("first model ok: no fallback", async () => {
+  const out = await analyzeWithFallback({
+    ...base,
+    ai: fakeAi({ A: ok({ serviceName: "Netflix", price: 17000 }) }),
+    models: ["A", "B"],
+  });
+  expect(out.kind).toBe("ok");
+  expect(out.attempts.map((a) => [a.model, a.result])).toEqual([["A", "ok"]]);
+});
+
+test("each failure kind falls back to the next model", async () => {
+  for (const first of [
+    throws(new Error("3021: rate limiting")),
+    ok("not json"),
+    ok({ currency: "KRW" }),
+  ]) {
+    const out = await analyzeWithFallback({
+      ...base,
+      ai: fakeAi({ A: first, B: ok({ price: 9900 }) }),
+      models: ["A", "B"],
+    });
+    expect(out.kind).toBe("ok");
+    expect(out.attempts).toHaveLength(2);
+  }
+});
+
+test("primary timeout falls back within budget", async () => {
+  const started = Date.now();
+  const out = await analyzeWithFallback({
+    ...base,
+    ai: fakeAi({ A: hang(), B: ok({ price: 1 }) }),
+    models: ["A", "B"],
+  });
+  expect(out.attempts.map((a) => a.result)).toEqual(["timeout", "ok"]);
+  expect(Date.now() - started).toBeLessThan(300 + 50);
+});
+
+test("all unreadable → unreadable, any other failure → upstream", async () => {
+  const empty = ok({ currency: "KRW" });
+  expect(
+    (await analyzeWithFallback({ ...base, ai: fakeAi({ A: empty, B: empty }), models: ["A", "B"] }))
+      .kind,
+  ).toBe("unreadable");
+  expect(
+    (
+      await analyzeWithFallback({
+        ...base,
+        ai: fakeAi({ A: empty, B: throws(new Error("x")) }),
+        models: ["A", "B"],
+      })
+    ).kind,
+  ).toBe("upstream");
+  expect(
+    (
+      await analyzeWithFallback({
+        ...base,
+        ai: fakeAi({ A: ok("bad"), B: ok("bad") }),
+        models: ["A", "B"],
+      })
+    ).kind,
+  ).toBe("upstream");
+});
+
+test("skips fallback when too little time is left", async () => {
+  const out = await analyzeWithFallback({
+    ...base,
+    budgets: { totalMs: 120, primaryMs: 100, minFallbackMs: 50 },
+    ai: fakeAi({ A: hang(), B: ok({ price: 1 }) }),
+    models: ["A", "B"],
+  });
+  expect(out.kind).toBe("upstream");
+  expect(out.attempts).toHaveLength(1);
+});
+
+test("records usage per attempt", async () => {
+  const out = await analyzeWithFallback({
+    ...base,
+    ai: fakeAi({ A: ok({ price: 1 }, { prompt_tokens: 10, neurons: 2 }) }),
+    models: ["A"],
+  });
+  expect(out.attempts[0]).toMatchObject({ inputTokens: 10, neurons: 2 });
+});
+
+test("timeout and error attempts record zero usage, invalid_json keeps it", async () => {
+  const usage = { prompt_tokens: 10, completion_tokens: 3, neurons: 2 };
+  const out = await analyzeWithFallback({
+    ...base,
+    ai: fakeAi({ A: hang(), B: throws(new Error("x")), C: ok("bad", usage) }),
+    models: ["A", "B", "C"],
+  });
+  expect(out.attempts.map((a) => a.result)).toEqual(["timeout", "error", "invalid_json"]);
+  const zero = { inputTokens: 0, cachedTokens: 0, outputTokens: 0, neurons: 0 };
+  expect(out.attempts[0]).toMatchObject(zero);
+  expect(out.attempts[1]).toMatchObject(zero);
+  expect(out.attempts[2]).toMatchObject({ inputTokens: 10, outputTokens: 3, neurons: 2 });
+});
+
+test("a model that resolves null is invalid_json, not timeout", async () => {
+  const out = await analyzeWithFallback({
+    ...base,
+    ai: fakeAi({ A: async () => null }),
+    models: ["A"],
+  });
+  expect(out.kind).toBe("upstream");
+  expect(out.attempts.map((a) => a.result)).toEqual(["invalid_json"]);
+});
+
+test("no models → upstream with no attempts", async () => {
+  const out = await analyzeWithFallback({ ...base, ai: fakeAi({}), models: [] });
+  expect(out.kind).toBe("upstream");
+  expect(out.attempts).toEqual([]);
+});
+
+test("each model gets its own input", async () => {
+  const calls: { model: string; input: Record<string, unknown> }[] = [];
+  const A = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
+  const B = "@cf/qwen/qwen3.8-27b";
+  await analyzeWithFallback({
+    ...base,
+    ai: fakeAi({ [A]: throws(new Error("x")), [B]: ok({ price: 1 }) }, calls),
+    models: [A, B],
+  });
+  const args = { prefix: base.prefix, today: base.today, imageDataUrl: base.imageDataUrl };
+  expect(calls).toEqual([
+    { model: A, input: buildOcrInput(A, args) },
+    { model: B, input: buildOcrInput(B, args) },
+  ]);
+});
+
+test("ok result is validated against the catalog", async () => {
+  const out = await analyzeWithFallback({
+    ...base,
+    ai: fakeAi({ A: ok({ serviceName: " Netflix ", price: "17,000", presetServiceId: "nope" }) }),
+    models: ["A"],
+  });
+  expect(out.kind).toBe("ok");
+  if (out.kind !== "ok") return;
+  expect(out.result).toMatchObject({ serviceName: "Netflix", price: 17000, preset: null });
+});
