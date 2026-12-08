@@ -22,6 +22,11 @@ function ok(payload: unknown, usage?: Record<string, unknown>): Behavior {
   return async () => ({ choices: [{ message: { content } }], usage });
 }
 
+// ok()와 같은 응답 객체 (지연을 직접 거는 테스트용)
+function okResponse(payload: unknown): unknown {
+  return { choices: [{ message: { content: JSON.stringify(payload) } }] };
+}
+
 function throws(error: Error): Behavior {
   return async () => {
     throw error;
@@ -135,6 +140,35 @@ test("skips fallback when too little time is left", async () => {
   });
   expect(out.kind).toBe("upstream");
   expect(out.attempts).toHaveLength(1);
+});
+
+test("a single model is not capped at the primary budget", async () => {
+  // 대체 모델이 없으면 기본 모델 상한(primaryMs)을 둘 이유가 없어 전체 예산을 줌
+  const slow = (): Promise<unknown> =>
+    new Promise((resolve) => setTimeout(() => resolve(okResponse({ price: 1 })), 120));
+  const out = await analyzeWithFallback({
+    ...base,
+    budgets: { totalMs: 300, primaryMs: 50, minFallbackMs: 50 },
+    ai: fakeAi({ A: slow }),
+    models: ["A"],
+  });
+  expect(out.kind).toBe("ok");
+  expect(out.attempts.map((a) => a.result)).toEqual(["ok"]);
+});
+
+test("the primary cap still applies when a fallback model exists", async () => {
+  const slow = (): Promise<unknown> =>
+    new Promise((resolve) => setTimeout(() => resolve(okResponse({ price: 1 })), 120));
+  const out = await analyzeWithFallback({
+    ...base,
+    budgets: { totalMs: 300, primaryMs: 50, minFallbackMs: 50 },
+    ai: fakeAi({ A: slow, B: ok({ price: 2 }) }),
+    models: ["A", "B"],
+  });
+  expect(out.attempts.map((a) => [a.model, a.result])).toEqual([
+    ["A", "timeout"],
+    ["B", "ok"],
+  ]);
 });
 
 test("records usage per attempt", async () => {
