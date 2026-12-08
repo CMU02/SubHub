@@ -21,7 +21,9 @@ const CATEGORIES: readonly OcrCategory[] = [
 
 // 서비스 이름 최대 길이 (글자 단위)
 const MAX_NAME_LENGTH = 100;
-// 금액은 0보다 크고 이 값보다 작아야 함
+// 금액 범위: MIN_PRICE 이상, MAX_PRICE 미만. 앱(app/domain/ocr.ts OCR_PRICE_MIN·OCR_PRICE_MAX)과 같은 값.
+// 하한이 앱보다 낮으면 서버는 성공(200)으로 보내는데 앱에는 채울 값이 없는 결과가 생김
+const MIN_PRICE = 0.01;
 const MAX_PRICE = 10_000_000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -62,7 +64,7 @@ function toName(value: unknown): string | null {
 // "9,99"(쉼표 소수점)·"17.000"(점 천 단위)처럼 뜻이 갈리는 형식은 잘못 읽지 않게 받지 않음
 const PRICE_STRING = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/;
 
-// 숫자 또는 PRICE_STRING 형식 문자열을 받음. 유한하고 0 < x < MAX_PRICE 일 때만
+// 숫자 또는 PRICE_STRING 형식 문자열을 받음. 유한하고 MIN_PRICE <= x < MAX_PRICE 일 때만
 function toPrice(value: unknown): number | null {
   let n: number;
   if (typeof value === "number") {
@@ -72,7 +74,7 @@ function toPrice(value: unknown): number | null {
   } else {
     return null;
   }
-  return Number.isFinite(n) && n > 0 && n < MAX_PRICE ? n : null;
+  return Number.isFinite(n) && n >= MIN_PRICE && n < MAX_PRICE ? n : null;
 }
 
 // 대소문자 무시하고 허용 값 중 하나면 그 값(허용 값의 표기)으로

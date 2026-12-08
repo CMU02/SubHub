@@ -148,6 +148,16 @@ test("toOcrResult checks price bounds and string forms", () => {
   expect(toOcrResult({ price: Number.NaN }, catalog).price).toBeNull();
 });
 
+test("toOcrResult drops prices below the app's floor of 0.01", () => {
+  // 앱(app/domain/ocr.ts OCR_PRICE_MIN)과 같은 하한. 더 작은 금액만 읽은 결과를 성공으로 보내지 않음
+  for (const price of [0.005, 0.001, 1e-7, "0.00"]) {
+    expect(toOcrResult({ price }, catalog).price).toBeNull();
+  }
+  expect(isMeaningful(toOcrResult({ price: 0.005 }, catalog))).toBe(false);
+  expect(toOcrResult({ price: 0.01 }, catalog).price).toBe(0.01);
+  expect(toOcrResult({ price: "0.01" }, catalog).price).toBe(0.01);
+});
+
 test("toOcrResult rejects ambiguous price separators", () => {
   // 쉼표 소수점·점 천 단위·잘못 묶인 쉼표는 금액을 잘못 읽을 수 있어 null
   for (const price of ["9,99", "17.000", "1.234,56", "1,,000", ",5", "1,00", "12,3456", "5."]) {

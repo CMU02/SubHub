@@ -27,7 +27,7 @@ export interface OcrPreset {
 /** POST /api/ocr 성공(200) 응답. 읽지 못했거나 범위 밖인 값은 null */
 export interface OcrResult {
   serviceName: string | null;
-  /** 0보다 큼 */
+  /** 0.01 이상, 1천만 미만 */
   price: number | null;
   currency: OcrCurrency | null;
   billingCycle: OcrBillingCycle | null;
