@@ -11,10 +11,22 @@ import {
 const DEEPSEEK = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const QWEN = "@cf/qwen/qwen3.8-27b";
 
-// 넷플릭스(요금제 하나, 세 통화 가격)와 티빙(영어·일본어 이름·가격 일부 없음) 두 서비스
+// 티빙(영어·일본어 이름·가격 일부 없음)과 넷플릭스(요금제 하나, 세 통화 가격) 두 서비스.
+// id·이름 알파벳 순서와 반대로 두어, 정렬하지 않고 카탈로그 순서를 지키는지 확인한다
 const catalog: PresetCatalog = {
   version: "3",
   services: [
+    {
+      id: "tving",
+      names: { ko: "티빙" },
+      aliases: [],
+      category: "streaming",
+      color: "#FF2D55",
+      icon: "tv",
+      plans: [
+        { id: "tving-basic", names: { ko: "베이직" }, prices: { KRW: 9500 }, isDefault: true },
+      ],
+    },
     {
       id: "netflix",
       names: { ko: "넷플릭스", en: "Netflix", ja: "Netflix" },
@@ -29,17 +41,6 @@ const catalog: PresetCatalog = {
           prices: { KRW: 17000, USD: 26.99, JPY: 2590 },
           isDefault: true,
         },
-      ],
-    },
-    {
-      id: "tving",
-      names: { ko: "티빙" },
-      aliases: [],
-      category: "streaming",
-      color: "#FF2D55",
-      icon: "tv",
-      plans: [
-        { id: "tving-basic", names: { ko: "베이직" }, prices: { KRW: 9500 }, isDefault: true },
       ],
     },
   ],
@@ -100,7 +101,7 @@ test("prefix writes one line per service in catalog order", () => {
   );
   // 없는 이름·별칭·통화는 건너뜀
   expect(tving).toBe("tving | 티빙 | - | tving-basic (베이직, KRW 9500)");
-  expect(lines.indexOf(netflix ?? "")).toBeLessThan(lines.indexOf(tving ?? ""));
+  expect(lines.indexOf(tving ?? "")).toBeLessThan(lines.indexOf(netflix ?? ""));
 });
 
 test("schema is flat, nullable and requires every field", () => {
