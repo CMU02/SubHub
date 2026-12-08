@@ -202,3 +202,40 @@ test("ok result is validated against the catalog", async () => {
   if (out.kind !== "ok") return;
   expect(out.result).toMatchObject({ serviceName: "Netflix", price: 17000, preset: null });
 });
+
+test("ok result fills preset from the given catalog", async () => {
+  const withNetflix: PresetCatalog = {
+    version: "1",
+    services: [
+      {
+        id: "netflix",
+        names: { ko: "넷플릭스", en: "Netflix", ja: "ネットフリックス" },
+        aliases: [],
+        category: "streaming",
+        color: "red",
+        icon: "netflix",
+        plans: [
+          {
+            id: "netflix-standard",
+            names: { ko: "스탠다드", en: "Standard", ja: "スタンダード" },
+            prices: { KRW: 13500 },
+            isDefault: true,
+          },
+        ],
+      },
+    ],
+  };
+  const out = await analyzeWithFallback({
+    ...base,
+    catalog: withNetflix,
+    ai: fakeAi({ A: ok({ presetServiceId: "netflix", presetPlanId: "netflix-standard" }) }),
+    models: ["A"],
+  });
+  expect(out.kind).toBe("ok");
+  if (out.kind !== "ok") return;
+  expect(out.result.preset).toMatchObject({
+    serviceId: "netflix",
+    planId: "netflix-standard",
+    planPrices: { KRW: 13500 },
+  });
+});
