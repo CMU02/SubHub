@@ -127,6 +127,7 @@ export default function PrivacyPolicyScreen() {
         <Item mark={<Dot />}>{p("section2ThirdPartyPurpose")}</Item>
         <Item mark={<Dot />}>{p("section2ThirdPartyItems")}</Item>
         <Item mark={<Dot />}>{p("section2ThirdPartyRetention")}</Item>
+        <Item mark={<Dot />}>{p("section2ThirdPartyTransfer")}</Item>
         <Item mark={<Dot />}>{p("section2ThirdPartyNote")}</Item>
 
         {/* 3. 사용자의 권리 */}
