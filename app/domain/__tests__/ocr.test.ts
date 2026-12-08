@@ -67,6 +67,31 @@ test("payment date: day for monthly/yearly, weekday for weekly", () => {
   expect(ocrToCaptured({ ...base, price: 1 }, opts).paymentDateFromPhoto).toBeUndefined();
 });
 
+test("weekly with a preset: no plan price, preset name, photo weekday", () => {
+  // 요금제 가격은 매월 기준이라 매주 결제에는 쓰지 않음. 이름·색·아이콘은 preset에서
+  const captured = ocrToCaptured(
+    { ...base, billingCycle: "weekly", paymentDate: "2026-12-15", preset: netflix },
+    opts,
+  );
+  expect(captured).toMatchObject({
+    serviceName: "Netflix",
+    color: "#FF3B30",
+    icon: "play",
+    billingCycle: "weekly",
+    paymentWeekday: 2,
+    paymentDateFromPhoto: true,
+  });
+  expect(captured.price).toBeUndefined();
+  expect(captured.currency).toBeUndefined();
+  // 사진에 금액이 있으면 매주여도 사진 값
+  expect(
+    ocrToCaptured(
+      { ...base, billingCycle: "weekly", price: 4.99, currency: "USD", preset: netflix },
+      opts,
+    ),
+  ).toMatchObject({ price: 4.99, currency: "USD" });
+});
+
 test("parseOcrResult rejects wrong shapes", () => {
   expect(parseOcrResult(null)).toBeNull();
   expect(parseOcrResult({ error: "unreadable" })).toBeNull();
