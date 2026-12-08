@@ -116,7 +116,8 @@ const planPrice = (
   display: PresetCurrency,
 ): { amount: number; currency: string } | null => {
   const prices = result.preset?.planPrices;
-  if (!prices || (result.billingCycle !== null && result.billingCycle !== "monthly")) return null;
+  if (!result.preset?.planId || !prices) return null;
+  if (result.billingCycle !== null && result.billingCycle !== "monthly") return null;
   const photoCurrency = oneOf(result.currency, PLAN_CURRENCIES);
   const photoAmount = photoCurrency ? prices[photoCurrency] : undefined;
   if (photoCurrency && photoAmount != null) return { amount: photoAmount, currency: photoCurrency };

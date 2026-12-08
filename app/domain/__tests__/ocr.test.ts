@@ -156,3 +156,9 @@ test("parseOcrResult drops prices that would turn into exponent notation", () =>
   expect(parseOcrResult({ ...base, price: 0.01, currency: "USD" })?.price).toBe(0.01);
   expect(parseOcrResult({ ...base, price: 9_999_999, currency: "KRW" })?.price).toBe(9_999_999);
 });
+
+test("no plan price when the preset has no planId even if planPrices are given", () => {
+  expect(
+    ocrToCaptured({ ...base, preset: { ...netflix, planId: null } }, opts).price,
+  ).toBeUndefined();
+});
