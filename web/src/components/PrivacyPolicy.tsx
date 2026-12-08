@@ -116,6 +116,7 @@ export default function PrivacyPolicy({ locale }: { locale: Locale }) {
             p.section2ThirdPartyPurpose,
             p.section2ThirdPartyItems,
             p.section2ThirdPartyRetention,
+            p.section2ThirdPartyTransfer,
             p.section2ThirdPartyNote,
           ]}
         />
