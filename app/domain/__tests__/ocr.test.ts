@@ -1,0 +1,127 @@
+import { expect, test } from "bun:test";
+import type { OcrResult } from "@subhub/shared";
+import { ocrToCaptured, parseOcrResult } from "../ocr";
+
+const base: OcrResult = {
+  serviceName: null,
+  price: null,
+  currency: null,
+  billingCycle: null,
+  paymentDate: null,
+  category: null,
+  preset: null,
+};
+const netflix = {
+  serviceId: "netflix",
+  planId: "netflix-premium",
+  names: { ko: "넷플릭스", en: "Netflix" },
+  category: "streaming",
+  color: "#FF3B30",
+  icon: "play",
+  planPrices: { KRW: 17000, USD: 26.99 },
+};
+const opts = { locale: "en" as const, display: "KRW" as const };
+
+test("preset fills name, category, color, icon in app language", () => {
+  expect(
+    ocrToCaptured(
+      { ...base, serviceName: "NETFLIX", price: 17000, currency: "KRW", preset: netflix },
+      opts,
+    ),
+  ).toMatchObject({
+    serviceName: "Netflix",
+    category: "streaming",
+    color: "#FF3B30",
+    icon: "play",
+    price: 17000,
+    currency: "KRW",
+  });
+});
+
+test("plan price only when photo has no price and cycle is monthly or unknown", () => {
+  expect(ocrToCaptured({ ...base, currency: "USD", preset: netflix }, opts)).toMatchObject({
+    price: 26.99,
+    currency: "USD",
+  });
+  expect(ocrToCaptured({ ...base, preset: netflix }, opts)).toMatchObject({
+    price: 17000,
+    currency: "KRW",
+  });
+  expect(
+    ocrToCaptured({ ...base, billingCycle: "yearly", preset: netflix }, opts).price,
+  ).toBeUndefined();
+  expect(
+    ocrToCaptured({ ...base, preset: { ...netflix, planId: null, planPrices: null } }, opts).price,
+  ).toBeUndefined();
+});
+
+test("payment date: day for monthly/yearly, weekday for weekly", () => {
+  expect(ocrToCaptured({ ...base, price: 1, paymentDate: "2027-01-05" }, opts)).toMatchObject({
+    paymentDate: "5",
+    paymentDateFromPhoto: true,
+  });
+  expect(
+    ocrToCaptured({ ...base, price: 1, billingCycle: "weekly", paymentDate: "2026-12-15" }, opts),
+  ).toMatchObject({ billingCycle: "weekly", paymentWeekday: 2, paymentDateFromPhoto: true });
+  expect(ocrToCaptured({ ...base, price: 1 }, opts).paymentDateFromPhoto).toBeUndefined();
+});
+
+test("parseOcrResult rejects wrong shapes", () => {
+  expect(parseOcrResult(null)).toBeNull();
+  expect(parseOcrResult({ error: "unreadable" })).toBeNull();
+  expect(
+    parseOcrResult({ ...base, price: "17000", currency: "GBP", paymentDate: "2026-02-30" }),
+  ).toEqual({ ...base });
+});
+
+test("parseOcrResult keeps valid values and preset", () => {
+  const full: OcrResult = {
+    serviceName: "Netflix",
+    price: 17000,
+    currency: "KRW",
+    billingCycle: "monthly",
+    paymentDate: "2026-12-15",
+    category: "streaming",
+    preset: netflix,
+  };
+  expect(parseOcrResult(full)).toEqual(full);
+});
+
+test("parseOcrResult drops a malformed preset or plan prices only", () => {
+  expect(
+    parseOcrResult({ ...base, serviceName: "Netflix", preset: { serviceId: "netflix" } }),
+  ).toEqual({ ...base, serviceName: "Netflix" });
+  expect(parseOcrResult({ ...base, preset: { ...netflix, planPrices: { KRW: -1 } } })).toEqual({
+    ...base,
+    preset: { ...netflix, planId: null, planPrices: null },
+  });
+  expect(parseOcrResult({ ...base, preset: { ...netflix, planId: null } })).toEqual({
+    ...base,
+    preset: { ...netflix, planId: null, planPrices: null },
+  });
+});
+
+test("preset with unknown category falls back to other; no preset uses photo values", () => {
+  expect(
+    ocrToCaptured({ ...base, preset: { ...netflix, category: "gaming" } }, opts).category,
+  ).toBe("other");
+  expect(
+    ocrToCaptured(
+      { ...base, serviceName: "Calm", category: "other", price: 4.99, currency: "USD" },
+      opts,
+    ),
+  ).toEqual({ serviceName: "Calm", category: "other", price: 4.99, currency: "USD" });
+});
+
+test("photo currency without a plan price (EUR) uses display currency order", () => {
+  expect(
+    ocrToCaptured({ ...base, currency: "EUR", preset: netflix }, { locale: "ko", display: "USD" }),
+  ).toMatchObject({ serviceName: "넷플릭스", price: 26.99, currency: "USD" });
+});
+
+test("weekday stays in local time near midnight (2026-12-13 is Sunday)", () => {
+  expect(
+    ocrToCaptured({ ...base, billingCycle: "weekly", paymentDate: "2026-12-13" }, opts)
+      .paymentWeekday,
+  ).toBe(0);
+});
