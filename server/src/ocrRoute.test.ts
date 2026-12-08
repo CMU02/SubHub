@@ -283,3 +283,17 @@ test("usage recording failure does not change the response", async () => {
   const res = await post(jpeg(), env({ db: flaky, ai: fakeAi({ [M1]: ok({ price: 1 }) }) }));
   expect(res.status).toBe(200);
 });
+
+test("a non-numeric daily limit blocks before AI", async () => {
+  const ai = fakeAi({});
+  const res = await post(jpeg(), env({ ai, dailyLimit: "abc" }));
+  expect(res.status).toBe(503);
+  expect(await res.json()).toEqual({ error: "daily_limit" });
+  expect(ai.calls).toHaveLength(0);
+});
+
+test("other methods on /api/ocr are also no-store", async () => {
+  const res = await app.request("/api/ocr", { method: "GET" }, env({}));
+  expect(res.status).toBe(404);
+  expect(res.headers.get("Cache-Control")).toBe("no-store");
+});
