@@ -1,27 +1,6 @@
 import type { PresetCurrency, PresetNames } from "./presets";
 
-/**
- * OCR 분석 결과 데이터 (서버 응답의 data 필드)
- */
-export interface OcrAnalysisData {
-  serviceName: string;
-  price: number;
-  currency: string;
-  billingCycle: string;
-  category: string;
-  confidence: number;
-}
-
-/**
- * 서버 OCR API 응답 (code가 200이면 성공)
- */
-export interface ServerOcrResponse {
-  code: number;
-  message: string;
-  data?: OcrAnalysisData;
-}
-
-// ---- 새 OCR API (POST /api/ocr) ----
+// ---- OCR API (POST /api/ocr) ----
 
 /** OCR로 읽을 수 있는 통화 (앱의 CURRENCY_VALUES와 같음) */
 export type OcrCurrency = "KRW" | "USD" | "EUR" | "JPY";
