@@ -158,7 +158,7 @@ export const buildUpdateInput = (
 /**
  * 폼을 미리 채울 값. 구독 추가 화면 파라미터로 넘어옴
  * - 사진(OCR): domain/ocr.ts의 ocrToCaptured가 이름·금액·통화·카테고리·색·아이콘과
- *   사진에서 읽은 결제 주기·결제일(매주는 요일)을 만듦
+ *   사진에서 읽은 결제 주기·결제일(일과 요일)을 만듦
  * - 인기 서비스 목록: 이름·금액·통화·카테고리·색·아이콘·결제일을 넘김
  */
 export interface CapturedValues {
