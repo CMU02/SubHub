@@ -15,8 +15,9 @@ import * as ImageManipulator from "expo-image-manipulator";
  */
 export const resizeImageForOCR = async (imageUri: string): Promise<string> => {
   try {
-    // 원본 이미지 정보 가져오기
+    // 원본 크기 확인 겸 JPEG 변환 (갤러리 사진은 HEIC·WebP일 수 있고 서버는 JPEG·PNG만 받음)
     const imageInfo = await ImageManipulator.manipulateAsync(imageUri, [], {
+      compress: 0.8,
       format: ImageManipulator.SaveFormat.JPEG,
     });
 
@@ -51,10 +52,10 @@ export const resizeImageForOCR = async (imageUri: string): Promise<string> => {
       }
     }
 
-    // 원본보다 큰 경우 리사이징하지 않음
+    // 이미 작으면 줄이지 않고 JPEG 변환본을 씀 (원본 URI는 HEIC·WebP일 수 있음)
     if (targetWidth >= originalWidth && targetHeight >= originalHeight) {
       console.log("[ImageUtils] 원본 이미지가 이미 최적 크기입니다.");
-      return imageUri;
+      return imageInfo.uri;
     }
 
     console.log(
