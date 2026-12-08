@@ -340,10 +340,16 @@ test("the time budget counts from when the request arrived", async () => {
     },
   };
   const ai = fakeAi({ [M1]: ok({ price: 1 }), [M2]: ok({ price: 1 }) });
-  const res = await post(jpeg(), env({ ai, limiter: slowLimiter }));
+  const e = env({ ai, limiter: slowLimiter });
+  const res = await post(jpeg(), e);
   expect(res.status).toBe(502);
   expect(await res.json()).toEqual({ error: "upstream" });
   expect(ai.calls).toEqual([]);
+  // 모델을 부르지 않은 요청도 요청 수와 서버 오류로 집계됨
+  expect(await e.DB.prepare("SELECT requests, upstream_errors FROM ocr_usage").first()).toEqual({
+    requests: 1,
+    upstream_errors: 1,
+  });
 });
 
 // 아래는 검토에서 지적된 경계 확인
