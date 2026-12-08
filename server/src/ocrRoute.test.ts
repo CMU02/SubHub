@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, expect, setSystemTime, spyOn, test } from "bun:test";
 import type { Bindings } from "./env";
 import app from "./index";
-import type { AiRunner } from "./ocrAnalyze";
+import { type AiRunner, OCR_TOTAL_BUDGET_MS } from "./ocrAnalyze";
 import { MAX_IMAGE_BYTES } from "./ocrImage";
 import { incrementDailyRequests, utcDay } from "./ocrUsage";
 import { createTestD1 } from "./testing/testD1";
@@ -126,6 +126,7 @@ beforeEach(() => {
 
 afterEach(() => {
   logSpy?.mockRestore();
+  setSystemTime(); // 시계를 바꾼 테스트가 있으면 되돌림
 });
 
 const captureConsoleLog = () => logLines;
@@ -327,4 +328,20 @@ test("other methods on /api/ocr are also no-store", async () => {
   const res = await app.request("/api/ocr", { method: "GET" }, env({}));
   expect(res.status).toBe(404);
   expect(res.headers.get("Cache-Control")).toBe("no-store");
+});
+
+test("the time budget counts from when the request arrived", async () => {
+  // 제한 확인·업로드·D1에서 예산을 거의 다 쓴 요청: 앱의 30초 제한을 넘길 AI 호출을 하지 않음
+  // (bun의 setSystemTime은 Date.now를 그 시각에 고정함)
+  const slowLimiter: RateLimit = {
+    async limit() {
+      setSystemTime(new Date(Date.now() + OCR_TOTAL_BUDGET_MS - 100));
+      return { success: true };
+    },
+  };
+  const ai = fakeAi({ [M1]: ok({ price: 1 }), [M2]: ok({ price: 1 }) });
+  const res = await post(jpeg(), env({ ai, limiter: slowLimiter }));
+  expect(res.status).toBe(502);
+  expect(await res.json()).toEqual({ error: "upstream" });
+  expect(ai.calls).toEqual([]);
 });

@@ -16,11 +16,11 @@ export type AnalyzeOutcome =
   | { kind: "unreadable"; attempts: Attempt[] } // 모든 시도가 unreadable
   | { kind: "upstream"; attempts: Attempt[] }; // 그 밖의 실패
 
-/** 요청 하나에서 모델 호출에 쓰는 전체 시간 */
+/** 요청 하나에서 모델 호출에 쓰는 전체 시간. 라우트는 요청을 받은 뒤 지난 시간을 빼고 넘김 */
 export const OCR_TOTAL_BUDGET_MS = 25000;
 /** 기본(첫) 모델에 주는 시간 (대체 모델이 있을 때만) */
 export const OCR_PRIMARY_BUDGET_MS = 10000;
-/** 남은 시간이 이보다 적으면 대체 모델을 부르지 않음 */
+/** 남은 시간이 이보다 적으면 모델을 부르지 않음 (끝까지 못 기다릴 호출로 비용을 쓰지 않게) */
 export const OCR_MIN_FALLBACK_MS = 3000;
 
 const NO_USAGE: AttemptUsage = { inputTokens: 0, cachedTokens: 0, outputTokens: 0, neurons: 0 };
@@ -60,7 +60,7 @@ async function runWithin(
  * 모델 목록 순서대로 분석을 시도함.
  * 첫 모델은 min(primaryMs, 남은 시간), 다음 모델부터는 남은 시간 전부를 받음.
  * 모델이 하나뿐이면 첫 모델도 남은 시간 전부를 받음 (기다려 줄 대체 모델이 없으므로).
- * 남은 시간이 minFallbackMs 미만이면 다음 모델을 부르지 않음.
+ * 남은 시간이 minFallbackMs 미만이면 그 모델(첫 모델 포함)을 부르지 않음.
  * 모든 시도가 unreadable이면 unreadable, 그 밖의 실패는 upstream
  */
 export async function analyzeWithFallback(args: {
@@ -82,7 +82,7 @@ export async function analyzeWithFallback(args: {
 
   for (const [index, model] of args.models.entries()) {
     const remaining = budgets.totalMs - (Date.now() - started);
-    if (index > 0 && remaining < budgets.minFallbackMs) break;
+    if (remaining < budgets.minFallbackMs) break;
     const hasFallback = args.models.length > 1;
     const limitMs = index === 0 && hasFallback ? Math.min(budgets.primaryMs, remaining) : remaining;
 

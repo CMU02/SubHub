@@ -142,6 +142,19 @@ test("skips fallback when too little time is left", async () => {
   expect(out.attempts).toHaveLength(1);
 });
 
+test("calls no model when the budget is already nearly spent", async () => {
+  // 요청 앞단(제한 확인·업로드·D1)에서 시간을 다 쓴 경우. 끝까지 못 기다릴 호출로 비용을 쓰지 않음
+  const calls: { model: string; input: Record<string, unknown> }[] = [];
+  const out = await analyzeWithFallback({
+    ...base,
+    budgets: { totalMs: 40, primaryMs: 100, minFallbackMs: 50 },
+    ai: fakeAi({ A: ok({ price: 1 }), B: ok({ price: 1 }) }, calls),
+    models: ["A", "B"],
+  });
+  expect(calls).toEqual([]);
+  expect(out).toEqual({ kind: "upstream", attempts: [] });
+});
+
 test("a single model is not capped at the primary budget", async () => {
   // 대체 모델이 없으면 기본 모델 상한(primaryMs)을 둘 이유가 없어 전체 예산을 줌
   const slow = (): Promise<unknown> =>

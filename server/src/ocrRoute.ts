@@ -3,7 +3,13 @@
 import type { OcrErrorCode, PresetCatalog } from "@subhub/shared";
 import { type Context, Hono } from "hono";
 import type { Bindings } from "./env";
-import { type Attempt, analyzeWithFallback } from "./ocrAnalyze";
+import {
+  type Attempt,
+  analyzeWithFallback,
+  OCR_MIN_FALLBACK_MS,
+  OCR_PRIMARY_BUDGET_MS,
+  OCR_TOTAL_BUDGET_MS,
+} from "./ocrAnalyze";
 import { detectImageType, type ImageMime, MAX_IMAGE_BYTES, toDataUrl } from "./ocrImage";
 import { buildOcrPrefix } from "./ocrModels";
 import { incrementDailyRequests, recordOcrUsage, utcDay } from "./ocrUsage";
@@ -99,6 +105,13 @@ export const ocrRoute = new Hono<Env>()
       prefix: buildOcrPrefix(catalog),
       today: day,
       imageDataUrl: toDataUrl(image.bytes, image.mime),
+      // 전체 예산은 요청을 받은 때부터 셈. 제한 확인·이미지 읽기·D1에 쓴 시간을 빼서
+      // 응답이 앱의 30초 제한을 넘지 않게 함 (남은 시간이 너무 적으면 모델을 부르지 않음)
+      budgets: {
+        totalMs: OCR_TOTAL_BUDGET_MS - (Date.now() - started),
+        primaryMs: OCR_PRIMARY_BUDGET_MS,
+        minFallbackMs: OCR_MIN_FALLBACK_MS,
+      },
     });
 
     // 응답 전에 집계함. 실패해도 응답은 그대로
