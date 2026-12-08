@@ -1,7 +1,7 @@
 // OCR 서버(POST /api/ocr) 호출과 응답 분류. RN 모듈을 쓰지 않아 bun test로 확인함 (services/__tests__/ocrApi.test.ts)
 // - 결과 내용(서비스명·금액 등)은 로그에 남기지 않음
 import type { OcrResult } from "@subhub/shared";
-import { parseOcrResult } from "../domain/ocr";
+import { ocrHasValue, parseOcrResult } from "../domain/ocr";
 import { PRESET_API_BASE_URL, type PresetFetch } from "./presetApi";
 
 /** 분석 결과 분류: 성공 / 못 읽음 / 잠시 불가 / 오류 */
@@ -17,11 +17,15 @@ export class OcrNetworkError extends Error {}
 /** 기본 시간 제한 (ms). 서버 전체 예산 25초보다 길게 */
 const DEFAULT_TIMEOUT_MS = 30000;
 
-/** 상태 코드와 본문으로 결과를 분류함 */
+/**
+ * 상태 코드와 본문으로 결과를 분류함.
+ * 200이어도 폼에 이름·금액을 채울 수 없으면 unreadable (실패인데 AI 촬영 횟수가 줄지 않게)
+ */
 export const classifyOcrResponse = (status: number, body: unknown): OcrOutcome => {
   if (status === 200) {
     const result = parseOcrResult(body);
-    return result ? { kind: "ok", result } : { kind: "error" };
+    if (!result) return { kind: "error" };
+    return ocrHasValue(result) ? { kind: "ok", result } : { kind: "unreadable" };
   }
   if (status === 400 || status === 413 || status === 422) return { kind: "unreadable" };
   if (status === 429 || status === 503) return { kind: "unavailable" };

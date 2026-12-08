@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { OcrResult } from "@subhub/shared";
-import { ocrToCaptured, parseOcrResult } from "../ocr";
+import { ocrHasValue, ocrToCaptured, parseOcrResult } from "../ocr";
+import { newSubscriptionForm } from "../subscriptionForm";
 
 const base: OcrResult = {
   serviceName: null,
@@ -171,4 +172,28 @@ test("photo date fills both day and weekday so switching the cycle keeps photo v
   expect(
     ocrToCaptured({ ...base, billingCycle: "weekly", paymentDate: "2026-12-18" }, opts),
   ).toMatchObject({ paymentDate: "18", paymentWeekday: 5, paymentDateFromPhoto: true });
+});
+
+test("ocrHasValue is true exactly when the add form gets a name or a price", () => {
+  const cases: OcrResult[] = [
+    base,
+    { ...base, billingCycle: "weekly", paymentDate: "2026-12-15", category: "music" },
+    { ...base, price: 0.5, currency: "KRW" },
+    { ...base, price: 0.5, currency: "JPY" },
+    { ...base, price: 0.5 },
+    { ...base, price: 0.5, currency: "USD" },
+    { ...base, price: 0.01, currency: "EUR" },
+    { ...base, price: 1, currency: "KRW" },
+    { ...base, serviceName: "Netflix" },
+    { ...base, preset: { ...netflix, planId: null, planPrices: null } },
+  ];
+  const today = new Date(2026, 11, 8);
+  for (const result of cases) {
+    const { aiFilled } = newSubscriptionForm(today, ocrToCaptured(result, opts));
+    const filled = aiFilled.includes("serviceName") || aiFilled.includes("price");
+    expect({ result, has: ocrHasValue(result) }).toEqual({ result, has: filled });
+  }
+  expect(ocrHasValue(base)).toBe(false);
+  expect(ocrHasValue({ ...base, price: 0.5, currency: "KRW" })).toBe(false);
+  expect(ocrHasValue({ ...base, price: 0.5, currency: "USD" })).toBe(true);
 });

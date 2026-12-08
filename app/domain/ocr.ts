@@ -10,7 +10,7 @@ import type {
 } from "@subhub/shared";
 import { BILLING_CYCLES } from "./billing";
 import { knownCategory, parseNames, parsePrices, pickPlanPrice, presetName } from "./presets";
-import type { CapturedValues } from "./subscriptionForm";
+import { type CapturedValues, parsePriceInput, sanitizePriceInput } from "./subscriptionForm";
 
 const OCR_CURRENCIES: readonly OcrCurrency[] = ["KRW", "USD", "EUR", "JPY"];
 const OCR_CATEGORIES: readonly OcrCategory[] = [
@@ -104,6 +104,20 @@ export const parseOcrResult = (data: unknown): OcrResult | null => {
     category: oneOf(data.category, OCR_CATEGORIES),
     preset: parsePreset(data.preset),
   };
+};
+
+/**
+ * 구독 추가 폼에 이름이나 금액을 채울 수 있는 결과인지. 아니면 성공으로 보지 않음 (AI 촬영 횟수를 줄이지 않게).
+ * - 이름: 사진의 serviceName 또는 preset 이름
+ * - 금액: 폼과 같은 방식(newSubscriptionForm)으로 통화 자릿수에 맞춰 잘랐을 때 0보다 큰 금액.
+ *   원·엔은 소수점을 받지 않아 1 미만 금액은 비게 되고, 통화가 없으면 폼 기본값 KRW로 봄
+ * (preset이 없으면 요금제 가격도 없으므로 금액은 사진 값만 봄)
+ */
+export const ocrHasValue = (result: OcrResult): boolean => {
+  if (result.serviceName !== null || result.preset !== null) return true;
+  if (result.price === null) return false;
+  const value = parsePriceInput(sanitizePriceInput(String(result.price), result.currency ?? "KRW"));
+  return value !== null && value > 0;
 };
 
 /**

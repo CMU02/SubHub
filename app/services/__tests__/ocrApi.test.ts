@@ -23,6 +23,28 @@ describe("OCR API 클라이언트", () => {
     for (const s of [500, 502, 404]) expect(classifyOcrResponse(s, {}).kind).toBe("error");
   });
 
+  test("200이어도 폼에 채울 이름·금액이 없으면 unreadable", () => {
+    const empty = { ...okBody, serviceName: null, price: null, currency: null, category: null };
+    expect(classifyOcrResponse(200, empty).kind).toBe("unreadable");
+    // 주기·날짜만 있는 결과도 채울 이름·금액이 없음
+    expect(
+      classifyOcrResponse(200, { ...empty, billingCycle: "weekly", paymentDate: "2026-12-15" })
+        .kind,
+    ).toBe("unreadable");
+    // 원·엔은 소수점을 받지 않아 1 미만 금액은 폼에서 비게 됨. 통화가 없으면 폼 기본값 KRW
+    expect(classifyOcrResponse(200, { ...empty, price: 0.5, currency: "KRW" }).kind).toBe(
+      "unreadable",
+    );
+    expect(classifyOcrResponse(200, { ...empty, price: 0.5, currency: "JPY" }).kind).toBe(
+      "unreadable",
+    );
+    expect(classifyOcrResponse(200, { ...empty, price: 0.5 }).kind).toBe("unreadable");
+    // 달러 0.5, 금액만 있는 원화, 이름만 있는 결과는 성공
+    expect(classifyOcrResponse(200, { ...empty, price: 0.5, currency: "USD" }).kind).toBe("ok");
+    expect(classifyOcrResponse(200, { ...empty, price: 17000 }).kind).toBe("ok");
+    expect(classifyOcrResponse(200, { ...empty, serviceName: "Netflix" }).kind).toBe("ok");
+  });
+
   test("requestOcr가 /api/ocr로 POST함", async () => {
     let url = "";
     let method = "";
