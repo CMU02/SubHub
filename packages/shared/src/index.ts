@@ -1,4 +1,13 @@
-export type { OcrAnalysisData, ServerOcrResponse } from "./ocr";
+export type {
+  OcrAnalysisData,
+  OcrBillingCycle,
+  OcrCategory,
+  OcrCurrency,
+  OcrErrorCode,
+  OcrPreset,
+  OcrResult,
+  ServerOcrResponse,
+} from "./ocr";
 export type {
   PresetCatalog,
   PresetCurrency,

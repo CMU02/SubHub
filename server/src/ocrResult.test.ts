@@ -1,0 +1,186 @@
+import { expect, test } from "bun:test";
+import type { PresetCatalog } from "@subhub/shared";
+import { isMeaningful, parseModelJson, toOcrResult } from "./ocrResult";
+
+// 테스트용 인기 서비스 목록: 넷플릭스(프리미엄 요금제)와 티빙(베이직 요금제)
+const catalog: PresetCatalog = {
+  version: "1",
+  services: [
+    {
+      id: "netflix",
+      names: { ko: "넷플릭스", en: "Netflix", ja: "Netflix" },
+      aliases: ["넷플"],
+      category: "streaming",
+      color: "#FF3B30",
+      icon: "play",
+      plans: [
+        {
+          id: "netflix-premium",
+          names: { ko: "프리미엄" },
+          prices: { KRW: 17000, USD: 26.99, JPY: 2590 },
+          isDefault: true,
+        },
+      ],
+    },
+    {
+      id: "tving",
+      names: { ko: "티빙" },
+      aliases: [],
+      category: "streaming",
+      color: "#FF2D55",
+      icon: "tv",
+      plans: [
+        {
+          id: "tving-basic",
+          names: { ko: "베이직" },
+          prices: { KRW: 9500 },
+          isDefault: true,
+        },
+      ],
+    },
+  ],
+};
+
+test("parseModelJson strips fences and prose", () => {
+  expect(parseModelJson('```json\n{"price": 1}\n```')).toEqual({ price: 1 });
+  expect(parseModelJson('Here it is: {"price": 1} done')).toEqual({ price: 1 });
+  expect(parseModelJson('<think>{"x":0}</think>{"price": 2}')).toEqual({ price: 2 });
+  expect(parseModelJson({ price: 3 })).toEqual({ price: 3 });
+  expect(parseModelJson("no json")).toBeNull();
+  expect(parseModelJson("[1,2]")).toBeNull();
+  expect(parseModelJson(null)).toBeNull();
+});
+
+test("toOcrResult keeps valid values", () => {
+  const r = toOcrResult(
+    {
+      serviceName: " Netflix ",
+      price: 17000,
+      currency: "krw",
+      billingCycle: "monthly",
+      paymentDate: "2027-01-05",
+      category: "streaming",
+      presetServiceId: "netflix",
+      presetPlanId: "netflix-premium",
+    },
+    catalog,
+  );
+  expect(r).toEqual({
+    serviceName: "Netflix",
+    price: 17000,
+    currency: "KRW",
+    billingCycle: "monthly",
+    paymentDate: "2027-01-05",
+    category: "streaming",
+    preset: {
+      serviceId: "netflix",
+      planId: "netflix-premium",
+      names: { ko: "넷플릭스", en: "Netflix", ja: "Netflix" },
+      category: "streaming",
+      color: "#FF3B30",
+      icon: "play",
+      planPrices: { KRW: 17000, USD: 26.99, JPY: 2590 },
+    },
+  });
+});
+
+test("toOcrResult nulls out-of-range values", () => {
+  const r = toOcrResult(
+    {
+      serviceName: "",
+      price: -5,
+      currency: "GBP",
+      billingCycle: "daily",
+      paymentDate: "2026-02-30",
+      category: "games",
+      presetServiceId: null,
+      presetPlanId: null,
+    },
+    catalog,
+  );
+  expect(r).toEqual({
+    serviceName: null,
+    price: null,
+    currency: null,
+    billingCycle: null,
+    paymentDate: null,
+    category: null,
+    preset: null,
+  });
+  expect(toOcrResult({ price: "17,000", paymentDate: "2026-13-01" }, catalog)).toMatchObject({
+    price: 17000,
+    paymentDate: null,
+  });
+  expect(toOcrResult({ serviceName: "x".repeat(300) }, catalog).serviceName?.length).toBe(100);
+});
+
+test("rejects unknown preset ids", () => {
+  expect(
+    toOcrResult({ presetServiceId: "nope", presetPlanId: "netflix-premium" }, catalog).preset,
+  ).toBeNull();
+  const mixed = toOcrResult(
+    { presetServiceId: "tving", presetPlanId: "netflix-premium" },
+    catalog,
+  ).preset;
+  expect(mixed).toMatchObject({ serviceId: "tving", planId: null, planPrices: null });
+});
+
+test("isMeaningful needs name, price or preset", () => {
+  const empty = toOcrResult(
+    { currency: "KRW", category: "music", paymentDate: "2026-12-01" },
+    catalog,
+  );
+  expect(isMeaningful(empty)).toBe(false);
+  expect(isMeaningful({ ...empty, price: 1 })).toBe(true);
+});
+
+// 아래는 계획의 테스트에 더한 경계 확인
+
+test("toOcrResult checks price bounds and string forms", () => {
+  expect(toOcrResult({ price: 0 }, catalog).price).toBeNull();
+  expect(toOcrResult({ price: 10_000_000 }, catalog).price).toBeNull();
+  expect(toOcrResult({ price: 9_999_999 }, catalog).price).toBe(9_999_999);
+  expect(toOcrResult({ price: "26.99" }, catalog).price).toBe(26.99);
+  expect(toOcrResult({ price: "$26.99" }, catalog).price).toBeNull();
+  expect(toOcrResult({ price: "" }, catalog).price).toBeNull();
+  expect(toOcrResult({ price: "1.2.3" }, catalog).price).toBeNull();
+  expect(toOcrResult({ price: Number.POSITIVE_INFINITY }, catalog).price).toBeNull();
+  expect(toOcrResult({ price: Number.NaN }, catalog).price).toBeNull();
+});
+
+test("toOcrResult accepts real dates only", () => {
+  expect(toOcrResult({ paymentDate: "2026-12-15" }, catalog).paymentDate).toBe("2026-12-15");
+  expect(toOcrResult({ paymentDate: "2028-02-29" }, catalog).paymentDate).toBe("2028-02-29");
+  expect(toOcrResult({ paymentDate: "2027-02-29" }, catalog).paymentDate).toBeNull();
+  expect(toOcrResult({ paymentDate: "2026-12-5" }, catalog).paymentDate).toBeNull();
+  expect(toOcrResult({ paymentDate: "2026-12-15T00:00:00Z" }, catalog).paymentDate).toBeNull();
+  expect(toOcrResult({ paymentDate: 20261215 }, catalog).paymentDate).toBeNull();
+});
+
+test("toOcrResult matches enums case-insensitively", () => {
+  expect(
+    toOcrResult({ currency: "usd", billingCycle: "Yearly", category: "CLOUD" }, catalog),
+  ).toMatchObject({ currency: "USD", billingCycle: "yearly", category: "cloud" });
+});
+
+test("toOcrResult keeps service when plan is missing", () => {
+  const preset = toOcrResult({ presetServiceId: "tving" }, catalog).preset;
+  expect(preset).toEqual({
+    serviceId: "tving",
+    planId: null,
+    names: { ko: "티빙" },
+    category: "streaming",
+    color: "#FF2D55",
+    icon: "tv",
+    planPrices: null,
+  });
+});
+
+test("toOcrResult does not share catalog objects", () => {
+  const preset = toOcrResult(
+    { presetServiceId: "netflix", presetPlanId: "netflix-premium" },
+    catalog,
+  ).preset;
+  expect(preset?.names).not.toBe(catalog.services[0]?.names);
+  expect(preset?.planPrices).not.toBe(catalog.services[0]?.plans[0]?.prices);
+});
