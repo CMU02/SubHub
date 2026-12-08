@@ -147,3 +147,12 @@ test("weekday does not shift a day in a time zone behind UTC", () => {
     else process.env.TZ = original;
   }
 });
+
+test("parseOcrResult drops prices that would turn into exponent notation", () => {
+  // String(1e-7) = "1e-7"는 폼에서 숫자만 남아 "17"이 되므로 받지 않음. 서버와 같은 상한(1천만 미만)
+  for (const price of [1e-7, 0.001, 1e21, 10_000_000]) {
+    expect(parseOcrResult({ ...base, price, currency: "USD" })?.price).toBeNull();
+  }
+  expect(parseOcrResult({ ...base, price: 0.01, currency: "USD" })?.price).toBe(0.01);
+  expect(parseOcrResult({ ...base, price: 9_999_999, currency: "KRW" })?.price).toBe(9_999_999);
+});

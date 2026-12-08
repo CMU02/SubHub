@@ -23,6 +23,14 @@ const OCR_CATEGORIES: readonly OcrCategory[] = [
 ];
 const PLAN_CURRENCIES: readonly PresetCurrency[] = ["KRW", "USD", "JPY"];
 
+/**
+ * 사진 금액 범위. 상한은 서버(server/src/ocrResult.ts MAX_PRICE)와 같음.
+ * 하한은 통화의 가장 작은 단위(0.01). 이보다 작거나 상한 이상이면 String()이 지수 표기
+ * ("1e-7", "1e+21")가 되어 폼에서 숫자만 남은 엉뚱한 금액("17", "121")으로 바뀔 수 있음
+ */
+const OCR_PRICE_MIN = 0.01;
+const OCR_PRICE_MAX = 10_000_000;
+
 /** 결과 객체에 꼭 있어야 하는 키 (값은 null이어도 됨) */
 const RESULT_KEYS = [
   "serviceName",
@@ -81,14 +89,15 @@ const parsePreset = (value: unknown): OcrPreset | null => {
 
 /**
  * 서버 응답(200 몸체) 모양 검사. 객체가 아니거나 결과 키가 하나라도 없으면 null ({ error }도 null).
- * 허용 밖 값(문자열 금액, 0 이하 금액, 모르는 통화·주기·분류, 없는 날짜, 틀린 preset)은 null로 바꿈
+ * 허용 밖 값(문자열 금액, 0.01 미만·1천만 이상 금액, 모르는 통화·주기·분류, 없는 날짜, 틀린 preset)은 null로 바꿈
  */
 export const parseOcrResult = (data: unknown): OcrResult | null => {
   if (!isRecord(data) || !RESULT_KEYS.every((key) => key in data)) return null;
   const { price } = data;
   return {
     serviceName: isNonEmptyString(data.serviceName) ? data.serviceName.trim() : null,
-    price: typeof price === "number" && Number.isFinite(price) && price > 0 ? price : null,
+    price:
+      typeof price === "number" && price >= OCR_PRICE_MIN && price < OCR_PRICE_MAX ? price : null,
     currency: oneOf(data.currency, OCR_CURRENCIES),
     billingCycle: oneOf(data.billingCycle, BILLING_CYCLES as readonly OcrBillingCycle[]),
     paymentDate: parseLocalDate(data.paymentDate) ? (data.paymentDate as string) : null,
