@@ -85,6 +85,21 @@ test("primary timeout falls back within budget", async () => {
   expect(Date.now() - started).toBeLessThan(300 + 50);
 });
 
+test("a hanging fallback is cut off at the total budget", async () => {
+  const started = Date.now();
+  const out = await analyzeWithFallback({
+    ...base,
+    ai: fakeAi({ A: hang(), B: hang() }),
+    models: ["A", "B"],
+  });
+  const elapsed = Date.now() - started;
+  expect(out.kind).toBe("upstream");
+  expect(out.attempts.map((a) => a.result)).toEqual(["timeout", "timeout"]);
+  // 대체 모델은 남은 시간만 받으므로 전체가 totalMs를 크게 넘지 않음
+  expect(elapsed).toBeGreaterThanOrEqual(300 - 20);
+  expect(elapsed).toBeLessThan(300 + 50);
+});
+
 test("all unreadable → unreadable, any other failure → upstream", async () => {
   const empty = ok({ currency: "KRW" });
   expect(
