@@ -345,3 +345,89 @@ test("the time budget counts from when the request arrived", async () => {
   expect(await res.json()).toEqual({ error: "upstream" });
   expect(ai.calls).toEqual([]);
 });
+
+// 아래는 검토에서 지적된 경계 확인
+
+test("a PNG image is accepted and sent to the model as a PNG data URL", async () => {
+  const urls: string[] = [];
+  const ai: AiRunner = {
+    async run(_model, input) {
+      urls.push(JSON.stringify(input));
+      return { choices: [{ message: { content: JSON.stringify({ price: 1 }) } }] };
+    },
+  };
+  const png = bytesFile(
+    new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]),
+    "a.png",
+    "image/png",
+  );
+  const res = await post(png, env({ ai }));
+  expect(res.status).toBe(200);
+  expect(urls).toHaveLength(1);
+  expect(urls[0]).toContain("data:image/png;base64,");
+});
+
+test("422, 502 and 503 responses are also no-store", async () => {
+  const capped = env({ dailyLimit: "0" });
+  const cases: Array<[Promise<Response>, number]> = [
+    [post(jpeg(), env({ ai: fakeAi({ [M1]: ok({}), [M2]: ok({}) }) })), 422],
+    [post(jpeg(), env({ ai: fakeAi({ [M1]: throws(), [M2]: throws() }) })), 502],
+    [post(jpeg(), env({ db: brokenD1() })), 502],
+    [post(jpeg(), capped), 503],
+  ];
+  for (const [pending, status] of cases) {
+    const res = await pending;
+    expect(res.status).toBe(status);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  }
+});
+
+test("without cf-connecting-ip the limiter key is 'unknown'", async () => {
+  const l = limiter(true);
+  const form = new FormData();
+  form.append("image", jpeg());
+  const res = await app.request(
+    "/api/ocr",
+    { method: "POST", body: form },
+    env({ limiter: l, ai: fakeAi({ [M1]: ok({ price: 1 }) }) }),
+  );
+  expect(res.status).toBe(200);
+  expect(l.keys).toEqual(["unknown"]);
+});
+
+test("a broken multipart body or a string image field is 400 invalid_image", async () => {
+  const broken = await app.request(
+    "/api/ocr",
+    {
+      method: "POST",
+      body: "--x\r\nnot really multipart",
+      headers: { "content-type": "multipart/form-data; boundary=zzz" },
+    },
+    env({}),
+  );
+  expect(broken.status).toBe(400);
+  expect(await broken.json()).toEqual({ error: "invalid_image" });
+
+  const form = new FormData();
+  form.append("image", "data:image/jpeg;base64,/9j/");
+  const text = await app.request("/api/ocr", { method: "POST", body: form }, env({}));
+  expect(text.status).toBe(400);
+  expect(await text.json()).toEqual({ error: "invalid_image" });
+});
+
+test("the log line does not include the User-Agent", async () => {
+  const lines = captureConsoleLog();
+  const form = new FormData();
+  form.append("image", jpeg());
+  await app.request(
+    "/api/ocr",
+    {
+      method: "POST",
+      body: form,
+      headers: { "cf-connecting-ip": "1.2.3.4", "user-agent": "SubHub-UA-Marker/1.0" },
+    },
+    env({ ai: fakeAi({ [M1]: ok({ price: 1 }) }) }),
+  );
+  expect(lines).toHaveLength(1);
+  expect(lines.join("\n")).not.toContain("SubHub-UA-Marker");
+});
