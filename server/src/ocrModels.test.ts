@@ -126,9 +126,19 @@ test("schema is flat, nullable and requires every field", () => {
 
 test("model-specific options turn thinking off", () => {
   const args = { prefix: "p", today: "2026-12-08", imageDataUrl: "data:image/jpeg;base64,A" };
-  expect(buildOcrInput(DEEPSEEK, args).reasoning_effort).toBe("none");
-  expect(buildOcrInput(QWEN, args).chat_template_kwargs).toEqual({ enable_thinking: false });
-  expect(buildOcrInput("@cf/other/model", args).reasoning_effort).toBeUndefined();
+  const deepseek = buildOcrInput(DEEPSEEK, args);
+  const qwen = buildOcrInput(QWEN, args);
+  const other = buildOcrInput("@cf/other/model", args);
+  expect(deepseek.reasoning_effort).toBe("none");
+  expect(qwen.chat_template_kwargs).toEqual({ enable_thinking: false });
+  // 모델마다 자기 매개변수만 들어가고, 표에 없는 모델에는 아무것도 붙지 않음
+  expect(deepseek).not.toHaveProperty("chat_template_kwargs");
+  expect(qwen).not.toHaveProperty("reasoning_effort");
+  expect(other).not.toHaveProperty("reasoning_effort");
+  expect(other).not.toHaveProperty("chat_template_kwargs");
+  expect(Object.keys(other).sort()).toEqual(
+    ["max_tokens", "messages", "response_format", "temperature"].sort(),
+  );
 });
 
 test("extractContent and extractUsage read Workers AI responses", () => {
