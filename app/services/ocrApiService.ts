@@ -1,6 +1,7 @@
 import type { OcrAnalysisData, ServerOcrResponse } from "@subhub/shared";
 import axios from "axios";
 import { resizeImageForOCR } from "../utils/imageUtils";
+import { type OcrOutcome, requestOcr } from "./ocrApi";
 
 /**
  * OCR API 서비스
@@ -142,6 +143,18 @@ export const analyzeImageWithOCR = async (imageUri: string): Promise<OCRApiRespo
 
     throw new Error("OCR 분석 중 오류가 발생했습니다.");
   }
+};
+
+/**
+ * 사진을 리사이즈해 새 OCR API(/api/ocr)로 분석함
+ * @param imageUri 분석할 이미지 URI
+ */
+export const analyzeImage = async (imageUri: string): Promise<OcrOutcome> => {
+  const resizedImageUri = await resizeImageForOCR(imageUri);
+  const formData = new FormData();
+  const fileObject: FormDataFile = { uri: resizedImageUri, type: "image/jpeg", name: "image.jpg" };
+  formData.append("image", fileObject as unknown as Blob);
+  return requestOcr(formData);
 };
 
 /**
