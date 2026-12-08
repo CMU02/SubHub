@@ -129,7 +129,8 @@ const planPrice = (
  * - preset이 있으면 이름(앱 언어)·분류·색·아이콘은 preset에서 (모르는 분류는 other.
  *   모르는 색·아이콘은 newSubscriptionForm이 기본값으로 바꿈), 없으면 사진의 이름·분류
  * - 금액은 사진 값과 그 통화. 사진에 금액이 없으면 요금제 가격(planPrice)
- * - 결제일은 매월·매년(또는 주기 없음)이면 날짜의 일, 매주면 요일. 사진에서 읽었다고 표시
+ * - 결제일은 날짜의 일과 요일을 함께 넘김. 폼은 매월·매년(또는 주기 없음)이면 일, 매주면 요일을
+ *   보여 주고, 주기를 바꾸면 나머지 값이 보임. 사진에서 읽었다고 표시
  * - 매년 결제는 일만 넘김 (달은 등록한 달을 쓰는 기존 한계, domain/billing.ts)
  */
 export const ocrToCaptured = (
@@ -163,8 +164,10 @@ export const ocrToCaptured = (
 
   const date = parseLocalDate(result.paymentDate);
   if (date) {
-    if (result.billingCycle === "weekly") captured.paymentWeekday = date.getDay();
-    else captured.paymentDate = String(date.getDate());
+    // 주기와 상관없이 날짜(일)와 요일을 함께 넘김. 사용자가 주기를 바꿔도
+    // "AI로 채움" 표시가 남은 칸에 오늘이 아닌 사진 값이 보이게
+    captured.paymentDate = String(date.getDate());
+    captured.paymentWeekday = date.getDay();
     captured.paymentDateFromPhoto = true;
   }
   return captured;

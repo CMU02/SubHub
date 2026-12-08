@@ -172,9 +172,9 @@ export interface CapturedValues {
   paymentDate?: string;
   /** 결제 주기 (monthly·yearly·weekly). 그 밖의 값이면 매월 */
   billingCycle?: string;
-  /** 매주 결제 요일 (0=일 … 6=토) */
+  /** 매주 결제 요일 (0=일 … 6=토). 사진은 주기와 상관없이 결제일과 함께 넘김 */
   paymentWeekday?: number;
-  /** 결제일(매주는 요일)을 사진에서 읽었는지. 그 칸에 "AI로 채움" 표시를 붙임 */
+  /** 결제일·요일을 사진에서 읽었는지. 지금 주기의 칸에 "AI로 채움" 표시를 붙임 */
   paymentDateFromPhoto?: boolean;
 }
 
@@ -248,9 +248,9 @@ const capturedIcon = (
  * 새 구독 폼. 넘어온 값이 있으면 채우고, 이름·카테고리·금액 중 실제로 채운 칸만 aiFilled에 담음
  * (사진 화면은 못 읽은 값도 price 0 · "KRW" · ""로 넘기므로 값이 있는 칸만 셈)
  * 결제 주기는 허용 값(monthly·yearly·weekly)이 넘어왔을 때만 쓰고 aiFilled에 담음. 아니면 매월
- * 결제일은 넘어온 값이 없거나 1~31이 아니면 오늘, 요일은 매주이고 0~6이 넘어왔을 때만 그 값이고
- * 아니면 오늘 (가입한 날 추가하는 경우가 많음)
- * 결제일(매주는 요일)은 paymentDateFromPhoto이고 넘어온 값을 실제로 썼을 때만 aiFilled에 담음
+ * 결제일은 넘어온 값이 없거나 1~31이 아니면 오늘, 요일은 0~6이 넘어왔을 때만 그 값이고
+ * 아니면 오늘 (가입한 날 추가하는 경우가 많음). 둘 다 주기와 상관없이 채움 (주기를 바꾸면 보임)
+ * 결제일(매주는 요일)은 paymentDateFromPhoto이고 지금 주기의 칸에 넘어온 값을 썼을 때만 aiFilled에 담음
  * (인기 서비스 목록에서 고른 결제일은 표시하지 않음). 색·아이콘은 채워도 출처 표시를 붙이지 않음
  * 아이콘은 isKnownIcon이 아는 id일 때만 쓰고, 아니면 기본 아이콘
  * (domain은 components/Icons를 불러올 수 없으므로 판별 함수를 받음. 없으면 넘어온 아이콘을 쓰지 않음)
@@ -280,8 +280,8 @@ export const newSubscriptionForm = (
 
   const dayFromCaptured = capturedPaymentDate(captured.paymentDate);
   const paymentDate = dayFromCaptured ?? String(today.getDate());
-  const weekdayFromCaptured =
-    billingCycle === "weekly" ? capturedWeekday(captured.paymentWeekday) : null;
+  // 요일은 주기와 상관없이 넘어온 값을 씀 (매월로 시작해도 매주로 바꾸면 사진 요일이 보이게)
+  const weekdayFromCaptured = capturedWeekday(captured.paymentWeekday);
   const paymentWeekday = weekdayFromCaptured ?? (today.getDay() as Weekday);
   const usedCapturedDate = billingCycle === "weekly" ? weekdayFromCaptured : dayFromCaptured;
   if (captured.paymentDateFromPhoto === true && usedCapturedDate != null) {

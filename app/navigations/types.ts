@@ -44,13 +44,13 @@ export type AddSubscriptionParams = {
   color?: string;
   /** 인기 서비스 목록에서 고른 아이콘 id */
   icon?: string;
-  /** 인기 서비스 목록 확인 시트에서 고른 매월 결제일, 또는 사진에서 읽은 매월·매년 결제일 */
+  /** 인기 서비스 목록 확인 시트에서 고른 매월 결제일, 또는 사진에서 읽은 결제일(일) */
   paymentDate?: string;
   /** 사진에서 읽은 결제 주기 (monthly·yearly·weekly) */
   billingCycle?: string;
-  /** 사진에서 읽은 매주 결제 요일 (0=일 … 6=토) */
+  /** 사진에서 읽은 결제 요일 (0=일 … 6=토). 주기와 상관없이 결제일과 함께 넘어옴 */
   paymentWeekday?: number;
-  /** 결제일(매주는 요일)을 사진에서 읽었는지 ("AI로 채움" 표시) */
+  /** 결제일·요일을 사진에서 읽었는지 ("AI로 채움" 표시) */
   paymentDateFromPhoto?: boolean;
   /** 인기 서비스 목록에서 채운 폼인지 ("목록에서 채움" 표시) */
   fromPreset?: boolean;

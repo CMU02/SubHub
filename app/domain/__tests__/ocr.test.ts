@@ -162,3 +162,13 @@ test("no plan price when the preset has no planId even if planPrices are given",
     ocrToCaptured({ ...base, preset: { ...netflix, planId: null } }, opts).price,
   ).toBeUndefined();
 });
+
+test("photo date fills both day and weekday so switching the cycle keeps photo values", () => {
+  // 2026-12-18은 금요일(5). 주기를 바꿔도 "AI로 채움" 칸에 사진 값이 남도록 둘 다 넘김
+  expect(
+    ocrToCaptured({ ...base, billingCycle: "monthly", paymentDate: "2026-12-18" }, opts),
+  ).toMatchObject({ paymentDate: "18", paymentWeekday: 5, paymentDateFromPhoto: true });
+  expect(
+    ocrToCaptured({ ...base, billingCycle: "weekly", paymentDate: "2026-12-18" }, opts),
+  ).toMatchObject({ paymentDate: "18", paymentWeekday: 5, paymentDateFromPhoto: true });
+});

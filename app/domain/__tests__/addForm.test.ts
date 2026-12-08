@@ -178,6 +178,19 @@ test("newSubscriptionForm uses the captured weekday, not today's (Sunday 0 inclu
   }
 });
 
+test("photo day and weekday both reach the form so a cycle change shows photo values", () => {
+  const today = new Date(2026, 11, 8); // 화요일(2), 8일
+  const photo = { paymentDate: "18", paymentWeekday: 5, paymentDateFromPhoto: true } as const;
+  // 매월로 읽었어도 요일 칸은 사진 요일 (매주로 바꾸면 그 값이 보임)
+  const monthly = newSubscriptionForm(today, { ...photo, billingCycle: "monthly" });
+  expect(monthly.form).toMatchObject({ paymentDate: "18", paymentWeekday: 5 });
+  expect(monthly.aiFilled).toContain("paymentDate");
+  // 매주로 읽었어도 날짜 칸은 사진 날짜 (매월로 바꾸면 그 값이 보임)
+  const weekly = newSubscriptionForm(today, { ...photo, billingCycle: "weekly" });
+  expect(weekly.form).toMatchObject({ paymentDate: "18", paymentWeekday: 5 });
+  expect(weekly.aiFilled).toContain("paymentDate");
+});
+
 describe("요금 입력 마무리", () => {
   test("달러·유로는 소수 둘째 자리, 원·엔은 정수", () => {
     expect(finishPriceInput("20", "USD")).toBe("20.00");
