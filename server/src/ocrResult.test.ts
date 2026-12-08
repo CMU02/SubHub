@@ -197,3 +197,12 @@ test("toOcrResult does not share catalog objects", () => {
   expect(preset?.names).not.toBe(catalog.services[0]?.names);
   expect(preset?.planPrices).not.toBe(catalog.services[0]?.plans[0]?.prices);
 });
+
+test("isMeaningful accepts name only or preset only", () => {
+  const empty = toOcrResult({}, catalog);
+  expect(isMeaningful({ ...empty, serviceName: "Netflix" })).toBe(true);
+  const presetOnly = toOcrResult({ presetServiceId: "tving" }, catalog);
+  expect(presetOnly.serviceName).toBeNull();
+  expect(presetOnly.price).toBeNull();
+  expect(isMeaningful(presetOnly)).toBe(true);
+});
