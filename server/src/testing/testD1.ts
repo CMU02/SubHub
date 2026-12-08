@@ -1,5 +1,5 @@
 // 테스트용 D1: bun:sqlite 메모리 DB에 migrations/*.sql을 이름 순서로 적용함
-// prepare().bind().first()/all()/run()과 batch()만 지원
+// prepare().bind().first(칸이름?)/all()/run()과 batch()만 지원
 import { Database, type SQLQueryBindings } from "bun:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,8 +20,12 @@ export function createTestD1(): D1Database {
       bind(...values: SQLQueryBindings[]) {
         return statement(sql, values);
       },
-      async first() {
-        return sqlite.query(sql).get(...params) ?? null;
+      // 실제 D1처럼 칸 이름을 주면 그 칸의 값만, 없는 칸이면 오류
+      async first(colName?: string) {
+        const row = (sqlite.query(sql).get(...params) ?? null) as Record<string, unknown> | null;
+        if (colName === undefined || row === null) return row;
+        if (!(colName in row)) throw new Error(`D1_COLUMN_NOTFOUND: ${colName}`);
+        return row[colName];
       },
       async all() {
         return { results: sqlite.query(sql).all(...params), success: true, meta: {} };
