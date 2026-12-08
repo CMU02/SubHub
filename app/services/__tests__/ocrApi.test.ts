@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { classifyOcrResponse, OcrNetworkError, requestOcr } from "../ocrApi";
+import { classifyOcrResponse, OcrNetworkError, requestOcr, shouldRetryOcr } from "../ocrApi";
 import { PRESET_API_BASE_URL } from "../presetApi";
 
 const okBody = {
@@ -43,6 +43,15 @@ describe("OCR API 클라이언트", () => {
     expect(classifyOcrResponse(200, { ...empty, price: 0.5, currency: "USD" }).kind).toBe("ok");
     expect(classifyOcrResponse(200, { ...empty, price: 17000 }).kind).toBe("ok");
     expect(classifyOcrResponse(200, { ...empty, serviceName: "Netflix" }).kind).toBe("ok");
+  });
+
+  test("자동 재시도는 연결 실패(OcrNetworkError)에만 1번", () => {
+    const network = new OcrNetworkError("Network request failed");
+    expect(shouldRetryOcr(0, network)).toBe(true);
+    expect(shouldRetryOcr(1, network)).toBe(false);
+    // 그 밖의 예외(리사이즈 실패 등)는 다시 보내지 않음. 429·503·502·시간 초과는 예외가 아니라 결과로 옴
+    expect(shouldRetryOcr(0, new Error("network timeout"))).toBe(false);
+    expect(shouldRetryOcr(0, new TypeError("Network request failed"))).toBe(false);
   });
 
   test("requestOcr가 /api/ocr로 POST함", async () => {

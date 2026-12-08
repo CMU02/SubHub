@@ -14,6 +14,13 @@ export type OcrOutcome =
 /** 연결 자체가 안 됨 (한 번 다시 시도할 만한 오류) */
 export class OcrNetworkError extends Error {}
 
+/**
+ * React Query 자동 재시도 조건: 연결 실패(OcrNetworkError)에만 1번.
+ * 429·503·502·시간 초과는 결과(OcrOutcome)로 오므로 다시 보내지 않음 (모델 재시도는 서버가 이미 함)
+ */
+export const shouldRetryOcr = (failureCount: number, error: unknown): boolean =>
+  failureCount < 1 && error instanceof OcrNetworkError;
+
 /** 기본 시간 제한 (ms). 서버 전체 예산 25초보다 길게 */
 const DEFAULT_TIMEOUT_MS = 30000;
 
