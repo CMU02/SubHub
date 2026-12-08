@@ -165,6 +165,19 @@ test("newSubscriptionForm marks payment date only when the photo value was used"
   );
 });
 
+test("newSubscriptionForm uses the captured weekday, not today's (Sunday 0 included)", () => {
+  const today = new Date(2026, 11, 8); // 화요일(2)
+  for (const paymentWeekday of [0, 5] as const) {
+    const weekly = newSubscriptionForm(today, {
+      billingCycle: "weekly",
+      paymentWeekday,
+      paymentDateFromPhoto: true,
+    });
+    expect(weekly.form.paymentWeekday).toBe(paymentWeekday);
+    expect(weekly.aiFilled).toContain("paymentDate");
+  }
+});
+
 describe("요금 입력 마무리", () => {
   test("달러·유로는 소수 둘째 자리, 원·엔은 정수", () => {
     expect(finishPriceInput("20", "USD")).toBe("20.00");
