@@ -14,12 +14,11 @@ export function createTestD1(): D1Database {
     sqlite.exec(readFileSync(join(MIGRATIONS_DIR, file), "utf8"));
   }
 
-  const prepare = (sql: string) => {
-    let params: SQLQueryBindings[] = [];
+  // 실제 D1처럼 bind()는 값을 묶은 새 문장을 돌려줌(원래 문장은 그대로)
+  const statement = (sql: string, params: SQLQueryBindings[]) => {
     const stmt = {
       bind(...values: SQLQueryBindings[]) {
-        params = values;
-        return stmt;
+        return statement(sql, values);
       },
       async first() {
         return sqlite.query(sql).get(...params) ?? null;
@@ -36,7 +35,7 @@ export function createTestD1(): D1Database {
   };
 
   const db = {
-    prepare,
+    prepare: (sql: string) => statement(sql, []),
     async batch(statements: Array<{ all(): Promise<unknown> }>) {
       return Promise.all(statements.map((s) => s.all()));
     },
