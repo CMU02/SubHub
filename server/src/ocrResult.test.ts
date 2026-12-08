@@ -148,6 +148,19 @@ test("toOcrResult checks price bounds and string forms", () => {
   expect(toOcrResult({ price: Number.NaN }, catalog).price).toBeNull();
 });
 
+test("toOcrResult rejects ambiguous price separators", () => {
+  // 쉼표 소수점·점 천 단위·잘못 묶인 쉼표는 금액을 잘못 읽을 수 있어 null
+  for (const price of ["9,99", "17.000", "1.234,56", "1,,000", ",5", "1,00", "12,3456", "5."]) {
+    expect(toOcrResult({ price }, catalog).price).toBeNull();
+  }
+  // 쉼표 없는 숫자, 세 자리씩 묶은 쉼표, 소수점 아래 두 자리까지는 그대로
+  expect(toOcrResult({ price: "17000" }, catalog).price).toBe(17000);
+  expect(toOcrResult({ price: "17,000" }, catalog).price).toBe(17000);
+  expect(toOcrResult({ price: "1,234,567" }, catalog).price).toBe(1_234_567);
+  expect(toOcrResult({ price: "1,234.56" }, catalog).price).toBe(1234.56);
+  expect(toOcrResult({ price: "9.9" }, catalog).price).toBe(9.9);
+});
+
 test("toOcrResult accepts real dates only", () => {
   expect(toOcrResult({ paymentDate: "2026-12-15" }, catalog).paymentDate).toBe("2026-12-15");
   expect(toOcrResult({ paymentDate: "2028-02-29" }, catalog).paymentDate).toBe("2028-02-29");

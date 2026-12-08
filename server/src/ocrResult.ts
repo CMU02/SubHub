@@ -58,12 +58,16 @@ function toName(value: unknown): string | null {
   return Array.from(trimmed).slice(0, MAX_NAME_LENGTH).join("");
 }
 
-// 숫자 또는 숫자·쉼표·점만 있는 문자열("17,000")을 받음. 유한하고 0 < x < MAX_PRICE 일 때만
+// 금액 문자열 형식: 쉼표 없는 숫자 또는 세 자리씩 묶은 쉼표("17,000"), 소수점 아래는 두 자리까지.
+// "9,99"(쉼표 소수점)·"17.000"(점 천 단위)처럼 뜻이 갈리는 형식은 잘못 읽지 않게 받지 않음
+const PRICE_STRING = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/;
+
+// 숫자 또는 PRICE_STRING 형식 문자열을 받음. 유한하고 0 < x < MAX_PRICE 일 때만
 function toPrice(value: unknown): number | null {
   let n: number;
   if (typeof value === "number") {
     n = value;
-  } else if (typeof value === "string" && /^[\d.,]+$/.test(value)) {
+  } else if (typeof value === "string" && PRICE_STRING.test(value)) {
     n = Number(value.replace(/,/g, ""));
   } else {
     return null;
