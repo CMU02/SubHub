@@ -170,6 +170,37 @@ test("order of checks: rate limit → image → daily cap → AI", async () => {
   expect(ai.calls).toHaveLength(0);
 });
 
+// 앞 단계에서 막히면 뒤 단계(이미지 검사·하루 상한 집계)로 가지 않는지 확인
+const usageRows = (db: D1Database) =>
+  db.prepare("SELECT requests FROM ocr_usage").all<{ requests: number }>();
+
+test("rate limit is checked before the image and the daily count", async () => {
+  // 형식이 틀린 이미지 + 망가진 D1이어도 제한에 걸리면 429
+  expect((await post(gif(), env({ limiter: deny(), db: brokenD1() }))).status).toBe(429);
+  // 제한에 걸린 요청은 오늘 요청 수를 올리지 않음
+  const e = env({ limiter: deny() });
+  expect((await post(jpeg(), e)).status).toBe(429);
+  expect((await usageRows(e.DB)).results).toEqual([]);
+});
+
+test("the image is checked before the daily count", async () => {
+  // 망가진 D1이어도 이미지가 틀리면 400·413 (집계보다 먼저 막음)
+  expect((await post(gif(), env({ db: brokenD1() }))).status).toBe(400);
+  expect((await post(bigJpeg(MAX_IMAGE_BYTES + 1), env({ db: brokenD1() }))).status).toBe(413);
+
+  // 상한에 걸린 날에도 틀린 이미지는 400이고, 요청 수는 그대로
+  const capped = env({ dailyLimit: "1" });
+  await incrementDailyRequests(capped.DB, utcDay(new Date()));
+  expect((await post(gif(), capped)).status).toBe(400);
+  expect((await post(bigJpeg(MAX_IMAGE_BYTES + 1), capped)).status).toBe(413);
+  expect((await usageRows(capped.DB)).results).toEqual([{ requests: 1 }]);
+
+  // 틀린 이미지는 ocr_usage에 행을 만들지 않음
+  const fresh = env({});
+  expect((await post(null, fresh)).status).toBe(400);
+  expect((await usageRows(fresh.DB)).results).toEqual([]);
+});
+
 test("error bodies use codes and every response is no-store", async () => {
   const cases: Array<[Promise<Response>, number, string]> = [
     [post(jpeg(), env({ limiter: deny() })), 429, "rate_limited"],
