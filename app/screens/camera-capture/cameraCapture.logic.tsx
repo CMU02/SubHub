@@ -1,7 +1,9 @@
 // 사진 촬영 v2: 권한 → 촬영(또는 사진 보관함) → OCR → 구독 추가 폼
 // - 권한: 처음에는 [권한 허용하기]로 OS에 물음. 다시 물을 수 없으면 [설정 열기] → OS 설정, 앱으로 돌아오면 권한을 다시 읽음
 // - 촬영 전에 AI 촬영 횟수를 확인하고, 없으면 AI 촬영 횟수 소진 시트(광고 보고 1회 더 촬영 / 직접 입력)
-// - OCR 성공 시 횟수를 줄이고 폼으로, 실패하면 "글자를 읽지 못했어요" (다시 시도 / 직접 입력)
+// - OCR 성공 시 횟수를 줄이고 결과(이름·금액·주기·결제일·인기 서비스 색·아이콘)를 폼으로 넘김
+// - 실패하면 종류별 알림 (다시 시도 / 직접 입력): 못 읽음 "글자를 읽지 못했어요", 요청 제한·하루 상한 "지금은 분석할 수 없어요",
+//   서버 오류·연결 실패·시간 초과 "연결하지 못했어요". 어느 실패든 횟수는 줄이지 않음
 // - 스캔 중에 닫거나(Android 뒤로 키) 화면을 떠나면 결과를 버림
 
 import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
@@ -9,12 +11,17 @@ import { type CameraType, type CameraView, useCameraPermissions } from "expo-cam
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AppState, BackHandler, Linking } from "react-native";
+import { ocrToCaptured } from "../../domain/ocr";
 import { nextResetDateOf } from "../../hooks/useAddSubscriptionFlow";
-import { isOCRSuccess, useOCRMutation } from "../../hooks/useOCRMutation";
+import { useOCRMutation } from "../../hooks/useOCRMutation";
 import { useTranslation } from "../../hooks/useTranslation";
 import type { RootStackNavigationProp } from "../../navigations/types";
 import { useAIPhotoStore } from "../../stores/useAIPhotoStore";
-import CameraCaptureScreen, { type PermissionView } from "./cameraCapture.screen";
+import { useDisplayCurrency } from "../../stores/useSettingsStore";
+import CameraCaptureScreen, {
+  type CaptureFailure,
+  type PermissionView,
+} from "./cameraCapture.screen";
 
 type DevSample = typeof import("./devSample");
 // 개발 빌드에서만 샘플 모듈을 불러옴. 릴리스에서는 __DEV__가 false라 이 require가 번들에서 빠짐
@@ -26,7 +33,8 @@ const SLOW_AFTER_MS = 5000;
 export default function CameraCaptureLogic() {
   const navigation = useNavigation<RootStackNavigationProp<"CameraCapture">>();
   const isFocused = useIsFocused();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const { displayCurrency } = useDisplayCurrency();
   const cameraRef = useRef<CameraView>(null);
 
   // 개발 상태로 열었는지. 이 상태에서는 실제 촬영·OCR·광고를 하지 않음
@@ -34,7 +42,9 @@ export default function CameraCaptureLogic() {
 
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<CameraType>("back");
-  const [failureOpen, setFailureOpen] = useState(devState === "failure");
+  const [failure, setFailure] = useState<CaptureFailure | null>(
+    devState === "failure" ? "unreadable" : null,
+  );
   const [limitOpen, setLimitOpen] = useState(false);
   const [slow, setSlow] = useState(devState === "scanningSlow");
   const busyRef = useRef(false);
@@ -78,7 +88,7 @@ export default function CameraCaptureLogic() {
   }, [navigation, ocrMutation]);
 
   const goManual = useCallback(() => {
-    setFailureOpen(false);
+    setFailure(null);
     navigation.navigate("AddSubscription", {});
   }, [navigation]);
 
@@ -86,8 +96,8 @@ export default function CameraCaptureLogic() {
   useFocusEffect(
     useCallback(() => {
       const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-        if (failureOpen) {
-          setFailureOpen(false);
+        if (failure != null) {
+          setFailure(null);
           return true;
         }
         if (ocrMutation.isPending) {
@@ -97,7 +107,7 @@ export default function CameraCaptureLogic() {
         return false;
       });
       return () => sub.remove();
-    }, [failureOpen, ocrMutation.isPending, close]),
+    }, [failure, ocrMutation.isPending, close]),
   );
 
   /** 촬영 횟수가 남았는지. 없으면 횟수 소진 시트를 엶 */
@@ -114,31 +124,35 @@ export default function CameraCaptureLogic() {
     if (!ensureCount()) return;
     cancelledRef.current = false;
     try {
-      const result = await ocrMutation.mutateAsync(imageUri);
+      const outcome = await ocrMutation.mutateAsync(imageUri);
       if (cancelledRef.current) return;
 
-      if (isOCRSuccess(result)) {
-        const { serviceName, price, currency, category } = result.data;
-
-        // OCR 성공 시점에 횟수 차감 (구독 저장 여부와 무관)
-        await useAIPhotoStore.getState().decrementCount();
-
-        navigation.navigate("AddSubscription", {
-          serviceName: serviceName || "",
-          price: price || 0,
-          currency: currency || "KRW",
-          category: category || "",
-          parsedTexts: [],
-          fromAICapture: true,
-        });
-      } else {
-        setFailureOpen(true);
+      switch (outcome.kind) {
+        case "ok": {
+          // OCR 성공 시점에 횟수 차감 (구독 저장 여부와 무관)
+          await useAIPhotoStore.getState().decrementCount();
+          navigation.navigate("AddSubscription", {
+            ...ocrToCaptured(outcome.result, { locale, display: displayCurrency }),
+            parsedTexts: [],
+            fromAICapture: true,
+          });
+          return;
+        }
+        case "unreadable":
+          setFailure("unreadable");
+          return;
+        case "unavailable":
+          setFailure("unavailable");
+          return;
+        case "error":
+          setFailure("connection");
+          return;
       }
     } catch (error) {
       if (cancelledRef.current) return;
+      // 결과 내용은 담기지 않음 (연결 실패·리사이즈 실패 등). 재시도는 React Query가 이미 함
       console.error("[CameraCapture] OCR 처리 중 예외 발생:", error);
-      // React Query가 이미 에러를 처리했으므로 실패 알림만 표시
-      setFailureOpen(true);
+      setFailure("connection");
     }
   };
 
@@ -249,8 +263,8 @@ export default function CameraCaptureLogic() {
       onManual={goManual}
       isProcessing={isProcessing}
       slow={slow}
-      failureOpen={failureOpen}
-      onRetry={() => setFailureOpen(false)}
+      failure={failure}
+      onRetry={() => setFailure(null)}
       limitOpen={limitOpen}
       onCloseLimit={() => setLimitOpen(false)}
       onLimitManual={() => {

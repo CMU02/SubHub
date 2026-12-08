@@ -620,6 +620,10 @@
     "scanningSlow": "This is taking a little longer",
     "failTitle": "Couldn’t read the text",
     "failMessage": "Cropped or blurry receipts are hard to read.\nTake another photo or enter it manually.",
+    "unavailableTitle": "Can’t analyze right now",
+    "unavailableMessage": "Try again in a moment or enter it manually.",
+    "connectionTitle": "Couldn’t connect",
+    "connectionMessage": "Check your internet connection and try again, or enter it manually.",
     "retry": "Try again",
     "captureError": "Couldn’t take the photo. Please try again."
   },

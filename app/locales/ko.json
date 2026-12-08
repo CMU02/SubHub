@@ -620,6 +620,10 @@
     "scanningSlow": "조금 더 걸리고 있어요",
     "failTitle": "글자를 읽지 못했어요",
     "failMessage": "영수증이 잘리거나 흐리면 읽기 어려워요.\n다시 찍거나 직접 입력해 주세요.",
+    "unavailableTitle": "지금은 분석할 수 없어요",
+    "unavailableMessage": "잠시 후 다시 시도하거나 직접 입력해 주세요.",
+    "connectionTitle": "연결하지 못했어요",
+    "connectionMessage": "인터넷 연결을 확인하고 다시 시도하거나 직접 입력해 주세요.",
     "retry": "다시 시도",
     "captureError": "사진을 찍지 못했어요. 다시 시도해 주세요."
   },

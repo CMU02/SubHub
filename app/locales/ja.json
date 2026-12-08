@@ -621,6 +621,10 @@
     "scanningSlow": "もう少し時間がかかっています",
     "failTitle": "文字を読み取れませんでした",
     "failMessage": "レシートが切れていたりぼやけていると読み取りにくくなります。\nもう一度撮影するか、手動で入力してください。",
+    "unavailableTitle": "現在は分析できません",
+    "unavailableMessage": "しばらくしてからもう一度試すか、手動で入力してください。",
+    "connectionTitle": "接続できませんでした",
+    "connectionMessage": "インターネット接続を確認してもう一度試すか、手動で入力してください。",
     "retry": "再試行",
     "captureError": "撮影できませんでした。もう一度お試しください。"
   },

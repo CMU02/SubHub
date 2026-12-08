@@ -2,6 +2,7 @@
 // - 권한이 없으면 앱 테마를 따르는 권한 안내
 // - 카메라 틀과 그 위의 스캔 중·실패 표시는 라이트·다크 모두 어두운 바탕 → ScopedTheme dark, 상태 표시줄은 밝은 글자
 //   (상태 표시줄은 이 화면이 초점을 가질 때만 바꿈. 구독 추가 폼이 위에 뜨면 앱 테마로 돌아감)
+// - 실패 알림은 종류(못 읽음·잠시 불가·연결 문제)에 따라 제목·메시지만 바뀜
 // - 스캔 중·실패 표시는 scrim으로 화면 전체를 덮고(입력도 막음) 미리보기 가운데에 판을 띄움
 // - AI 촬영 횟수 소진 시트는 앱 테마를 따름 (홈의 시트와 같은 모양)
 
@@ -19,6 +20,16 @@ import { useTranslation } from "../../hooks/useTranslation";
 /** 권한 화면: 확인 중 / 물어보기 / 설정으로 보내기 / 허용됨 */
 export type PermissionView = "loading" | "ask" | "settings" | "granted";
 
+/** 실패 알림 종류: 못 읽음 / 잠시 분석 불가(요청 제한·하루 상한) / 연결 문제(서버 오류·연결 실패·시간 초과) */
+export type CaptureFailure = "unreadable" | "unavailable" | "connection";
+
+/** 실패 종류별 알림 제목·메시지 문구 키 */
+const FAILURE_TEXT = {
+  unreadable: { title: "capture.failTitle", message: "capture.failMessage" },
+  unavailable: { title: "capture.unavailableTitle", message: "capture.unavailableMessage" },
+  connection: { title: "capture.connectionTitle", message: "capture.connectionMessage" },
+} as const satisfies Record<CaptureFailure, { title: string; message: string }>;
+
 interface CameraCaptureScreenProps {
   cameraRef: RefObject<CameraView | null>;
   isFocused: boolean;
@@ -34,7 +45,8 @@ interface CameraCaptureScreenProps {
   onManual: () => void;
   isProcessing: boolean;
   slow: boolean;
-  failureOpen: boolean;
+  /** 띄울 실패 알림. null이면 없음 */
+  failure: CaptureFailure | null;
   onRetry: () => void;
   limitOpen: boolean;
   onCloseLimit: () => void;
@@ -79,7 +91,7 @@ export default function CameraCaptureScreen(props: CameraCaptureScreenProps) {
     );
   }
 
-  const overlay = props.isProcessing || props.failureOpen;
+  const overlay = props.isProcessing || props.failure != null;
 
   return (
     <>
@@ -133,10 +145,10 @@ export default function CameraCaptureScreen(props: CameraCaptureScreenProps) {
                   className="absolute left-0 right-0 items-center justify-center px-6"
                   style={{ top: preview.y, height: preview.height }}
                 >
-                  {props.failureOpen ? (
+                  {props.failure ? (
                     <CaptureFailureAlert
-                      title={t("capture.failTitle")}
-                      message={t("capture.failMessage")}
+                      title={t(FAILURE_TEXT[props.failure].title)}
+                      message={t(FAILURE_TEXT[props.failure].message)}
                       retryLabel={t("capture.retry")}
                       manualLabel={t("capture.manual")}
                       onRetry={props.onRetry}
