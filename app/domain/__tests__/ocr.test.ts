@@ -125,3 +125,25 @@ test("weekday stays in local time near midnight (2026-12-13 is Sunday)", () => {
       .paymentWeekday,
   ).toBe(0);
 });
+
+test("weekday does not shift a day in a time zone behind UTC", () => {
+  // new Date("YYYY-MM-DD")는 UTC 자정이라 UTC보다 늦은 시간대에서만 하루 앞으로 밀림.
+  // KST·UTC 기기에서도 그 실수를 잡도록 시간대를 고정해서 확인
+  const original = process.env.TZ;
+  try {
+    for (const tz of ["America/Los_Angeles", "Pacific/Pago_Pago"]) {
+      process.env.TZ = tz;
+      expect(
+        ocrToCaptured({ ...base, billingCycle: "weekly", paymentDate: "2026-12-13" }, opts)
+          .paymentWeekday,
+      ).toBe(0);
+      expect(
+        ocrToCaptured({ ...base, billingCycle: "weekly", paymentDate: "2026-12-15" }, opts)
+          .paymentWeekday,
+      ).toBe(2);
+    }
+  } finally {
+    if (original === undefined) delete process.env.TZ;
+    else process.env.TZ = original;
+  }
+});
