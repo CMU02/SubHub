@@ -286,3 +286,18 @@ test("ok result fills preset from the given catalog", async () => {
     planPrices: { KRW: 13500 },
   });
 });
+
+test("a timed-out model call is aborted through its signal", async () => {
+  const signals: (AbortSignal | undefined)[] = [];
+  const ai: AiRunner = {
+    run(model, _input, options) {
+      signals.push(options?.signal);
+      if (model === "A") return new Promise(() => {}); // 끝나지 않음
+      return Promise.resolve({ choices: [{ message: { content: '{"price": 1}' } }] });
+    },
+  };
+  const out = await analyzeWithFallback({ ...base, ai, models: ["A", "B"] });
+  expect(out.attempts.map((a) => a.result)).toEqual(["timeout", "ok"]);
+  expect(signals[0]?.aborted).toBe(true);
+  expect(signals[1]?.aborted).toBe(false);
+});

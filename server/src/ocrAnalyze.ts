@@ -4,7 +4,13 @@ import { type AttemptUsage, buildOcrInput, extractContent, extractUsage } from "
 import { isMeaningful, parseModelJson, toOcrResult } from "./ocrResult";
 
 /** Workers AI 바인딩에서 쓰는 부분만 */
-export type AiRunner = { run(model: string, input: Record<string, unknown>): Promise<unknown> };
+export type AiRunner = {
+  run(
+    model: string,
+    input: Record<string, unknown>,
+    options?: { signal?: AbortSignal },
+  ): Promise<unknown>;
+};
 
 export type AttemptResult = "ok" | "unreadable" | "invalid_json" | "error" | "timeout";
 
@@ -30,7 +36,7 @@ const TIMED_OUT = Symbol("timeout");
 
 type Settled = { kind: "value"; value: unknown } | { kind: "error" } | { kind: "timeout" };
 
-// 호출을 limitMs까지만 기다림. 늦게 온 응답·예외는 버림
+// 호출을 limitMs까지만 기다림. 시간이 지나면 signal로 호출을 끊어(추론 비용을 아낌) 늦게 온 응답·예외는 버림
 async function runWithin(
   ai: AiRunner,
   model: string,
@@ -41,9 +47,13 @@ async function runWithin(
   const timeout = new Promise<typeof TIMED_OUT>((resolve) => {
     resolveTimeout = resolve;
   });
-  const timer = setTimeout(() => resolveTimeout(TIMED_OUT), limitMs);
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort();
+    resolveTimeout(TIMED_OUT);
+  }, limitMs);
   // ai.run이 동기로 예외를 던져도 거부된 Promise가 되게 async 함수 안에서 부름
-  const call = (async () => ai.run(model, input))();
+  const call = (async () => ai.run(model, input, { signal: controller.signal }))();
   // 시간 초과 뒤에 거부되어도 처리되지 않은 거부가 남지 않게 함
   call.catch(() => {});
   try {
