@@ -125,6 +125,72 @@ describe("새 구독 폼", () => {
   });
 });
 
+test("newSubscriptionForm uses captured cycle, weekday and marks payment date from photo", () => {
+  const today = new Date(2026, 11, 8); // 화요일
+  const weekly = newSubscriptionForm(today, {
+    serviceName: "Calm",
+    price: 4.99,
+    currency: "USD",
+    billingCycle: "weekly",
+    paymentWeekday: 2,
+    paymentDateFromPhoto: true,
+  });
+  expect(weekly.form).toMatchObject({ billingCycle: "weekly", paymentWeekday: 2 });
+  expect(weekly.aiFilled).toEqual(expect.arrayContaining(["billingCycle", "paymentDate"]));
+  const preset = newSubscriptionForm(today, { serviceName: "넷플릭스", paymentDate: "5" });
+  expect(preset.aiFilled).not.toContain("paymentDate"); // 목록에서 온 결제일은 표시 안 함 (기존 동작)
+  expect(newSubscriptionForm(today, { billingCycle: "daily" }).form.billingCycle).toBe("monthly");
+});
+
+test("newSubscriptionForm marks payment date only when the photo value was used", () => {
+  const today = new Date(2026, 11, 8);
+  const monthly = newSubscriptionForm(today, { paymentDate: "5", paymentDateFromPhoto: true });
+  expect(monthly.form.paymentDate).toBe("5");
+  expect(monthly.aiFilled).toContain("paymentDate");
+  // 범위 밖 결제일은 오늘로 바뀌므로 표시 안 함
+  expect(
+    newSubscriptionForm(today, { paymentDate: "45", paymentDateFromPhoto: true }).aiFilled,
+  ).not.toContain("paymentDate");
+  // 매주인데 요일이 없거나 범위 밖이면 오늘 요일, 표시 안 함
+  const badWeekday = newSubscriptionForm(today, {
+    billingCycle: "weekly",
+    paymentWeekday: 7,
+    paymentDateFromPhoto: true,
+  });
+  expect(badWeekday.form.paymentWeekday).toBe(2);
+  expect(badWeekday.aiFilled).toEqual(["billingCycle"]);
+  // 주기를 넘기지 않으면 매월, 표시 안 함
+  expect(newSubscriptionForm(today, { serviceName: "넷플릭스" }).aiFilled).not.toContain(
+    "billingCycle",
+  );
+});
+
+test("newSubscriptionForm uses the captured weekday, not today's (Sunday 0 included)", () => {
+  const today = new Date(2026, 11, 8); // 화요일(2)
+  for (const paymentWeekday of [0, 5] as const) {
+    const weekly = newSubscriptionForm(today, {
+      billingCycle: "weekly",
+      paymentWeekday,
+      paymentDateFromPhoto: true,
+    });
+    expect(weekly.form.paymentWeekday).toBe(paymentWeekday);
+    expect(weekly.aiFilled).toContain("paymentDate");
+  }
+});
+
+test("photo day and weekday both reach the form so a cycle change shows photo values", () => {
+  const today = new Date(2026, 11, 8); // 화요일(2), 8일
+  const photo = { paymentDate: "18", paymentWeekday: 5, paymentDateFromPhoto: true } as const;
+  // 매월로 읽었어도 요일 칸은 사진 요일 (매주로 바꾸면 그 값이 보임)
+  const monthly = newSubscriptionForm(today, { ...photo, billingCycle: "monthly" });
+  expect(monthly.form).toMatchObject({ paymentDate: "18", paymentWeekday: 5 });
+  expect(monthly.aiFilled).toContain("paymentDate");
+  // 매주로 읽었어도 날짜 칸은 사진 날짜 (매월로 바꾸면 그 값이 보임)
+  const weekly = newSubscriptionForm(today, { ...photo, billingCycle: "weekly" });
+  expect(weekly.form).toMatchObject({ paymentDate: "18", paymentWeekday: 5 });
+  expect(weekly.aiFilled).toContain("paymentDate");
+});
+
 describe("요금 입력 마무리", () => {
   test("달러·유로는 소수 둘째 자리, 원·엔은 정수", () => {
     expect(finishPriceInput("20", "USD")).toBe("20.00");

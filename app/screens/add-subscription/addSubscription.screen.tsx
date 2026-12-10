@@ -343,6 +343,8 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
               value={String(form.paymentWeekday)}
               options={weekdayOptions}
               onChange={(v) => props.onChangeWeekday(Number(v) as Weekday)}
+              provenance={tagFor("paymentDate")}
+              supporting={<Supporting provenance={tagFor("paymentDate")} />}
               {...field}
               {...menu("weekday")}
             />
@@ -442,6 +444,7 @@ export default function AddSubscriptionScreen(props: AddSubscriptionScreenProps)
               value={String(form.paymentWeekday)}
               options={weekdayOptions}
               onChange={(v) => props.onChangeWeekday(Number(v) as Weekday)}
+              provenance={tagFor("paymentDate")}
               {...menu("weekday")}
             />
           ) : (

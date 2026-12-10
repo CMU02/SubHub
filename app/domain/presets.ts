@@ -47,7 +47,7 @@ const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.trim() !== "";
 
 /** 이름: ko는 빈 값이 아닌 문자열이어야 함. en·ja는 공백뿐이 아닌 문자열일 때만 남김 */
-const parseNames = (value: unknown): PresetNames | null => {
+export const parseNames = (value: unknown): PresetNames | null => {
   if (!isRecord(value) || !isNonEmptyString(value.ko)) return null;
   const names: PresetNames = { ko: value.ko };
   if (isNonEmptyString(value.en)) names.en = value.en;
@@ -60,7 +60,7 @@ const parseNames = (value: unknown): PresetNames | null => {
  * 숫자가 아니거나 폼 요금으로 옮길 수 없는 값(통화의 최소 단위로 0이 되는 값,
  * PRESET_PRICE_MAX 이상)이 있으면 요금제 전체를 버림. 가격이 하나도 없어도 버림
  */
-const parsePrices = (value: unknown): PresetPlan["prices"] | null => {
+export const parsePrices = (value: unknown): PresetPlan["prices"] | null => {
   if (!isRecord(value)) return null;
   const prices: PresetPlan["prices"] = {};
   for (const currency of PRESET_CURRENCIES) {
@@ -199,7 +199,10 @@ const currencyOrder = (display: PresetCurrency): PresetCurrency[] => [
 ];
 
 /** 요금제에서 보여 줄 가격. 표시 통화 가격이 없으면 KRW → USD → JPY 중 처음 있는 통화 */
-export const pickPlanPrice = (plan: PresetPlan, display: PresetCurrency): PresetPrice | null => {
+export const pickPlanPrice = (
+  plan: Pick<PresetPlan, "prices">,
+  display: PresetCurrency,
+): PresetPrice | null => {
   for (const currency of currencyOrder(display)) {
     const amount = plan.prices[currency];
     if (amount != null) return { amount, currency };
@@ -238,7 +241,7 @@ export const filterPresets = (services: PresetService[], query: string): PresetS
 };
 
 /** 앱이 아는 분류 키. 모르는 분류는 other */
-const knownCategory = (category: string): string => {
+export const knownCategory = (category: string): string => {
   const key = category.trim().toLowerCase();
   return (CATEGORY_VALUES as readonly string[]).includes(key) ? key : "other";
 };

@@ -13,5 +13,19 @@
       "database_id": "b8237495-2790-401a-9bf0-563cf4673f5f",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  // Workers AI (POST /api/ocr). API 키가 필요 없음
+  "ai": { "binding": "AI" },
+  // IP별 OCR 요청 제한: 60초에 10회. IP는 이 확인에만 쓰고 저장하지 않음
+  "ratelimits": [
+    { "name": "OCR_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "vars": {
+    // 앞에서부터 시도하는 모델 목록 (기본 모델, 대체 모델). 모델이 종료되면 이 값만 바꿈
+    "OCR_MODELS": "@cf/deepseek-ai/deepseek-v4.1-flash-1017,@cf/qwen/qwen3.8-27b",
+    // 하루(UTC) OCR 요청 상한. 대체 모델 호출은 따로 세지 않음
+    "OCR_DAILY_LIMIT": "1000"
+  },
+  // 자동 요청 기록(invocation log)은 IP 같은 요청 정보를 담을 수 있어 끄고, 코드가 남기는 한 줄만 씀
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
 }
