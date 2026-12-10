@@ -12,14 +12,27 @@ test("utcDay uses UTC", () => {
 
 test("incrementDailyRequests counts per day", async () => {
   const db = createTestD1();
-  expect(await incrementDailyRequests(db, "2026-12-08")).toBe(1);
-  expect(await incrementDailyRequests(db, "2026-12-08")).toBe(2);
-  expect(await incrementDailyRequests(db, "2026-12-09")).toBe(1);
+  expect(await incrementDailyRequests(db, "2026-12-08", 1000)).toBe(1);
+  expect(await incrementDailyRequests(db, "2026-12-08", 1000)).toBe(2);
+  expect(await incrementDailyRequests(db, "2026-12-09", 1000)).toBe(1);
+});
+
+test("incrementDailyRequests stops at the limit without inflating the count", async () => {
+  const db = createTestD1();
+  expect(await incrementDailyRequests(db, "d", 2)).toBe(1);
+  expect(await incrementDailyRequests(db, "d", 2)).toBe(2);
+  // 상한에 닿은 뒤의 요청은 null이고 요청 수를 올리지 않음
+  expect(await incrementDailyRequests(db, "d", 2)).toBeNull();
+  expect(await incrementDailyRequests(db, "d", 2)).toBeNull();
+  const row = await db.prepare("SELECT requests FROM ocr_usage WHERE day = ?").bind("d").first();
+  expect(row).toEqual({ requests: 2 });
+  // 같은 날 상한을 올리면 바로 다시 받음
+  expect(await incrementDailyRequests(db, "d", 3)).toBe(3);
 });
 
 test("recordOcrUsage sums attempts", async () => {
   const db = createTestD1();
-  await incrementDailyRequests(db, "d");
+  await incrementDailyRequests(db, "d", 1000);
   const a = (result: string, n: number) => ({
     model: "m",
     result,

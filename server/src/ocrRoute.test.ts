@@ -79,12 +79,13 @@ function env(opts: {
   limiter?: RateLimit;
   dailyLimit?: string;
   db?: D1Database;
+  models?: string;
 }): Bindings {
   return {
     DB: opts.db ?? createTestD1(),
     AI: opts.ai ?? fakeAi({}),
     OCR_LIMITER: opts.limiter ?? limiter(true),
-    OCR_MODELS: `${M1},${M2}`,
+    OCR_MODELS: opts.models ?? `${M1},${M2}`,
     OCR_DAILY_LIMIT: opts.dailyLimit ?? "1000",
   };
 }
@@ -164,7 +165,7 @@ test("order of checks: rate limit → image → daily cap → AI", async () => {
   expect((await post(null, env({ ai }))).status).toBe(400); // image 필드 없음
   expect((await post(bigJpeg(MAX_IMAGE_BYTES + 1), env({ ai }))).status).toBe(413);
   const capped = env({ ai, dailyLimit: "1" });
-  await incrementDailyRequests(capped.DB, utcDay(new Date()));
+  await incrementDailyRequests(capped.DB, utcDay(new Date()), 1);
   const res = await post(jpeg(), capped);
   expect(res.status).toBe(503);
   expect(await res.json()).toEqual({ error: "daily_limit" });
@@ -191,7 +192,7 @@ test("the image is checked before the daily count", async () => {
 
   // 상한에 걸린 날에도 틀린 이미지는 400이고, 요청 수는 그대로
   const capped = env({ dailyLimit: "1" });
-  await incrementDailyRequests(capped.DB, utcDay(new Date()));
+  await incrementDailyRequests(capped.DB, utcDay(new Date()), 1);
   expect((await post(gif(), capped)).status).toBe(400);
   expect((await post(bigJpeg(MAX_IMAGE_BYTES + 1), capped)).status).toBe(413);
   expect((await usageRows(capped.DB)).results).toEqual([{ requests: 1 }]);
@@ -436,4 +437,52 @@ test("the log line does not include the User-Agent", async () => {
   );
   expect(lines).toHaveLength(1);
   expect(lines.join("\n")).not.toContain("SubHub-UA-Marker");
+});
+
+test("a body far larger than one image is refused with 413 before it is parsed", async () => {
+  const ai = fakeAi({});
+  const e = env({ ai });
+  // 작은 정상 이미지에 큰 다른 필드를 붙여도 이미지 크기 검사를 우회하지 못함
+  const form = new FormData();
+  form.append("image", jpeg());
+  form.append("padding", new File([new Uint8Array(MAX_IMAGE_BYTES * 2)], "pad.bin"));
+  const res = await app.request(
+    "/api/ocr",
+    { method: "POST", body: form, headers: { "cf-connecting-ip": "1.2.3.4" } },
+    e,
+  );
+  expect(res.status).toBe(413);
+  expect(await res.json()).toEqual({ error: "too_large" });
+  expect(res.headers.get("Cache-Control")).toBe("no-store");
+  expect(ai.calls).toHaveLength(0);
+  expect((await usageRows(e.DB)).results).toEqual([]);
+});
+
+test("requests over the daily limit do not raise the stored count", async () => {
+  const e = env({ dailyLimit: "1", ai: fakeAi({ [M1]: ok({ price: 1 }) }) });
+  expect((await post(jpeg(), e)).status).toBe(200);
+  expect((await post(jpeg(), e)).status).toBe(503);
+  expect((await post(jpeg(), e)).status).toBe(503);
+  expect((await usageRows(e.DB)).results).toEqual([{ requests: 1 }]);
+});
+
+test("a zero or broken daily limit blocks before touching D1", async () => {
+  for (const dailyLimit of ["0", "abc", "-5"]) {
+    const ai = fakeAi({});
+    const e = env({ ai, dailyLimit });
+    const res = await post(jpeg(), e);
+    expect(res.status).toBe(503);
+    expect(ai.calls).toHaveLength(0);
+    expect((await usageRows(e.DB)).results).toEqual([]);
+  }
+});
+
+test("missing or empty OCR_MODELS answers 502 JSON before counting", async () => {
+  for (const models of ["", " , ", undefined as unknown as string]) {
+    const e = { ...env({}), OCR_MODELS: models };
+    const res = await post(jpeg(), e);
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "upstream" });
+    expect((await usageRows(e.DB)).results).toEqual([]);
+  }
 });

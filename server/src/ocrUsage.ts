@@ -21,16 +21,23 @@ export function utcDay(now: Date): string {
   return now.toISOString().slice(0, 10);
 }
 
-/** 오늘 요청 수를 1 올리고, 올린 뒤의 값을 돌려줌 */
-export async function incrementDailyRequests(db: D1Database, day: string): Promise<number> {
+/**
+ * 오늘 요청 수가 limit보다 적을 때만 1 올리고, 올린 뒤의 값을 돌려줌. 이미 limit이면 null (올리지 않음).
+ * 상한에 걸린 요청이 수를 부풀리지 않아서, 같은 날 상한을 올리면 바로 다시 받을 수 있음.
+ * limit은 1 이상이어야 함 (라우트가 먼저 확인)
+ */
+export async function incrementDailyRequests(
+  db: D1Database,
+  day: string,
+  limit: number,
+): Promise<number | null> {
   const row = await db
     .prepare(
-      "INSERT INTO ocr_usage (day, requests) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET requests = requests + 1 RETURNING requests",
+      "INSERT INTO ocr_usage (day, requests) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET requests = requests + 1 WHERE requests < ?2 RETURNING requests",
     )
-    .bind(day)
+    .bind(day, limit)
     .first<{ requests: number }>();
-  if (!row) throw new Error("ocr_usage increment returned no row");
-  return row.requests;
+  return row ? row.requests : null;
 }
 
 /** 결과 칸 하나를 올리고, 시도가 2개 이상이면 fallback_used도 올리며, 토큰·뉴런은 시도 합계를 더함 */
