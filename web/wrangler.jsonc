@@ -1,0 +1,12 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // 개인정보처리방침 등 정적 페이지만 올림 (next build의 out/). Worker 코드 없이 정적 자산만 씀
+  "name": "subhub-web",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./out",
+    // /privacy → privacy.html, 없는 경로는 404.html
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
