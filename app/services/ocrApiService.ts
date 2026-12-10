@@ -18,6 +18,8 @@ interface FormDataFile {
  * @param signal 화면을 닫을 때 업로드를 끊는 신호
  */
 export const analyzeImage = async (imageUri: string, signal?: AbortSignal): Promise<OcrOutcome> => {
+  // 재시도를 기다리는 사이 화면을 닫았으면 사진 변환(네이티브)도 하지 않음
+  if (signal?.aborted) return { kind: "error" };
   const resizedImageUri = await resizeImageForOCR(imageUri);
   const formData = new FormData();
   const fileObject: FormDataFile = { uri: resizedImageUri, type: "image/jpeg", name: "image.jpg" };

@@ -52,6 +52,9 @@ export default function CameraCaptureLogic() {
   const cancelledRef = useRef(false);
   // 진행 중인 분석 요청을 끊는 컨트롤러. 화면을 닫거나 떠나면 업로드와 자동 재시도를 멈춤
   const abortRef = useRef<AbortController | null>(null);
+  // 화면을 닫았거나 떠났는지. 촬영·사진 선택을 기다리는 사이에 닫혀도 늦게 온 사진을 보내지 않게 함
+  // (cancelledRef와 달리 새 스캔이 되돌리지 않음)
+  const closedRef = useRef(false);
 
   const ocrMutation = useOCRMutation();
   const isProcessing =
@@ -76,18 +79,20 @@ export default function CameraCaptureLogic() {
 
   useEffect(() => {
     cancelledRef.current = false;
+    closedRef.current = false;
     return () => {
       cancelledRef.current = true;
+      closedRef.current = true;
       abortRef.current?.abort();
     };
   }, []);
 
   const close = useCallback(() => {
-    if (ocrMutation.isPending) {
-      cancelledRef.current = true;
-      abortRef.current?.abort();
-      ocrMutation.reset();
-    }
+    // 스캔 중이 아니어도(촬영을 기다리는 중 등) 닫힘을 먼저 표시하고 진행 중인 요청을 끊음
+    closedRef.current = true;
+    cancelledRef.current = true;
+    abortRef.current?.abort();
+    if (ocrMutation.isPending) ocrMutation.reset();
     navigation.goBack();
   }, [navigation, ocrMutation]);
 
@@ -125,7 +130,7 @@ export default function CameraCaptureLogic() {
    * 이미지를 OCR API로 처리하고 결과를 구독 추가 폼으로 넘김
    */
   const processImageWithOCR = async (imageUri: string) => {
-    if (!ensureCount()) return;
+    if (closedRef.current || !ensureCount()) return;
     cancelledRef.current = false;
     const controller = new AbortController();
     abortRef.current = controller;
