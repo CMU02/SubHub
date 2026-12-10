@@ -25,6 +25,12 @@ export const xhrFetch: PresetFetch = (url, init = {}) =>
     xhr.open(init.method ?? "GET", url);
     xhr.onload = () => {
       cleanup();
+      // Response는 200~599 밖의 상태(응답 없이 끝난 0 등)에서 RangeError를 던짐.
+      // 콜백 안 예외는 Promise를 끝내지 못해 시간 초과까지 멈추므로 연결 실패로 거부함
+      if (xhr.status < 200 || xhr.status > 599) {
+        reject(new TypeError("Network request failed"));
+        return;
+      }
       resolve(new Response(xhr.responseText, { status: xhr.status }));
     };
     xhr.onerror = () => {

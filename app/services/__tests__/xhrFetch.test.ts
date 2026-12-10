@@ -84,4 +84,12 @@ describe("xhrFetch", () => {
     ).rejects.toBeDefined();
     expect((FakeXhr.last as FakeXhr | null)?.sent).toBeUndefined();
   });
+
+  test("범위 밖 상태 코드(0 등)로 끝나면 멈추지 않고 연결 실패로 거부함", async () => {
+    for (const status of [0, 199, 600]) {
+      const pending = xhrFetch("https://example.test", { method: "POST" });
+      (FakeXhr.last as FakeXhr).respond(status, "");
+      await expect(pending).rejects.toBeInstanceOf(TypeError);
+    }
+  });
 });
