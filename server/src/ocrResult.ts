@@ -114,12 +114,22 @@ function toPreset(serviceId: unknown, planId: unknown, catalog: PresetCatalog): 
   };
 }
 
+// 소수 금액은 달러·유로만. 원·엔·통화 미상(앱 기본 KRW)은 앱이 소수점을 버려 1 미만이 0이 되므로 버림
+// (그래야 isMeaningful이 false가 되어 대체 모델로 넘어감. 앱 ocrHasValue와 같은 판단)
+const DECIMAL_CURRENCIES: ReadonlySet<string> = new Set(["USD", "EUR"]);
+
+function priceFor(price: number | null, currency: string | null): number | null {
+  if (price === null) return null;
+  return price < 1 && !(currency !== null && DECIMAL_CURRENCIES.has(currency)) ? null : price;
+}
+
 /** 모델 출력 객체를 검증해 OcrResult로 바꿈. 범위 밖이거나 목록에 없는 값은 null */
 export function toOcrResult(raw: Record<string, unknown>, catalog: PresetCatalog): OcrResult {
+  const currency = toEnum(raw.currency, CURRENCIES);
   return {
     serviceName: toName(raw.serviceName),
-    price: toPrice(raw.price),
-    currency: toEnum(raw.currency, CURRENCIES),
+    price: priceFor(toPrice(raw.price), currency),
+    currency,
     billingCycle: toEnum(raw.billingCycle, BILLING_CYCLES),
     paymentDate: toDate(raw.paymentDate),
     category: toEnum(raw.category, CATEGORIES),

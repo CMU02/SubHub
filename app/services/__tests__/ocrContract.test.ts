@@ -35,6 +35,10 @@ const modelOutputs: Record<string, unknown>[] = [
   { price: 0.005, currency: "USD" },
   { price: 0.01, currency: "USD" },
   { price: "0.01" },
+  { price: 0.5, currency: "KRW" },
+  { price: 0.99, currency: "JPY" },
+  { price: 0.01 },
+  { price: 0.5, currency: "USD" },
   { price: 9_999_999, currency: "KRW" },
   { price: 10_000_000 },
   { price: 26.99, currency: "EUR", paymentDate: "2026-12-15", billingCycle: "weekly" },
@@ -58,6 +62,8 @@ describe("서버 OCR 결과 → 앱 계약", () => {
       const server = toOcrResult(raw, catalog);
       if (!isMeaningful(server)) continue; // 서버가 422로 보내는 경우
       const outcome = classifyOcrResponse(200, JSON.parse(JSON.stringify(server)));
+      // 서버가 성공(200)으로 보내는 결과는 앱도 성공으로 받아야 함 (아니면 대체 모델을 놓침)
+      expect({ raw, kind: outcome.kind }).toEqual({ raw, kind: "ok" });
       if (outcome.kind !== "ok") continue;
       const captured = ocrToCaptured(outcome.result, { locale: "ko", display: "KRW" });
       const { aiFilled } = newSubscriptionForm(today, captured);

@@ -154,8 +154,9 @@ test("toOcrResult drops prices below the app's floor of 0.01", () => {
     expect(toOcrResult({ price }, catalog).price).toBeNull();
   }
   expect(isMeaningful(toOcrResult({ price: 0.005 }, catalog))).toBe(false);
-  expect(toOcrResult({ price: 0.01 }, catalog).price).toBe(0.01);
-  expect(toOcrResult({ price: "0.01" }, catalog).price).toBe(0.01);
+  // 1 미만은 달러·유로일 때만 남음 (아래 "prices below 1" 테스트)
+  expect(toOcrResult({ price: 0.01, currency: "USD" }, catalog).price).toBe(0.01);
+  expect(toOcrResult({ price: "0.01", currency: "USD" }, catalog).price).toBe(0.01);
 });
 
 test("toOcrResult rejects ambiguous price separators", () => {
@@ -215,4 +216,15 @@ test("isMeaningful accepts name only or preset only", () => {
   expect(presetOnly.serviceName).toBeNull();
   expect(presetOnly.price).toBeNull();
   expect(isMeaningful(presetOnly)).toBe(true);
+});
+
+test("prices below 1 are kept only for USD and EUR", () => {
+  // 원·엔·통화 미상은 앱이 소수점을 버려 0원이 되므로 서버에서 null (대체 모델로 넘어가게)
+  expect(toOcrResult({ price: 0.5, currency: "KRW" }, catalog).price).toBeNull();
+  expect(toOcrResult({ price: 0.99, currency: "JPY" }, catalog).price).toBeNull();
+  expect(toOcrResult({ price: 0.01 }, catalog).price).toBeNull();
+  expect(toOcrResult({ price: 0.5, currency: "USD" }, catalog).price).toBe(0.5);
+  expect(toOcrResult({ price: 0.01, currency: "EUR" }, catalog).price).toBe(0.01);
+  expect(toOcrResult({ price: 1, currency: "KRW" }, catalog).price).toBe(1);
+  expect(isMeaningful(toOcrResult({ price: 0.5, currency: "KRW" }, catalog))).toBe(false);
 });
