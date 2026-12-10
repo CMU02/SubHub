@@ -43,6 +43,8 @@ export interface RequestOcrOptions {
   /** 테스트에서 바꿔 끼울 fetch. 기본은 전역 fetch */
   fetchImpl?: PresetFetch;
   timeoutMs?: number;
+  /** 화면을 닫는 등 호출한 쪽이 끊을 때. 끊긴 요청은 { kind: "error" }로 끝나 다시 보내지 않음 */
+  signal?: AbortSignal;
 }
 
 /**
@@ -51,18 +53,28 @@ export interface RequestOcrOptions {
  */
 export const requestOcr = async (
   body: FormData,
-  { fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS }: RequestOcrOptions = {},
+  { fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS, signal }: RequestOcrOptions = {},
 ): Promise<OcrOutcome> => {
+  if (signal?.aborted) return { kind: "error" };
   const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
   let timedOut = false;
-  const timeout = new Promise<OcrOutcome>((resolve) => {
-    timer = setTimeout(() => {
-      timedOut = true;
-      controller.abort();
-      resolve({ kind: "error" });
-    }, timeoutMs);
+  let cancelled = false;
+  // 시간 초과나 호출한 쪽의 끊기 중 먼저 온 것으로 끝냄 (fetch가 끊기를 무시해도 기다리지 않음)
+  let finishEarly: (outcome: OcrOutcome) => void = () => {};
+  const early = new Promise<OcrOutcome>((resolve) => {
+    finishEarly = resolve;
   });
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+    finishEarly({ kind: "error" });
+  }, timeoutMs);
+  const onCancel = () => {
+    cancelled = true;
+    controller.abort();
+    finishEarly({ kind: "error" });
+  };
+  signal?.addEventListener("abort", onCancel);
 
   const request = async (): Promise<OcrOutcome> => {
     let response: Response;
@@ -74,8 +86,8 @@ export const requestOcr = async (
         signal: controller.signal,
       });
     } catch {
-      // 시간 초과로 끊긴 거부는 연결 실패가 아님
-      if (timedOut) return { kind: "error" };
+      // 시간 초과나 호출한 쪽이 끊은 거부는 연결 실패가 아님 (다시 보내지 않음)
+      if (timedOut || cancelled) return { kind: "error" };
       throw new OcrNetworkError("Network request failed");
     }
     let data: unknown = null;
@@ -88,8 +100,9 @@ export const requestOcr = async (
   };
 
   try {
-    return await Promise.race([request(), timeout]);
+    return await Promise.race([request(), early]);
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener("abort", onCancel);
   }
 };

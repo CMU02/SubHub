@@ -50,6 +50,8 @@ export default function CameraCaptureLogic() {
   const busyRef = useRef(false);
   // 스캔 도중 화면을 떠나면 늦게 온 결과로 폼을 열지 않음
   const cancelledRef = useRef(false);
+  // 진행 중인 분석 요청을 끊는 컨트롤러. 화면을 닫거나 떠나면 업로드와 자동 재시도를 멈춤
+  const abortRef = useRef<AbortController | null>(null);
 
   const ocrMutation = useOCRMutation();
   const isProcessing =
@@ -76,12 +78,14 @@ export default function CameraCaptureLogic() {
     cancelledRef.current = false;
     return () => {
       cancelledRef.current = true;
+      abortRef.current?.abort();
     };
   }, []);
 
   const close = useCallback(() => {
     if (ocrMutation.isPending) {
       cancelledRef.current = true;
+      abortRef.current?.abort();
       ocrMutation.reset();
     }
     navigation.goBack();
@@ -123,8 +127,10 @@ export default function CameraCaptureLogic() {
   const processImageWithOCR = async (imageUri: string) => {
     if (!ensureCount()) return;
     cancelledRef.current = false;
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
-      const outcome = await ocrMutation.mutateAsync(imageUri);
+      const outcome = await ocrMutation.mutateAsync({ imageUri, signal: controller.signal });
       if (cancelledRef.current) return;
 
       switch (outcome.kind) {

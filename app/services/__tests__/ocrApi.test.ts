@@ -98,4 +98,36 @@ describe("OCR API 클라이언트", () => {
       kind: "error",
     });
   });
+
+  test("화면을 닫아 끊은 요청은 재시도하지 않는 오류로 끝나고 요청도 끊음", async () => {
+    const outside = new AbortController();
+    let seen: AbortSignal | undefined;
+    const pending = requestOcr(new FormData(), {
+      signal: outside.signal,
+      fetchImpl: (_u, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          seen = init?.signal ?? undefined;
+          init?.signal?.addEventListener("abort", () => reject(new TypeError("aborted")));
+        }),
+    });
+    outside.abort();
+    const outcome = await pending;
+    expect(outcome).toEqual({ kind: "error" });
+    expect(seen?.aborted).toBe(true);
+  });
+
+  test("이미 끊긴 signal이면 보내지 않음", async () => {
+    const outside = new AbortController();
+    outside.abort();
+    let called = false;
+    const outcome = await requestOcr(new FormData(), {
+      signal: outside.signal,
+      fetchImpl: async () => {
+        called = true;
+        return Response.json({});
+      },
+    });
+    expect(outcome).toEqual({ kind: "error" });
+    expect(called).toBe(false);
+  });
 });
