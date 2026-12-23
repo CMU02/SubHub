@@ -1,4 +1,4 @@
-// 구독 상세 v2 (DESIGN.md Route Map → Detail mini route, Lists, Inputs, Buttons, Overlays)
+// 구독 상세 v2 (DESIGN.md Route Stops, Lists, Inputs, Buttons, Overlays)
 // 보기: 내비게이션(iOS 유리 버튼 / Android 앱 바) → 머리 카드(타일·이름·금액·다음 결제·작은 노선)
 //       → 결제 정보(결제 주기·결제일·결제 수단·통화) → 기본 정보(카테고리·포인트 색상) → 구독 삭제
 // 수정: 기본 정보(서비스 이름·카테고리) → 요금 정보(통화·요금) → 결제 정보(결제 주기·결제일·결제 수단) → 디자인(아이콘·포인트 색상)

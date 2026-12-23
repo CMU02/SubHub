@@ -1,4 +1,4 @@
-// 상세 화면 머리 카드의 작은 노선 (DESIGN.md Route Map → "Detail mini route"). 화면과 무관한 순수 함수
+// 상세 화면 머리 카드의 작은 노선 (DESIGN.md "Route Stops"). 화면과 무관한 순수 함수
 // 오늘 점에서 다음 결제 정류장까지 민트 선, 그 뒤 30일 끝까지는 회색 선.
 // 30일 안: 정류장 아래 날짜, 오른쪽 끝 "30일". 30일 밖: 끝까지 민트 선, 정류장 없이 끝에 "D-99 · 2027년 3월 2일"
 import { ROUTE_WINDOW_DAYS } from "./route";
