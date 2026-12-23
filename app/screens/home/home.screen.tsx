@@ -4,7 +4,6 @@
 import { useScrollToTop } from "@react-navigation/native";
 import { useEffect, useRef } from "react";
 import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddFlowOverlays, { FAB_CLEARANCE } from "../../components/AddFlowOverlays";
 import AdSlot from "../../components/AdSlot";
@@ -20,6 +19,7 @@ import TotalBlock from "../../components/TotalBlock";
 import type { HomeRow } from "../../domain/home";
 import { currencySymbol, formatFigure, formatMoney } from "../../domain/money";
 import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
+import { useReduceMotion } from "../../hooks/useReduceMotion";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { billingWhenLabel } from "../../utils/billingLabel";
@@ -58,7 +58,7 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
   const { model, today, rates, ready, error, retry, devCycleSample } = data;
   const scrollRef = useRef<ScrollViewInstance>(null);
 
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   // 홈 탭을 다시 누르면 맨 위로
   useScrollToTop(scrollRef);
 

@@ -6,11 +6,11 @@ import { View } from "react-native";
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   withDelay,
   withTiming,
 } from "react-native-reanimated";
 import { EASE, MOTION } from "../constants/motion";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 
 interface ProgressTrackProps {
   /** 0~100 */
@@ -32,7 +32,7 @@ export default function ProgressTrack({
   trackClassName,
   delay = 0,
 }: ProgressTrackProps) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   useEffect(() => {
     fill.set(
       reduceMotion

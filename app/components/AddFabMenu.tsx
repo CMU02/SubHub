@@ -10,12 +10,12 @@ import Animated, {
   interpolate,
   type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
 import { EASE, MOTION } from "../constants/motion";
 import { useMenuFocus } from "../hooks/useMenuFocus";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
 import { useTokenColors } from "./useTokenColors";
 
@@ -46,7 +46,7 @@ export default function AddFabMenu({
 }: AddFabMenuProps) {
   const { t } = useTranslation();
   const { onBrand, ripple } = useTokenColors();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const progress = useSharedValue(open ? 1 : 0);
   useEffect(() => {
     const duration = open ? MOTION.menuOpen : MOTION.menuClose;

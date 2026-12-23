@@ -5,7 +5,6 @@
 // - 안에 SheetScrollView가 있으면, 키보드가 올라와 내용이 남은 높이를 넘을 때 시트가 화면 위(안전 영역 아래)까지만
 //   커지고 SheetScrollView 부분만 줄어들어 스크롤됨 (없으면 줄지 않고 위쪽이 화면 밖으로 밀려남)
 // HeroUI BottomSheet는 네이티브 모듈(TrueSheet)이 있어야 해서 RN Modal + Reanimated + Gesture Handler로 그림
-
 import { X } from "lucide-react-native";
 import {
   createContext,
@@ -35,13 +34,13 @@ import Animated, {
   Easing,
   type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -97,7 +96,7 @@ export default function Sheet({
 }: SheetProps) {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   // 닫는 동작이 끝날 때까지 Modal을 남겨 둠
   const [mounted, setMounted] = useState(visible);
   const progress = useSharedValue(0);

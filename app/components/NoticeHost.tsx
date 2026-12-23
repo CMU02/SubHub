@@ -7,19 +7,18 @@
 // - 화면 읽기: iOS는 나타날 때 읽어 주고, Android는 live region으로 읽힘
 // - 움직임: 아래에서 살짝 올라오며 나타나고 흐려지며 사라짐. 동작 줄이기가 켜져 있으면 흐려지기만 함
 // HeroUI Toast는 자체 쌓기·밀어 닫기·위치 규칙을 가져 Figma 캡슐·막대와 맞추기 어려워 Reanimated로 그림
-
 import { CircleCheck } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Platform, Text, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
 import { ANDROID_NAV_BAR, IOS_TAB_BAR_HEIGHT, iosTabBarBottom } from "../navigations/tabBarInset";
 import { type NoticeItem, showNotice, useNoticeStore } from "../stores/useNoticeStore";
@@ -53,7 +52,7 @@ function useTabBarTop(): number {
 export default function NoticeHost() {
   const current = useNoticeStore((s) => s.current);
   const hide = useNoticeStore((s) => s.hide);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const tabBarTop = useTabBarTop();
   const { brandInk } = useTokenColors();
   // 사라지는 동안에도 글자를 남겨 둠. 다 사라진 뒤 비워야 같은 문구도 Android가 다시 읽음

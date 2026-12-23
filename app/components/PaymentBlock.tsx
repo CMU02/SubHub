@@ -10,7 +10,6 @@ import Animated, {
   interpolateColor,
   type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
@@ -25,6 +24,7 @@ import {
   expandedLayers,
 } from "../domain/homeBlocks";
 import { type DisplayCurrency, formatMoney } from "../domain/money";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
 import { spokenMoney } from "../utils/subscriptionLabels";
 import IconTile from "./IconTile";
@@ -86,7 +86,7 @@ export default function PaymentBlock({
   onOpenDay,
 }: PaymentBlockProps) {
   const { t } = useTranslation();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const progress = useSharedValue(open ? 1 : 0);
   useEffect(() => {
     progress.set(

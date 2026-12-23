@@ -7,12 +7,7 @@ import { Button as HeroButton } from "heroui-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { EASE, MOTION } from "../constants/motion";
 import { startOfDay } from "../domain/billing";
 import { blockTint } from "../domain/homeBlocks";
@@ -23,6 +18,7 @@ import {
   dayLayers,
   isSameDay,
 } from "../domain/upcoming";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
 import { useTokenColors } from "./useTokenColors";
 
@@ -162,7 +158,7 @@ function NavButton({
 
 /** 고른 날의 테두리. 이미 고른 날이 있으면 새 날로 옮겨 가고, 처음 고르거나 풀면 제자리에서 나타나고 사라짐 */
 function SelectionRing({ index, cell }: { index: number; cell: number }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const shown = useSharedValue(0);

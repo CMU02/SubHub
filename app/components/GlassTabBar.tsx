@@ -21,7 +21,6 @@ import { type LayoutChangeEvent, Pressable, StyleSheet, Text, View } from "react
 import Animated, {
   interpolate,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
@@ -29,6 +28,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EASE, MOTION } from "../constants/motion";
 import { useAddSubscriptionFlow } from "../hooks/useAddSubscriptionFlow";
 import { useMenuFocus } from "../hooks/useMenuFocus";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
 import { IOS_TAB_BAR_HEIGHT, iosTabBarBottom } from "../navigations/tabBarInset";
 import type { MainTabList } from "../navigations/types";
@@ -59,7 +59,7 @@ const LABELS: Record<keyof MainTabList, string> = {
 export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const { ink, brandInk, onBrand } = useTokenColors();
   const add = useAddSubscriptionFlow();
   const open = add.showAddMethodSheet;
