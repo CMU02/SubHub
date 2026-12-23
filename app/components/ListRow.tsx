@@ -31,10 +31,8 @@ export function PushRow({ label, value, onPress, accessibilityHint }: PushRowPro
       android_ripple={{ color: ripple }}
       className="min-h-[52px] flex-row items-center gap-2 px-4 py-2.5 ios:active:bg-surface-2"
     >
-      {/* 값이 길면(닉네임) 값만 줄임 */}
-      <Text className={`type-body text-ink ${value ? "" : "flex-1"}`} numberOfLines={1}>
-        {label}
-      </Text>
+      {/* 값이 길면(닉네임) 값만 줄임. 글자를 키우면 라벨은 두 줄로 넘어감 */}
+      <Text className={`type-body text-ink ${value ? "max-w-[60%]" : "flex-1"}`}>{label}</Text>
       {value ? (
         <Text className="type-body text-ink-2 text-right flex-1" numberOfLines={1}>
           {value}

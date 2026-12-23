@@ -272,12 +272,13 @@
     "dailyAdLimitReached": "오늘 광고 시청 횟수를 모두 사용했어요.",
     "weekly": "일주일마다 다시 {{max}}회가 생겨요",
     "watchAdForOne": "광고 보고 1회 더 받기",
-    "countA11y": "AI 촬영 {{max}}회 중 {{count}}회 남았어요. 오늘 광고로 {{refills}}회 더 받을 수 있어요",
+    "countA11y": "AI 촬영 {{max}}회 중 {{count}}회 남았어요",
     "refilled": "AI 촬영 1회를 더 받았어요",
     "left": "{{count}}회 남았어요",
     "noneLeft": "이번 주 촬영을 모두 썼어요",
     "ratio": "{{count}}/{{max}}",
-    "refillsDone": "오늘 광고로 받을 수 있는 횟수를 다 썼어요"
+    "refillsDone": "오늘은 더 받을 수 없어요",
+    "refillsA11y": "오늘 광고로 {{refills}}회 더 받을 수 있어요"
   },
   "icons": {
     "crown": "왕관",

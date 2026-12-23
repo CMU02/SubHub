@@ -14,7 +14,7 @@ interface SectionHeaderProps {
 
 export default function SectionHeader({ title, note, quiet, action }: SectionHeaderProps) {
   return (
-    <View className="flex-row items-baseline justify-between px-5 pb-2">
+    <View className="flex-row items-baseline justify-between gap-3 px-5 pb-2">
       <Text
         className={`type-callout-strong flex-1 ${quiet ? "text-ink-2" : "text-ink"}`}
         accessibilityRole="header"

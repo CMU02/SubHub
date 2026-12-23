@@ -272,12 +272,13 @@
     "dailyAdLimitReached": "You've used all your daily ad views.",
     "weekly": "{{max}} scans come back every week",
     "watchAdForOne": "Watch an ad for 1 more",
-    "countA11y": "{{count}} of {{max}} AI scans left. You can get {{refills}} more today by watching ads",
+    "countA11y": "{{count}} of {{max}} AI scans left",
     "refilled": "Added 1 AI scan",
     "left": "{{count}} left",
     "noneLeft": "No scans left this week",
     "ratio": "{{count}}/{{max}}",
-    "refillsDone": "No more ad refills today"
+    "refillsDone": "No more refills today",
+    "refillsA11y": "You can get {{refills}} more today by watching ads"
   },
   "icons": {
     "crown": "Crown",

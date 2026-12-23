@@ -2,6 +2,7 @@
 // - 56dp 민트 FAB. 누르면 원으로 바뀌며 +가 ×로 돌고, 위로 추가 방법 세 개가 차례로 펼쳐짐
 // - 엄지에서 가장 가까운 아래쪽에 AI 사진 촬영을 둠
 // - 바깥을 누르거나 뒤로 키, ×로 닫힘. 동작 줄이기에서는 바로 바뀜
+import { useIsFocused } from "@react-navigation/native";
 import { Camera, type LucideIcon, Pencil, Plus, Search } from "lucide-react-native";
 import { type ComponentRef, type Ref, useEffect, useRef } from "react";
 import { BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
@@ -63,7 +64,7 @@ export default function AddFabMenu({
 
   const firstItemRef = useRef<ComponentRef<typeof View>>(null);
   const fabRef = useRef<ComponentRef<typeof View>>(null);
-  useMenuFocus(open, firstItemRef, fabRef);
+  useMenuFocus(open, firstItemRef, fabRef, useIsFocused());
 
   const liftStyle = useAnimatedStyle(() => ({
     transform: [

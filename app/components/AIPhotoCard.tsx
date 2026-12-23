@@ -27,14 +27,19 @@ export default function AIPhotoCard({
   const { t } = useTranslation();
   const params = { count: String(count), max: String(maxCount) };
   const weekly = t("aiPhoto.weekly", params);
+  const full = count >= maxCount;
   const canRefill = refillsLeft > 0;
+  const a11y = [
+    t("aiPhoto.countA11y", params),
+    !full && canRefill ? t("aiPhoto.refillsA11y", { refills: String(refillsLeft) }) : null,
+    weekly,
+  ]
+    .filter(Boolean)
+    .join(". ");
 
   return (
     <View className="mx-4 px-4 pt-3.5 pb-4 rounded-panel bg-surface">
-      <View
-        accessible
-        accessibilityLabel={`${t("aiPhoto.countA11y", { ...params, refills: String(refillsLeft) })}. ${weekly}`}
-      >
+      <View accessible accessibilityLabel={a11y}>
         <View className="flex-row items-baseline gap-3">
           <Text className="type-headline text-ink flex-1">
             {t(count > 0 ? "aiPhoto.left" : "aiPhoto.noneLeft", params)}
@@ -52,7 +57,7 @@ export default function AIPhotoCard({
         </View>
         <Text className="type-footnote text-ink-2 mt-2.5">{weekly}</Text>
       </View>
-      {count < maxCount ? (
+      {!full ? (
         <Button
           variant="secondary"
           label={t(

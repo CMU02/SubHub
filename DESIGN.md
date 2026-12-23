@@ -676,15 +676,15 @@ Upcoming answers "when does money leave this month". Which payments a day and th
   - Name (Body Strong) over the detail "11월 25일 · D-2" (Footnote, ink-2).
   - A right-aligned amount column, with an optional converted line.
   - A changed row adds a changed-ink dot plus "요금 변경" after the name.
-- **Value rows** (Detail, Settings) are one line on both platforms: label on the left, value in ink-2 on the right, 52 tall. A row that opens something adds an ink-2 chevron. A long value is cut, never the label.
+- **Value rows** (Detail, Settings) are one line on both platforms: label on the left, value in ink-2 on the right, 52 tall. A row that opens something adds an ink-2 chevron. A long value is cut; the label keeps up to 60% of the row and wraps.
 - **ListRow iOS:** kinds Value, Push (chevron), Menu (chevrons-up-down), Check (brand-ink check), Toggle and Destructive (danger label). Subtitle and color swatch are optional.
 - **ListItem Android:** types Default, Radio on, Radio off and Destructive. Leading and trailing icons, a switch, trailing text and a swatch are optional.
 - **FormRow iOS:** a label plus an inline value. Kinds are Text, Picker and Error. The ₩ prefix and the placeholder (in ink-3) are optional. Error adds a danger message line ("유효한 금액을 입력해 주세요").
 - **Section Header:** title (Callout Strong, ink) on the left and a static ordering note on the right. The title and note are not controls; the one optional action on the right is brand-ink text.
 - **AI photo card (Settings):** "2회 남았어요" (Headline) with "2/3" (Callout, ink-2) on the right, one 6pt segment per scan (mint for what is left, control-fill for what is used), and "일주일마다 다시 3회가 생겨요" (Footnote).
-  - **Below the maximum:** the Secondary button "광고 보고 1회 더 받기". Once today's refills are used it is disabled and its label gives the reason: "오늘 광고로 받을 수 있는 횟수를 다 썼어요".
+  - **Below the maximum:** the Secondary button "광고 보고 1회 더 받기". Once today's refills are used it is disabled and its label gives the reason: "오늘은 더 받을 수 없어요".
   - **At the maximum:** no button. **At zero:** "이번 주 촬영을 모두 썼어요".
-- **Settings groups:** 일반 (닉네임, 언어, 표시 통화), 테마, AI 촬영, 정보, then "모든 데이터 삭제" alone. Group names are quiet (Callout Strong, ink-2), 20 apart. Language and currency open the same choice sheet; a pick applies at once and closes it.
+- **Settings groups:** 일반 (닉네임, 언어, 표시 통화), 테마, AI 촬영, 정보, then "모든 데이터 삭제" alone. Group names are quiet (Callout Strong, ink-2), 20 apart. Language and currency open the same choice sheet; a pick closes it and applies once it is down.
 
 ### Selection
 The build uses four selection marks, chosen by control type:

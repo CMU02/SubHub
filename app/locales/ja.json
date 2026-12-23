@@ -273,12 +273,13 @@
     "dailyAdLimitReached": "本日の広告視聴回数を使い切りました。",
     "weekly": "毎週{{max}}回分が戻ります",
     "watchAdForOne": "広告を見て1回追加",
-    "countA11y": "AIスキャン残り{{count}}回（{{max}}回中）。今日は広告であと{{refills}}回追加できます",
+    "countA11y": "AIスキャン残り{{count}}回（{{max}}回中）",
     "refilled": "AIスキャンを1回追加しました",
     "left": "残り{{count}}回",
     "noneLeft": "今週のスキャンを使い切りました",
     "ratio": "{{count}}/{{max}}",
-    "refillsDone": "今日の広告での追加は上限に達しました"
+    "refillsDone": "今日はもう追加できません",
+    "refillsA11y": "今日は広告であと{{refills}}回追加できます"
   },
   "icons": {
     "crown": "王冠",
