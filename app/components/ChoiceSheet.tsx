@@ -53,7 +53,9 @@ export default function ChoiceSheet<T extends string>({
         <View className="px-8 mt-2 mb-2">
           <Text className="type-footnote text-ink-2">{footer}</Text>
         </View>
-      ) : null}
+      ) : (
+        <View className="h-4" />
+      )}
     </Sheet>
   );
 }
