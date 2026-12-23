@@ -471,7 +471,7 @@ These opacities were measured to keep ink-2 labels at 4.5:1 or better and icons 
 ### Named Rules
 **The Color Quarantine Rule.** Subscription colors appear only as identity marks: payment blocks and calendar paydays (always mixed into block-ground, never at full strength), icon tiles, and color swatches. They are never used for text, row backgrounds or decorative fills. Never mark a row or card with a vertical color bar; use its icon tile.
 
-**The Mint Means Go Rule.** Mint fill is for actions and selection only: Primary, the add button, FAB, Switch On, the iOS NavBar confirm, and the selected tab or segment through its derivatives. The exceptions are the due-by-day progress track on Home, the leading bars and their line on Analytics (they are what the headline is about), and today on the Upcoming calendar.
+**The Mint Means Go Rule.** Mint fill is for actions and selection only: Primary, the add button, FAB, Switch On, the iOS NavBar confirm, and the selected tab or segment through its derivatives. The exceptions are the due-by-day progress track on Home, the leading bars and their line on Analytics (they are what the headline is about), today on the Upcoming calendar, and the scans left on the Settings AI photo card.
 
 **The Change Voice Rule.** Changed ink is used only for "요금 변경". It never marks time or an action, and it is never a fill. D-n figures are ink or ink-2.
 
@@ -676,14 +676,15 @@ Upcoming answers "when does money leave this month". Which payments a day and th
   - Name (Body Strong) over the detail "11월 25일 · D-2" (Footnote, ink-2).
   - A right-aligned amount column, with an optional converted line.
   - A changed row adds a changed-ink dot plus "요금 변경" after the name.
-- **Value rows** (Detail, Settings version) are one line on both platforms: label on the left, value in ink-2 on the right, 52 tall.
+- **Value rows** (Detail, Settings) are one line on both platforms: label on the left, value in ink-2 on the right, 52 tall. A row that opens something adds an ink-2 chevron. A long value is cut, never the label.
 - **ListRow iOS:** kinds Value, Push (chevron), Menu (chevrons-up-down), Check (brand-ink check), Toggle and Destructive (danger label). Subtitle and color swatch are optional.
 - **ListItem Android:** types Default, Radio on, Radio off and Destructive. Leading and trailing icons, a switch, trailing text and a swatch are optional.
 - **FormRow iOS:** a label plus an inline value. Kinds are Text, Picker and Error. The ₩ prefix and the placeholder (in ink-3) are optional. Error adds a danger message line ("유효한 금액을 입력해 주세요").
 - **Section Header:** title (Callout Strong, ink) on the left and a static ordering note on the right. The title and note are not controls; the one optional action on the right is brand-ink text.
-- **AI photo card (Settings):**
-  - **Available:** a check_circle icon with "AI 촬영 3회 모두 남아 있어요", or a count line "AI 촬영 1/3 · 오늘 남은 충전 3회", above "일주일마다 다시 3회가 생겨요".
-  - **Limit reached:** the Secondary button "광고 보고 1회 더 받기", disabled once the refills are used.
+- **AI photo card (Settings):** "2회 남았어요" (Headline) with "2/3" (Callout, ink-2) on the right, one 6pt segment per scan (mint for what is left, control-fill for what is used), and "일주일마다 다시 3회가 생겨요" (Footnote).
+  - **Below the maximum:** the Secondary button "광고 보고 1회 더 받기". Once today's refills are used it is disabled and its label gives the reason: "오늘 광고로 받을 수 있는 횟수를 다 썼어요".
+  - **At the maximum:** no button. **At zero:** "이번 주 촬영을 모두 썼어요".
+- **Settings groups:** 일반 (닉네임, 언어, 표시 통화), 테마, AI 촬영, 정보, then "모든 데이터 삭제" alone. Group names are quiet (Callout Strong, ink-2), 20 apart. Language and currency open the same choice sheet; a pick applies at once and closes it.
 
 ### Selection
 The build uses four selection marks, chosen by control type:
