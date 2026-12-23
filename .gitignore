@@ -59,8 +59,9 @@ google-services.json
 GoogleService-Info.plist
 *service-account*.json
 
-# Local agent settings
+# Local agent & editor settings
 .claude/settings.local.json
+.vscode/
 
 # Monorepo build outputs
 .turbo/
