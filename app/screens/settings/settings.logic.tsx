@@ -110,7 +110,6 @@ const SettingsLogic = () => {
   const [currencyOpen, setCurrencyOpen] = useState(DEV_STATE === "currency");
   const handleSelectCurrency = useCallback(
     (next: DisplayCurrency) => {
-      setCurrencyOpen(false);
       if (next === displayCurrency) return;
       saveDisplayCurrency(next).catch((error) => {
         console.error("통화 변경 실패:", error);
@@ -124,7 +123,6 @@ const SettingsLogic = () => {
   const [languageOpen, setLanguageOpen] = useState(DEV_STATE === "language");
   const handleSelectLocale = useCallback(
     (next: SupportedLocale) => {
-      setLanguageOpen(false);
       if (next === locale) return;
       changeLanguage(next).catch((error) => {
         console.error("언어 변경 실패:", error);

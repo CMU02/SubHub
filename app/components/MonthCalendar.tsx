@@ -128,7 +128,8 @@ export default function MonthCalendar({
               )}
             </View>
           ))}
-          <SelectionRing index={selectedIndex} cell={width / 7} />
+          {/* 달이 바뀌면 새로 그려 이전 달의 테두리가 남지 않게 함 */}
+          <SelectionRing key={dayKey(weeks[1][0].date)} index={selectedIndex} cell={width / 7} />
         </View>
       </View>
     </View>
@@ -165,20 +166,20 @@ function SelectionRing({ index, cell }: { index: number; cell: number }) {
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const shown = useSharedValue(0);
-  const visible = useRef(false);
+  const shownIndex = useRef(-1);
 
   useEffect(() => {
     const move = { duration: reduceMotion ? 0 : MOTION.tab, easing: EASE };
     if (index >= 0 && cell > 0) {
       const left = (index % 7) * cell + (cell - TILE) / 2;
       const top = Math.floor(index / 7) * ROW + TILE_TOP;
-      x.set(visible.current ? withTiming(left, move) : left);
-      y.set(visible.current ? withTiming(top, move) : top);
-      visible.current = true;
-    } else {
-      visible.current = false;
+      // 폭만 바뀌었으면(회전·화면 나누기) 바로 맞춤
+      const slide = shownIndex.current >= 0 && shownIndex.current !== index;
+      x.set(slide ? withTiming(left, move) : left);
+      y.set(slide ? withTiming(top, move) : top);
     }
-    shown.set(withTiming(visible.current ? 1 : 0, move));
+    shownIndex.current = cell > 0 ? index : -1;
+    shown.set(withTiming(shownIndex.current >= 0 ? 1 : 0, move));
   }, [index, cell, reduceMotion, x, y, shown]);
 
   const style = useAnimatedStyle(() => ({
