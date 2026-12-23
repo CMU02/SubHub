@@ -11,7 +11,7 @@ import { useTokenColors } from "./useTokenColors";
 interface IconTileProps {
   color?: string;
   icon?: string;
-  /** sm: 블록의 층 32 (글리프 18) / md: 목록 36 (글리프 20) / block: 펼친 블록 40 (글리프 22) / lg: 상세 머리 카드 64 (글리프 36) */
+  /** sm: 블록의 층 32 (글리프 18) / md: 목록 36 (글리프 20) / block: 펼친 블록 40 (글리프 22) / lg: 상세 블록 48 (글리프 26) */
   size?: "sm" | "md" | "block" | "lg";
 }
 
@@ -20,9 +20,9 @@ const BOX = {
   sm: "size-8 rounded-tile",
   md: "size-9 rounded-tile",
   block: "size-10 rounded-tile",
-  lg: "size-16 rounded-panel",
+  lg: "size-12 rounded-tile",
 } as const;
-const GLYPH = { sm: 18, md: 20, block: 22, lg: 36 } as const;
+const GLYPH = { sm: 18, md: 20, block: 22, lg: 26 } as const;
 
 export default function IconTile({ color, icon, size = "md" }: IconTileProps) {
   const tokens = useTokenColors();

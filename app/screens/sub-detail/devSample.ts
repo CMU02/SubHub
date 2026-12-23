@@ -82,6 +82,10 @@ export const useDevDetailStore = create<DevDetailStore>((set) => ({
     }),
 }));
 
+/** 비율을 셀 때 함께 있는 구독: Figma 홈의 6개 (Netflix가 17%) */
+export const homeSampleOf = (subscriptions: Record<string, Subscription>): Subscription[] =>
+  FIGMA_SIX.map((s) => subscriptions[s.id]).filter((s) => s != null);
+
 /** 앱을 켤 때 열 상태 (한 번만 씀: 다시 열면 보기 상태) */
 let launchModeUsed = false;
 export const takeLaunchMode = (id: string): DevDetailMode => {

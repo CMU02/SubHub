@@ -507,8 +507,7 @@
       "today": "오늘",
       "todayPayment": "오늘 결제",
       "dDay": "D-{{days}}",
-      "badge": "+{{count}}",
-      "scaleDay": "{{days}}일"
+      "badge": "+{{count}}"
     },
     "blocks": {
       "dateFull": "{{month}}월 {{day}}일 {{weekday}}",
@@ -550,16 +549,20 @@
     "title": "구독 상세",
     "editTitle": "구독 수정",
     "back": "뒤로",
-    "edit": "편집",
+    "edit": "수정",
     "cancel": "취소",
     "done": "완료",
     "save": "저장",
     "close": "닫기",
-    "whenNext": "{{when}} · 다음 결제 {{date}} ({{dday}})",
-    "whenToday": "{{when}} · {{today}}",
+    "paysOn": "{{month}}월 {{day}}일 {{weekday}}에 결제돼요",
+    "paysOnYear": "{{year}}년 {{month}}월 {{day}}일 {{weekday}}에 결제돼요",
+    "paysNext": "다음 결제는 {{month}}월 {{day}}일 {{weekday}}이에요",
+    "paysNextYear": "다음 결제는 {{year}}년 {{month}}월 {{day}}일 {{weekday}}이에요",
+    "noPayday": "결제일을 입력하면 남은 날을 알려드려요",
+    "perYear": "1년이면",
+    "perMonth": "한 달이면",
+    "shareOfTotal": "전체 구독료의 {{percent}}%",
     "dateShort": "{{month}}월 {{day}}일",
-    "dateLong": "{{year}}년 {{month}}월 {{day}}일",
-    "beyond": "{{dday}} · {{date}}",
     "notSet": "미입력",
     "notSetPick": "선택 안 함",
     "paymentDay": "결제일",
@@ -587,16 +590,12 @@
       "paymentDateRange": "1~31 사이의 날짜를 입력해 주세요"
     },
     "a11y": {
-      "header": "{{name}}, {{category}}, {{amount}}",
       "krw": "{{amount}}원",
       "usd": "{{amount}}달러",
       "eur": "{{amount}}유로",
       "jpy": "{{amount}}엔",
       "converted": "약 {{amount}}",
-      "routeNext": "결제 노선, 오늘부터 다음 결제 {{date}}까지 {{days}}일",
-      "routeToday": "결제 노선, 오늘 결제",
-      "error": "오류: {{message}}",
-      "colorValue": "색상 {{hex}}"
+      "error": "오류: {{message}}"
     }
   },
   "addForm": {

@@ -507,8 +507,7 @@
       "today": "Today",
       "todayPayment": "Due today",
       "dDay": "D-{{days}}",
-      "badge": "+{{count}}",
-      "scaleDay": "{{days}}d"
+      "badge": "+{{count}}"
     },
     "blocks": {
       "dateFull": "{{weekday}}, {{monthShort}} {{day}}",
@@ -555,11 +554,15 @@
     "done": "Done",
     "save": "Save",
     "close": "Close",
-    "whenNext": "{{when}} · Next {{date}} ({{dday}})",
-    "whenToday": "{{when}} · {{today}}",
+    "paysOn": "Next payment is {{weekday}}, {{monthShort}} {{day}}",
+    "paysOnYear": "Next payment is {{weekday}}, {{monthShort}} {{day}}, {{year}}",
+    "paysNext": "After today, {{weekday}}, {{monthShort}} {{day}}",
+    "paysNextYear": "After today, {{weekday}}, {{monthShort}} {{day}}, {{year}}",
+    "noPayday": "Add a payment day to see how many days are left",
+    "perYear": "Per year",
+    "perMonth": "Per month",
+    "shareOfTotal": "{{percent}}% of your total",
     "dateShort": "{{monthShort}} {{day}}",
-    "dateLong": "{{monthShort}} {{day}}, {{year}}",
-    "beyond": "{{dday}} · {{date}}",
     "notSet": "Not set",
     "notSetPick": "None",
     "paymentDay": "Payment day",
@@ -587,16 +590,12 @@
       "paymentDateRange": "Enter a day from 1 to 31"
     },
     "a11y": {
-      "header": "{{name}}, {{category}}, {{amount}}",
       "krw": "{{amount}} won",
       "usd": "{{amount}} dollars",
       "eur": "{{amount}} euros",
       "jpy": "{{amount}} yen",
       "converted": "about {{amount}}",
-      "routeNext": "Payment route, {{days}} days from today to the next payment on {{date}}",
-      "routeToday": "Payment route, payment due today",
-      "error": "Error: {{message}}",
-      "colorValue": "Color {{hex}}"
+      "error": "Error: {{message}}"
     }
   },
   "addForm": {

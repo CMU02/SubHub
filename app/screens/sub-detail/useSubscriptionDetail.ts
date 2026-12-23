@@ -32,6 +32,8 @@ export type DetailMode = "view" | "edit" | "error" | "delete" | "menu";
 export interface DetailData {
   status: DetailStatus;
   subscription: Subscription | null;
+  /** 전체 구독 (구독료에서 차지하는 비율 계산용) */
+  subscriptions: readonly Subscription[];
   today: Date;
   rates: ExchangeRates;
   /** 환산 줄·환율 안내의 통화 (설정 → 통화) */
@@ -48,6 +50,8 @@ export interface DetailData {
 export function useSubscriptionDetail(subscriptionId: string): DetailData {
   const isDev = dev?.isDevId(subscriptionId);
   const devSubscription = dev?.useDevDetailStore((s) => s.subscriptions[subscriptionId]) ?? null;
+  const devSubscriptions = dev?.useDevDetailStore((s) => s.subscriptions);
+  const storedSubscriptions = useSubscriptionStore((s) => s.subscriptions);
   const loadSubscriptions = useSubscriptionStore((s) => s.loadSubscriptions);
   const { rates } = useExchangeRate();
   const { displayCurrency } = useDisplayCurrency();
@@ -154,6 +158,8 @@ export function useSubscriptionDetail(subscriptionId: string): DetailData {
   return {
     status,
     subscription,
+    subscriptions:
+      isDev && dev && devSubscriptions ? dev.homeSampleOf(devSubscriptions) : storedSubscriptions,
     today: isDev && dev ? dev.DEV_TODAY : realToday,
     rates: isDev && dev ? dev.DEV_RATES : (rates ?? FALLBACK_RATES),
     display: displayCurrency,

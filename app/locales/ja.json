@@ -508,8 +508,7 @@
       "today": "今日",
       "todayPayment": "本日支払い",
       "dDay": "D-{{days}}",
-      "badge": "+{{count}}",
-      "scaleDay": "{{days}}日"
+      "badge": "+{{count}}"
     },
     "blocks": {
       "dateFull": "{{month}}月{{day}}日 {{weekday}}",
@@ -556,11 +555,15 @@
     "done": "完了",
     "save": "保存",
     "close": "閉じる",
-    "whenNext": "{{when}} · 次回 {{date}} ({{dday}})",
-    "whenToday": "{{when}} · {{today}}",
+    "paysOn": "{{month}}月{{day}}日 {{weekday}}に支払います",
+    "paysOnYear": "{{year}}年{{month}}月{{day}}日 {{weekday}}に支払います",
+    "paysNext": "次回は{{month}}月{{day}}日 {{weekday}}です",
+    "paysNextYear": "次回は{{year}}年{{month}}月{{day}}日 {{weekday}}です",
+    "noPayday": "支払日を入力すると残り日数がわかります",
+    "perYear": "1年で",
+    "perMonth": "1か月で",
+    "shareOfTotal": "サブスク全体の{{percent}}%",
     "dateShort": "{{month}}月{{day}}日",
-    "dateLong": "{{year}}年{{month}}月{{day}}日",
-    "beyond": "{{dday}} · {{date}}",
     "notSet": "未入力",
     "notSetPick": "選択なし",
     "paymentDay": "支払日",
@@ -588,16 +591,12 @@
       "paymentDateRange": "1〜31の日付を入力してください"
     },
     "a11y": {
-      "header": "{{name}}、{{category}}、{{amount}}",
       "krw": "{{amount}}ウォン",
       "usd": "{{amount}}ドル",
       "eur": "{{amount}}ユーロ",
       "jpy": "{{amount}}円",
       "converted": "約{{amount}}",
-      "routeNext": "支払いルート、今日から次回の支払い{{date}}まで{{days}}日",
-      "routeToday": "支払いルート、今日支払い",
-      "error": "エラー: {{message}}",
-      "colorValue": "色 {{hex}}"
+      "error": "エラー: {{message}}"
     }
   },
   "addForm": {

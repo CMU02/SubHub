@@ -16,7 +16,7 @@ env:
   PRICE_FIELD: "요금|Price|料金"
   DAY_FIELD: "매월 결제일|Monthly [Pp]ayment [Dd]a(te|y)|毎月の支払日"
   ADD_SAVE: "추가|저장|Add|Save|追加|保存"
-  EDIT: "편집|Edit|編集"
+  EDIT: "수정|Edit|編集"
   EDIT_SAVE_IOS: "완료|Done|完了"
   EDIT_SAVE_ANDROID: "저장|Save|保存"
   BACK: "뒤로|Back|戻る"

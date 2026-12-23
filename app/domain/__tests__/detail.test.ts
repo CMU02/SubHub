@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Subscription } from "../../types/Subscription";
+import { buildDetailModel } from "../detail";
 import { buildHomeModel } from "../home";
-import { layoutScaleLabels, miniRoute, miniRouteX } from "../miniRoute";
 import {
   hasUnseenPriceChange,
   isPriceChanged,
@@ -202,58 +202,89 @@ describe("수정 폼", () => {
   });
 });
 
-describe("상세 작은 노선", () => {
-  test("30일 안은 실제 날짜 비율, 밖은 끝까지", () => {
-    expect(miniRoute(12)).toEqual({ days: 12, inWindow: true, fraction: 0.4 });
-    expect(miniRoute(30).inWindow).toBe(true);
-    expect(miniRoute(99)).toEqual({ days: 99, inWindow: false, fraction: 1 });
-    expect(miniRoute(0).fraction).toBe(0);
-  });
+describe("상세 블록과 1년 카드", () => {
+  const OTHERS = [
+    sub({ id: "chatgpt", price: 20, currency: "USD" }),
+    sub({ id: "youtube", price: 14900 }),
+    sub({ id: "spotify", price: 11990 }),
+    sub({ id: "coupang", price: 7890 }),
+    sub({ id: "icloud", price: 4400 }),
+  ];
+  const detail = (
+    target: Subscription,
+    others: Subscription[] = OTHERS,
+    options: Partial<Parameters<typeof buildDetailModel>[2]> = {},
+  ) => buildDetailModel(target, others, { today: TODAY, rates: RATES, display: "KRW", ...options });
 
-  test("x는 양 끝 inset 안쪽", () => {
-    expect(miniRouteX(0, 329, 7)).toBe(7);
-    expect(miniRouteX(1, 329, 7)).toBe(322);
-    expect(miniRouteX(0.4, 329, 7)).toBeCloseTo(7 + 315 * 0.4);
-  });
-
-  test("D-12: 날짜는 정류장 아래 가운데, 오늘·30일 모두 보임", () => {
-    const x = miniRouteX(0.4, 329, 7);
-    const out = layoutScaleLabels({
-      width: 329,
-      stopX: x,
-      todayWidth: 24,
-      stopWidth: 50,
-      endWidth: 26,
+  test("시안 그대로: D-12, 진행 60%, 1년 ₩162,000, 전체의 17%", () => {
+    const model = detail(sub());
+    expect(model.payment).toEqual({
+      date: new Date(2026, 11, 5),
+      daysUntil: 12,
+      progress: 0.6,
+      following: new Date(2027, 0, 5),
     });
-    expect(out.stopLeft).toBeCloseTo(x - 25);
-    expect(out.showToday).toBe(true);
-    expect(out.showEnd).toBe(true);
+    expect(model.converted).toBeNull();
+    expect(model.equivalent).toEqual({ period: "year", amount: 162000, currency: "KRW" });
+    expect(model.share).toBe(17);
   });
 
-  test("D-28: 날짜는 카드 안으로 맞추고 30일은 숨김 (정류장은 그대로)", () => {
-    const x = miniRouteX(28 / 30, 329, 7);
-    const out = layoutScaleLabels({
-      width: 329,
-      stopX: x,
-      todayWidth: 24,
-      stopWidth: 56,
-      endWidth: 26,
-    });
-    expect(out.stopLeft).toBe(329 - 56);
-    expect(out.showEnd).toBe(false);
-    expect(out.showToday).toBe(true);
+  test("비율은 분석 화면과 같고, 목록에 남은 예전 값 대신 지금 구독을 씀", () => {
+    const stale = [...OTHERS, sub({ price: 999999 })];
+    expect(detail(sub(), stale).share).toBe(17);
   });
 
-  test("D-1: 오늘 라벨과 겹치면 오늘을 숨김", () => {
-    const x = miniRouteX(1 / 30, 329, 7);
-    const out = layoutScaleLabels({
-      width: 329,
-      stopX: x,
-      todayWidth: 24,
-      stopWidth: 50,
-      endWidth: 26,
+  test("오늘 결제면 진행은 가득 차고 그다음 결제일을 알려 줌", () => {
+    const weekly = sub({ billingCycle: "weekly", paymentWeekday: 1 });
+    expect(detail(weekly).payment).toEqual({
+      date: TODAY,
+      daysUntil: 0,
+      progress: 1,
+      following: new Date(2026, 10, 30),
     });
-    expect(out.stopLeft).toBe(0);
-    expect(out.showToday).toBe(false);
+  });
+
+  test("주간은 7일, 연간은 1년을 기준으로 진행을 셈", () => {
+    const weekly = detail(sub({ billingCycle: "weekly", paymentWeekday: 3 }));
+    expect(weekly.payment?.daysUntil).toBe(2);
+    expect(weekly.payment?.progress).toBeCloseTo(5 / 7);
+    const yearly = detail(
+      sub({ billingCycle: "yearly", paymentDate: 2, createdAt: "2026-03-02T09:00:00.000Z" }),
+    );
+    expect(yearly.payment?.daysUntil).toBe(99);
+    expect(yearly.payment?.progress).toBeCloseTo((365 - 99) / 365);
+  });
+
+  test("31일 결제는 짧은 달의 마지막 날부터 셈", () => {
+    const model = detail(sub({ paymentDate: 31 }), OTHERS, { today: new Date(2027, 2, 10) });
+    expect(model.payment?.date).toEqual(new Date(2027, 2, 31));
+    // 2월 28일 → 3월 31일은 31일, 10일 지남
+    expect(model.payment?.progress).toBeCloseTo(10 / 31);
+  });
+
+  test("외화는 환산 금액을 함께 주고 1년 금액은 표시 통화로", () => {
+    const model = detail(sub({ price: 20, currency: "USD" }));
+    expect(model.converted).toBe(29000);
+    expect(model.equivalent).toEqual({ period: "year", amount: 348000, currency: "KRW" });
+  });
+
+  test("연간 구독은 같은 금액을 되풀이하지 않고 한 달 금액을 보여 줌", () => {
+    const model = detail(sub({ billingCycle: "yearly", price: 24000 }));
+    expect(model.equivalent).toEqual({ period: "month", amount: 2000, currency: "KRW" });
+  });
+
+  test("환율이 없는 통화는 원래 통화로 보여 주고 비율은 없음", () => {
+    const model = detail(sub({ price: 5, currency: "EUR" }));
+    expect(model.converted).toBeNull();
+    expect(model.equivalent).toEqual({ period: "year", amount: 60, currency: "EUR" });
+    expect(model.share).toBeNull();
+  });
+
+  test("구독이 하나뿐이면 비율이 늘 100%라 보여 주지 않음", () => {
+    expect(detail(sub(), []).share).toBeNull();
+  });
+
+  test("결제일이 없으면 결제 정보가 없음", () => {
+    expect(detail(sub({ paymentDate: undefined })).payment).toBeNull();
   });
 });
