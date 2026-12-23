@@ -1,18 +1,18 @@
-// 홈 v2 (DESIGN.md Layout → Home order)
-// 상단 줄(iOS 캡션 + 추가 버튼 / Android 탑 앱 바) → 합계 → 결제 노선 카드 → 광고 → "전체 구독 · 금액 순" 목록.
-// Android는 추가 행동을 오른쪽 아래 FAB로 둠
+// 홈 v5 (DESIGN.md Layout → Home order)
+// 상단 줄(iOS 캡션 / Android 탑 앱 바) → 합계 → 결제 블록과 그날까지의 금액 → 광고 → "전체 구독 · 결제일 순" 목록.
+// 추가 행동: iOS는 하단 탭 옆 버튼(components/GlassTabBar.tsx), Android는 오른쪽 아래 FAB 메뉴
 import { useEffect, useRef } from "react";
 import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from "react-native-reanimated";
+import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import AddMethodSheet from "../../components/AddMethodSheet";
+import AddFabMenu from "../../components/AddFabMenu";
 import AdSlot from "../../components/AdSlot";
 import AIPhotoLimitSheet from "../../components/AIPhotoLimitSheet";
 import Button from "../../components/Button";
-import Fab from "../../components/Fab";
+import HomeEmptyCard from "../../components/HomeEmptyCard";
 import ListGroup from "../../components/ListGroup";
 import { SNACKBAR_LIFT } from "../../components/NoticeHost";
-import RouteMap from "../../components/RouteMap";
+import PaymentShelf from "../../components/PaymentShelf";
 import SectionHeader from "../../components/SectionHeader";
 import SubscriptionRow from "../../components/SubscriptionRow";
 import TopAppBar from "../../components/TopAppBar";
@@ -24,8 +24,8 @@ import { useTranslation } from "../../hooks/useTranslation";
 import { ANDROID_NAV_BAR, useBottomContentPadding } from "../../navigations/tabBarInset";
 import { useNoticeStore } from "../../stores/useNoticeStore";
 import { billingWhenLabel } from "../../utils/billingLabel";
+import { dateParams, ddayLabel } from "../../utils/dayLabel";
 import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
-import { CATEGORY_VALUES } from "../../utils/subscriptionOptions";
 import { templateParts } from "../../utils/templateParts";
 import type { HomeData } from "./useHomeData";
 
@@ -41,15 +41,14 @@ const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_T
 interface HomeScreenProps {
   data: HomeData;
   onOpenSubscription: (subscriptionId: string) => void;
-  onOpenUpcoming: () => void;
 
-  showAddMethodSheet: boolean;
-  handleFabPress: () => void;
-  handleSelectCamera: () => void;
-  handleSelectManual: () => void;
-  handleSelectPreset: () => void;
-  changeShowAddMethodSheet: () => void;
-  onAddMethodSheetClosed: () => void;
+  /** Android FAB 메뉴 */
+  addMenuOpen: boolean;
+  onToggleAddMenu: () => void;
+  onCloseAddMenu: () => void;
+  onSelectCamera: () => void;
+  onSelectManual: () => void;
+  onSelectPreset: () => void;
 
   // AI 사진 촬영 관련
   aiPhotoCount: number;
@@ -66,27 +65,24 @@ interface HomeScreenProps {
 
 type T = (key: string, params?: Record<string, string>) => string;
 
-/** "매월 21일 · 생산성" */
-const rowDetail = (row: HomeRow, t: T): string => {
-  const sub = row.subscription;
-  const when = billingWhenLabel(sub, t);
-  const category = sub.category?.trim();
-  if (!category) return when;
-  const known = (CATEGORY_VALUES as readonly string[]).includes(category.toLowerCase());
-  return `${when} · ${known ? t(`addSubscription.categories.${category.toLowerCase()}`) : category}`;
-};
+/** "11월 25일 · D-2". 결제일을 모르면 결제 주기만 */
+const rowDetail = (row: HomeRow, t: T): string =>
+  row.nextDate == null || row.daysUntil == null
+    ? billingWhenLabel(row.subscription, t)
+    : t("home.blocks.daysLeft", {
+        date: t("detail.dateShort", dateParams(row.nextDate, t)),
+        dday: ddayLabel(row.daysUntil, t),
+      });
 
 export default function HomeScreen({
   data,
   onOpenSubscription,
-  onOpenUpcoming,
-  showAddMethodSheet,
-  handleFabPress,
-  handleSelectCamera,
-  handleSelectManual,
-  handleSelectPreset,
-  changeShowAddMethodSheet,
-  onAddMethodSheetClosed,
+  addMenuOpen,
+  onToggleAddMenu,
+  onCloseAddMenu,
+  onSelectCamera,
+  onSelectManual,
+  onSelectPreset,
   aiPhotoCount,
   showLimitModal,
   onCloseLimitModal,
@@ -106,22 +102,13 @@ export default function HomeScreen({
 
   const reduceMotion = useReducedMotion();
 
-  // 구독을 추가하고 돌아오면 노선도(새 정류장)가 보이도록 맨 위로 (분석 탭에서 추가해 스크롤된 홈으로 올 수 있음)
+  // 구독을 추가하고 돌아오면 방금 추가한 날의 블록이 보이도록 맨 위로 (분석 탭에서 추가해 스크롤된 홈으로 올 수 있음)
   useEffect(() => {
     if (data.newSubscriptionId) scrollRef.current?.scrollTo({ y: 0, animated: !reduceMotion });
   }, [data.newSubscriptionId, reduceMotion]);
 
   // Android: Snackbar가 떠 있는 동안 FAB를 그 위로 올림 (M3)
   const snackbarShown = useNoticeStore((s) => s.current != null);
-  const fabStyle = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateY: withTiming(snackbarShown ? -SNACKBAR_LIFT : 0, {
-          duration: reduceMotion ? 0 : 240,
-        }),
-      },
-    ],
-  }));
 
   useEffect(() => {
     if (DEV_SCROLL_TO_END && ready) {
@@ -154,8 +141,6 @@ export default function HomeScreen({
   // 표시 통화와 다른 통화가 합계에 들어가면 쓴 환율 안내 ("환율 $1 = ₩1,450 기준")
   const fxNote = totalsFxNote(model, rates, t);
 
-  const addLabel = t("home.add");
-
   return (
     <View className="flex-1 bg-background">
       <ScrollView
@@ -170,12 +155,7 @@ export default function HomeScreen({
         {IS_ANDROID ? (
           <TopAppBar title={title} onLongPressTitle={devCycleSample} />
         ) : (
-          <TopRow
-            title={title}
-            onAdd={handleFabPress}
-            addLabel={addLabel}
-            onLongPressTitle={devCycleSample}
-          />
+          <TopRow title={title} onLongPressTitle={devCycleSample} />
         )}
 
         {ready ? (
@@ -207,19 +187,19 @@ export default function HomeScreen({
             <Text className="type-headline text-ink">{t("home.loadError")}</Text>
             <Button variant="outline" label={t("home.retry")} onPress={retry} />
           </View>
+        ) : isEmpty ? (
+          <HomeEmptyCard onCapture={onSelectCamera} onManual={onSelectManual} />
         ) : ready ? (
-          <RouteMap
+          <PaymentShelf
             payments={model.payments}
-            display={display}
             today={today}
-            empty={isEmpty}
-            onCapture={handleSelectCamera}
-            onManual={handleSelectManual}
-            onPressMore={onOpenUpcoming}
+            display={display}
+            newSubscriptionId={data.newSubscriptionId}
+            onOpenSubscription={onOpenSubscription}
           />
         ) : null}
 
-        <AdSlot className="mt-4" />
+        <AdSlot className="mt-6" />
 
         {model.rows.length > 0 ? (
           <View className="mt-6">
@@ -234,7 +214,7 @@ export default function HomeScreen({
                     ? t("home.list.converted", { amount: formatMoney(row.converted, display) })
                     : undefined;
                 const detail = rowDetail(row, t);
-                const changedLabel = row.changed ? t("home.route.changed") : undefined;
+                const changedLabel = row.changed ? t("home.blocks.changed") : undefined;
                 return (
                   <SubscriptionRow
                     key={sub.id}
@@ -268,23 +248,18 @@ export default function HomeScreen({
       />
 
       {IS_ANDROID ? (
-        <Animated.View
-          className="absolute right-4"
-          style={[{ bottom: insets.bottom + ANDROID_NAV_BAR + 16 }, fabStyle]}
-        >
-          <Fab onPress={handleFabPress} accessibilityLabel={addLabel} />
-        </Animated.View>
+        <AddFabMenu
+          open={addMenuOpen}
+          onToggle={onToggleAddMenu}
+          onClose={onCloseAddMenu}
+          onSelectCamera={onSelectCamera}
+          onSelectManual={onSelectManual}
+          onSelectPreset={onSelectPreset}
+          aiPhotoCount={aiPhotoCount}
+          bottom={insets.bottom + ANDROID_NAV_BAR + 16}
+          lift={snackbarShown ? SNACKBAR_LIFT : 0}
+        />
       ) : null}
-
-      <AddMethodSheet
-        visible={showAddMethodSheet}
-        onClose={changeShowAddMethodSheet}
-        onClosed={onAddMethodSheetClosed}
-        onSelectCamera={handleSelectCamera}
-        onSelectManual={handleSelectManual}
-        onSelectPreset={handleSelectPreset}
-        aiPhotoCount={aiPhotoCount}
-      />
 
       <AIPhotoLimitSheet
         visible={showLimitModal}

@@ -10,7 +10,7 @@
  * - permission: 카메라 권한 안내 / permissionDenied: 거부 뒤 설정 열기 안내
  * - camera: 카메라 화면 / scanning: 스캔 중 / scanningSlow: 5초 넘게 걸리는 스캔 / failure: 글자를 읽지 못함
  * - limit: 홈 + AI 촬영 횟수 소진 시트
- * - completion: 홈(기본 6개, ChatGPT Plus가 새 정류장) + 확인 알림 (사라지지 않게 고정)
+ * - completion: 홈(기본 6개, ChatGPT Plus가 방금 추가) + 확인 알림 (사라지지 않게 고정)
  */
 export type DevCaptureState =
   | "permission"
@@ -46,7 +46,7 @@ export const takeLimitSheetAtLaunch = (): boolean => {
   return true;
 };
 
-/** 홈 샘플: 횟수 소진 시트 뒤는 Figma 기본 6개, 추가 완료는 새 정류장이 있는 6개 */
+/** 홈 샘플: 횟수 소진 시트 뒤는 Figma 기본 6개, 추가 완료는 방금 추가한 구독이 있는 6개 */
 export const devHomeSampleAtLaunch = (): "default" | "completion" | null =>
   DEV_CAPTURE_AT_LAUNCH === "limit"
     ? "default"

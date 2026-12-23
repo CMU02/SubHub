@@ -20,6 +20,8 @@ export interface HomePayment extends RoutePayment {
   /** 원래 통화의 결제 금액 */
   price: number;
   currency: string;
+  /** 구독 아이콘 id */
+  icon?: string;
 }
 
 export interface HomeRow {
@@ -132,6 +134,7 @@ export const buildHomeModel = (
       price: sub.price,
       currency: sub.currency || "KRW",
       color: sub.color || FALLBACK_COLOR,
+      icon: sub.icon,
       daysUntil: daysBetween(base, date),
       changed: changed.has(sub.id),
       ...(isNew && index === 0 ? { isNew: true } : null),

@@ -28,7 +28,7 @@ export interface HomeData {
   ready: boolean;
   error: string | null;
   retry: () => void;
-  /** 방금 추가한 구독 id (노선도의 새 정류장). 없으면 null */
+  /** 방금 추가한 구독 id (그날 블록을 펼침). 없으면 null */
   newSubscriptionId: string | null;
   /** 개발 빌드에서 샘플 상태를 바꾸는 함수 (릴리스에서는 undefined) */
   devCycleSample?: () => void;
@@ -47,7 +47,7 @@ export function useHomeData(): HomeData {
   const dev = useDevHomeSample();
   const justAddedId = useAddCompletionStore((s) => s.newSubscriptionId);
 
-  // 자정이 지났으면 오늘을 바꿈 (노선도가 지난 날수만큼 왼쪽으로 이동)
+  // 자정이 지났으면 오늘을 바꿈 (블록과 D-n이 새 날짜로 바뀜)
   const refreshToday = useCallback(() => {
     const now = startOfDay(new Date());
     setToday((prev) => (sameDay(prev, now) ? prev : now));
@@ -62,7 +62,7 @@ export function useHomeData(): HomeData {
   );
 
   // 홈이 보이는 동안에는 앱이 다시 켜질 때와 자정이 될 때도 확인.
-  // 다른 탭에 있을 때는 홈으로 돌아올 때(위 focus) 바꿔서, 이동 애니메이션을 사용자가 보게 함
+  // 다른 탭에 있을 때는 홈으로 돌아올 때(위 focus) 바꿈
   const focused = useIsFocused();
   useEffect(() => {
     if (!focused) return;

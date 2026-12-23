@@ -64,7 +64,7 @@ env:
           notVisible: ${NAME_FIELD}
           timeout: 10000
 
-# 홈 목록에서 대상 구독 행을 찾아 상세 화면 진입 (노선도 라벨과 구분되도록 쉼표/독점 포함 패턴 사용)
+# 홈 목록에서 대상 구독 행을 찾아 상세 화면 진입 (결제 블록 라벨과 구분되도록 쉼표/독점 포함 패턴 사용)
 - scrollUntilVisible:
     element:
       text: ^${NAME}(,|、).*

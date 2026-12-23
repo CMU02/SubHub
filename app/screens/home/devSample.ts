@@ -1,7 +1,7 @@
 // ⚠️ 개발 전용: 홈 화면 상태(Figma default·dense·today·changed·empty)를 실제 저장소를 건드리지 않고 확인하는 샘플.
 // - useHomeData가 `if (__DEV__)` 분기 안에서만 require하므로 릴리스 번들에는 들어가지 않음
 // - AsyncStorage(@subhub_subscriptions)에 쓰지 않고 메모리에서 목록만 바꿔 보여 줌
-// - 개발 빌드에서 상단 제목을 길게 누르면 실제 데이터 → default → changed → today → dense → empty → edge → completion 순으로 바뀜
+// - 개발 빌드에서 상단 제목을 길게 누르면 실제 데이터 → default → changed → today → dense → empty → edge → completion → sameDay 순으로 바뀜
 // 지울 때: 이 파일과 useHomeData.ts의 __DEV__ 분기만 지우면 됨
 import { useMemo } from "react";
 import { create } from "zustand";
@@ -15,7 +15,8 @@ export type DevHomeSampleName =
   | "dense"
   | "empty"
   | "edge"
-  | "completion";
+  | "completion"
+  | "sameDay";
 
 /** 앱을 켤 때 바로 보여 줄 샘플. 평소에는 null(실제 데이터). 추가 완료 화면은 camera-capture/devSample.ts의 스위치가 "completion"으로 켬 */
 const AT_LAUNCH: DevHomeSampleName | null = __DEV__
@@ -32,7 +33,7 @@ export interface DevHomeSample {
   today: Date;
   rates: ExchangeRates;
   changedIds: ReadonlySet<string>;
-  /** 새 정류장으로 보여 줄 구독 id (추가 완료 화면) */
+  /** 방금 추가로 보여 줄 구독 id (추가 완료 화면) */
   newId?: string;
 }
 
@@ -143,6 +144,19 @@ const build = (name: DevHomeSampleName): DevHomeSample => {
     case "completion":
       // Figma add completion: 기본 6개 중 ChatGPT Plus를 방금 추가한 상태
       return { ...base, subscriptions: FIGMA_SIX, today: day(11, 23), newId: "dev-chatgpt" };
+    case "sameDay":
+      // 11/25에 네 개 (층 2개 + "외 2개")
+      return {
+        ...base,
+        subscriptions: [
+          sub("netflix", "Netflix", 13500, 25, C.red, "tv", "streaming"),
+          sub("disney", "Disney+", 9900, 25, C.indigo, "tv", "streaming"),
+          sub("coupang", "쿠팡 와우", 7890, 25, C.orange, "shopping", "shopping"),
+          sub("notion", "Notion", 5000, 25, C.purple, "briefcase", "productivity"),
+          ...FIGMA_SIX.filter((s) => !["dev-netflix", "dev-coupang"].includes(s.id)),
+        ],
+        today: day(11, 23),
+      };
     case "edge":
       return {
         ...base,
@@ -162,6 +176,7 @@ const ORDER: (DevHomeSampleName | null)[] = [
   "empty",
   "edge",
   "completion",
+  "sameDay",
 ];
 
 interface DevSampleState {

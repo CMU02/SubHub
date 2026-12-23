@@ -6,7 +6,7 @@ import IconTile from "./IconTile";
 
 interface SubscriptionRowProps {
   name: string;
-  detail: string;
+  detail?: string;
   amount: string;
   converted?: string;
   color?: string;
@@ -47,9 +47,11 @@ export default function SubscriptionRow({
             </View>
           ) : null}
         </View>
-        <Text className="type-footnote text-ink-2" numberOfLines={1}>
-          {detail}
-        </Text>
+        {detail ? (
+          <Text className="type-footnote text-ink-2" numberOfLines={1}>
+            {detail}
+          </Text>
+        ) : null}
       </View>
       <View className="items-end">
         <Text className="type-body-strong text-ink text-right">{amount}</Text>
