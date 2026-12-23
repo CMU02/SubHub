@@ -4,5 +4,7 @@
 
 | 번호 | 결정 | 상태 | 날짜 |
 |---|---|---|---|
+| [0001](0001-bun-turborepo-monorepo.md) | 앱·서버·웹을 bun workspaces와 Turborepo로 한 저장소에 둔다 | 확정 | 2026-11-23 |
+| [0002](0002-pull-request-only-main.md) | main에는 CI를 통과한 PR로만 합친다 | 확정 | 2026-12-23 |
 
-아직 기록한 결정이 없다. 쓰는 법은 [ADR 안내](../README.md)를 본다.
+쓰는 법은 [ADR 안내](../README.md)를 본다.
