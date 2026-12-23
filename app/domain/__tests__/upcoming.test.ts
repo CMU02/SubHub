@@ -4,12 +4,11 @@ import {
   addMonths,
   buildMonthGrid,
   dayKey,
-  defaultSelectedDate,
+  dayLayers,
   getMonthPayments,
   groupByDay,
+  listedPayments,
   monthPeriod,
-  paymentStatus,
-  selectedWeekRoute,
   startOfMonth,
   summarizeMonth,
 } from "../upcoming";
@@ -170,88 +169,41 @@ describe("summarizeMonth (요약 줄)", () => {
   });
 });
 
-describe("defaultSelectedDate", () => {
-  test("이번 달: 가장 가까운 결제일 (11/25)", () => {
-    const d = defaultSelectedDate(getMonthPayments(FIGMA, NOV, ctx), NOV, TODAY);
-    expect(d).toEqual(new Date(2026, 10, 25));
-  });
+describe("listedPayments (달력 아래 목록)", () => {
+  const names = (payments: readonly { name: string }[]) => payments.map((p) => p.name);
+  const nov = getMonthPayments(FIGMA, NOV, ctx);
 
-  test("이번 달에 남은 결제가 없으면 오늘", () => {
-    const early = [sub("Early", 1000, 3)];
-    const d = defaultSelectedDate(getMonthPayments(early, NOV, ctx), NOV, TODAY);
-    expect(d).toEqual(TODAY);
-  });
-
-  test("다른 달: 첫 결제일, 없으면 1일", () => {
-    expect(defaultSelectedDate(getMonthPayments(FIGMA, DEC, ctx), DEC, TODAY)).toEqual(
-      new Date(2026, 11, 5),
+  test("이번 달: 오늘부터 남은 결제만 (요약 줄과 같은 기준)", () => {
+    expect(names(listedPayments(nov, NOV, TODAY, null))).toEqual(["쿠팡 와우", "iCloud+"]);
+    expect(listedPayments(nov, NOV, TODAY, null).length).toBe(
+      summarizeMonth(nov, NOV, TODAY).count,
     );
-    expect(defaultSelectedDate([], DEC, TODAY)).toEqual(DEC);
+  });
+
+  test("다른 달: 그 달 전체", () => {
+    const dec = getMonthPayments(FIGMA, DEC, ctx);
+    expect(listedPayments(dec, DEC, TODAY, null).length).toBe(6);
+  });
+
+  test("날을 고르면 그날 결제만. 지난 날도 볼 수 있음", () => {
+    expect(names(listedPayments(nov, NOV, TODAY, new Date(2026, 10, 5)))).toEqual(["Netflix"]);
+    expect(listedPayments(nov, NOV, TODAY, new Date(2026, 10, 26))).toEqual([]);
   });
 });
 
-describe("paymentStatus", () => {
-  test("지난 결제 / 오늘 / D-7까지 곧 결제 / 그 뒤는 다음 주기", () => {
-    expect(paymentStatus(-1)).toBe("past");
-    expect(paymentStatus(0)).toBe("today");
-    expect(paymentStatus(2)).toBe("soon");
-    expect(paymentStatus(7)).toBe("soon");
-    expect(paymentStatus(8)).toBe("later");
-    expect(paymentStatus(28)).toBe("later");
-  });
-});
+describe("dayLayers (결제일 칸의 색 층)", () => {
+  const pays = (...colors: string[]) => colors.map((color) => ({ color }));
 
-describe("selectedWeekRoute (선택한 주의 노선 구간)", () => {
-  const novGrid = buildMonthGrid(NOV);
-  const novByDay = groupByDay(getMonthPayments(FIGMA, NOV, ctx));
-
-  test("오늘(23일, 월)이 있는 주: 오늘 링에서 28일까지, 정류장은 25·28", () => {
-    expect(selectedWeekRoute(novGrid[3], novByDay, TODAY)).toEqual({
-      startCol: 1,
-      endCol: 6,
-      fromToday: true,
-      stopCols: [3, 6],
-    });
+  test("세 개까지는 결제마다 한 층", () => {
+    expect(dayLayers(pays("a"))).toEqual(["a"]);
+    expect(dayLayers(pays("a", "b", "c"))).toEqual(["a", "b", "c"]);
   });
 
-  test("오늘이 없는 다음 달 주: 첫 결제일(21)에서 마지막 결제일(25)까지", () => {
-    const decGrid = buildMonthGrid(DEC);
-    const decByDay = groupByDay(getMonthPayments(FIGMA, DEC, ctx));
-    expect(selectedWeekRoute(decGrid[3], decByDay, TODAY)).toEqual({
-      startCol: 1,
-      endCol: 5,
-      fromToday: false,
-      stopCols: [1, 5],
-    });
+  test("네 개부터는 두 층과 나머지 한 층 (홈 블록과 같은 규칙)", () => {
+    expect(dayLayers(pays("a", "b", "c", "d"))).toEqual(["a", "b", null]);
   });
 
-  test("결제일이 하나뿐인 다음 주는 선 없이 링 하나", () => {
-    const decGrid = buildMonthGrid(DEC);
-    const decByDay = groupByDay(getMonthPayments(FIGMA, DEC, ctx));
-    expect(selectedWeekRoute(decGrid[0], decByDay, TODAY)).toEqual({
-      startCol: 6,
-      endCol: 6,
-      fromToday: false,
-      stopCols: [6],
-    });
-  });
-
-  test("지난 주는 구간 없음 (지난 결제일은 잇지 않음)", () => {
-    expect(selectedWeekRoute(novGrid[2], novByDay, TODAY)).toBeNull();
-  });
-
-  test("앞뒤 달 칸의 결제일은 잇지 않음 (11월 마지막 주의 12/5)", () => {
-    expect(selectedWeekRoute(novGrid[4], novByDay, TODAY)).toBeNull();
-  });
-
-  test("오늘이 결제일이면 오늘 링에서 시작해 오늘에도 정류장", () => {
-    const today = new Date(2026, 10, 25);
-    const byDay = groupByDay(getMonthPayments(FIGMA, NOV, { today, rates: RATES }));
-    expect(selectedWeekRoute(novGrid[3], byDay, today)).toEqual({
-      startCol: 3,
-      endCol: 6,
-      fromToday: true,
-      stopCols: [3, 6],
-    });
+  test("결제가 없으면 층도 없음", () => {
+    expect(dayLayers([])).toEqual([]);
   });
 });

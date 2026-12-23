@@ -6,9 +6,6 @@ const NAMES = [
   "--color-ink",
   "--color-ink-2",
   "--color-ink-3",
-  "--color-route",
-  "--color-stop-fill",
-  "--color-today-dot",
   "--color-changed-ink",
   "--color-brand-ink",
   "--color-on-brand",
@@ -30,9 +27,6 @@ export interface TokenColors {
   ink: string;
   ink2: string;
   ink3: string;
-  route: string;
-  stopFill: string;
-  todayDot: string;
   changedInk: string;
   brandInk: string;
   onBrand: string;
@@ -55,20 +49,17 @@ export function useTokenColors(): TokenColors {
     ink: v[0],
     ink2: v[1],
     ink3: v[2],
-    route: v[3],
-    stopFill: v[4],
-    todayDot: v[5],
-    changedInk: v[6],
-    brandInk: v[7],
-    onBrand: v[8],
-    onSub: v[9],
-    onLightTile: v[10],
-    subGray: v[11],
-    onBrandContainer: v[12],
-    danger: v[13],
-    blockGround: v[14],
-    blockGroundOpen: v[15],
-    brand: v[16],
+    changedInk: v[3],
+    brandInk: v[4],
+    onBrand: v[5],
+    onSub: v[6],
+    onLightTile: v[7],
+    subGray: v[8],
+    onBrandContainer: v[9],
+    danger: v[10],
+    blockGround: v[11],
+    blockGroundOpen: v[12],
+    brand: v[13],
     ripple: withAlpha(v[0], RIPPLE_ALPHA),
   };
 }

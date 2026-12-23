@@ -1,5 +1,5 @@
 // 결제 알림 행 (DESIGN.md "Reminder row", Selection → Switch On):
-// "결제 알림 받기 / 결제일 하루 전 오전 9시" + OS 기본 스위치 (켜짐은 민트 트랙, iOS 꺼짐 트랙은 ios-fill)
+// "결제 알림 / 결제일 하루 전 오전 9시" + OS 기본 스위치 (켜짐은 민트 트랙, iOS 꺼짐 트랙은 ios-fill)
 // 알림 권한이 꺼져 있으면 구분선 아래 안내 문구와 "설정 열기"를 붙임
 import { Platform, Pressable, Switch, Text, View } from "react-native";
 
@@ -30,9 +30,9 @@ export default function ReminderRow({
 }: ReminderRowProps) {
   return (
     <View className="mx-4 rounded-panel bg-surface overflow-hidden">
-      <View className="flex-row items-center gap-3 pl-4 pr-4 py-[11px]">
+      <View className="flex-row items-center gap-3 px-4 min-h-18 py-3">
         <View className="flex-1">
-          <Text className="type-body text-ink">{title}</Text>
+          <Text className="type-body-strong text-ink">{title}</Text>
           <Text className="type-footnote text-ink-2">{detail}</Text>
         </View>
         <Switch

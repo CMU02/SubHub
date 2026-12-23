@@ -1,9 +1,10 @@
-// 결제 예정 탭 데이터 모델: 달력 칸, 날짜별 결제, 요약 줄 합계, 선택한 주의 노선 구간.
-// 화면과 무관한 순수 함수 (DESIGN.md "Upcoming Calendar and Stop Card")
+// 결제 예정 탭 데이터 모델: 달력 칸, 날짜별 결제, 요약 줄 합계, 달력 아래 목록.
+// 화면과 무관한 순수 함수 (DESIGN.md "Payment Calendar")
 
 import type { ExchangeRates } from "../types/Currency";
 import type { Subscription } from "../types/Subscription";
 import { daysBetween, getPaymentDatesInRange, startOfDay } from "./billing";
+import { MAX_LAYERS } from "./homeBlocks";
 import { convertMoney, DEFAULT_DISPLAY_CURRENCY, type DisplayCurrency, roundMoney } from "./money";
 
 const FALLBACK_COLOR = "#8E8E93";
@@ -11,7 +12,7 @@ const FALLBACK_COLOR = "#8E8E93";
 /** 달력 한 칸 */
 export interface CalendarDay {
   date: Date;
-  /** 보고 있는 달의 날짜인지 (앞뒤 달의 날짜는 흐리게, 결제 점 없이) */
+  /** 보고 있는 달의 날짜인지 (앞뒤 달의 날짜는 비워 둠) */
   inMonth: boolean;
 }
 
@@ -40,24 +41,6 @@ export interface MonthSummary {
   period: MonthPeriod;
   total: number;
   count: number;
-}
-
-/** 선택한 날의 결제가 어떤 상태인지 (정류장 카드 상세 줄) */
-export type PaymentStatus = "past" | "today" | "soon" | "later";
-
-/** "곧 결제"로 부르는 기간 (D-7까지). 제품의 "7일 이내 결제 예정"과 같은 기준 */
-export const SOON_DAYS = 7;
-
-/** 선택한 주의 노선 구간 (열 번호 0=일요일 … 6=토요일) */
-export interface WeekRoute {
-  /** 구간 시작 열 */
-  startCol: number;
-  /** 구간 끝 열 (마지막 결제일) */
-  endCol: number;
-  /** 오늘 링에서 시작하는지 (오늘이 그 주에 있을 때) */
-  fromToday: boolean;
-  /** 작은 정류장 링을 그릴 열 (오늘 이후 결제일) */
-  stopCols: number[];
 }
 
 /** 날짜 → "2026-11-25" 키 (지역 시간 기준) */
@@ -169,6 +152,32 @@ export const monthPeriod = (month: Date, today: Date): MonthPeriod => {
 };
 
 /**
+ * 달력 아래 목록에 보여 줄 결제
+ * - 날을 고르면 그날 결제 (지난 날도)
+ * - 고르지 않으면 이번 달은 오늘(포함)부터 남은 결제, 다른 달은 그 달 전체
+ */
+export const listedPayments = (
+  payments: readonly CalendarPayment[],
+  month: Date,
+  today: Date,
+  selected: Date | null,
+): readonly CalendarPayment[] => {
+  if (selected) return payments.filter((p) => isSameDay(p.date, selected));
+  return monthPeriod(month, today) === "current"
+    ? payments.filter((p) => p.daysUntil >= 0)
+    : payments;
+};
+
+/**
+ * 결제일 칸을 나누는 색 층 (위에서부터). 홈 블록처럼 세 개까지는 결제마다 한 층,
+ * 넘으면 두 층과 나머지 한 층(null)
+ */
+export const dayLayers = (payments: readonly { color: string }[]): (string | null)[] =>
+  payments.length <= MAX_LAYERS
+    ? payments.map((p) => p.color)
+    : [...payments.slice(0, MAX_LAYERS - 1).map((p) => p.color), null];
+
+/**
  * 요약 줄 합계. 이번 달은 오늘(포함)부터 남은 결제, 다른 달은 그 달 전체.
  * 표시 금액과 맞도록 표시 통화 자릿수로 반올림 (환율이 없는 결제는 금액에서 빠지고 건수에는 셈)
  */
@@ -179,7 +188,7 @@ export const summarizeMonth = (
   display: DisplayCurrency = DEFAULT_DISPLAY_CURRENCY,
 ): MonthSummary => {
   const period = monthPeriod(month, today);
-  const counted = period === "current" ? payments.filter((p) => p.daysUntil >= 0) : payments;
+  const counted = listedPayments(payments, month, today, null);
   return {
     period,
     total: roundMoney(
@@ -187,57 +196,5 @@ export const summarizeMonth = (
       display,
     ),
     count: counted.length,
-  };
-};
-
-/**
- * 달을 열었을 때 처음 선택할 날
- * - 이번 달: 오늘 이후(오늘 포함) 가장 가까운 결제일, 없으면 오늘
- * - 다른 달: 그 달의 첫 결제일, 없으면 1일
- */
-export const defaultSelectedDate = (
-  payments: readonly CalendarPayment[],
-  month: Date,
-  today: Date,
-): Date => {
-  const base = startOfDay(today);
-  if (monthPeriod(month, base) === "current") {
-    return payments.find((p) => p.daysUntil >= 0)?.date ?? base;
-  }
-  return payments[0]?.date ?? startOfMonth(month);
-};
-
-/** 정류장 카드 상세 줄의 상태: 지난 결제 / 오늘 결제 / 곧 결제(D-7까지) / 다음 주기 */
-export const paymentStatus = (daysUntil: number): PaymentStatus =>
-  daysUntil < 0 ? "past" : daysUntil === 0 ? "today" : daysUntil <= SOON_DAYS ? "soon" : "later";
-
-/**
- * 선택한 주의 노선 구간: 그 주의 앞으로 올 결제일을 잇는 4pt 선.
- * - 오늘이 그 주에 있으면 오늘 링에서 시작
- * - 지난 결제일과 앞뒤 달의 날짜는 잇지 않음
- * - 이을 결제일이 없으면 null. 결제일이 하나뿐이고 오늘이 그 주에 없으면 선 없이 링만 (startCol === endCol)
- */
-export const selectedWeekRoute = (
-  week: readonly CalendarDay[],
-  paymentsByDay: ReadonlyMap<string, readonly CalendarPayment[]>,
-  today: Date,
-): WeekRoute | null => {
-  const base = startOfDay(today);
-  const stopCols = week
-    .map((day, col) => ({ day, col }))
-    .filter(
-      ({ day }) =>
-        day.inMonth && day.date >= base && (paymentsByDay.get(dayKey(day.date))?.length ?? 0) > 0,
-    )
-    .map(({ col }) => col);
-  if (!stopCols.length) return null;
-  // 앞뒤 달 칸에는 오늘 링을 그리지 않으므로 보고 있는 달의 칸만 봄
-  const todayCol = week.findIndex((d) => d.inMonth && isSameDay(d.date, base));
-  const fromToday = todayCol >= 0;
-  return {
-    startCol: fromToday ? todayCol : stopCols[0],
-    endCol: stopCols[stopCols.length - 1],
-    fromToday,
-    stopCols,
   };
 };

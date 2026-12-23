@@ -29,7 +29,7 @@ export const BLOCK = {
 } as const;
 
 /** 이 수까지는 층으로 모두 보여 주고, 넘으면 두 개와 나머지로 묶음 */
-const MAX_LAYERS = 3;
+export const MAX_LAYERS = 3;
 
 export interface DayBlock<P extends BlockPayment = BlockPayment> {
   /** 날짜 키 (오늘이 바뀌어도 같은 날은 같은 키) */

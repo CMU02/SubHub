@@ -2,10 +2,10 @@ import { useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   addMonths,
-  dayKey,
-  defaultSelectedDate,
   getMonthPayments,
   groupByDay,
+  isSameDay,
+  listedPayments,
   startOfMonth,
   summarizeMonth,
 } from "../../domain/upcoming";
@@ -17,7 +17,7 @@ import { useUpcomingData } from "./useUpcomingData";
 interface ViewState {
   /** 보고 있는 달의 1일 */
   month: Date;
-  /** 사용자가 고른 날. null이면 기본 규칙(가장 가까운 결제일 등) */
+  /** 사용자가 고른 날. null이면 그 달의 (남은) 결제를 모두 보여 줌 */
   selected: Date | null;
 }
 
@@ -51,12 +51,21 @@ const UpcomingPaymentsLogic = () => {
     () => summarizeMonth(payments, view.month, today, display),
     [payments, view.month, today, display],
   );
-  const selected = view.selected ?? defaultSelectedDate(payments, view.month, today);
-  const selectedPayments = paymentsByDay.get(dayKey(selected)) ?? [];
+  const listed = useMemo(
+    () => listedPayments(payments, view.month, today, view.selected),
+    [payments, view, today],
+  );
 
-  /** 날짜 칸 → 그날 선택. 앞뒤 달 칸이면 그 달로 넘어감 */
+  /** 날짜 칸 → 그날 결제만. 고른 날을 다시 누르면 풀림 */
   const handleSelectDay = useCallback((date: Date) => {
-    setView({ month: startOfMonth(date), selected: date });
+    setView((prev) => ({
+      ...prev,
+      selected: prev.selected && isSameDay(prev.selected, date) ? null : date,
+    }));
+  }, []);
+
+  const handleShowAll = useCallback(() => {
+    setView((prev) => ({ ...prev, selected: null }));
   }, []);
 
   const handlePrevMonth = useCallback(() => {
@@ -67,7 +76,7 @@ const UpcomingPaymentsLogic = () => {
     setView((prev) => ({ month: addMonths(prev.month, 1), selected: null }));
   }, []);
 
-  /** 정류장 카드 행 → 구독 상세 (결제 예정 탭 스택에 쌓임) */
+  /** 목록 행 → 구독 상세 (결제 예정 탭 스택에 쌓임) */
   const handleOpenSubscription = useCallback(
     (subscriptionId: string) => {
       navigation.navigate("SubscriptionDetail", { subscriptionId });
@@ -79,15 +88,17 @@ const UpcomingPaymentsLogic = () => {
     <UpcomingPaymentsScreen
       month={view.month}
       today={today}
-      selected={selected}
+      selected={view.selected}
       paymentsByDay={paymentsByDay}
-      selectedPayments={selectedPayments}
+      listed={listed}
+      hasPayments={payments.length > 0}
       summary={summary}
       display={display}
       ready={data.ready}
       error={data.error}
       onRetry={data.retry}
       onSelectDay={handleSelectDay}
+      onShowAll={handleShowAll}
       onPrevMonth={handlePrevMonth}
       onNextMonth={handleNextMonth}
       onOpenSubscription={handleOpenSubscription}

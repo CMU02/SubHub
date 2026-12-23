@@ -1,7 +1,7 @@
-// ⚠️ 개발 전용: 결제 예정 화면 상태(Figma 선택한 날·빈 날·다음 달·알림 권한 꺼짐)를 실제 저장소를 건드리지 않고 확인하는 샘플.
+// ⚠️ 개발 전용: 결제 예정 화면 상태(Figma 기본·고른 날·빈 날·다음 달·알림 권한 꺼짐·오늘 결제)를 실제 저장소를 건드리지 않고 확인하는 샘플.
 // - useUpcomingData·MainTabs가 `__DEV__` 분기 안에서만 require하므로 릴리스 번들에는 들어가지 않음
 // - AsyncStorage에 쓰지 않고, 샘플일 때는 알림 스위치도 권한 요청·예약 없이 화면 상태만 바꿈
-// - 개발 빌드에서 큰 제목(Android는 앱 바 제목)을 길게 누르면 실제 데이터 → selected → empty → nextMonth → denied → dense 순으로 바뀜
+// - 개발 빌드에서 큰 제목(Android는 앱 바 제목)을 길게 누르면 실제 데이터 → default → day → empty → nextMonth → denied → dense → today 순으로 바뀜
 // 지울 때: 이 파일과 useUpcomingData.ts·MainTabs.tsx의 __DEV__ 분기만 지우면 됨
 import { useMemo } from "react";
 import { create } from "zustand";
@@ -10,7 +10,14 @@ import type { ExchangeRates } from "../../types/Currency";
 import type { Subscription } from "../../types/Subscription";
 import { C, FIGMA_SIX, RATES, sub } from "../home/devSample";
 
-export type DevUpcomingSampleName = "selected" | "empty" | "nextMonth" | "denied" | "dense";
+export type DevUpcomingSampleName =
+  | "default"
+  | "day"
+  | "empty"
+  | "nextMonth"
+  | "denied"
+  | "dense"
+  | "today";
 
 /** 앱을 켤 때 바로 보여 줄 샘플. 평소에는 null(실제 데이터) */
 const AT_LAUNCH: DevUpcomingSampleName | null = null;
@@ -28,7 +35,7 @@ export interface DevUpcomingSample {
   rates: ExchangeRates;
   /** 처음 보여 줄 달 (없으면 오늘이 있는 달) */
   month?: Date;
-  /** 처음 선택할 날 (없으면 기본 규칙) */
+  /** 처음 고른 날 (없으면 남은 결제 전체) */
   selected?: Date;
   /** 알림 스위치 상태 */
   reminderOn: boolean;
@@ -38,8 +45,8 @@ export interface DevUpcomingSample {
 
 const day = (m: number, d: number) => new Date(2026, m - 1, d);
 
-// 경계 확인용 (Figma에 없는 조합): 매주 결제, 같은 날 4건(다른 주에서는 점 3개 + "+1", 그 주를 고르면 나뉜 링),
-// 31일 결제(11월은 30일로), 지난 날 2건. 11/30을 골라 31일 결제 행과 혼자인 정류장 링(선 없음)을 봄
+// 경계 확인용 (Figma에 없는 조합): 매주 결제(25일은 쿠팡과 두 층), 27일 4건(두 층 + 나머지 층),
+// 31일 결제(11월은 30일로), 12일 2건
 const DENSE: Subscription[] = [
   ...FIGMA_SIX,
   {
@@ -58,26 +65,32 @@ const DENSE: Subscription[] = [
 const build = (name: DevUpcomingSampleName): DevUpcomingSample => {
   const base = { name, rates: RATES, today: day(11, 23), reminderOn: true, denied: false };
   switch (name) {
-    case "selected":
+    case "default":
       return { ...base, subscriptions: FIGMA_SIX };
+    case "day":
+      return { ...base, subscriptions: FIGMA_SIX, selected: day(11, 5) };
     case "empty":
       return { ...base, subscriptions: FIGMA_SIX, selected: day(11, 26) };
     case "nextMonth":
-      return { ...base, subscriptions: FIGMA_SIX, month: day(12, 1), selected: day(12, 21) };
+      return { ...base, subscriptions: FIGMA_SIX, month: day(12, 1) };
     case "denied":
       return { ...base, subscriptions: FIGMA_SIX, reminderOn: false, denied: true };
     case "dense":
-      return { ...base, subscriptions: DENSE, selected: day(11, 30) };
+      return { ...base, subscriptions: DENSE };
+    case "today":
+      return { ...base, subscriptions: DENSE, today: day(11, 27) };
   }
 };
 
 const ORDER: (DevUpcomingSampleName | null)[] = [
   null,
-  "selected",
+  "default",
+  "day",
   "empty",
   "nextMonth",
   "denied",
   "dense",
+  "today",
 ];
 
 interface DevSampleState {
