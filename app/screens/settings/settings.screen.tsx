@@ -1,10 +1,8 @@
-// 설정 v2 (Figma settings, DESIGN.md Layout → Tab screens, Lists, Selection)
-// 큰 제목(iOS) / 탑 앱 바(Android) "설정" 아래 섹션마다 머리(Callout Strong ink) + 묶음 목록
-// - 프로필: 닉네임 (iOS Push 행 값 / Android 두 줄 행) → 시트(iOS) / 대화상자(Android)
-// - 언어: English / 한국어 / 日本語 (iOS brand-ink 체크 / Android 라디오)
-// - 통화: "표시 통화 · 원 (₩)" 행 → 시트에서 원 / 달러 / 엔 고르기 (언어와 같은 체크·라디오 행)
-// - 테마: 라이트 / 다크 / 시스템 (iOS 기본 세그먼트를 surface 카드에 / Android M3 segmented buttons)
-// - AI 촬영 횟수: AI 촬영 카드 (모두 남음 / 줄어듦 + 광고 보고 1회 더 받기)
+// 설정 (DESIGN.md Layout → Tab screens, Lists, Selection)
+// 큰 제목 "설정" 아래 조용한 묶음 이름(Callout Strong ink-2) + 묶음 목록
+// - 일반: 닉네임 → 시트(iOS) / 대화상자(Android), 언어·표시 통화 → 고르기 시트
+// - 테마: 라이트 / 다크 / 시스템
+// - AI 촬영: 남은 횟수 카드
 // - 정보: 버전, 개인정보처리방침, 광고 개인정보 보호 옵션(동의 대상 지역에서만)
 // - 맨 아래 따로 떨어진 위험 행 "모든 데이터 삭제" → 확인(iOS alert / Android dialog)
 import { useScrollToTop } from "@react-navigation/native";
@@ -13,18 +11,18 @@ import { Platform, ScrollView, type ScrollViewInstance, View } from "react-nativ
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AIPhotoCard from "../../components/AIPhotoCard";
+import ChoiceSheet from "../../components/ChoiceSheet";
 import ConfirmDialog from "../../components/ConfirmDialog";
-import CurrencyPicker from "../../components/CurrencyPicker";
 import { DestructiveRow, InfoRow } from "../../components/InfoRow";
 import InlineTitleBar from "../../components/InlineTitleBar";
 import ListGroup from "../../components/ListGroup";
-import { ChoiceRow, PushRow } from "../../components/ListRow";
+import { PushRow } from "../../components/ListRow";
 import NicknameEditor, { NICKNAME_MAX_LENGTH } from "../../components/NicknameEditor";
 import SectionHeader from "../../components/SectionHeader";
 import Segmented from "../../components/Segmented";
 import TabHeader from "../../components/TabHeader";
 import type { ThemePreference } from "../../context/ThemeProvider";
-import type { DisplayCurrency } from "../../domain/money";
+import { DISPLAY_CURRENCIES, type DisplayCurrency } from "../../domain/money";
 import { useTranslation } from "../../hooks/useTranslation";
 import type { SupportedLocale } from "../../locales";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
@@ -35,10 +33,10 @@ const IS_ANDROID = Platform.OS === "android";
 const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_TO_END : false;
 
 // 언어 이름은 그 언어로 씀 (Figma)
-const LANGUAGES: { code: SupportedLocale; label: string }[] = [
-  { code: "en", label: "English" },
-  { code: "ko", label: "한국어" },
-  { code: "ja", label: "日本語" },
+const LANGUAGES: { value: SupportedLocale; label: string }[] = [
+  { value: "en", label: "English" },
+  { value: "ko", label: "한국어" },
+  { value: "ja", label: "日本語" },
 ];
 
 export interface SettingsScreenProps {
@@ -51,8 +49,13 @@ export interface SettingsScreenProps {
     onCancel: () => void;
     onSave: (nickname: string) => void;
   };
-  locale: SupportedLocale;
-  onChangeLocale: (locale: SupportedLocale) => void;
+  language: {
+    value: SupportedLocale;
+    pickerOpen: boolean;
+    onOpen: () => void;
+    onClose: () => void;
+    onSelect: (locale: SupportedLocale) => void;
+  };
   /** 합계·환산 줄의 통화 */
   currency: {
     value: DisplayCurrency;
@@ -82,7 +85,7 @@ export interface SettingsScreenProps {
   };
 }
 
-/** 섹션: 머리 + 내용. 섹션 사이는 24 */
+/** 섹션: 조용한 묶음 이름 + 내용. 섹션 사이는 20 */
 function Section({
   title,
   first,
@@ -93,8 +96,8 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <View className={first ? "ios:mt-8 android:mt-6" : "mt-6"}>
-      <SectionHeader title={title} />
+    <View className={first ? "ios:mt-4 android:mt-5" : "mt-5"}>
+      <SectionHeader title={title} quiet />
       {children}
     </View>
   );
@@ -132,7 +135,7 @@ export default function SettingsScreen(props: SettingsScreenProps) {
     <>
       <TabHeader title={title} />
 
-      <Section title={t("settings.profile")} first>
+      <Section title={t("settings.general")} first>
         <ListGroup separatorInset="inset">
           <PushRow
             label={t("settings.nickname")}
@@ -140,25 +143,12 @@ export default function SettingsScreen(props: SettingsScreenProps) {
             onPress={props.nicknameEditor.onOpen}
             accessibilityHint={t("settings.nicknameEditHint")}
           />
-        </ListGroup>
-      </Section>
-
-      <Section title={t("settings.language")}>
-        <ListGroup separatorInset="inset">
-          {LANGUAGES.map((lang) => (
-            <ChoiceRow
-              key={lang.code}
-              label={lang.label}
-              selected={props.locale === lang.code}
-              onPress={() => props.onChangeLocale(lang.code)}
-              groupLabel={t("settings.language")}
-            />
-          ))}
-        </ListGroup>
-      </Section>
-
-      <Section title={t("settings.currency")}>
-        <ListGroup separatorInset="inset">
+          <PushRow
+            label={t("settings.language")}
+            value={LANGUAGES.find((lang) => lang.value === props.language.value)?.label}
+            onPress={props.language.onOpen}
+            accessibilityHint={t("settings.languageHint")}
+          />
           <PushRow
             label={t("settings.currencyRow")}
             value={t(`settings.currencyOptions.${props.currency.value}`)}
@@ -169,26 +159,15 @@ export default function SettingsScreen(props: SettingsScreenProps) {
       </Section>
 
       <Section title={t("settings.theme")}>
-        {IS_ANDROID ? (
-          <View className="px-4">
-            <Segmented
-              options={themeOptions}
-              value={props.themePreference}
-              onChange={props.onChangeTheme}
-              groupLabel={t("settings.theme")}
-            />
-          </View>
-        ) : (
-          // iOS: 기본 세그먼트를 surface 카드 안에 (Figma 카드 60, 안쪽 8)
-          <View className="mx-4 p-2 rounded-panel bg-surface">
-            <Segmented
-              options={themeOptions}
-              value={props.themePreference}
-              onChange={props.onChangeTheme}
-              groupLabel={t("settings.theme")}
-            />
-          </View>
-        )}
+        {/* 세그먼트가 위아래로 갖는 누르는 여백 4를 되돌려 다른 묶음과 간격을 맞춤 */}
+        <View className="px-4 -my-1">
+          <Segmented
+            options={themeOptions}
+            value={props.themePreference}
+            onChange={props.onChangeTheme}
+            groupLabel={t("settings.theme")}
+          />
+        </View>
       </Section>
 
       <Section title={t("aiPhoto.remainingCount")}>
@@ -212,7 +191,7 @@ export default function SettingsScreen(props: SettingsScreenProps) {
       </Section>
 
       {/* 위험 행은 다른 행과 떨어뜨려 따로 둠 */}
-      <View className="mt-8">
+      <View className="mt-5">
         <ListGroup>
           <DestructiveRow
             label={t("settings.deleteAll")}
@@ -275,17 +254,28 @@ export default function SettingsScreen(props: SettingsScreenProps) {
         }}
       />
 
-      <CurrencyPicker
+      <ChoiceSheet
+        visible={props.language.pickerOpen}
+        title={t("settings.language")}
+        options={LANGUAGES}
+        value={props.language.value}
+        onSelect={props.language.onSelect}
+        onClose={props.language.onClose}
+        closeLabel={t("common.close")}
+      />
+
+      <ChoiceSheet
         visible={props.currency.pickerOpen}
+        title={t("settings.currencyRow")}
+        options={DISPLAY_CURRENCIES.map((code) => ({
+          value: code,
+          label: t(`settings.currencyOptions.${code}`),
+        }))}
         value={props.currency.value}
         onSelect={props.currency.onSelect}
         onClose={props.currency.onClose}
-        labels={{
-          title: t("settings.currency"),
-          close: t("common.close"),
-          footer: t("settings.currencyFooter"),
-          option: (code) => t(`settings.currencyOptions.${code}`),
-        }}
+        closeLabel={t("common.close")}
+        footer={t("settings.currencyFooter")}
       />
 
       <ConfirmDialog

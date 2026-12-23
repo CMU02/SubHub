@@ -123,8 +123,9 @@
   },
   "settings": {
     "title": "設定",
+    "general": "一般",
     "language": "言語",
-    "currency": "通貨",
+    "languageHint": "アプリで使う言語を選びます",
     "currencyRow": "表示通貨",
     "currencyOptions": {
       "KRW": "ウォン (₩)",
@@ -140,7 +141,6 @@
     "themeSystem": "システム",
     "about": "情報",
     "version": "バージョン",
-    "profile": "プロフィール",
     "nickname": "ニックネーム",
     "nicknamePlaceholder": "ニックネームを入力",
     "nicknameUpdated": "ニックネームを変更しました",
@@ -261,7 +261,7 @@
     "edit": "さらに編集"
   },
   "aiPhoto": {
-    "remainingCount": "AIスキャン回数",
+    "remainingCount": "AIスキャン",
     "countDisplay": "{{current}} / {{max}}",
     "noCountTitle": "AIスキャン回数切れ",
     "noCountMessage": "AI写真スキャン回数を使い切りました。\n広告を視聴するか、手動で入力してください。",
@@ -271,14 +271,14 @@
     "adRewardReceived": "スキャン回数がチャージされました！",
     "dailyAdAvailable": "本日の広告視聴可能回数",
     "dailyAdLimitReached": "本日の広告視聴回数を使い切りました。",
-    "allLeft": "AIスキャンは{{max}}回すべて残っています",
-    "countLine": "AIスキャン {{count}}/{{max}}",
-    "refillsLeft": "今日の追加 残り{{count}}回",
     "weekly": "毎週{{max}}回分が戻ります",
     "watchAdForOne": "広告を見て1回追加",
-    "refillsDoneHint": "今日の広告での追加は上限に達しました",
     "countA11y": "AIスキャン残り{{count}}回（{{max}}回中）。今日は広告であと{{refills}}回追加できます",
-    "refilled": "AIスキャンを1回追加しました"
+    "refilled": "AIスキャンを1回追加しました",
+    "left": "残り{{count}}回",
+    "noneLeft": "今週のスキャンを使い切りました",
+    "ratio": "{{count}}/{{max}}",
+    "refillsDone": "今日の広告での追加は上限に達しました"
   },
   "icons": {
     "crown": "王冠",

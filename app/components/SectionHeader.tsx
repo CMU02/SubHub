@@ -7,13 +7,18 @@ import { Pressable, Text, View } from "react-native";
 interface SectionHeaderProps {
   title: string;
   note?: string;
+  /** 제목이 내용보다 조용해야 하는 곳 (설정의 묶음 이름): ink-2 */
+  quiet?: boolean;
   action?: { label: string; onPress: () => void };
 }
 
-export default function SectionHeader({ title, note, action }: SectionHeaderProps) {
+export default function SectionHeader({ title, note, quiet, action }: SectionHeaderProps) {
   return (
     <View className="flex-row items-baseline justify-between px-5 pb-2">
-      <Text className="type-callout-strong text-ink flex-1" accessibilityRole="header">
+      <Text
+        className={`type-callout-strong flex-1 ${quiet ? "text-ink-2" : "text-ink"}`}
+        accessibilityRole="header"
+      >
         {title}
       </Text>
       {note ? <Text className="type-footnote text-ink-2">{note}</Text> : null}

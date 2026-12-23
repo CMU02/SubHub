@@ -122,8 +122,9 @@
   },
   "settings": {
     "title": "Settings",
+    "general": "General",
     "language": "Language",
-    "currency": "Currency",
+    "languageHint": "Choose the app language",
     "currencyRow": "Display currency",
     "currencyOptions": {
       "KRW": "Won (₩)",
@@ -139,7 +140,6 @@
     "themeSystem": "System",
     "about": "About",
     "version": "Version",
-    "profile": "Profile",
     "nickname": "Nickname",
     "nicknamePlaceholder": "Enter a nickname",
     "nicknameUpdated": "Nickname updated",
@@ -260,7 +260,7 @@
     "edit": "Edit More"
   },
   "aiPhoto": {
-    "remainingCount": "AI Scan Count",
+    "remainingCount": "AI scans",
     "countDisplay": "{{current}} / {{max}}",
     "noCountTitle": "No AI Scans Left",
     "noCountMessage": "You've used all your AI photo scans.\nWatch an ad or enter manually.",
@@ -270,14 +270,14 @@
     "adRewardReceived": "Scan count recharged!",
     "dailyAdAvailable": "Daily Ad Views Available",
     "dailyAdLimitReached": "You've used all your daily ad views.",
-    "allLeft": "All {{max}} AI scans left",
-    "countLine": "AI scans {{count}}/{{max}}",
-    "refillsLeft": "{{count}} refills left today",
     "weekly": "{{max}} scans come back every week",
     "watchAdForOne": "Watch an ad for 1 more",
-    "refillsDoneHint": "You’ve used today’s ad refills",
     "countA11y": "{{count}} of {{max}} AI scans left. You can get {{refills}} more today by watching ads",
-    "refilled": "Added 1 AI scan"
+    "refilled": "Added 1 AI scan",
+    "left": "{{count}} left",
+    "noneLeft": "No scans left this week",
+    "ratio": "{{count}}/{{max}}",
+    "refillsDone": "No more ad refills today"
   },
   "icons": {
     "crown": "Crown",

@@ -122,8 +122,9 @@
   },
   "settings": {
     "title": "설정",
+    "general": "일반",
     "language": "언어",
-    "currency": "통화",
+    "languageHint": "앱에서 쓸 언어를 골라요",
     "currencyRow": "표시 통화",
     "currencyOptions": {
       "KRW": "원 (₩)",
@@ -139,7 +140,6 @@
     "themeSystem": "시스템",
     "about": "정보",
     "version": "버전",
-    "profile": "프로필",
     "nickname": "닉네임",
     "nicknamePlaceholder": "닉네임을 입력해 주세요",
     "nicknameUpdated": "닉네임을 변경했어요",
@@ -260,7 +260,7 @@
     "edit": "더 고치기"
   },
   "aiPhoto": {
-    "remainingCount": "AI 촬영 횟수",
+    "remainingCount": "AI 촬영",
     "countDisplay": "{{current}} / {{max}}",
     "noCountTitle": "AI 촬영 횟수 소진",
     "noCountMessage": "AI 사진 촬영 횟수가 모두 소진되었어요.\n광고를 시청하거나 직접 입력해 주세요.",
@@ -270,14 +270,14 @@
     "adRewardReceived": "촬영 횟수를 충전했어요!",
     "dailyAdAvailable": "오늘 광고 시청 가능 횟수",
     "dailyAdLimitReached": "오늘 광고 시청 횟수를 모두 사용했어요.",
-    "allLeft": "AI 촬영 {{max}}회 모두 남아 있어요",
-    "countLine": "AI 촬영 {{count}}/{{max}}",
-    "refillsLeft": "오늘 남은 충전 {{count}}회",
     "weekly": "일주일마다 다시 {{max}}회가 생겨요",
     "watchAdForOne": "광고 보고 1회 더 받기",
-    "refillsDoneHint": "오늘 광고로 받을 수 있는 횟수를 다 썼어요",
     "countA11y": "AI 촬영 {{max}}회 중 {{count}}회 남았어요. 오늘 광고로 {{refills}}회 더 받을 수 있어요",
-    "refilled": "AI 촬영 1회를 더 받았어요"
+    "refilled": "AI 촬영 1회를 더 받았어요",
+    "left": "{{count}}회 남았어요",
+    "noneLeft": "이번 주 촬영을 모두 썼어요",
+    "ratio": "{{count}}/{{max}}",
+    "refillsDone": "오늘 광고로 받을 수 있는 횟수를 다 썼어요"
   },
   "icons": {
     "crown": "왕관",
