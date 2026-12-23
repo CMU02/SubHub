@@ -54,6 +54,14 @@ describe("money", () => {
     expect(formatNumber(81679.6)).toBe("81,680");
     expect(formatNumber(-1234)).toBe("-1,234");
     expect(formatNumber(-0.2)).toBe("0");
+    expect(formatNumber(0)).toBe("0");
+    expect(formatNumber(999)).toBe("999");
+    expect(formatNumber(1000)).toBe("1,000");
+    expect(formatNumber(123456)).toBe("123,456");
+    expect(formatNumber(1234567.891, 2)).toBe("1,234,567.89");
+    // 지수 표기로 바뀌는 큰 수와 숫자가 아닌 값에는 쉼표를 넣지 않음
+    expect(formatNumber(1e21)).toBe("1e+21");
+    expect(formatNumber(Number.NaN)).toBe("NaN");
   });
   test("원화 환산", () => {
     expect(convertMoney(20, "USD", "KRW", RATES)).toBe(29000);

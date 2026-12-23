@@ -107,6 +107,10 @@ describe("수정 폼", () => {
     expect(form.currency).toBe("USD");
     expect(formFromSubscription(sub({ price: 9.9, currency: "USD" })).price).toBe("9.9");
     expect(formFromSubscription(sub()).price).toBe("13500");
+    // 끝의 0은 소수점 뒤에서만 지움
+    expect(formFromSubscription(sub({ price: 100, currency: "USD" })).price).toBe("100");
+    expect(formFromSubscription(sub({ price: 10.05, currency: "USD" })).price).toBe("10.05");
+    expect(formFromSubscription(sub({ price: 0, currency: "USD" })).price).toBe("0");
   });
 
   test("예전 주간 데이터는 등록한 날의 요일로 채움", () => {
@@ -139,6 +143,14 @@ describe("수정 폼", () => {
     expect(parsePriceInput("20.")).toBe(20);
     expect(parsePriceInput("")).toBeNull();
     expect(sanitizeDayInput("3일1")).toBe("31");
+  });
+
+  test("요금 입력 표시: 아주 긴 숫자를 붙여 넣어도 느려지지 않음", () => {
+    // 요금 칸에는 글자 수 제한이 없음. 길이의 제곱으로 느려지면 테스트 제한 시간을 넘김
+    const shown = formatPriceInput("1".repeat(300_000));
+    expect(shown).toHaveLength(399_999);
+    expect(shown.startsWith("111,111,")).toBe(true);
+    expect(shown.endsWith(",111")).toBe(true);
   });
 
   test("검사: 이름·0원·결제일 범위", () => {
