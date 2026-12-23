@@ -67,7 +67,8 @@ export default function LocalizationProvider({ children }: LocalizationProviderP
       }
     };
 
-    initializeLocale();
+    // 오류는 initializeLocale 안에서 처리하므로 기다리지 않음
+    void initializeLocale();
   }, []);
 
   // 언어 변경 함수 (Requirements: 3.3, 3.4)

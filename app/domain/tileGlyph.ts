@@ -10,7 +10,7 @@ export const FALLBACK_TILE_COLOR = "#8E8E93";
 export const relativeLuminance = (hex: string): number | null => {
   const m = /^#?([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(hex.trim());
   if (!m) return null;
-  const n = parseInt(m[1], 16);
+  const n = Number.parseInt(m[1], 16);
   const channel = (v: number) => {
     const c = v / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

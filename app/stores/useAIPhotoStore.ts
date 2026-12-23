@@ -114,7 +114,7 @@ export const useAIPhotoStore = create<AIPhotoState>((set, get) => {
           set({ lastResetDate });
           const savedCount = values.get(AI_PHOTO_COUNT_KEY);
           if (savedCount !== null && savedCount !== undefined) {
-            const parsed = parseInt(savedCount, 10);
+            const parsed = Number.parseInt(savedCount, 10);
             set({ count: parsed, hasRemainingCount: parsed > 0 });
           } else {
             await storageCache.setMultiple([
@@ -136,7 +136,7 @@ export const useAIPhotoStore = create<AIPhotoState>((set, get) => {
           ]);
           set({ dailyAdCount: 0, canWatchAd: true });
         } else {
-          const adCount = savedAdCount ? parseInt(savedAdCount, 10) : 0;
+          const adCount = savedAdCount ? Number.parseInt(savedAdCount, 10) : 0;
           set({
             dailyAdCount: adCount,
             canWatchAd: adCount < MAX_DAILY_AD_REWARDS,
