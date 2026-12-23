@@ -6,13 +6,11 @@ import { useEffect, useRef } from "react";
 import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import AddFabMenu from "../../components/AddFabMenu";
+import AddFlowOverlays, { FAB_CLEARANCE } from "../../components/AddFlowOverlays";
 import AdSlot from "../../components/AdSlot";
-import AIPhotoLimitSheet from "../../components/AIPhotoLimitSheet";
 import Button from "../../components/Button";
 import HomeEmptyCard from "../../components/HomeEmptyCard";
 import ListGroup from "../../components/ListGroup";
-import { SNACKBAR_LIFT } from "../../components/NoticeHost";
 import PaymentShelf from "../../components/PaymentShelf";
 import SectionHeader from "../../components/SectionHeader";
 import SubscriptionRow from "../../components/SubscriptionRow";
@@ -21,9 +19,9 @@ import TopRow from "../../components/TopRow";
 import TotalBlock from "../../components/TotalBlock";
 import type { HomeRow } from "../../domain/home";
 import { currencySymbol, formatFigure, formatMoney } from "../../domain/money";
+import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 import { useTranslation } from "../../hooks/useTranslation";
-import { ANDROID_NAV_BAR, useBottomContentPadding } from "../../navigations/tabBarInset";
-import { useNoticeStore } from "../../stores/useNoticeStore";
+import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { billingWhenLabel } from "../../utils/billingLabel";
 import { dateParams, ddayLabel } from "../../utils/dayLabel";
 import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
@@ -32,39 +30,14 @@ import type { HomeData } from "./useHomeData";
 
 const IS_ANDROID = Platform.OS === "android";
 
-// 스크롤 끝 여백 (navigations/tabBarInset.tsx): 하단 탭 바를 비킴
-// Android는 내비게이션 바 위로 FAB(56)와 위아래 16을 더 비킴 (제스처 24면 192)
-const FAB_CLEARANCE = 16 + 56 + 16;
-
 // 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그
 const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_TO_END : false;
 
 interface HomeScreenProps {
   data: HomeData;
   onOpenSubscription: (subscriptionId: string) => void;
-
-  /** Android FAB 메뉴 */
-  addMenuOpen: boolean;
-  onToggleAddMenu: () => void;
-  onCloseAddMenu: () => void;
-  onSelectCamera: () => void;
-  onSelectManual: () => void;
-  onSelectPreset: () => void;
-  /** 구독이 없을 때 카드의 추가 행동 */
-  onEmptyCapture: () => void;
-  onEmptyManual: () => void;
-
-  // AI 사진 촬영 관련
-  aiPhotoCount: number;
-  showLimitModal: boolean;
-  onCloseLimitModal: () => void;
-  onWatchAd: () => void;
-  onModalManualInput: () => void;
-  onLimitSheetClosed: () => void;
-  isAdLoading: boolean;
-  canWatchAd: boolean;
-  nextResetDate: Date | null;
-  aiPhotoMaxCount: number;
+  /** 구독 추가 흐름 (빈 화면 버튼, Android FAB 메뉴) */
+  add: AddSubscriptionFlow;
 }
 
 type T = (key: string, params?: Record<string, string>) => string;
@@ -78,28 +51,7 @@ const rowDetail = (row: HomeRow, t: T): string =>
         dday: ddayLabel(row.daysUntil, t),
       });
 
-export default function HomeScreen({
-  data,
-  onOpenSubscription,
-  addMenuOpen,
-  onToggleAddMenu,
-  onCloseAddMenu,
-  onSelectCamera,
-  onSelectManual,
-  onSelectPreset,
-  onEmptyCapture,
-  onEmptyManual,
-  aiPhotoCount,
-  showLimitModal,
-  onCloseLimitModal,
-  onWatchAd,
-  onModalManualInput,
-  onLimitSheetClosed,
-  isAdLoading,
-  canWatchAd,
-  nextResetDate,
-  aiPhotoMaxCount,
-}: HomeScreenProps) {
+export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreenProps) {
   const insets = useSafeAreaInsets();
   const bottomPadding = useBottomContentPadding(FAB_CLEARANCE);
   const { t } = useTranslation();
@@ -114,9 +66,6 @@ export default function HomeScreen({
   useEffect(() => {
     if (data.newSubscriptionId) scrollRef.current?.scrollTo({ y: 0, animated: !reduceMotion });
   }, [data.newSubscriptionId, reduceMotion]);
-
-  // Android: Snackbar가 떠 있는 동안 FAB를 그 위로 올림 (M3)
-  const snackbarShown = useNoticeStore((s) => s.current != null);
 
   useEffect(() => {
     if (DEV_SCROLL_TO_END && ready) {
@@ -156,7 +105,9 @@ export default function HomeScreen({
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
         // Android FAB 메뉴가 열려 있는 동안 TalkBack이 뒤 화면으로 빠져나가지 않게
-        importantForAccessibility={IS_ANDROID && addMenuOpen ? "no-hide-descendants" : "auto"}
+        importantForAccessibility={
+          IS_ANDROID && add.showAddMethodSheet ? "no-hide-descendants" : "auto"
+        }
         contentContainerStyle={{
           paddingTop: insets.top,
           paddingBottom: bottomPadding,
@@ -198,7 +149,7 @@ export default function HomeScreen({
             <Button variant="outline" label={t("home.retry")} onPress={retry} />
           </View>
         ) : isEmpty ? (
-          <HomeEmptyCard onCapture={onEmptyCapture} onManual={onEmptyManual} />
+          <HomeEmptyCard onCapture={add.handleSelectCamera} onManual={add.handleSelectManual} />
         ) : ready ? (
           <PaymentShelf
             payments={model.payments}
@@ -257,31 +208,7 @@ export default function HomeScreen({
         style={{ height: insets.top }}
       />
 
-      {IS_ANDROID ? (
-        <AddFabMenu
-          open={addMenuOpen}
-          onToggle={onToggleAddMenu}
-          onClose={onCloseAddMenu}
-          onSelectCamera={onSelectCamera}
-          onSelectManual={onSelectManual}
-          onSelectPreset={onSelectPreset}
-          aiPhotoCount={aiPhotoCount}
-          bottom={insets.bottom + ANDROID_NAV_BAR + 16}
-          lift={snackbarShown ? SNACKBAR_LIFT : 0}
-        />
-      ) : null}
-
-      <AIPhotoLimitSheet
-        visible={showLimitModal}
-        onClose={onCloseLimitModal}
-        onClosed={onLimitSheetClosed}
-        onWatchAd={onWatchAd}
-        onManualInput={onModalManualInput}
-        isAdLoading={isAdLoading}
-        canWatchAd={canWatchAd}
-        nextResetDate={nextResetDate}
-        refillCount={aiPhotoMaxCount}
-      />
+      <AddFlowOverlays add={add} />
     </View>
   );
 }

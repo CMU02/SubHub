@@ -9,6 +9,7 @@ import {
   startOfMonth,
   summarizeMonth,
 } from "../../domain/upcoming";
+import { useAddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 import type { TabStackNavigationProp, UpcomingStackList } from "../../navigations/types";
 import UpcomingPaymentsScreen from "./upcomingPayments.screen";
 import { useReminder } from "./useReminder";
@@ -25,6 +26,7 @@ const UpcomingPaymentsLogic = () => {
   const navigation = useNavigation<TabStackNavigationProp<UpcomingStackList, "UpcomingRoot">>();
   const data = useUpcomingData();
   const reminder = useReminder(data.sample);
+  const add = useAddSubscriptionFlow();
   const { subscriptions, today, rates, display, sample } = data;
 
   const initialView = useCallback(
@@ -103,6 +105,7 @@ const UpcomingPaymentsLogic = () => {
       onNextMonth={handleNextMonth}
       onOpenSubscription={handleOpenSubscription}
       reminder={reminder}
+      add={add}
       onLongPressTitle={data.devCycleSample}
     />
   );

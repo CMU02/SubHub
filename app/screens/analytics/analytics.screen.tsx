@@ -7,8 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import AddMethodSheet from "../../components/AddMethodSheet";
-import AIPhotoLimitSheet from "../../components/AIPhotoLimitSheet";
+import AddFlowOverlays, { FAB_CLEARANCE } from "../../components/AddFlowOverlays";
 import AnalyticsEmptyCard from "../../components/AnalyticsEmptyCard";
 import Button from "../../components/Button";
 import CategoryRow, { CategoryTile, FoldedTile } from "../../components/CategoryRow";
@@ -135,7 +134,7 @@ export default function AnalyticsScreen({
   add,
 }: AnalyticsScreenProps) {
   const insets = useSafeAreaInsets();
-  const bottomPadding = useBottomContentPadding(16);
+  const bottomPadding = useBottomContentPadding(FAB_CLEARANCE);
   const { t, locale } = useTranslation();
   const { model, rates, ready, error, retry, devCycleSample } = data;
   const scrollY = useSharedValue(0);
@@ -340,7 +339,7 @@ export default function AnalyticsScreen({
 
   const contentContainerStyle = {
     paddingTop: insets.top,
-    // 스크롤 끝 여백: 하단 탭 바를 비킴 (Android는 FAB가 없어 + 16)
+    // 스크롤 끝 여백: 하단 탭 바를 비킴 (Android는 FAB까지)
     paddingBottom: bottomPadding,
   };
 
@@ -351,6 +350,8 @@ export default function AnalyticsScreen({
           <ScrollView
             ref={scrollRef}
             showsVerticalScrollIndicator={false}
+            // 추가 메뉴가 열려 있는 동안 TalkBack이 뒤 화면으로 빠져나가지 않게
+            importantForAccessibility={add.showAddMethodSheet ? "no-hide-descendants" : "auto"}
             contentContainerStyle={contentContainerStyle}
           >
             {content}
@@ -383,27 +384,7 @@ export default function AnalyticsScreen({
         </>
       )}
 
-      <AddMethodSheet
-        visible={add.showAddMethodSheet}
-        onClose={add.closeAddMethodSheet}
-        onClosed={add.onAddMethodSheetClosed}
-        onSelectCamera={add.handleSelectCamera}
-        onSelectManual={add.handleSelectManual}
-        onSelectPreset={add.handleSelectPreset}
-        aiPhotoCount={add.aiPhotoCount}
-      />
-
-      <AIPhotoLimitSheet
-        visible={add.showLimitModal}
-        onClose={add.closeLimitModal}
-        onClosed={add.onLimitSheetClosed}
-        onWatchAd={add.watchAdAndNavigate}
-        onManualInput={add.modalManualInput}
-        isAdLoading={add.isAdLoading}
-        canWatchAd={add.canWatchAd}
-        nextResetDate={add.nextResetDate}
-        refillCount={add.aiPhotoMaxCount}
-      />
+      <AddFlowOverlays add={add} />
     </View>
   );
 }

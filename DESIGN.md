@@ -545,7 +545,7 @@ Single-column phone layout on a 4px base (spacing 4, 8, 12, 16, 20, 24, 32).
 - **Rows:** subscription rows are 64 tall (36 tile, 12 gap). iOS list rows are at least 52 (10 vertical padding; two-line rows grow). Android list items are at least 56.
 - **Platform frames:**
   - **iOS:** 393pt wide, with a 54pt status bar and a 34pt home indicator. Scroll content needs 120pt bottom padding to clear the floating tab bar.
-  - **Android:** 412dp wide and edge-to-edge, with a 40dp status bar, an 80dp navigation bar and a 24dp gesture inset (192 bottom padding on Home with the FAB).
+  - **Android:** 412dp wide and edge-to-edge, with a 40dp status bar, an 80dp navigation bar and a 24dp gesture inset (192 bottom padding on tabs with the FAB).
 - **Accessibility labels:** a composite figure is read as one sentence with spelled-out units, for example the Home total: "11월 구독료 81,680원, 구독 6개" (or "월 환산 구독료 …" when the Monthly Equivalent qualifier shows; see Total Block).
 - **Screen inventory (Figma "v2 ·" pages):**
   - **Foundations:** tokens, type ramp, shared components, Light and Dark examples.
@@ -601,7 +601,7 @@ Lines are 1px hairlines: separators.
   - **Disabled:** on iOS the label turns ink-3 on control-fill. On Android the container is ink at 12% and the label ink at 38% (the M3 disabled spec).
 - **Outline:** the alternative action on white surfaces, such as "직접 입력" beside or under a Primary. It is transparent, with a 1px ink-3 stroke, an ink label and the same size. It is never mint and never amber.
 - **iOS add:** a 62pt mint-tinted Liquid Glass circle beside the tab bar, on every tab. See Navigation → Add menu.
-- **Android FAB:** 56dp mint, panel radius, plus in on-brand, no shadow. It is the single primary action on Android Home. It opens the M3 FAB menu: the FAB turns into a circle and its plus turns into ×, and three brand-container pills (56 tall, dialog radius) rise above it, nearest first. "AI 사진 촬영 · n회 남음" sits closest to the thumb. Outside tap, back or × closes it.
+- **Android FAB:** 56dp mint, panel radius, plus in on-brand, no shadow. It is the single primary action on Android Home, Upcoming and Analytics; Settings and pushed screens have none. It opens the M3 FAB menu: the FAB turns into a circle and its plus turns into ×, and three brand-container pills (56 tall, dialog radius) rise above it, nearest first. "AI 사진 촬영 · n회 남음" sits closest to the thumb. Outside tap, back or × closes it.
 - **iOS NavBar buttons:**
   - Back is a 44pt glass circle with an ink chevron.
   - Text actions (취소, 수정) are 44-tall glass capsules (radius 22, 14 side padding) with ink labels.

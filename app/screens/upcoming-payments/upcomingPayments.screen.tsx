@@ -10,6 +10,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AddFlowOverlays, { FAB_CLEARANCE } from "../../components/AddFlowOverlays";
 import Button from "../../components/Button";
 import InlineTitleBar from "../../components/InlineTitleBar";
 import ListGroup from "../../components/ListGroup";
@@ -21,6 +22,7 @@ import TabHeader from "../../components/TabHeader";
 import { MOTION } from "../../constants/motion";
 import { type DisplayCurrency, formatMoney } from "../../domain/money";
 import { type CalendarPayment, dayKey, type MonthSummary } from "../../domain/upcoming";
+import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { billingWhenLabel } from "../../utils/billingLabel";
@@ -84,6 +86,8 @@ interface UpcomingPaymentsScreenProps {
   onNextMonth: () => void;
   onOpenSubscription: (subscriptionId: string) => void;
   reminder: ReminderState;
+  /** Android FAB 메뉴 (iOS 추가 버튼은 하단 탭에 있음) */
+  add: AddSubscriptionFlow;
   onLongPressTitle?: () => void;
 }
 
@@ -105,10 +109,11 @@ export default function UpcomingPaymentsScreen({
   onNextMonth,
   onOpenSubscription,
   reminder,
+  add,
   onLongPressTitle,
 }: UpcomingPaymentsScreenProps) {
   const insets = useSafeAreaInsets();
-  const bottomPadding = useBottomContentPadding(16);
+  const bottomPadding = useBottomContentPadding(FAB_CLEARANCE);
   const { t } = useTranslation();
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -262,7 +267,7 @@ export default function UpcomingPaymentsScreen({
 
   const contentContainerStyle = {
     paddingTop: insets.top,
-    // 스크롤 끝 여백: 하단 탭 바를 비킴 (Android는 FAB가 없어 + 16)
+    // 스크롤 끝 여백: 하단 탭 바를 비킴 (Android는 FAB까지)
     paddingBottom: bottomPadding,
   };
 
@@ -273,6 +278,8 @@ export default function UpcomingPaymentsScreen({
           <ScrollView
             ref={scrollRef}
             showsVerticalScrollIndicator={false}
+            // 추가 메뉴가 열려 있는 동안 TalkBack이 뒤 화면으로 빠져나가지 않게
+            importantForAccessibility={add.showAddMethodSheet ? "no-hide-descendants" : "auto"}
             contentContainerStyle={contentContainerStyle}
           >
             {content}
@@ -282,6 +289,7 @@ export default function UpcomingPaymentsScreen({
             className="absolute top-0 left-0 right-0 bg-background"
             style={{ height: insets.top }}
           />
+          <AddFlowOverlays add={add} />
         </>
       ) : (
         <>
