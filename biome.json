@@ -18,7 +18,6 @@
       "!!**/dist",
       "!!.agents",
       "!!.claude",
-      "!!.impeccable",
       "!**/next-env.d.ts",
       "!**/worker-configuration.d.ts",
       "!**/uniwind-types.d.ts"

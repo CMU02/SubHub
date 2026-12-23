@@ -59,10 +59,8 @@ google-services.json
 GoogleService-Info.plist
 *service-account*.json
 
-# Local agent settings & downloaded engine binaries
+# Local agent settings
 .claude/settings.local.json
-.impeccable/config.local.json
-.claude/skills/impeccable/scripts/bin/
 
 # Monorepo build outputs
 .turbo/
