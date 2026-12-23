@@ -21,12 +21,11 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { useTranslation } from "../hooks/useTranslation";
-import { ANDROID_NAV_BAR } from "../navigations/tabBarInset";
+import { ANDROID_NAV_BAR, IOS_TAB_BAR_HEIGHT, iosTabBarBottom } from "../navigations/tabBarInset";
 import { type NoticeItem, showNotice, useNoticeStore } from "../stores/useNoticeStore";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
-const IOS_26 = Platform.OS === "ios" && parseInt(String(Platform.Version), 10) >= 26;
 
 /** 화면에 머무는 시간 */
 const DURATION_MS = 3500;
@@ -48,8 +47,7 @@ const devLaunchNotice = (): boolean =>
 function useTabBarTop(): number {
   const insets = useSafeAreaInsets();
   if (IS_ANDROID) return insets.bottom + ANDROID_NAV_BAR;
-  // iOS 26: 홈 인디케이터 위 8에 뜬 62 높이 유리 탭 바 / 그 전: 49 높이 탭 바
-  return IOS_26 ? insets.bottom + 8 + 62 : insets.bottom + 49;
+  return iosTabBarBottom(insets.bottom) + IOS_TAB_BAR_HEIGHT;
 }
 
 export default function NoticeHost() {

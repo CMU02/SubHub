@@ -9,6 +9,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export const IOS_TAB_BAR_PADDING = 120;
 export const ANDROID_NAV_BAR = 80;
 
+/** iOS 유리 탭(components/GlassTabBar.tsx) 높이와 화면 아래에서 떨어진 거리 */
+export const IOS_TAB_BAR_HEIGHT = 62;
+export const iosTabBarBottom = (safeBottom: number): number => Math.max(safeBottom - 14, 16);
+
 const IS_ANDROID = Platform.OS === "android";
 
 // 탭 스택 안에서 그려지는 화면인지 (아이콘 선택처럼 탭 안·밖 둘 다에서 쓰는 화면이 여백을 고름)
