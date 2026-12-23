@@ -27,9 +27,10 @@ jobs:
       # Bun 버전은 package.json의 packageManager를 따름
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
+      # 검사에는 패키지의 설치 스크립트가 필요 없으므로 실행하지 않음 (공급망 공격 범위를 줄임)
       - name: 의존성 설치
         id: install
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts
 
       # 하나가 실패해도 나머지 결과를 함께 볼 수 있게 모두 실행
       - name: 타입 검사
