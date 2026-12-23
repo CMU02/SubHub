@@ -175,6 +175,12 @@ export default function AnalyticsScreen({
     : isEmpty
       ? t("analytics.emptyTitle")
       : undefined;
+  // 여러 줄로 나눈 제목을 한 문장으로, 금액은 단위까지 읽음
+  const headlineA11y = (
+    hasData && !insight
+      ? t("analytics.headlineTotal", { monthly: spokenMoney(model.monthly, display, t) })
+      : (headline ?? "")
+  ).replace("\n", " ");
   const summaryOf = (money: (amount: number) => string, key: string) => {
     const amounts = { monthly: money(model.monthly), yearly: money(model.yearly) };
     return t(insight ? key : "home.summaryYearly", amounts);
@@ -264,7 +270,7 @@ export default function AnalyticsScreen({
             className="type-title text-ink mt-0.5"
             lineBreakStrategyIOS="hangul-word"
             maxFontSizeMultiplier={1.3}
-            accessibilityLabel={headline.replace("\n", " ")}
+            accessibilityLabel={headlineA11y}
           >
             {headline}
           </Text>

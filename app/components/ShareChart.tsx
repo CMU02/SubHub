@@ -51,6 +51,9 @@ export default function ShareChart({
 }: ShareChartProps) {
   const leadingCount = bars.filter((b) => b.leading).length;
   const restCount = bars.length - leadingCount;
+  const hasRest = restAmount != null && restCount > 0;
+  // 막대 하나 폭에는 금액이 들어가지 않으므로, 그때는 두 금액을 카드 양 끝에 둠
+  const narrow = hasRest && bars.length > 3 && Math.min(leadingCount, restCount) === 1;
   // 막대·타일·줄이 같은 폭을 나눠 가져야 왼쪽 끝이 맞으므로 막대가 아니라 전체 폭을 제한
   const maxWidth = bars.length * BAR_WIDTH_MAX + (bars.length - 1) * GAP;
   return (
@@ -75,9 +78,17 @@ export default function ShareChart({
         ))}
       </View>
       <View className="flex-row gap-2 mt-2.5" style={{ maxWidth }}>
-        <Group count={leadingCount} amount={leadingAmount} leading opened={opened} />
-        {restAmount != null && restCount > 0 ? (
-          <Group count={restCount} amount={restAmount} leading={false} opened={opened} />
+        <GroupLine count={leadingCount} leading opened={opened} />
+        {hasRest ? <GroupLine count={restCount} leading={false} opened={opened} /> : null}
+      </View>
+      <View className="flex-row justify-between gap-2 mt-1.5" style={narrow ? null : { maxWidth }}>
+        <View style={narrow ? SHRINK : groupFlex(leadingCount)}>
+          <GroupAmount amount={leadingAmount} leading />
+        </View>
+        {hasRest ? (
+          <View style={narrow ? SHRINK : groupFlex(restCount)}>
+            <GroupAmount amount={restAmount} leading={false} />
+          </View>
         ) : null}
       </View>
     </View>
@@ -121,15 +132,22 @@ function Bar({ bar, index, opened }: { bar: ShareChartBar; index: number; opened
   );
 }
 
-/** 막대 여러 개 폭의 4pt 줄과 합계 금액 */
-function Group({
+/** 막대 n개와 그 사이 간격만큼의 폭: 남는 폭을 개수로 나누고 간격은 basis로 더함 */
+const groupFlex = (count: number) => ({
+  flexGrow: count,
+  flexShrink: 1,
+  flexBasis: (count - 1) * GAP,
+  minWidth: 0,
+});
+const SHRINK = { flexShrink: 1 };
+
+/** 막대 여러 개 폭의 4pt 줄 */
+function GroupLine({
   count,
-  amount,
   leading,
   opened,
 }: {
   count: number;
-  amount: string;
   leading: boolean;
   opened: boolean;
 }) {
@@ -141,23 +159,24 @@ function Group({
   }, [opened, width, reduceMotion]);
   const line = useAnimatedStyle(() => ({ width: `${width.get()}%` }));
   return (
-    // 막대 n개와 그 사이 간격(8)만큼: 폭을 개수로 나누고 간격은 basis로 더함
-    <View
-      className="min-w-0"
-      style={{ flexGrow: count, flexShrink: 1, flexBasis: (count - 1) * GAP }}
-    >
+    <View style={groupFlex(count)}>
       <Animated.View
         style={line}
         className={`h-1 rounded-full ${leading ? "bg-brand" : "bg-control-fill"}`}
       />
-      <Text
-        className={`mt-1.5 ${leading ? "type-callout-strong text-ink" : "type-callout text-ink-2"}`}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        maxFontSizeMultiplier={1.3}
-      >
-        {amount}
-      </Text>
     </View>
+  );
+}
+
+function GroupAmount({ amount, leading }: { amount: string; leading: boolean }) {
+  return (
+    <Text
+      className={leading ? "type-callout-strong text-ink" : "type-callout text-ink-2"}
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      maxFontSizeMultiplier={1.3}
+    >
+      {amount}
+    </Text>
   );
 }
