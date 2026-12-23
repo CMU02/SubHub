@@ -442,7 +442,7 @@
     "a11yPaymentsOne": "{{count}} payment",
     "a11yToday": "Today",
     "detail": "{{when}} · {{status}}",
-    "statusPast": "Past payment",
+    "statusPast": "Paid",
     "listCurrent": "Left to pay",
     "listFuture": "Due",
     "listPast": "Paid",
