@@ -1,32 +1,39 @@
-// 결제 예정 달력 카드 (DESIGN.md "Upcoming Calendar and Stop Card", Selection → Calendar)
-// - 머리: "2026년 11월" + ‹ › 달 이동, 요일 줄, 앞뒤 달 날짜는 흐리게(결제 점 없이)
-// - 오늘: 1px brand-ink 링 / 선택한 날: ink 원판 + 반전 숫자. 숫자는 원판·링의 정가운데
-// - 결제일: 원판 아래 구독 색 점 (3개까지, 넘으면 "+n"). 지난 날·지난 결제일은 흐리게(속 빈 ink-3 링)
-// - 선택한 주: 앞으로 올 결제일을 4pt 민트 구간으로 잇고(오늘이 그 주면 오늘 칸에서 시작) 결제일에 작은 정류장 링
-// 칸 배치·구간 계산은 domain/upcoming.ts가 정하고 여기서는 그 결과만 그림
-
+// 결제 달력 카드 (DESIGN.md "Payment Calendar")
+// - 결제일은 구독 색을 옅게 섞은 둥근 사각형. 같은 날 여러 개면 홈 블록처럼 색 층으로 나눔
+// - 오늘은 민트 사각형. 오늘 결제가 있으면 숫자 아래 점
+// - 고른 날은 ink 테두리. 다른 날을 누르면 테두리가 그 날로 옮겨 감
+// - 지난 날 숫자는 흐리게, 앞뒤 달의 날짜는 비워 둠
 import { Button as HeroButton } from "heroui-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
+import { EASE, MOTION } from "../constants/motion";
 import { startOfDay } from "../domain/billing";
+import { blockTint } from "../domain/homeBlocks";
 import {
   buildMonthGrid,
-  type CalendarDay,
   type CalendarPayment,
   dayKey,
+  dayLayers,
   isSameDay,
-  selectedWeekRoute,
 } from "../domain/upcoming";
 import { useTranslation } from "../hooks/useTranslation";
-import { DOT_SIZE, StopDisc } from "./RouteStop";
 import { useTokenColors } from "./useTokenColors";
+
+const IS_ANDROID = Platform.OS === "android";
 
 interface MonthCalendarProps {
   /** 보고 있는 달 (그 달 아무 날짜) */
   month: Date;
   today: Date;
-  selected: Date;
+  /** 고른 날. 없으면 null */
+  selected: Date | null;
   /** 그 달의 결제를 날짜 키(dayKey)로 묶은 것 */
   paymentsByDay: ReadonlyMap<string, readonly CalendarPayment[]>;
   onSelect: (date: Date) => void;
@@ -34,22 +41,13 @@ interface MonthCalendarProps {
   onNextMonth: () => void;
 }
 
-// 칸 치수: 줄 간격 52. 숫자는 위쪽 36 원판(오늘 링·선택 원판)의 정가운데, 결제 점·노선 구간은 원판 아래 줄
-// (원판 안에 숫자와 점을 함께 넣으면 숫자가 위로 치우쳐 보여서 점을 원판 밖으로 뺌)
-const CELL_HEIGHT = 52;
-const DISC = 36;
-const DISC_TOP = 2;
-const DOT_CENTER = 45;
-const SEGMENT = 4;
-const MAX_DOTS = 3;
+const TILE = 40;
+/** 줄 높이 = 누르는 높이 (Android는 48dp 이상) */
+const ROW = IS_ANDROID ? 48 : 46;
+const TILE_TOP = (ROW - TILE) / 2;
 
 // 고정 칸 안에 그리므로 글자 크기 확대를 따르지 않음 (내용은 칸마다 접근성 라벨로 읽음)
 const FIXED = { allowFontScaling: false } as const;
-
-const colorsOf = (payments: readonly CalendarPayment[], subGray: string): string[] => {
-  if (payments.length <= 1) return [payments[0]?.color ?? subGray];
-  return [payments[0].color, payments.length >= 3 ? subGray : payments[1].color];
-};
 
 export default function MonthCalendar({
   month,
@@ -61,17 +59,20 @@ export default function MonthCalendar({
   onNextMonth,
 }: MonthCalendarProps) {
   const { t } = useTranslation();
-  const tokens = useTokenColors();
+  const { ink } = useTokenColors();
   const base = startOfDay(today);
   const weeks = useMemo(() => buildMonthGrid(month), [month]);
   const weekdays = t("upcomingPayments.weekdaysShort").split(",");
   const monthNames = t("home.monthNames").split(",");
-  const icon = tokens.ink;
+  const [width, setWidth] = useState(0);
+  const selectedIndex = selected
+    ? weeks.flat().findIndex((d) => d.inMonth && isSameDay(d.date, selected))
+    : -1;
 
   return (
-    <View className="mx-4 pt-3 pb-2 rounded-panel bg-surface">
+    <View className="mx-4 pb-3 rounded-panel bg-surface">
       {/* 머리 줄: "2026년 11월" + ‹ › */}
-      <View className="h-7 flex-row items-center pl-4 pr-1.5">
+      <View className="h-12 pt-1 flex-row items-center pl-4 pr-1">
         <Text
           className="type-headline text-ink flex-1"
           numberOfLines={1}
@@ -85,15 +86,19 @@ export default function MonthCalendar({
           })}
         </Text>
         <NavButton label={t("upcomingPayments.prevMonth")} onPress={onPrevMonth}>
-          <ChevronLeft size={24} strokeWidth={2} color={icon} />
+          <ChevronLeft size={22} strokeWidth={2} color={ink} />
         </NavButton>
         <NavButton label={t("upcomingPayments.nextMonth")} onPress={onNextMonth}>
-          <ChevronRight size={24} strokeWidth={2} color={icon} />
+          <ChevronRight size={22} strokeWidth={2} color={ink} />
         </NavButton>
       </View>
 
       {/* 요일 줄 */}
-      <View className="flex-row px-1 mt-3" importantForAccessibility="no-hide-descendants">
+      <View
+        className="flex-row px-2 mt-1.5 mb-1"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+      >
         {weekdays.map((w, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: 요일 7칸은 위치가 고정이고, 번역에 따라 이름이 겹칠 수 있음
           <Text key={i} {...FIXED} className="flex-1 type-caption text-ink-2 text-center">
@@ -103,38 +108,29 @@ export default function MonthCalendar({
       </View>
 
       {/* 날짜 칸 */}
-      <View className="px-1 mt-1">
-        {weeks.map((week) => {
-          const inSelectedWeek = week.some((d) => isSameDay(d.date, selected));
-          const route = inSelectedWeek ? selectedWeekRoute(week, paymentsByDay, base) : null;
-          return (
-            <View key={dayKey(week[0].date)} className="flex-row" style={{ height: CELL_HEIGHT }}>
-              {route && route.endCol > route.startCol ? (
-                <View
-                  className="absolute bg-route rounded-full"
-                  style={{
-                    top: DOT_CENTER - SEGMENT / 2,
-                    height: SEGMENT,
-                    left: `${((route.startCol + 0.5) / 7) * 100}%`,
-                    right: `${((6 - route.endCol + 0.5) / 7) * 100}%`,
-                  }}
-                />
-              ) : null}
-              {week.map((day, col) => (
-                <DayCell
-                  key={dayKey(day.date)}
-                  day={day}
-                  today={base}
-                  selected={isSameDay(day.date, selected)}
-                  payments={day.inMonth ? (paymentsByDay.get(dayKey(day.date)) ?? []) : []}
-                  isStop={route?.stopCols.includes(col) ?? false}
-                  onPress={() => onSelect(day.date)}
-                  weekdayName={(i) => t("home.list.weekdays").split(",")[i] ?? ""}
-                />
-              ))}
+      <View className="px-2">
+        <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+          {weeks.map((week) => (
+            <View key={dayKey(week[0].date)} className="flex-row" style={{ height: ROW }}>
+              {week.map(({ date, inMonth }) =>
+                inMonth ? (
+                  <DayCell
+                    key={dayKey(date)}
+                    date={date}
+                    today={base}
+                    selected={selected != null && isSameDay(date, selected)}
+                    payments={paymentsByDay.get(dayKey(date)) ?? []}
+                    onPress={() => onSelect(date)}
+                  />
+                ) : (
+                  <View key={dayKey(date)} className="flex-1" />
+                ),
+              )}
             </View>
-          );
-        })}
+          ))}
+          {/* 달이 바뀌면 새로 그려 이전 달의 테두리가 남지 않게 함 */}
+          <SelectionRing key={dayKey(weeks[1][0].date)} index={selectedIndex} cell={width / 7} />
+        </View>
       </View>
     </View>
   );
@@ -154,63 +150,86 @@ function NavButton({
       isIconOnly
       variant="ghost"
       onPress={onPress}
-      feedbackVariant={Platform.OS === "android" ? "scale-ripple" : "scale-highlight"}
+      feedbackVariant={IS_ANDROID ? "scale-ripple" : "scale-highlight"}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className="size-11 -my-2 p-0 rounded-circle bg-transparent"
+      className="size-11 p-0 rounded-circle bg-transparent"
     >
       {children}
     </HeroButton>
   );
 }
 
+/** 고른 날의 테두리. 이미 고른 날이 있으면 새 날로 옮겨 가고, 처음 고르거나 풀면 제자리에서 나타나고 사라짐 */
+function SelectionRing({ index, cell }: { index: number; cell: number }) {
+  const reduceMotion = useReducedMotion();
+  const x = useSharedValue(0);
+  const y = useSharedValue(0);
+  const shown = useSharedValue(0);
+  const shownIndex = useRef(-1);
+
+  useEffect(() => {
+    const move = { duration: reduceMotion ? 0 : MOTION.tab, easing: EASE };
+    if (index >= 0 && cell > 0) {
+      const left = (index % 7) * cell + (cell - TILE) / 2;
+      const top = Math.floor(index / 7) * ROW + TILE_TOP;
+      // 폭만 바뀌었으면(회전·화면 나누기) 바로 맞춤
+      const slide = shownIndex.current >= 0 && shownIndex.current !== index;
+      x.set(slide ? withTiming(left, move) : left);
+      y.set(slide ? withTiming(top, move) : top);
+    }
+    shownIndex.current = cell > 0 ? index : -1;
+    shown.set(withTiming(shownIndex.current >= 0 ? 1 : 0, move));
+  }, [index, cell, reduceMotion, x, y, shown]);
+
+  const style = useAnimatedStyle(() => ({
+    opacity: shown.get(),
+    transform: [{ translateX: x.get() }, { translateY: y.get() }],
+  }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      className="absolute top-0 left-0 rounded-tile border-2 border-ink"
+      style={[{ width: TILE, height: TILE }, style]}
+    />
+  );
+}
+
 function DayCell({
-  day,
+  date,
   today,
   selected,
   payments,
-  isStop,
   onPress,
-  weekdayName,
 }: {
-  day: CalendarDay;
+  date: Date;
   today: Date;
   selected: boolean;
   payments: readonly CalendarPayment[];
-  isStop: boolean;
   onPress: () => void;
-  weekdayName: (index: number) => string;
 }) {
   const { t } = useTranslation();
-  const tokens = useTokenColors();
-  const { date, inMonth } = day;
-  const isToday = inMonth && isSameDay(date, today);
-  const isPast = date < today;
+  const isToday = isSameDay(date, today);
   const count = payments.length;
+  const numeral = isToday
+    ? "text-on-brand"
+    : count === 0 && date < today
+      ? "text-ink-3"
+      : "text-ink";
 
-  // 숫자 색: 선택(반전) > 오늘(brand-ink) > 앞뒤 달·지난 날(ink-3) > 앞으로(ink)
-  const numeral = selected
-    ? "text-inverse-ink"
-    : isToday
-      ? "text-brand-ink"
-      : !inMonth || isPast
-        ? "text-ink-3"
-        : "text-ink";
-
-  const monthNames = t("home.monthNames").split(",");
-  const a11y = [
+  const label = [
     t("upcomingPayments.dayA11y", {
       month: String(date.getMonth() + 1),
-      monthName: monthNames[date.getMonth()] ?? "",
+      monthName: t("home.monthNames").split(",")[date.getMonth()] ?? "",
       day: String(date.getDate()),
-      weekday: weekdayName(date.getDay()),
+      weekday: t("home.list.weekdays").split(",")[date.getDay()] ?? "",
     }),
+    isToday ? t("upcomingPayments.a11yToday") : null,
     count
       ? t(count === 1 ? "upcomingPayments.a11yPaymentsOne" : "upcomingPayments.a11yPayments", {
           count: String(count),
         })
       : null,
-    isToday ? t("upcomingPayments.a11yToday") : null,
   ]
     .filter(Boolean)
     .join(", ");
@@ -219,67 +238,42 @@ function DayCell({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={a11y}
+      accessibilityLabel={label}
+      accessibilityHint={t(selected ? "upcomingPayments.a11yShowAll" : "upcomingPayments.a11yDay")}
       accessibilityState={{ selected }}
-      className="flex-1 items-center"
-      style={{ height: CELL_HEIGHT }}
+      className="flex-1 items-center justify-center active:opacity-60"
     >
-      {/* 원판(선택)·링(오늘) 안 정가운데에 숫자.
-          원판은 선택될 때 새로 그림: Android는 이미 있는 뷰에 배경만 나중에 붙이면 둥근 모서리가 빠져 네모로 그려짐 */}
-      <View
-        className="items-center justify-center"
-        style={{ width: DISC, height: DISC, marginTop: DISC_TOP }}
-      >
-        {selected ? (
-          <View className="absolute inset-0 bg-ink" style={{ borderRadius: DISC / 2 }} />
-        ) : isToday ? (
-          <View
-            className="absolute inset-0 border border-brand-ink"
-            style={{ borderRadius: DISC / 2 }}
-          />
+      <View className="items-center justify-center" style={{ width: TILE, height: TILE }}>
+        {isToday ? (
+          <View className="absolute inset-0 rounded-tile bg-brand" />
+        ) : count > 0 ? (
+          <Layers payments={payments} />
         ) : null}
-        <Text {...FIXED} className={`type-body ${numeral}`}>
+        <Text {...FIXED} className={`type-callout-strong ${numeral}`}>
           {date.getDate()}
         </Text>
+        {isToday && count > 0 ? (
+          <View className="absolute bottom-1 size-1 rounded-full bg-on-brand" />
+        ) : null}
       </View>
-
-      {count > 0 ? (
-        isStop ? (
-          // 선택한 주의 앞으로 올 결제일: 노선 구간 위의 작은 정류장 링
-          <View className="absolute" style={{ top: DOT_CENTER - DOT_SIZE / 2 }}>
-            <StopDisc kind="dot" colors={colorsOf(payments, tokens.subGray)} />
-          </View>
-        ) : (
-          <Dots payments={payments} past={isPast} />
-        )
-      ) : null}
     </Pressable>
   );
 }
 
-/** 결제 점: 앞으로 올 결제는 구독 색 점, 지난 결제는 속 빈 ink-3 링. 3개를 넘으면 "+n" */
-function Dots({ payments, past }: { payments: readonly CalendarPayment[]; past: boolean }) {
-  const { t } = useTranslation();
-  const shown = payments.slice(0, MAX_DOTS);
-  const more = payments.length - shown.length;
+/** 결제일 칸의 바탕: 결제마다 한 층 (위가 큰 금액) */
+function Layers({ payments }: { payments: readonly CalendarPayment[] }) {
+  const { blockGround } = useTokenColors();
   return (
-    <View
-      className="absolute flex-row items-center gap-0.5"
-      style={{ top: DOT_CENTER - 8, height: 16 }}
-    >
-      {shown.map((p) =>
-        past ? (
-          <View key={p.id} className="size-[7px] rounded-full border-[1.5px] border-ink-3" />
-        ) : (
+    <View className="absolute inset-0 rounded-tile overflow-hidden">
+      {dayLayers(payments).map((color, i) => (
+        <View
+          // biome-ignore lint/suspicious/noArrayIndexKey: 위치가 곧 층
+          key={i}
+          className={color ? "flex-1" : "flex-1 bg-control-fill"}
           // 구독 색은 사용자 데이터라 인라인 style로 칠함
-          <View key={p.id} className="size-1.5 rounded-full" style={{ backgroundColor: p.color }} />
-        ),
-      )}
-      {more > 0 ? (
-        <Text {...FIXED} className="type-caption-strong text-ink-2">
-          {t("home.route.badge", { count: String(more) })}
-        </Text>
-      ) : null}
+          style={color ? { backgroundColor: blockTint(color, blockGround, false) } : undefined}
+        />
+      ))}
     </View>
   );
 }

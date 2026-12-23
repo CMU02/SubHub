@@ -1,5 +1,5 @@
-// 분석 화면 데이터 모델: 표시 통화로 환산한 월 금액 기준 비싼 순 순위(구독별·카테고리별), 비율·누적 비율, 70% 울타리, 한 줄 인사이트.
-// 화면과 무관한 순수 함수 (DESIGN.md Components → Analytics Ranking)
+// 분석 화면 데이터 모델: 표시 통화로 환산한 월 금액 기준 비싼 순 순위(구독별·카테고리별), 비율·누적 비율, 한 줄 인사이트, 비율 막대.
+// 화면과 무관한 순수 함수 (DESIGN.md Components → Analytics Shares)
 
 import type { ExchangeRates } from "../types/Currency";
 import type { Subscription } from "../types/Subscription";
@@ -8,7 +8,7 @@ import { normalizeBillingCycle, type SubscriptionBillingCycle, toMonthlyAmount }
 import { convertMoney, DEFAULT_DISPLAY_CURRENCY, type DisplayCurrency, roundMoney } from "./money";
 import { cumulativePercents, largestRemainderPercents } from "./shares";
 
-/** 울타리를 치는 누적 비율 (%) */
+/** 상위 n개를 가르는 누적 비율 (%) */
 export const FENCE_PERCENT = 70;
 /** 인사이트가 "상위 n개"로 말하는 최대 개수. 이보다 많아야 70%에 닿으면 상위 이만큼의 비율을 말함 */
 export const INSIGHT_MAX_TOP = 3;
@@ -33,9 +33,7 @@ interface RankBase {
   share: number;
   /** 화면에 보이는 비율을 앞에서부터 더한 값 */
   cumulative: number;
-  /** 막대 길이: 이 행 금액 ÷ 가장 큰 행 금액 (0~1). 첫 행은 늘 1 */
-  barRatio: number;
-  /** 링·막대 조각 순서 (금액 큰 순) */
+  /** 금액 큰 순 */
   members: RankMember[];
 }
 
@@ -64,7 +62,7 @@ export interface Insight {
 
 export interface Ranking<T extends RankBase> {
   items: T[];
-  /** 이 행 다음에 "여기까지 70%" 울타리. 없으면 null (마지막 행이거나 합계가 0) */
+  /** 여기까지가 70%인 행 (인사이트의 "상위 n개"를 정함). 없으면 null (마지막 행이거나 합계가 0) */
   fenceIndex: number | null;
   insight: Insight | null;
 }
@@ -108,7 +106,7 @@ export const normalizeCategory = (
 };
 
 /**
- * 울타리 위치: 화면에 보이는 누적 비율이 처음 70% 이상이 되는 행.
+ * 상위 n개의 끝: 화면에 보이는 누적 비율이 처음 70% 이상이 되는 행.
  * 마지막 행이면 가를 것이 없으므로 없음. 합계가 0이어도 없음
  */
 export const findFenceIndex = (cumulative: readonly number[], total: number): number | null => {
@@ -136,13 +134,10 @@ export const buildInsight = (
   return { count, percent: cumulative[count - 1], reachesFence: false };
 };
 
-/** 정렬된 금액 목록 → 비율·누적·막대 길이·울타리·인사이트 */
-const rank = <T extends RankBase>(
-  sorted: Omit<T, "share" | "cumulative" | "barRatio">[],
-): Ranking<T> => {
+/** 정렬된 금액 목록 → 비율·누적·70% 위치·인사이트 */
+const rank = <T extends RankBase>(sorted: Omit<T, "share" | "cumulative">[]): Ranking<T> => {
   const amounts = sorted.map((item) => item.monthly);
   const total = amounts.reduce((sum, v) => sum + v, 0);
-  const max = amounts.length ? Math.max(...amounts) : 0;
   const shares = largestRemainderPercents(amounts);
   const cumulative = cumulativePercents(shares);
   const items = sorted.map(
@@ -151,7 +146,6 @@ const rank = <T extends RankBase>(
         ...item,
         share: shares[i],
         cumulative: cumulative[i],
-        barRatio: max > 0 ? item.monthly / max : 0,
       }) as T,
   );
   const fenceIndex = findFenceIndex(cumulative, total);
@@ -197,7 +191,7 @@ export const buildAnalyticsModel = (
     .sort(byAmountDesc((row) => row.subscription.serviceName));
 
   // 카테고리별: 금액 순으로 정렬된 구독을 차례로 담으므로 각 카테고리의 구독도 금액 순
-  const groups = new Map<string, Omit<CategoryRank, "share" | "cumulative" | "barRatio">>();
+  const groups = new Map<string, Omit<CategoryRank, "share" | "cumulative">>();
   for (const row of subRows) {
     const { key, known } = normalizeCategory(row.subscription.category);
     const group = groups.get(key) ?? { key, category: key, known, monthly: 0, members: [] };
@@ -223,5 +217,70 @@ export const buildAnalyticsModel = (
     excludedCurrencies: currencies.filter((c) => convertMoney(1, c, display, rates) == null),
     bySubscription: rank<SubscriptionRank>(subRows),
     byCategory: rank<CategoryRank>(categoryRows),
+  };
+};
+
+/** 막대를 이 수까지 그림. 넘으면 마지막 하나는 나머지를 묶은 막대 */
+const MAX_BARS = 7;
+
+export interface ShareBar<T extends RankBase> {
+  key: string;
+  /** 묶음 막대면 null */
+  item: T | null;
+  /** 묶음 막대에 든 개수. 묶음이 아니면 0 */
+  folded: number;
+  share: number;
+  /** 막대 높이: 가장 큰 막대 대비 (0~1) */
+  ratio: number;
+  /** 인사이트가 말하는 상위 n개 */
+  leading: boolean;
+}
+
+export interface ShareChart<T extends RankBase> {
+  bars: ShareBar<T>[];
+  leading: { count: number; amount: number };
+  /** 상위 n개를 뺀 나머지. leading과 더하면 월 합계 */
+  rest: { count: number; amount: number } | null;
+}
+
+/** 비율 막대 (DESIGN.md "Analytics Shares"). 돈이 나가는 항목이 둘 이상일 때만 있음 */
+export const buildShareChart = <T extends RankBase>(
+  ranking: Ranking<T>,
+  monthly: number,
+  display: DisplayCurrency,
+): ShareChart<T> | null => {
+  const paid = ranking.items.filter((item) => item.monthly > 0);
+  if (paid.length < 2) return null;
+  const alone = paid.length > MAX_BARS ? paid.slice(0, MAX_BARS - 1) : paid;
+  const folded = paid.slice(alone.length);
+  const sumOf = (items: readonly T[]) => items.reduce((sum, item) => sum + item.monthly, 0);
+  const max = Math.max(paid[0].monthly, sumOf(folded));
+  const count = Math.min(ranking.insight?.count ?? 1, alone.length);
+
+  const bars: ShareBar<T>[] = alone.map((item, i) => ({
+    key: item.key,
+    item,
+    folded: 0,
+    share: item.share,
+    ratio: item.monthly / max,
+    leading: i < count,
+  }));
+  if (folded.length) {
+    bars.push({
+      key: "folded",
+      item: null,
+      folded: folded.length,
+      share: folded.reduce((sum, item) => sum + item.share, 0),
+      ratio: sumOf(folded) / max,
+      leading: false,
+    });
+  }
+  const amount = roundMoney(sumOf(paid.slice(0, count)), display);
+  const restCount = paid.length - count;
+  return {
+    bars,
+    leading: { count, amount },
+    rest:
+      restCount > 0 ? { count: restCount, amount: roundMoney(monthly - amount, display) } : null,
   };
 };

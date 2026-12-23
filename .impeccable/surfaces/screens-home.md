@@ -9,7 +9,7 @@ related_targets: ["screens"]
 
 Scope: Home first; the world then extends to UpcomingPayments, Analytics, Settings, SubscriptionDetail, AddSubscription, IconSelection, CameraCapture, modals. Mode: Operate. Platform: adaptive (iOS HIG structure on iOS with iOS 26 Liquid Glass floating tab bar; Material 3 structure on Android; Paperlogy everywhere by user choice). Build target: Figma first (file wU1zXXk4Wl6vGYUYGewUHW), code later. Light + Dark both first-class.
 Job: answer "이번 달 총 얼마인가" first, then "다음에 뭐가 빠져나가나", then manage the list. Constraints: AdMob banner stays (position free), rewarded ad stays; never game-like.
-Signature change log: the user replaced the navy arrival-board signature with the route-line map (element round, option "board-f", 2026-11-23) and approved it app-wide. The navy board is retired.
+Signature change log: the user replaced the navy arrival-board signature with the route-line map (element round, option "board-f", 2026-11-23) and approved it app-wide. The navy board is retired. On 2026-12-23 the user replaced the route-line map with payment blocks (Figma page "v5 시안 · 블록"), a Liquid Glass tab bar that turns into the add menu on iOS, and an M3 FAB menu on Android. DESIGN.md "Payment Blocks", "Navigation" and "Motion" are the contract for those; the route parts of the direction contract below are history.
 
 ## Direction contract
 THESIS: Your month as a bus route. Payments are stops on one mint line running from today, spaced by real days; the nearest stops announce themselves like the next bus. Refuses the category default of a white card stack with logo tiles and a donut.

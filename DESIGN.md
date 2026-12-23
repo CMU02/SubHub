@@ -1,6 +1,6 @@
 ---
 name: SubHub
-description: Your month as a bus route. One big monthly total, then a mint route line whose stops are your payments, spaced by real days.
+description: Your month as a shelf of payment blocks. One big monthly total, then one block per payment day, as tall as what it costs, that opens when you touch it.
 colors:
   # Neutral ground (Light / Dark)
   bg: "#F3F5F7"
@@ -40,7 +40,7 @@ colors:
   outline-dark: "#3A4A5E"
   field-outline: "#7A8899"
   field-outline-dark: "#6B7A8E"
-  # Brand / action / route
+  # Brand / action
   brand: "#1FD1A7"
   on-brand: "#062B25"
   brand-ink: "#0B7A61"
@@ -49,18 +49,12 @@ colors:
   brand-container-dark: "#0F4A3E"
   on-brand-container: "#062B25"
   on-brand-container-dark: "#CFF7EC"
-  insight-container: "#DFF6EF"
-  insight-container-dark: "#12302A"
-  on-insight-container: "#0B5546"
-  on-insight-container-dark: "#A6EBD8"
-  route: "#1FD1A7"
-  stop-fill: "#FFFFFF"
-  stop-fill-dark: "#161E29"
-  today-dot: "#0F172A"
-  today-dot-dark: "#E8EEF5"
-  # Voices
-  countdown-ink: "#9A6700"
-  countdown-ink-dark: "#FFB21C"
+  # Payment blocks: subscription color is mixed 18% (closed) or 32% (open) into these grounds
+  block-ground: "#DFE4EA"
+  block-ground-dark: "#1E2835"
+  block-ground-open: "#E6EAEF"
+  block-ground-open-dark: "#1E2835"
+  # Price change
   changed-ink: "#A8480A"
   changed-ink-dark: "#FF8A4C"
   # Status
@@ -255,40 +249,22 @@ components:
     rounded: "{rounded.panel}"
     padding: "0 24px"
     height: "48px"
-  add-button-ios:
-    backgroundColor: "{colors.brand}"
-    textColor: "{colors.on-brand}"
-    rounded: "{rounded.circle}"
-    size: "44px"
   fab-android:
     backgroundColor: "{colors.brand}"
     textColor: "{colors.on-brand}"
     rounded: "{rounded.panel}"
     size: "56px"
-  route-map:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.panel}"
-    padding: "16px"
-    height: "242px"
-  route-line:
-    backgroundColor: "{colors.route}"
-    height: "6px"
-  route-stop-near-label:
-    textColor: "{colors.countdown-ink}"
-    typography: "{typography.countdown}"
-  route-stop-far-label:
-    textColor: "{colors.ink-2}"
-    typography: "{typography.caption}"
-  route-stop-disc:
-    backgroundColor: "{colors.stop-fill}"
-    size: "16px"
-  route-stop-changed:
-    textColor: "{colors.changed-ink}"
-    typography: "{typography.caption-strong}"
-  route-stop-new:
-    textColor: "{colors.brand-ink}"
-    typography: "{typography.caption-strong}"
-    size: "28px"
+  payment-block:
+    backgroundColor: "{colors.block-ground}"
+    rounded: "14px"
+    width: "44px"
+    height: "64px to 212px"
+  payment-block-open:
+    backgroundColor: "{colors.block-ground-open}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.circle}"
+    width: "204px"
+    height: "220px"
   total-block:
     textColor: "{colors.ink}"
     typography: "{typography.display}"
@@ -344,15 +320,9 @@ components:
     backgroundColor: "{colors.brand}"
   switch-off-ios:
     backgroundColor: "{colors.ios-fill}"
-  insight-banner:
-    backgroundColor: "{colors.insight-container}"
-    textColor: "{colors.on-insight-container}"
-    typography: "{typography.callout-strong}"
-    rounded: "{rounded.panel}"
   tab-bar-ios:
     backgroundColor: "{colors.glass-fill}"
     rounded: "31px"
-    width: "345px"
     height: "62px"
   tab-item-ios-selected:
     backgroundColor: "{colors.glass-pill}"
@@ -409,56 +379,56 @@ components:
 
 # Design System: SubHub
 
-<!-- Source of truth: the v2 redesign in Figma file wU1zXXk4Wl6vGYUYGewUHW: the "v2 ·" pages (Foundations 65:366), the variable collections "SubHub v2" (VariableCollectionId:65:368, Light 65:0 / Dark 65:1) and "SubHub v2 · Tile glyph" (108:9188), the text styles "v2/…", and the effect styles "v2/Material/Liquid Glass", "v2/Elevation/M3 Level 2" and "v2/Elevation/M3 Level 3". v2 exists only in Figma for now. The React Native code under app/ and the un-prefixed Figma pages (🎨 Foundations, Home, Main Screens, Add Flow, Other Screens, Modals & Overlays) still carry the v1 look and are NOT this system. Keys ending in -dark hold the Dark-mode value of the same token. Unsuffixed keys are Light, or mode-invariant when no -dark sibling exists. Figma aliases are resolved to hex here: route = brand; stop-fill = surface; today-dot = ink; sheet-grouped = bg in both modes; control-fill = surface-2 in Light only. Figma also keeps three reserved v1 variables (countdown #FFB21C fill, on-countdown, bar). v2 does not use them, so they are not tokens here. -->
+<!-- Source of truth: the v2 redesign in Figma file wU1zXXk4Wl6vGYUYGewUHW: the "v2 ·" pages (Foundations 65:366), the variable collections "SubHub v2" (VariableCollectionId:65:368, Light 65:0 / Dark 65:1) and "SubHub v2 · Tile glyph" (108:9188), the text styles "v2/…", and the effect styles "v2/Material/Liquid Glass", "v2/Elevation/M3 Level 2" and "v2/Elevation/M3 Level 3". v2 exists only in Figma for now. The React Native code under app/ and the un-prefixed Figma pages (🎨 Foundations, Home, Main Screens, Add Flow, Other Screens, Modals & Overlays) still carry the v1 look and are NOT this system. Keys ending in -dark hold the Dark-mode value of the same token. Unsuffixed keys are Light, or mode-invariant when no -dark sibling exists. Figma aliases are resolved to hex here: sheet-grouped = bg in both modes; control-fill = surface-2 in Light only. Figma also keeps three reserved v1 variables (countdown #FFB21C fill, on-countdown, bar), plus route, stop-fill, today-dot and countdown-ink from the retired route language. v2 does not use them, so they are not tokens here. -->
 
 ## Overview
 
-**Creative North Star: "The Route Line"**
+**Creative North Star: "The Payment Shelf"**
 
-SubHub v2 treats your month as a bus route. Each screen first answers how much you pay this month, with one very large figure on quiet neutral ground. On Home, a white card then draws one mint line that runs 30 days forward from a solid "오늘" dot. Each payment is a stop on that line, placed at its real day offset. The nearest stops announce themselves like the next bus: a large D-n in countdown ink, then the name and amount. Farther stops show only a short name. Everything below the card is a calm, native grouped list. The same route language appears elsewhere: the Upcoming calendar draws a short route segment between the week's paydays, the Detail header shows a mini route from 오늘 to the next payment, and the add-completion screen marks the new subscription as a "새 정류장".
+SubHub treats the next 30 days as a shelf of blocks. Each screen first answers how much you pay this month, with one very large figure on quiet neutral ground. On Home, one block then stands for each payment day, in date order, as tall as the amount that leaves that day. One block is always open and tells you what it is. Touch another day and it opens instead, while the figure below rolls to the total due by that day. Everything below is a calm, native grouped list.
 
-The ground is flat and quiet. Neutral ground and ink text carry the page. Mint has three jobs: it is the route line, the action color and the mark of selection. Subscription route colors are quarantined to identity marks. Two text voices carry meaning: countdown ink means "this many days" and changed ink means "the price changed". There are no gradients, no decorative shadows and no game-like reward language. Numbers are tabular and right-aligned, so amounts line up like a timetable. UI copy speaks in 해요체.
+The ground is flat and quiet. Neutral ground and ink text carry the page. Mint has two jobs: it is the action color and the mark of selection. A subscription's color identifies it, on its icon tile and, mixed softly into a neutral, on its block. Numbers are tabular and right-aligned. UI copy speaks in 해요체.
 
-The system is adaptive. iOS gets HIG structure on iOS 26: large titles, inset-grouped rows, sheets with a 38pt top radius, and the Liquid Glass floating tab bar and glass navigation buttons. Native switches and segmented controls use the system fills. Android gets Material 3 structure: a small top app bar, a 56dp FAB, a tonal navigation bar with a pill indicator, outlined text fields, tonal secondary buttons, dialogs and bottom sheets with a 28dp radius, M3 elevation on menus, dialogs and bottom sheets, and Material Symbols Rounded. Both platforms share the same tokens, the same route line and the same Paperlogy.
+Detail opens with the same block, grown to the full width, and Analytics stands its shares up as bars, and Upcoming lays the same tints out on a calendar.
+
+The system is adaptive. iOS gets HIG structure on iOS 26: large titles, inset-grouped rows, sheets with a 38pt top radius, and a floating Liquid Glass tab bar whose capsule grows into the add menu. Android gets Material 3 structure: a small top app bar on Home and pushed screens, a tonal navigation bar with a pill indicator, a 56dp FAB that opens a FAB menu, outlined text fields, dialogs and bottom sheets with a 28dp radius. Both platforms share the same tokens, the same blocks and the same Paperlogy.
 
 **Key Characteristics:**
 - One big monthly total (Display 52 Bold) as the first thing read on Home. The other tabs open with a large title and a summary line.
-- One mint route line: a 30-day track with stops placed by real day offset, labelled in two tiers (near and far).
-- Countdown ink is used only for D-n. Changed ink is used only for "요금 변경". They never swap.
-- Subscription colors appear only on stop rings, payday dots, icon tiles, swatches and share bars.
+- One shelf of payment blocks: one per day, height by amount, one always open.
+- Motion explains a change (a block opens, a figure rolls, the tab bar becomes the menu) and nothing else moves.
+- Changed ink is used only for "요금 변경".
+- Subscription colors appear only on payment blocks, calendar paydays, icon tiles and swatches.
 - Depth is flat color and tonal layering. Two platform exceptions: iOS Liquid Glass, and M3 elevation on Android menus, dialogs and bottom sheets.
 - Paperlogy for all text, tabular figures, amounts right-aligned, 해요체 copy.
 
 ## Colors
 
-Quiet cool-grey ground with near-black ink, a single mint that draws the route and marks every action, two small text voices for time and change, and ten route colors kept to identity marks.
+Quiet cool-grey ground with near-black ink, a single mint that marks every action, one small text voice for a price change, and ten route colors kept to identity marks.
 
 ### Primary
 - **SubHub Mint** (brand): the brand mark and the filled action color. It fills:
-  - the Primary button and the iOS 44pt add button;
+  - the Primary button and the iOS add button beside the tab bar (as the tint of its glass);
   - the Android FAB and the Switch On track;
   - the iOS NavBar confirm capsule (완료 / 추가 / 저장).
 
   Content on mint is always **Deep Mint Ink** (on-brand, 7.78:1). Mint is never used as text on Light ground.
-- **Route Mint** (route): the 6pt route line, the 4pt route segment on the Upcoming calendar, and the Detail mini route. It aliases brand in both modes. It is structure, not meaning (about 2:1 on white), so every stop carries a text label.
 - **Mint Ink** (brand-ink): mint used as content on neutral ground (5.29:1 on surface in Light; in Dark it is mint itself). It covers:
   - the selected iOS tab label and icon;
-  - the "n개 정류장" count and the "+n개 더" link;
   - list checkmarks and the "AI로 채움" provenance tag;
   - the Android app-bar text action (저장) and the Android dialog's 취소;
   - the 2px focus outline and the 2px grid-pick ring;
-  - the Upcoming "today" ring;
-  - the New route stop's ring and its "새 정류장" caption.
+  - the "모두 보기" text action on Upcoming;
+  - the "방금 추가" label on a payment block.
 - **Mint Container** (brand-container / on-brand-container): the selected or active state, and the tonal action, on Android. It fills the navigation bar's active pill, the selected Segmented button (M3 secondary-container role) and the Android Secondary button (M3 tonal).
-- **Insight Tint** (insight-container / on-insight-container): a quiet mint for informational callouts, such as the Analytics insight banner. It is kept separate from brand-container on purpose: an insight is information, not a state.
 
-### Secondary: the two voices
-- **Countdown Ink** (countdown-ink): every D-n figure, including D-0 "오늘 결제" and the dense range "D-3~6". It appears on route stops, in the Upcoming stop-card header ("D-2", "D-28") and in the Detail line "(D-12)". Light is a deep ochre (4.87:1 on white); Dark is amber (9.30:1 on surface).
-- **Changed Ink** (changed-ink): the price-changed marker ring or dot and the "요금 변경" label, on route stops and list rows, until the user views the subscription (5.84:1 Light, 7.18:1 Dark).
+### Secondary: the change voice
+- **Changed Ink** (changed-ink): the price-changed dot and the "요금 변경" label, on payment blocks and list rows, until the user views the subscription (5.84:1 Light, 7.18:1 Dark).
 
 ### Neutral
+- **Block Ground / Block Ground Open** (block-ground, block-ground-open): the neutrals a subscription color is mixed into for its payment block, 18% closed and 32% open. Ink on every one of the ten colors stays at 4.5:1 or better in both modes (tested in `domain/__tests__/homeBlocks.test.ts`).
 - **Cool Paper / Night Ground** (bg): the screen ground.
-- **Surface** (surface): cards and grouped lists. It is also the stop-fill, so a stop reads as a hole in the line.
+- **Surface** (surface): cards and grouped lists.
 - **Surface 2** (surface-2): the ad slot, the Android navigation bar, the sheet close-button circle and the icon-picker wells. In Light it is also control-fill.
 - **Sheet Surface** (surface-sheet): the iOS alert and notice, and Android dialogs and bottom sheets. It lifts above surface in Dark.
 - **Sheet Grouped** (sheet-grouped): the ground of a sheet that holds inset-grouped rows (Add Flow, the nickname sheet, the AI-limit sheet), with surface cells on top. It equals bg in both modes.
@@ -468,12 +438,11 @@ Quiet cool-grey ground with near-black ink, a single mint that draws the route a
 - **Ink / Ink 2 / Ink 3** (ink, ink-2, ink-3):
   - ink is primary text;
   - ink-2 is secondary text, inactive icons and tabs;
-  - ink-3 is muted text, the stop hairline, ticks, the FX note, the sheet grabber and dimmed past paydays.
+  - ink-3 is muted text, the FX note, the sheet grabber and past days on the calendar.
 
   All text pairs are 4.5:1 or better.
-- **Today Dot** (today-dot): the solid "오늘" origin of the route. It aliases ink.
-- **Separator** (separator): inset list separators and the scale rule under the route.
-- **Outline** (outline): the ad slot's dashed placeholder outline and 1px edges on notices. It is never used for field borders.
+- **Separator** (separator): inset list separators.
+- **Outline** (outline): 1px edges on notices and on the tab bar where Liquid Glass is unavailable. It is never used for field borders.
 - **Field Outline** (field-outline): the resting border of Android outlined text fields and segmented buttons (3:1 or better on every ground).
 - **Inverse Surface / Inverse Ink**: the Android Snackbar only.
 - **Scrim** (scrim): the modal backdrop. Its alpha lives in the token: ink-navy at 40% in Light, black at 55% in Dark.
@@ -500,11 +469,11 @@ The iOS 26 material uses three tokens:
 These opacities were measured to keep ink-2 labels at 4.5:1 or better and icons at 3:1 or better over the worst content scrolling beneath.
 
 ### Named Rules
-**The Color Quarantine Rule.** Subscription colors appear only as identity marks: stop rings, calendar payday dots, icon tiles, color swatches and Analytics share bars. They are never used for text, row backgrounds or decorative fills.
+**The Color Quarantine Rule.** Subscription colors appear only as identity marks: payment blocks and calendar paydays (always mixed into block-ground, never at full strength), icon tiles, and color swatches. They are never used for text, row backgrounds or decorative fills. Never mark a row or card with a vertical color bar; use its icon tile.
 
-**The Mint Means Go Rule.** Mint fill is for actions and selection only: Primary, the add button, FAB, Switch On, the iOS NavBar confirm, and the selected tab or segment through its derivatives. The one structural exception is the route itself (line, calendar segment, Detail mini route). Informational mint uses insight-container, never brand-container.
+**The Mint Means Go Rule.** Mint fill is for actions and selection only: Primary, the add button, FAB, Switch On, the iOS NavBar confirm, and the selected tab or segment through its derivatives. The exceptions are the due-by-day progress track on Home, the leading bars and their line on Analytics (they are what the headline is about), today on the Upcoming calendar, and the scans left on the Settings AI photo card.
 
-**The Two Voices Rule.** Countdown ink is used only for D-n figures (including "오늘 결제" and dense ranges like "D-3~6"). Changed ink is used only for "요금 변경". Neither marks an action, and neither is ever used as a fill.
+**The Change Voice Rule.** Changed ink is used only for "요금 변경". It never marks time or an action, and it is never a fill. D-n figures are ink or ink-2.
 
 ## Typography
 
@@ -519,25 +488,25 @@ These opacities were measured to keep ink-2 labels at 4.5:1 or better and icons 
 **Character:** a single geometric Korean sans used at many weights. Hierarchy comes from size and weight, not from a second family. Large figures are tightened slightly; everything else sits at 0 tracking.
 
 ### Hierarchy
-- **Display** (700, 52/56, -1.5%): the monthly total figure only.
-- **Large Title** (700, 34/41, -0.6%): iOS large navigation titles on top-level tabs (결제 예정, 분석, 설정). It collapses to Headline inline.
-- **Title** (700, 28/34): the ₩ mark beside the total (in ink-3).
+- **Display** (700, 52/56, -1.5%): the monthly total figure on Home and the amount on the Detail block. One per screen.
+- **Large Title** (700, 34/41, -0.6%): iOS large navigation titles on top-level tabs (결제 예정, 설정), which collapse to Headline inline, the rolling "due by this day" figure on Home, and the D-n on the Detail block.
+- **Title** (700, 28/34): the Analytics headline, the ₩ mark beside the total (in ink-3) and the amount on an open single-payment block.
 - **Headline Small** (600, 24/32): Android dialog titles.
-- **Countdown** (700, 22/26, -0.3%): D-n, "오늘 결제" and "D-3~6" on near route stops, and the D-n in the Upcoming stop-card header.
+- **Countdown** (700, 22/26, -0.3%): the D-n on an open payment block and in the Upcoming stop-card header.
 - **Title Medium** (600, 22/28): the Android top app bar title (M3 Title Large), for example "11월 구독료 · 6개".
-- **Headline** (600, 17/24): the empty-state title, the inline iOS nav title and sheet titles.
+- **Headline** (600, 17/24): the iOS top row on Home, the name on an open block, the empty-state title, the inline iOS nav title and sheet titles.
 - **Body 17** (400, 17/22): iOS 17pt controls, such as NavBar buttons and alert and action-sheet actions.
 - **Body** (400, 16/22): body copy and list labels.
 - **Body Strong** (600, 16/22): row names, amounts, button labels.
 - **Body Reading** (400, 16/26): long-form reading only (the privacy policy).
-- **Callout** (500, 15/20): summary lines and the iOS top-row caption.
+- **Callout** (500, 15/20): summary lines.
 - **Callout Strong** (600, 15/20): section headers and emphasized figures inside summary lines.
 - **Footnote** (400, 13/18): row details, converted amounts, the FX note.
-- **Footnote Medium** (500, 13/18): the route card header and count.
+- **Footnote Medium** (500, 13/18): the count or status on an open multi-payment block, and the share beside the due-by-day figure.
 - **Footnote Strong** (600, 13/18): the selected iOS segment label.
-- **Caption** (500, 12/16): far-stop short names, the "오늘" caption, the scale end date, nav labels.
-- **Caption Strong** (600, 12/16): the near-stop "name ₩amount", cluster detail, "요금 변경", "새 정류장", "+n" badges, the active nav label.
-- **Tab** (500, 11/13): iOS tab labels and the route scale ("7일 14일 21일").
+- **Caption** (500, 12/16): the date under each payment block, nav labels.
+- **Caption Strong** (600, 12/16): "요금 변경", "방금 추가", add-menu labels, the active nav label.
+- **Tab** (500, 11/13): iOS tab labels.
 
 ### Named Rules
 **The Timetable Figures Rule.** Every amount and count uses tabular figures and sits right-aligned in its column.
@@ -554,46 +523,48 @@ The one exception is legal text: the privacy policy and other legal documents st
 
 Single-column phone layout on a 4px base (spacing 4, 8, 12, 16, 20, 24, 32).
 
-- **Two gutters.** Free text (top row, total and summary blocks, section headers) sits on a 20 gutter. Cards (route card, calendar, ad slot, grouped lists) are inset 16 from the screen edge, with 16 inner padding.
+- **Two gutters.** Free text (top row, total and summary blocks, section headers) sits on a 20 gutter. Cards (calendar, ad slot, grouped lists) and the first payment block are inset 16 from the screen edge, with 16 inner padding.
 - **Home order:**
   1. status bar;
-  2. top row (iOS: the caption "11월 구독료 · n개" plus the 44pt add button; Android: a 64dp top app bar titled "11월 구독료 · n개", with the FAB as the add action);
+  2. top row (iOS: "11월 구독료 · n개"; Android: a 64dp top app bar with the same title);
   3. total block (its label is hidden on Home, because the top row names it, except the "월 환산" qualifier when a yearly or weekly subscription is in the total);
-  4. route card;
+  4. payment blocks, with the due-by-day figure under them;
   5. ad slot;
-  6. section header "전체 구독 / 금액 순";
+  6. section header "전체 구독 / 결제일 순";
   7. grouped list;
   8. tab bar or navigation bar.
-- **Ad placement:** the required AdMob banner sits below the route card, never above the total.
-- **Tab screens:** a large title (iOS) or top app bar (Android), then a summary line, then content cards. The summary line follows the displayed period:
+
+  The add action is the mint button beside the iOS tab bar, or the Android FAB.
+- **Ad placement:** the required AdMob banner sits below the payment blocks, never above the total.
+- **Tab screens** (결제 예정, 설정): a large title at the 20 gutter (Large Title on iOS, Title on Android, no app bar), then a summary line, then content cards. The summary line follows the displayed period:
   - Upcoming, current month: "이번 달 남은 결제 ₩12,290 · 2건".
   - Upcoming, a future month: "12월 결제 예정 ₩81,680 · 6건".
-  - Analytics: "이번 달 ₩81,680 · 연간 ₩980,160".
+  - Analytics has its own header: see Analytics Shares.
 
   The FX note follows when relevant. Labels are Callout ink-2; figures are Callout Strong ink.
 - **Rows:** subscription rows are 64 tall (36 tile, 12 gap). iOS list rows are at least 52 (10 vertical padding; two-line rows grow). Android list items are at least 56.
 - **Platform frames:**
   - **iOS:** 393pt wide, with a 54pt status bar and a 34pt home indicator. Scroll content needs 120pt bottom padding to clear the floating tab bar.
-  - **Android:** 412dp wide and edge-to-edge, with a 40dp status bar, an 80dp navigation bar and a 24dp gesture inset (192 bottom padding on Home with the FAB).
+  - **Android:** 412dp wide and edge-to-edge, with a 40dp status bar, an 80dp navigation bar and a 24dp gesture inset (192 bottom padding on tabs with the FAB).
 - **Accessibility labels:** a composite figure is read as one sentence with spelled-out units, for example the Home total: "11월 구독료 81,680원, 구독 6개" (or "월 환산 구독료 …" when the Monthly Equivalent qualifier shows; see Total Block).
 - **Screen inventory (Figma "v2 ·" pages):**
   - **Foundations:** tokens, type ramp, shared components, Light and Dark examples.
   - **Home:** default, changed, today, dense, full scroll, empty; Light and Dark; iOS and Android.
-  - **Upcoming:** month calendar plus the selected-day stop card (a selected day, an empty day, next month), reminder toggle, notifications-denied state.
-  - **Analytics:** 구독별 and 카테고리별 cost ranking with cumulative share, empty state.
+  - **Upcoming:** month calendar and payment list (nothing chosen, a chosen day, an empty day, next month, today due), reminder toggle, notifications-denied state.
+  - **Analytics:** 구독별 and 카테고리별 shares as bars plus a ranked list, empty state.
   - **Detail:** view (monthly, weekly, yearly, USD), edit, edit error, delete confirm.
   - **Settings:** settings list with the AI photo card (available and limit reached), nickname sheet and dialog, privacy policy, delete-all-data confirm.
   - **Add Flow:** add-method sheet, form, form error, category menu, icon picker, color picker.
-  - **Capture & Feedback:** camera permission, camera, OCR loading, OCR failure, AI-limit sheet, add completion (route with a New stop, plus notice or snackbar).
+  - **Capture & Feedback:** camera permission, camera, OCR loading, OCR failure, AI-limit sheet, add completion (the new subscription's day opened with "방금 추가", plus notice or snackbar).
 - **Unresolved:** tablet layouts.
 
 ## Elevation & Depth
 
-Flat by default. Depth is tonal: ground (bg), then surface for cards and lists, then surface-sheet or sheet-grouped for modals over a scrim, plus hairline separators. Cards, buttons, the FAB, the route card and the Android navigation bar carry no shadow.
+Flat by default. Depth is tonal: ground (bg), then surface for cards and lists, then surface-sheet or sheet-grouped for modals over a scrim, plus hairline separators. Cards, buttons, payment blocks and the Android navigation bar carry no shadow.
 
 There are two platform exceptions, and each stays on its own platform:
 
-- **iOS: Liquid Glass.** It is used on the floating tab bar, the NavBar's glass buttons (back circle, text capsules, the mint confirm capsule) and system menus. It is a native glass effect over glass-fill (frost 24, refraction 0.6, depth 16, dispersion 0.1, light 0.6 at -45°), with a 1px glass-stroke highlight and one soft ambient shadow. The user kept that shadow on purpose as part of the material. Native controls render as the OS draws them: the switch knob and the segmented thumb carry their native shadows. Everything else on iOS is flat.
+- **iOS: Liquid Glass.** It is used on the floating tab bar, the add button beside it, the NavBar's glass buttons (back circle, text capsules, the mint confirm capsule) and system menus. It is a native glass effect over glass-fill (frost 24, refraction 0.6, depth 16, dispersion 0.1, light 0.6 at -45°), with a 1px glass-stroke highlight and one soft ambient shadow. The user kept that shadow on purpose as part of the material. Native controls render as the OS draws them: the switch knob and the segmented thumb carry their native shadows. Everything else on iOS is flat.
 - **Android: M3 elevation.** Two effect styles are used. `v2/Elevation/M3 Level 2` is for menus (the category dropdown). `v2/Elevation/M3 Level 3` is for Dialog and BottomSheet. Nothing else on Android is elevated.
 
 ### Shadow Vocabulary
@@ -605,22 +576,20 @@ There are two platform exceptions, and each stays on its own platform:
 ### Named Rules
 **The Flat Color Rule.** No gradients, no decorative shadows, no glows. Separation comes from tone, a hairline or a scrim. The only exceptions are the platform's own: iOS Liquid Glass and native control rendering, and M3 Level 2 and 3 on Android menus, dialogs and bottom sheets.
 
-**The Platform Material Rule.** Liquid Glass belongs to iOS system chrome: the tab bar, NavBar buttons and system menus. M3 elevation belongs to Android menus, dialogs and bottom sheets. Never put glass or elevation on cards, lists, the route card or the ground, and never borrow one platform's material for the other.
+**The Platform Material Rule.** Liquid Glass belongs to iOS system chrome: the tab bar, NavBar buttons and system menus. M3 elevation belongs to Android menus, dialogs and bottom sheets. Never put glass or elevation on cards, lists, payment blocks or the ground, and never borrow one platform's material for the other.
 
 ## Shapes
 
 Seven radii, each tied to a scale of object:
 - **Chip** (4px): the Android text field, the snackbar and small badges.
 - **Thumb** (6px): the iOS segmented thumb (concentric inside the 10px track, with a 4pt inset) and compact chips.
-- **Tile** (10px): 36x36 icon tiles, the iOS segmented track and icon-picker wells.
-- **Panel** (16px): the route card, calendar card, grouped lists, buttons, the Android FAB and the insight banner.
-- **Circle** (22px on 44): the iOS add button and the glass NavBar buttons (a circle for back, capsules for text). The tab-bar capsule is fully round (31 on 62), with a 27 selected bubble.
+- **Tile** (10px): 36x36 icon tiles, the 48x48 tile on the Detail block, the 40x40 calendar day, the iOS segmented track and icon-picker wells.
+- **Panel** (16px): calendar card, grouped lists, buttons and the Android FAB.
+- **Circle** (22px): the glass NavBar buttons (a circle for back, capsules for text), the open payment block, the Detail block and the add-menu tiles. The tab-bar capsule and the add button are fully round (31 on 62), with a 27 selected bubble. A closed payment block is 14.
 - **Dialog** (28px): Android dialogs, bottom-sheet top corners and iOS 26 alerts.
 - **Sheet** (38px): iOS sheet top corners.
 
-Lines are 1px hairlines: separators, stop hairlines and stems. The route line is 6pt with round caps; its ticks are 1.5x14 in ink-3. The calendar route segment is 4pt.
-
-Stops are circles: a 16pt disc anchor, a 4pt route-color ring and an always-on 1px ink-3 outer hairline, so light route colors still clear 3:1 against the card.
+Lines are 1px hairlines: separators.
 
 ## Components
 
@@ -631,45 +600,52 @@ Stops are circles: a 16pt disc anchor, a 4pt route-color ring and an always-on 1
   - **Android:** M3 tonal, brand-container with an on-brand-container label.
   - **Disabled:** on iOS the label turns ink-3 on control-fill. On Android the container is ink at 12% and the label ink at 38% (the M3 disabled spec).
 - **Outline:** the alternative action on white surfaces, such as "직접 입력" beside or under a Primary. It is transparent, with a 1px ink-3 stroke, an ink label and the same size. It is never mint and never amber.
-- **iOS add:** a 44pt mint circle with an on-brand plus, trailing in the top row.
-- **Android FAB:** 56dp mint, panel radius, Material "add" in on-brand. It is the single primary action on Android Home and carries no shadow.
+- **iOS add:** a 62pt mint-tinted Liquid Glass circle beside the tab bar, on every tab. See Navigation → Add menu.
+- **Android FAB:** 56dp mint, panel radius, plus in on-brand, no shadow. It is the single primary action on Android Home, Upcoming and Analytics; Settings and pushed screens have none. It opens the M3 FAB menu: the FAB turns into a circle and its plus turns into ×, and three brand-container pills (56 tall, dialog radius) rise above it, nearest first. "AI 사진 촬영 · n회 남음" sits closest to the thumb. Outside tap, back or × closes it.
 - **iOS NavBar buttons:**
   - Back is a 44pt glass circle with an ink chevron.
-  - Text actions (취소, 편집) are 44-tall glass capsules (radius 22, 14 side padding) with ink labels.
+  - Text actions (취소, 수정) are 44-tall glass capsules (radius 22, 14 side padding) with ink labels.
   - The confirm (완료 / 추가 / 저장) is the same capsule filled with brand and an on-brand label.
 - **Android text actions:** the app-bar text action (저장) and dialog actions (취소) use brand-ink. A destructive dialog action uses danger.
 - **Order:** capture first, manual second ("AI 사진 촬영", then "직접 입력").
 
-### Route Map (signature)
-A white surface card: inset 16, radius 16, padding 16, gap 8. It is 242 tall with stops, 268 with "+n개 더" and 246 when empty. The header is "결제 노선 · 앞으로 30일" (Footnote Medium, ink-2), with "n개 정류장" (Footnote Medium, brand-ink) on the right.
+### Payment Blocks (signature)
+The next 30 days (today plus 29) as one horizontal shelf, 220 tall, with 6 between blocks and 16 at each end. Geometry and grouping live in `domain/homeBlocks.ts`.
 
-- **Track:** a 156-tall frame holding a 6pt route line at mid-height. The line runs from the 18pt solid today-dot (captioned "오늘") through a window of today plus 29 days. Ticks sit at 7, 14 and 21 days, with a terminus mark at day 30. Under the track, a scale row shows "7일 14일 21일" and the end date (for example "12/22"), right-aligned at the line end.
-- **Placement:** x = 12 + (track width − 22) × dayOffset ÷ 30. There are twelve stop slots; unused slots are hidden.
-- **Stop states (RouteStop):**
-  - **Near** (7 days or less): D-n in Countdown 22 countdown-ink, then "name ₩amount" in Caption Strong ink. The label sits 34 from the line, joined by a 1px ink-3 stem.
-  - **Far:** a short name in Caption ink-2, 14 from the line, with no stem.
-  - **Today (D-0):** a 24pt today-dot ringed in the route color, labelled "오늘 결제" at the same Countdown scale. The total's sub line then reads "오늘 결제 ₩7,890".
-  - **Origin:** a D-1 stop merges into the 오늘 dot, which takes its route ring and carries the D-1 label ("D-1 / Notion ₩5,000").
-  - **Changed:** a changed-ink marker ring plus "요금 변경" beside the D-n, until the subscription is viewed.
-  - **Merged:** same-day stops share one ring with a "+n" badge.
-  - **Cluster:** stops closer than 2 days merge at their mean day into one split ring (with 3 or more members, sub-gray fills the second half). The label is the day range in Countdown 22 countdown-ink ("D-3~6"), a "+n" badge, and the detail "쿠팡 와우 외 3 · ₩33,090" in Caption Strong. A cluster within 7 days keeps the large label.
-  - **Cluster Compact:** a one-line far-tier label, "D-n first 외 n · ₩sum".
-  - **Dot:** a label-less 10pt mini stop.
-  - **New:** a Far stop with an extra 2px brand-ink ring (28x28) and the caption "새 정류장" (Caption Strong, brand-ink) on the outer side. It marks a just-added subscription on the add-completion screen.
-- **Density rules:**
-  - Labels alternate Above and Below, never overlap (10pt horizontal and 4pt vertical clearance) and never cross the card padding.
-  - Stops closer than 2 days become one Cluster. A second pass, in pixels, merges discs that would still touch. A D-1 stop, or any stop touching the today dot, folds into the Origin.
-  - With 10 or more stops, stops beyond 7 days collapse to Dot, and "+n개 더" (brand-ink) links to 결제 예정.
-  - Label boxes have a fixed width (150, or 190 for Cluster Compact), so text length never moves a disc.
-- **Empty:** a dashed 4pt route from 오늘 with the same ticks and scale. Then the empty-state title "아직 구독이 없어요" and subtitle "첫 구독을 추가해 보세요", followed by Primary "AI 사진 촬영" and Outline "직접 입력" side by side.
-- **Dark:** discs stay surface-colored (no white glare), and the ring plus hairline keep the stop shape.
-- **Detail mini route:** inside the Detail header card, a thin line from the 오늘 dot to the next payment's stop ring, with the scale "오늘 / 12월 5일 / 30일" in Caption.
+- **One block per day.** Every payment on a day shares one block. Blocks are in date order, and the date sits under each one in Caption.
+- **Closed:** 44 wide. Height is 64 plus 148 × (that day's amount ÷ the most expensive day's amount), so the tallest block is the day most money leaves. A 28 icon tile sits at the top.
+- **Open:** 204 wide and 220 tall. Exactly one block is always open: the nearest day at first, or the day of the subscription just added. The name (Headline), the amount (Title) and D-n (Countdown) are all ink.
+- **Same-day payments:** layers inside the one block, 2 apart, largest first, each in its own tint.
+  - Closed, each layer keeps at least 36 so its icon fits, and the rest of the height is shared by amount.
+  - Open, a surface row on top gives the count, the day's total and D-n, then one row per subscription.
+  - With four or more, two layers show and the rest fold into one control-fill layer: "+2" closed, "외 2개 ₩12,890" open, which opens the day sheet. A subscription just added is never folded away.
+- **Touch:** a closed block opens. A row of an open block goes to that subscription's detail. The shelf scrolls just enough to show the whole open block and a sliver of its neighbor.
+- **Due by this day:** under the shelf, "11월 25일까지 빠져나가요", the running total through the open day (Large Title, rolling digits), its share of the 30-day total and a 6pt track. The share is of the 30-day payments, not of the monthly total, because yearly and weekly subscriptions make those two differ.
+- **States:** "요금 변경" (changed-ink) and "방금 추가" (brand-ink) sit on a surface chip on an open single block, or replace the count on an open multi-payment block. A closed block with a price change has a changed-ink dot beside its date.
+- **Empty:** no subscriptions gives a surface card with "아직 구독이 없어요", then Primary "AI 사진 촬영" and Outline "직접 입력". Subscriptions but no payment within 30 days gives a one-line surface card.
+- **Unconvertible amounts** keep their own currency on the block and stay out of the day's total.
+- **Accessibility:** a closed block is one button ("11월 25일 수요일, 쿠팡 와우, 7,890원, 2일 후"). Opening it announces the due-by-day sentence. An open block exposes each row.
 
-**The Real Days Rule.** A stop's position is its real day offset on the 30-day track, and it is never nudged for layout. Collisions are resolved by side, tier, merging or collapsing to Dot, never by moving a stop.
+### Detail Block
+The open Home block grown to the full width, in the same open tint. Everything on it is ink. The numbers come from `domain/detail.ts`.
 
-**The Text Carries Meaning Rule.** The mint line and the ring colors are structure. Every meaningful stop carries a text label: D-n, name, amount, "요금 변경" or "새 정류장".
+- **Top:** a 48 icon tile on the left, D-n (Large Title) on the right. On the payment day D-n reads "오늘 결제".
+- **Name** (Headline, up to two lines) on its own line, then the amount (Display). They never share a line, so a long amount shrinks instead of cutting the name. A foreign amount adds "≈ ₩29,000" (Callout).
+- **Sentence** (Callout): "12월 5일 토요일에 결제돼요", with the year when it is not this year. On the payment day it gives the one after: "다음 결제는 12월 30일 수요일이에요".
+- **Track:** 6pt, ink on ink 15%. It shows how far today is from the last payment to the next one, so weekly, monthly and yearly all read the same way. No payment day, no D-n and no track.
+- **Per-year card** below, on surface: "1년이면" with the amount (Title Medium), "전체 구독료의 17%" and a 6pt ink track. The share is the one Analytics shows. A yearly subscription says "한 달이면" instead, because its yearly amount is already on the block. With a single subscription the share is hidden.
+- **Details:** one list with 결제일, 결제 수단, 통화 and 카테고리, then 구독 삭제 in its own list. No group titles.
 
-Motion (contract intent; Figma is static): on day change, the line shifts one day left (200ms, standard easing), with a crossfade under Reduce Motion. Otherwise only platform push and sheet transitions are used.
+### Motion
+One easing, `cubic-bezier(0.22, 1, 0.36, 1)`, and values in `app/constants/motion.ts`. Motion only explains a change the user caused.
+- **Block:** 420ms. The open block closes and the touched one opens together, and the due-by-day digits and track roll with them.
+- **Add menu:** 380ms open, 260ms close.
+- **Detail tracks:** fill once when the screen opens, after the push has mostly settled (240ms), and move from the old value to the new one after an edit.
+- **Analytics bars:** grow from the ground the first time the tab is seen, left to right, 40ms apart. Switching 구독별 / 카테고리별 moves each bar from its height to the new one.
+- **Calendar:** the selection ring slides from the last chosen day to the new one (260ms), and the list under it fades in with that day's payments. Changing the month only fades the list.
+- **Tab bubble:** 260ms slide to the selected tab.
+- **Reduce Motion:** all of these change instantly, and the shelf jumps instead of scrolling.
+- Settings has no motion of its own. Nothing loops.
 
 ### Total Block
 - **Label:** "이번 달 구독료" (Callout, ink-2). On Home the top row names the total, so the label is hidden, with one exception below.
@@ -678,33 +654,37 @@ Motion (contract intent; Figma is static): on day change, the line shifts one da
 - **Sub line:** "연간 ₩980,160 · 다음 결제까지 2일" in Callout ink-2, with the figures in Callout Strong ink.
 - **FX note:** optional, Footnote ink-3.
 
-### Upcoming Calendar and Stop Card
-- **Month calendar card:** surface, panel radius, "2026년 11월" with ‹ › month navigation, a weekday row and next-month days dimmed.
-  - Today has a 1px brand-ink ring; the selected day is a solid ink disc with an inverse numeral.
-  - Paydays carry route-color dots under the numeral, up to 3, then "+n".
-  - A 4pt route segment links the selected week's paydays, starting at the today ring when today is in that week, with small stop rings at the paydays.
-  - Days before today and past paydays are dimmed, shown as hollow ink-3 rings.
-- **Stop card:** a surface card for the selected day.
-  - **Header:** the date (for example "11월 25일 (수)") followed by a large D-n in Countdown 22 countdown-ink, with the count "n건" right-aligned.
-  - **Rows:** one per payment, each with a route-color stop ring, the name, a detail line ("매월 25일 · 곧 결제" / "매월 21일 · 다음 주기") and a right-aligned amount.
-  - **Empty day:** a single empty line.
-  - The v1 closeness bar is retired.
-- **Reminder row:** "결제 알림 받기 / 결제일 하루 전 오전 9시" with the native switch.
+### Payment Calendar
+Upcoming answers "when does money leave this month". Which payments a day and the list hold comes from `domain/upcoming.ts`.
+
+- **Header:** "결제 예정" (Large Title on iOS, Title on Android, 20 gutter, no app bar) over "이번 달 남은 결제 ₩12,290 · 2건" (Callout). The line follows the month on screen: "12월 결제 예정 ₩81,680 · 6건".
+- **Month card:** surface, panel radius, "2026년 11월" (Headline) with ‹ › month navigation, then a weekday row. Days are 40x40 with the tile radius, numerals in Callout Strong. The days before the 1st and after the last day stay empty.
+  - **Payday:** filled with the subscription's closed-block tint, with an ink numeral. Past paydays keep their tint. Two or three payments on a day split the square into equal layers, largest amount on top; with four or more it is two layers and a control-fill one, as on Home.
+  - **Today:** a mint square with an on-brand numeral. If something is due today, an on-brand dot sits under the numeral.
+  - **Past days** without a payment are ink-3.
+  - **Chosen day:** a 2pt ink ring. Nothing is chosen at first.
+- **List:** a section header and Subscription Rows ("11월 25일 · D-2").
+  - Nothing chosen: "남은 결제", from today to the end of the month. Another month lists all of its payments ("결제 예정" / "지난 결제").
+  - A day chosen: the header becomes "11월 25일 수요일" with "모두 보기" on the right, and rows say "매월 25일 · D-2", because the date is already in the header. Touching the day again, or "모두 보기", goes back.
+  - Nothing to list: one line on a surface card ("이날은 결제가 없어요", "이번 달 결제는 모두 끝났어요", "10월에는 결제가 없어요").
+- **Reminder row:** "결제 알림 / 결제일 하루 전 오전 9시" with the native switch. If notifications are off for the app, a line under it says so, with "설정 열기".
 
 ### Lists
-- **List Group:** surface fill, panel radius, inset 16. Separators are inset to start after the icon tile, and the last separator is off. On Home the list is ordered 금액 순.
+- **List Group:** surface fill, panel radius, inset 16. Separators are inset to start after the icon tile, and the last separator is off. On Home the list is ordered 결제일 순: nearest payment first, larger amount first within a day, unknown payment day last.
 - **Subscription Row:** 64 tall.
   - A 36x36 icon tile: tile radius, route color, and a 20px lucide glyph colored by the Tile Glyph rule.
-  - Name (Body Strong) over the detail "매월 21일 · 생산성" (Footnote, ink-2).
+  - Name (Body Strong) over the detail "11월 25일 · D-2" (Footnote, ink-2).
   - A right-aligned amount column, with an optional converted line.
   - A changed row adds a changed-ink dot plus "요금 변경" after the name.
+- **Value rows** (Detail, Settings) are one line on both platforms: label on the left, value in ink-2 on the right, 52 tall. A row that opens something adds an ink-2 chevron. A long value is cut; the label keeps up to 60% of the row and wraps.
 - **ListRow iOS:** kinds Value, Push (chevron), Menu (chevrons-up-down), Check (brand-ink check), Toggle and Destructive (danger label). Subtitle and color swatch are optional.
 - **ListItem Android:** types Default, Radio on, Radio off and Destructive. Leading and trailing icons, a switch, trailing text and a swatch are optional.
 - **FormRow iOS:** a label plus an inline value. Kinds are Text, Picker and Error. The ₩ prefix and the placeholder (in ink-3) are optional. Error adds a danger message line ("유효한 금액을 입력해 주세요").
-- **Section Header:** title (Callout Strong, ink) on the left and a static ordering note on the right. It is not a control.
-- **AI photo card (Settings):**
-  - **Available:** a check_circle icon with "AI 촬영 3회 모두 남아 있어요", or a count line "AI 촬영 1/3 · 오늘 남은 충전 3회", above "일주일마다 다시 3회가 생겨요".
-  - **Limit reached:** the Secondary button "광고 보고 1회 더 받기", disabled once the refills are used.
+- **Section Header:** title (Callout Strong, ink) on the left and a static ordering note on the right. The title and note are not controls; the one optional action on the right is brand-ink text.
+- **AI photo card (Settings):** "2회 남았어요" (Headline) with "2/3" (Callout, ink-2) on the right, one 6pt segment per scan (mint for what is left, control-fill for what is used), and "일주일마다 다시 3회가 생겨요" (Footnote).
+  - **Below the maximum:** the Secondary button "광고 보고 1회 더 받기". Once today's refills are used it is disabled and its label gives the reason: "오늘은 더 받을 수 없어요".
+  - **At the maximum:** no button. **At zero:** "이번 주 촬영을 모두 썼어요".
+- **Settings groups:** 일반 (닉네임, 언어, 표시 통화), 테마, AI 촬영, 정보, then "모든 데이터 삭제" alone. Group names are quiet (Callout Strong, ink-2), 20 apart. Language and currency open the same choice sheet; a pick closes it and applies once it is down.
 
 ### Selection
 The build uses four selection marks, chosen by control type:
@@ -714,7 +694,7 @@ The build uses four selection marks, chosen by control type:
   - Switch On: a mint track. The iOS off-track is ios-fill.
 - **Grid picks** (color swatches, icon picker): a 2pt mint ring around the selected item, plus a white check (swatch) or a mint check badge (icon well).
 - **List picks** (language, category menu, radio lists): a brand-ink check on iOS, or a filled Material radio on Android.
-- **Calendar:** today gets a brand-ink ring, and the selected day gets a solid ink disc (see Upcoming Calendar).
+- **Calendar:** the chosen day gets a 2pt ink ring (see Payment Calendar).
 
 ### Inputs / Fields
 - **TextField Android:** M3 outlined, 4px radius, field-outline at rest.
@@ -725,9 +705,11 @@ The build uses four selection marks, chosen by control type:
 - **iOS** inputs are inline FormRows inside inset-grouped sections.
 
 ### Navigation
-- **iOS Tab Bar (Liquid Glass):** 홈 / 결제 예정 / 분석 / 설정, in a floating 345x62 capsule inset 24 on each side and 8 above the home indicator.
-  - The selected item gets a glass-pill bubble (radius 27), with icon and label in brand-ink. Other items are ink-2.
+- **iOS Tab Bar (Liquid Glass):** 홈 / 결제 예정 / 분석 / 설정, in a floating 62-tall capsule with the 62 add button beside it, 10 apart, 20 from each side. SubHub draws it (`components/GlassTabBar.tsx`) with the system glass from `expo-glass-effect`, because the OS tab bar cannot turn into a menu.
+  - The selected item gets a glass-pill bubble (radius 27) that slides between tabs, with icon and label in brand-ink. Other items are ink.
   - Lucide icons: house, calendar-clock, chart-column, settings.
+  - Before iOS 26, the capsule is surface-sheet with a 1px outline and the add button is solid mint.
+- **Add menu (iOS):** touching add grows the capsule from 62 to 156. Tab labels fade first, the menu fades in late, the capsule narrows 5% midway and the plus turns into ×. Three tiles: AI 사진 촬영 (mint), 직접 입력 and 인기 서비스, over "AI 촬영 n회 남음 · 일주일마다 충전돼요". Outside tap, × or the VoiceOver escape gesture closes it. Fade only what sits on the glass, never the glass itself.
 - **Android Navigation Bar:** the same four destinations on surface-2, with no shadow.
   - The active item gets a brand-container pill, a filled Material icon and a Caption Strong label.
   - Inactive items get outlined icons and ink-2 Caption labels.
@@ -748,39 +730,40 @@ The build uses four selection marks, chosen by control type:
 - **Snackbar Android:** inverse-surface and inverse-ink ("구독을 추가했어요"), with no action slot yet.
 - **Scrim:** the full-bleed scrim token at 100% layer opacity.
 
-### Analytics Ranking
-A white card titled "비싼 순 · n개".
-- **Rows:** a route-stop ring and the name, a right-aligned amount (USD rows show "$20.00" with "≈ ₩29,000"), a share bar in the subscription's route color on a neutral track, and the caption "35% · 누적 35%".
-- **70% fence:** the row where the cumulative share first reaches 70% is followed by a dashed hairline labelled "여기까지 70%".
-- **Insight banner:** placed above the card, on insight-container ("상위 3개가 지출의 70%예요").
-- **Category view:** a category with more than one subscription shows overlapping rings and a two-color share bar.
-- **Shares use largest-remainder rounding**, so the displayed percentages sum to exactly 100, and 누적 is the running sum of the displayed shares. Examples:
-  - by subscription: 35 / 18 / 17 / 15 / 10 / 5, cumulative 35 / 53 / 70 / 85 / 95 / 100;
-  - by category: 35 / 35 / 15 / 10 / 5.
+### Analytics Shares
+The headline is the conclusion, and the bars under it are the proof. Numbers come from `domain/analytics.ts`.
+
+- **Header** (both platforms, 20 gutter, no app bar): "분석" in Headline ink-2, then the conclusion in Title: "상위 3개가 / 지출의 70%예요". It names the fewest items that reach 70%, up to three. With one subscription there is nothing to compare, so it says "한 달에 / ₩13,500씩 나가요". Below it, "한 달 ₩81,680 · 연간 ₩980,160" (Callout, ink-2) and the FX note; with one subscription only the yearly figure stays.
+- **Segmented:** 구독별 / 카테고리별. The headline, bars and list all follow it.
+- **Bars card:** one bar per item, tallest 150, at most 96 wide, 8 apart, tile radius, with its share above (Caption Strong) and a 28 icon tile below. The items named in the headline are mint; the rest are control-fill. Bars never take subscription colors; the tile identifies them. Up to seven bars: with more, the seventh folds the remainder ("+4"). Free subscriptions have no bar, and with fewer than two paid items there is no card.
+- **Group line:** a 4pt line spans the leading bars and another spans the rest, each with its monthly total. The two totals add up to the monthly figure. When one of the groups is a single narrow bar, the two totals sit at the two ends of the card instead.
+- **List:** most expensive first, 64 tall rows. Amounts are all the monthly amount in the display currency, so they can be compared; what is actually billed goes beneath when it differs ("$20.00", "연 ₩240,000"). This is the one exception to the Money Format Rule's order. Category rows use a neutral control-fill tile and "35% · 2개".
+- **Shares use largest-remainder rounding**, so the displayed percentages sum to exactly 100: by subscription 35 / 18 / 17 / 15 / 10 / 5, by category 35 / 35 / 15 / 10 / 5.
+- **Empty:** "구독을 추가하면 / 비싼 순으로 보여드려요" as the headline, then a card with five empty control-fill bars and the Primary button.
 
 ### Ad Slot
-The required AdMob banner, below the route card: surface-2 with a dashed outline at full card width. The banner is requested at the slot's inner width so it fills the slot with no side gaps: inline adaptive on iOS (at most 90 tall) and large anchored adaptive on Android, the size that filled the width on each platform; the slot is at least 52 tall and is hidden when ads can't be requested or fail to load.
+The required AdMob banner, below the payment blocks: surface-2 at full card width, with no outline. The banner is requested at the slot's inner width so it fills the slot with no side gaps: inline adaptive on iOS (at most 90 tall) and large anchored adaptive on Android, the size that filled the width on each platform; the slot is at least 52 tall and is hidden when ads can't be requested or fail to load.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** lead Home with the total in Display 52 Bold, with the ₩ mark in Title 28 ink-3 beside it, under the title "11월 구독료 · n개".
-- **Do** place every stop at x = 12 + (track − 22) × day ÷ 30, and resolve collisions by side, tier, cluster (a range like "D-3~6" with "+n"), Origin merge or Dot, never by moving the stop.
-- **Do** write D-n (and "오늘 결제") in countdown-ink, and write "요금 변경" in changed-ink as a dot or ring plus the word, until the subscription is viewed.
+- **Do** give each payment day exactly one block, and let its height mean only that day's amount.
+- **Do** write "요금 변경" in changed-ink as a dot plus the word, until the subscription is viewed.
 - **Do** set icon-tile glyphs by tile color: white on red, pink, blue, indigo, purple and gray; #062B25 on orange, green, teal and yellow; in both modes.
 - **Do** format money as `₩13,500`, and foreign amounts as `$20.00` with `≈ ₩29,000` beneath, tabular and right-aligned. Add the FX note to any total that includes a converted amount.
 - **Do** round shares with largest remainder, so the percentages on a screen sum to 100.
 - **Do** write UI copy in 해요체, and keep legal documents in 합니다체.
 - **Do** use HIG structure and native iOS 26 controls (glass chrome, ios-fill tracks) on iOS, and Material 3 structure (tonal Secondary, M3 Level 2 and 3 on menus, dialogs and sheets) on Android, with the same tokens and Paperlogy on both.
-- **Do** keep the ad banner below the route card.
+- **Do** keep the ad banner below the payment blocks.
 - **Do** use the scrim token, a sheet ground (surface-sheet or sheet-grouped) and the 38 (iOS sheet) or 28 (alerts, dialogs, bottom sheets) radius for every modal.
 
 ### Don't:
-- **Don't** use subscription colors anywhere except stop rings, payday dots, icon tiles, swatches and share bars.
-- **Don't** use mint fill for anything that is not an action, a selection or the route itself. Informational mint uses insight-container.
-- **Don't** swap the two voices: countdown-ink never marks a price change, changed-ink never marks time, and neither is used as a fill.
-- **Don't** put Liquid Glass anywhere except iOS system chrome (tab bar, NavBar buttons, system menus), or M3 elevation anywhere except Android menus, dialogs and bottom sheets. Don't add any other shadow, gradient or glow.
-- **Don't** let the route line carry meaning alone. Every meaningful stop has a text label.
+- **Don't** use subscription colors anywhere except payment blocks, calendar paydays, icon tiles and swatches.
+- **Don't** put a vertical color bar beside a row, card or heading.
+- **Don't** use mint fill for anything that is not an action or a selection, apart from the exceptions in the Mint Means Go Rule.
+- **Don't** use changed-ink for time or as a fill.
+- **Don't** put Liquid Glass anywhere except iOS system chrome (tab bar, add button, NavBar buttons, system menus), or M3 elevation anywhere except Android menus, dialogs and bottom sheets. Don't add any other shadow, gradient or glow.
 - **Don't** place the ad banner above the total.
 - **Don't** use a font other than Paperlogy for UI text (Gothic A1 is only a Figma stand-in).
 - **Don't** add badges-as-rewards, confetti or showy animation.

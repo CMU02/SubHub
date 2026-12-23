@@ -1,6 +1,7 @@
 // 설정 화면의 상태와 동작
 // - 닉네임: 시트/대화상자에서 고친 값을 저장하고 확인 알림 ("닉네임을 변경했어요")
-// - 언어·테마: 고르면 바로 저장·적용
+// - 언어: 시트에서 고르면 바로 저장·적용하고 시트를 닫음
+// - 테마: 고르면 바로 저장·적용
 // - 통화(표시 통화): 시트에서 고르면 바로 저장하고 시트를 닫음. 홈·결제 예정·분석·상세가 스토어를 보고 다시 그려짐
 // - AI 촬영: 보상형 광고를 보면 1회 더 (오늘 받을 수 있는 횟수 안에서). 받으면 확인 알림
 // - 광고 개인정보 보호 옵션: 동의 대상 지역에서만 행을 보이고, 누르면 UMP 양식을 엶
@@ -109,7 +110,6 @@ const SettingsLogic = () => {
   const [currencyOpen, setCurrencyOpen] = useState(DEV_STATE === "currency");
   const handleSelectCurrency = useCallback(
     (next: DisplayCurrency) => {
-      setCurrencyOpen(false);
       if (next === displayCurrency) return;
       saveDisplayCurrency(next).catch((error) => {
         console.error("통화 변경 실패:", error);
@@ -120,7 +120,8 @@ const SettingsLogic = () => {
   );
 
   // 언어
-  const handleChangeLocale = useCallback(
+  const [languageOpen, setLanguageOpen] = useState(DEV_STATE === "language");
+  const handleSelectLocale = useCallback(
     (next: SupportedLocale) => {
       if (next === locale) return;
       changeLanguage(next).catch((error) => {
@@ -194,8 +195,13 @@ const SettingsLogic = () => {
         onCancel: () => setNicknameOpen(false),
         onSave: handleSaveNickname,
       }}
-      locale={locale}
-      onChangeLocale={handleChangeLocale}
+      language={{
+        value: locale,
+        pickerOpen: languageOpen,
+        onOpen: () => setLanguageOpen(true),
+        onClose: () => setLanguageOpen(false),
+        onSelect: handleSelectLocale,
+      }}
       currency={{
         value: displayCurrency,
         pickerOpen: currencyOpen,

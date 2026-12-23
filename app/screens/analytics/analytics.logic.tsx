@@ -13,7 +13,7 @@ const AnalyticsLogic = () => {
   const navigation = useNavigation<TabStackNavigationProp<AnalyticsStackList, "AnalyticsRoot">>();
   const data = useAnalyticsData();
   const [view, setView] = useState<AnalyticsView>(INITIAL_VIEW);
-  // 빈 상태의 "구독 추가하기" → 홈과 같은 추가 방법 시트 (AI 사진 촬영 / 직접 입력)
+  // 빈 상태의 "구독 추가하기"와 Android FAB 메뉴
   const add = useAddSubscriptionFlow();
 
   /** 구독별 행 → 구독 상세 (분석 탭 스택에 쌓임) */

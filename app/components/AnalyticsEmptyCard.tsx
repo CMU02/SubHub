@@ -1,59 +1,32 @@
-// 분석 빈 상태 (Figma v2/Analytics/EmptyCard): 오늘 점에서 빈 회색 정류장까지 이어진 짧은 점선 노선,
-// 제목(Headline ink) · 안내(Callout ink-2) 가운데 정렬, 주 버튼 "구독 추가하기"
+// 분석 빈 상태: 앞으로 채워질 막대 자리와 주 버튼 "구독 추가하기". 제목은 화면 머리가 말함
 import { Text, View } from "react-native";
-import Svg, { Circle, Line } from "react-native-svg";
 import Button from "./Button";
-import { useTokenColors } from "./useTokenColors";
 
-const STUB_WIDTH = 148;
-const STUB_HEIGHT = 16;
-
-/** 148×16: 12pt 오늘 점 → 4pt 민트 점선 → 16pt 빈 정류장(sub-gray 링) */
-function RouteStub() {
-  const t = useTokenColors();
-  const cy = STUB_HEIGHT / 2;
-  return (
-    <Svg width={STUB_WIDTH} height={STUB_HEIGHT}>
-      <Line
-        x1={16}
-        y1={cy}
-        x2={128}
-        y2={cy}
-        stroke={t.route}
-        strokeWidth={4}
-        strokeLinecap="round"
-        strokeDasharray="6 8.5"
-      />
-      <Circle cx={6} cy={cy} r={6} fill={t.todayDot} />
-      <Circle cx={140} cy={cy} r={6} fill={t.stopFill} stroke={t.subGray} strokeWidth={4} />
-    </Svg>
-  );
-}
+const GHOST = [72, 48, 36, 24, 14];
 
 interface AnalyticsEmptyCardProps {
-  title: string;
   subtitle: string;
   actionLabel: string;
   onAction: () => void;
 }
 
 export default function AnalyticsEmptyCard({
-  title,
   subtitle,
   actionLabel,
   onAction,
 }: AnalyticsEmptyCardProps) {
   return (
-    <View className="mx-4 px-6 py-8 gap-4 items-center rounded-panel bg-surface">
-      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <RouteStub />
+    <View className="mx-4 p-4 rounded-panel bg-surface">
+      <View
+        className="flex-row items-end gap-2"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+      >
+        {GHOST.map((height) => (
+          <View key={height} className="flex-1 rounded-tile bg-control-fill" style={{ height }} />
+        ))}
       </View>
-      <View className="gap-1 items-center self-stretch">
-        <Text className="type-headline text-ink text-center" accessibilityRole="header">
-          {title}
-        </Text>
-        <Text className="type-callout text-ink-2 text-center">{subtitle}</Text>
-      </View>
+      <Text className="type-callout text-ink-2 mt-4 mb-4">{subtitle}</Text>
       <Button label={actionLabel} onPress={onAction} />
     </View>
   );

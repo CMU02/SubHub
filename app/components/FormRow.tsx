@@ -300,6 +300,7 @@ export function FormAmountRow({
 }: FormAmountRowProps) {
   const { danger } = useTokenColors();
   const inputRef = useRef<TextInputInstance>(null);
+  const shown = prefix && value ? `${prefix}${value}` : value;
   return (
     <View>
       <Pressable onPress={() => inputRef.current?.focus()} accessible={false} className={ROW}>
@@ -308,22 +309,34 @@ export function FormAmountRow({
           {currency}
           {/* 금액 열은 내용 폭만큼만 (통화 알약이 금액 바로 앞에 붙도록) */}
           <View className="items-end shrink min-w-16">
-            <TextInput
-              ref={inputRef}
-              value={prefix && value ? `${prefix}${value}` : value}
-              onChangeText={onChangeText}
-              placeholder={placeholder}
-              accessibilityLabel={label}
-              accessibilityHint={error ? errorA11y : undefined}
-              className="type-body-strong text-ink text-right py-0 min-w-16"
-              style={NO_LINE_HEIGHT}
-              placeholderTextColorClassName="accent-ink-3"
-              selectionColorClassName="accent-brand-ink"
-              cursorColorClassName="accent-brand-ink"
-              {...input}
-            />
+            {/* 입력 칸이 스스로 재는 폭은 쉼표가 붙기 전 값이라 ₩ 왼쪽이 잘림
+                → 같은 글자를 보이지 않게 깔아 폭을 정하고(커서 자리 4 포함) 입력 칸은 그 위를 채움 */}
+            <View className="min-w-16 max-w-full">
+              <Text
+                className="type-body-strong text-right pl-1 opacity-0"
+                numberOfLines={1}
+                importantForAccessibility="no"
+                accessibilityElementsHidden
+              >
+                {shown || placeholder || " "}
+              </Text>
+              <TextInput
+                ref={inputRef}
+                value={shown}
+                onChangeText={onChangeText}
+                placeholder={placeholder}
+                accessibilityLabel={label}
+                accessibilityHint={error ? errorA11y : undefined}
+                className="absolute inset-0 type-body-strong text-ink text-right py-0"
+                style={NO_LINE_HEIGHT}
+                placeholderTextColorClassName="accent-ink-3"
+                selectionColorClassName="accent-brand-ink"
+                cursorColorClassName="accent-brand-ink"
+                {...input}
+              />
+            </View>
             {converted ? (
-              <Text className="type-footnote text-ink-2 text-right" numberOfLines={1}>
+              <Text className="type-footnote text-ink-2 text-right max-w-full" numberOfLines={1}>
                 {converted}
               </Text>
             ) : null}

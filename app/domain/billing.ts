@@ -81,6 +81,17 @@ export const getNextPaymentDate = (sub: BillingFields, today: Date = new Date())
   return thisMonth >= base ? thisMonth : clampedDate(base.getFullYear(), base.getMonth() + 1, day);
 };
 
+/** 결제일 date 바로 앞의 결제일. 등록하기 전이어도 주기대로 거슬러 셈 */
+export const getPreviousPaymentDate = (sub: BillingFields, date: Date): Date | null => {
+  const cycle = normalizeBillingCycle(sub.billingCycle);
+  if (cycle === "weekly") {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() - 7);
+  }
+  if (!sub.paymentDate) return null;
+  const [years, months] = cycle === "yearly" ? [1, 0] : [0, 1];
+  return clampedDate(date.getFullYear() - years, date.getMonth() - months, sub.paymentDate);
+};
+
 /** 다음 결제까지 남은 일수 (D-n의 n). 결제일을 알 수 없으면 null */
 export const getDaysUntilPayment = (
   sub: BillingFields,

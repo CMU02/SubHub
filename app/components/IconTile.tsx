@@ -11,13 +11,19 @@ import { useTokenColors } from "./useTokenColors";
 interface IconTileProps {
   color?: string;
   icon?: string;
-  /** md: 목록 36 (글리프 20) / lg: 상세 머리 카드 64 (글리프 36) */
-  size?: "md" | "lg";
+  /** xs: 분석 막대 아래 28 (글리프 16) / sm: 블록의 층 32 (글리프 18) / md: 목록 36 (글리프 20) / block: 펼친 블록 40 (글리프 22) / lg: 상세 블록 48 (글리프 26) */
+  size?: "xs" | "sm" | "md" | "block" | "lg";
 }
 
 // Uniwind는 빌드 때 클래스를 읽으므로 크기별 클래스 문자열을 통째로 둠
-const BOX = { md: "size-9 rounded-tile", lg: "size-16 rounded-panel" } as const;
-const GLYPH = { md: 20, lg: 36 } as const;
+const BOX = {
+  xs: "size-7 rounded-thumb",
+  sm: "size-8 rounded-tile",
+  md: "size-9 rounded-tile",
+  block: "size-10 rounded-tile",
+  lg: "size-12 rounded-tile",
+} as const;
+const GLYPH = { xs: 16, sm: 18, md: 20, block: 22, lg: 26 } as const;
 
 export default function IconTile({ color, icon, size = "md" }: IconTileProps) {
   const tokens = useTokenColors();

@@ -8,11 +8,11 @@
 /**
  * 앱을 켤 때 열 상태. 평소에는 null(실제 데이터)
  * - list: 설정 목록 (AI 촬영 3회 모두 남음)
- * - ai1: AI 촬영 1/3 · 오늘 남은 충전 3회 (광고 버튼)
- * - aiDone: AI 촬영 0/3 · 오늘 남은 충전 0회 (광고 버튼 막힘)
+ * - ai1: AI 촬영 1/3 (광고 버튼)
+ * - aiDone: AI 촬영 0/3, 오늘 충전도 다 씀 (광고 버튼 막힘)
  * - nickname: 닉네임 시트(iOS) / 대화상자(Android)
  * - delete: 모든 데이터 삭제 확인
- * - currency: 통화 고르기 시트
+ * - language / currency: 언어 / 표시 통화 고르기 시트
  * - privacy: 개인정보처리방침 (설정 스택에 쌓음)
  */
 export type DevSettingsState =
@@ -22,6 +22,7 @@ export type DevSettingsState =
   | "nickname"
   | "delete"
   | "privacy"
+  | "language"
   | "currency";
 export const DEV_SETTINGS_AT_LAUNCH = null as DevSettingsState | null;
 
@@ -52,6 +53,7 @@ export const devAIPhoto = (state: DevSettingsState | null): DevAIPhoto | null =>
     case "list":
     case "nickname":
     case "delete":
+    case "language":
     case "currency":
       return { count: 3, refillsLeft: 3 };
     case "ai1":

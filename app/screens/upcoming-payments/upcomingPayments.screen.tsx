@@ -1,26 +1,32 @@
-// 결제 예정 v2 (DESIGN.md Layout → Tab screens, Components → Upcoming Calendar and Stop Card)
-// 큰 제목(iOS) / 탑 앱 바(Android) → 요약 줄(보고 있는 달을 따름) → 달력 카드 → 선택한 날의 정류장 카드 → 결제 알림 행
+// 결제 예정 (DESIGN.md Layout → Tab screens, Components → Payment Calendar)
+// 큰 제목 → 요약 줄(보고 있는 달을 따름) → 달력 카드 → 남은 결제 목록 (날을 고르면 그날 결제) → 결제 알림 행
+import { useScrollToTop } from "@react-navigation/native";
 import { useEffect, useRef } from "react";
 import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
-import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
+import Animated, {
+  FadeIn,
+  LayoutAnimationConfig,
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AddFlowOverlays, { FAB_CLEARANCE } from "../../components/AddFlowOverlays";
 import Button from "../../components/Button";
 import InlineTitleBar from "../../components/InlineTitleBar";
+import ListGroup from "../../components/ListGroup";
 import MonthCalendar from "../../components/MonthCalendar";
 import ReminderRow from "../../components/ReminderRow";
-import StopCard, { type StopCardRow } from "../../components/StopCard";
+import SectionHeader from "../../components/SectionHeader";
+import SubscriptionRow from "../../components/SubscriptionRow";
 import TabHeader from "../../components/TabHeader";
-import { daysBetween } from "../../domain/billing";
+import { MOTION } from "../../constants/motion";
 import { type DisplayCurrency, formatMoney } from "../../domain/money";
-import {
-  type CalendarPayment,
-  type MonthSummary,
-  type PaymentStatus,
-  paymentStatus,
-} from "../../domain/upcoming";
+import { type CalendarPayment, dayKey, type MonthSummary } from "../../domain/upcoming";
+import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { billingWhenLabel } from "../../utils/billingLabel";
+import { dateParams, ddayLabel } from "../../utils/dayLabel";
 import { spokenMoney } from "../../utils/subscriptionLabels";
 import { templateParts } from "../../utils/templateParts";
 import type { ReminderState } from "./useReminder";
@@ -30,12 +36,13 @@ const IS_ANDROID = Platform.OS === "android";
 // 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그
 const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_TO_END : false;
 
-const STATUS_KEY: Record<PaymentStatus, string> = {
-  past: "upcomingPayments.statusPast",
-  today: "upcomingPayments.statusToday",
-  soon: "upcomingPayments.statusSoon",
-  later: "upcomingPayments.statusLater",
-};
+type T = (key: string, params?: Record<string, string>) => string;
+
+const LIST_KEY = {
+  current: "upcomingPayments.listCurrent",
+  future: "upcomingPayments.listFuture",
+  past: "upcomingPayments.listPast",
+} as const;
 
 const SUMMARY_KEY = {
   current: "upcomingPayments.summaryCurrent",
@@ -49,12 +56,24 @@ const SUMMARY_A11Y_KEY = {
   past: "upcomingPayments.summaryA11yPast",
 } as const;
 
+/** "11월 25일 · D-2". 날을 고르면 날짜는 제목에 있으므로 "매월 25일 · D-2" */
+const rowDetail = (p: CalendarPayment, dayChosen: boolean, t: T): string => {
+  const dday = p.daysUntil < 0 ? t("upcomingPayments.statusPast") : ddayLabel(p.daysUntil, t);
+  return dayChosen
+    ? t("upcomingPayments.detail", { when: billingWhenLabel(p.subscription, t), status: dday })
+    : t("home.blocks.daysLeft", { date: t("detail.dateShort", dateParams(p.date, t)), dday });
+};
+
 interface UpcomingPaymentsScreenProps {
   month: Date;
   today: Date;
-  selected: Date;
+  /** 고른 날. null이면 그 달의 (남은) 결제를 모두 보여 줌 */
+  selected: Date | null;
   paymentsByDay: ReadonlyMap<string, readonly CalendarPayment[]>;
-  selectedPayments: readonly CalendarPayment[];
+  /** 목록에 보여 줄 결제 */
+  listed: readonly CalendarPayment[];
+  /** 그 달에 결제가 (지난 것까지) 있는지 */
+  hasPayments: boolean;
   summary: MonthSummary;
   /** 합계·환산 줄의 통화 (설정 → 통화) */
   display: DisplayCurrency;
@@ -62,10 +81,13 @@ interface UpcomingPaymentsScreenProps {
   error: string | null;
   onRetry: () => void;
   onSelectDay: (date: Date) => void;
+  onShowAll: () => void;
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onOpenSubscription: (subscriptionId: string) => void;
   reminder: ReminderState;
+  /** Android FAB 메뉴 (iOS 추가 버튼은 하단 탭에 있음) */
+  add: AddSubscriptionFlow;
   onLongPressTitle?: () => void;
 }
 
@@ -74,21 +96,24 @@ export default function UpcomingPaymentsScreen({
   today,
   selected,
   paymentsByDay,
-  selectedPayments,
+  listed,
+  hasPayments,
   summary,
   display,
   ready,
   error,
   onRetry,
   onSelectDay,
+  onShowAll,
   onPrevMonth,
   onNextMonth,
   onOpenSubscription,
   reminder,
+  add,
   onLongPressTitle,
 }: UpcomingPaymentsScreenProps) {
   const insets = useSafeAreaInsets();
-  const bottomPadding = useBottomContentPadding(16);
+  const bottomPadding = useBottomContentPadding(FAB_CLEARANCE);
   const { t } = useTranslation();
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -96,6 +121,8 @@ export default function UpcomingPaymentsScreen({
   });
   const scrollRef = useRef<ScrollViewInstance>(null);
   const animatedScrollRef = useRef<Animated.ScrollView>(null);
+  // 지금 탭을 다시 누르면 맨 위로
+  useScrollToTop(IS_ANDROID ? scrollRef : animatedScrollRef);
 
   useEffect(() => {
     if (DEV_SCROLL_TO_END && ready) {
@@ -109,9 +136,6 @@ export default function UpcomingPaymentsScreen({
 
   const title = t("upcomingPayments.title");
   const monthNames = t("home.monthNames").split(",");
-  const monthShort = t("upcomingPayments.monthShort").split(",");
-  const weekdaysShort = t("upcomingPayments.weekdaysShort").split(",");
-  const weekdays = t("home.list.weekdays").split(",");
 
   const countText = (count: number) =>
     t(count === 1 ? "upcomingPayments.countOne" : "upcomingPayments.count", {
@@ -133,60 +157,35 @@ export default function UpcomingPaymentsScreen({
     count: countText(summary.count),
   });
 
-  // 정류장 카드 머리: 날짜 + D-n(결제가 있는 오늘·앞날만) + n건
-  const days = daysBetween(today, selected);
-  const hasPayments = selectedPayments.length > 0;
-  const countdown =
-    hasPayments && days >= 0
-      ? days === 0
-        ? t("home.route.todayPayment")
-        : t("home.route.dDay", { days: String(days) })
-      : undefined;
-  const dateParams = {
-    month: String(selected.getMonth() + 1),
-    monthShort: monthShort[selected.getMonth()] ?? "",
-    monthName: monthNames[selected.getMonth()] ?? "",
-    day: String(selected.getDate()),
-  };
-  const headerA11y = [
-    t("upcomingPayments.dayA11y", { ...dateParams, weekday: weekdays[selected.getDay()] ?? "" }),
-    hasPayments && days > 0 ? t("upcomingPayments.a11yInDays", { days: String(days) }) : null,
-    hasPayments && days === 0 ? t("home.route.todayPayment") : null,
-    hasPayments
-      ? t(
-          selectedPayments.length === 1
-            ? "upcomingPayments.a11yPaymentsOne"
-            : "upcomingPayments.a11yPayments",
-          { count: String(selectedPayments.length) },
-        )
-      : t("upcomingPayments.emptyTitle"),
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const emptyLabel = selected
+    ? t("upcomingPayments.emptyDay")
+    : summary.period === "current" && hasPayments
+      ? t("upcomingPayments.emptyDone")
+      : t("upcomingPayments.emptyMonth", { month: monthName });
 
-  const rows: StopCardRow[] = selectedPayments.map((p) => {
-    const detail = t("upcomingPayments.detail", {
-      when: billingWhenLabel(p.subscription, t),
-      status: t(STATUS_KEY[paymentStatus(p.daysUntil)]),
-    });
+  const rows = listed.map((p) => {
+    const detail = rowDetail(p, selected != null, t);
     const amount = formatMoney(p.price, p.currency);
     // 원래 통화가 표시 통화와 같거나 환율이 없으면 환산 줄을 숨김
     const converted =
       p.currency.toUpperCase() === display || p.amount == null
         ? undefined
         : t("home.list.converted", { amount: formatMoney(p.amount, display) });
-    return {
-      id: p.id,
-      name: p.name,
-      detail,
-      amount,
-      converted,
-      color: p.color,
-      onPress: () => onOpenSubscription(p.subscriptionId),
-      accessibilityLabel: [t("home.list.a11yRow", { name: p.name, detail, amount }), converted]
-        .filter(Boolean)
-        .join(", "),
-    };
+    return (
+      <SubscriptionRow
+        key={p.id}
+        name={p.name}
+        detail={detail}
+        amount={amount}
+        converted={converted}
+        color={p.color}
+        icon={p.subscription.icon}
+        onPress={() => onOpenSubscription(p.subscriptionId)}
+        accessibilityLabel={[t("home.list.a11yRow", { name: p.name, detail, amount }), converted]
+          .filter(Boolean)
+          .join(", ")}
+      />
+    );
   });
 
   const content = (
@@ -205,7 +204,7 @@ export default function UpcomingPaymentsScreen({
         </View>
       ) : null}
 
-      <View className="ios:mt-3 android:mt-4 gap-3">
+      <View className="mt-3.5 gap-4">
         <MonthCalendar
           month={month}
           today={today}
@@ -216,17 +215,35 @@ export default function UpcomingPaymentsScreen({
           onNextMonth={onNextMonth}
         />
 
-        <StopCard
-          dateLabel={t("upcomingPayments.dayHeader", {
-            ...dateParams,
-            weekday: weekdaysShort[selected.getDay()] ?? "",
-          })}
-          countdown={countdown}
-          countLabel={hasPayments ? countText(selectedPayments.length) : undefined}
-          headerA11y={headerA11y}
-          rows={rows}
-          emptyLabel={t("upcomingPayments.emptyTitle")}
-        />
+        {ready && (hasPayments || !error) ? (
+          <LayoutAnimationConfig skipEntering>
+            {/* 날을 고르거나 달을 넘기면 바뀐 목록이 나타남 */}
+            <Animated.View
+              key={selected ? dayKey(selected) : `all-${dayKey(month)}`}
+              entering={FadeIn.duration(MOTION.tab)}
+            >
+              <SectionHeader
+                title={
+                  selected
+                    ? t("home.blocks.dateFull", dateParams(selected, t))
+                    : t(LIST_KEY[summary.period])
+                }
+                action={
+                  selected
+                    ? { label: t("upcomingPayments.showAll"), onPress: onShowAll }
+                    : undefined
+                }
+              />
+              {rows.length ? (
+                <ListGroup>{rows}</ListGroup>
+              ) : (
+                <View className="mx-4 min-h-16 px-4 py-2 justify-center rounded-panel bg-surface">
+                  <Text className="type-body text-ink-2">{emptyLabel}</Text>
+                </View>
+              )}
+            </Animated.View>
+          </LayoutAnimationConfig>
+        ) : null}
 
         <ReminderRow
           title={t("upcomingPayments.notificationToggle")}
@@ -250,7 +267,7 @@ export default function UpcomingPaymentsScreen({
 
   const contentContainerStyle = {
     paddingTop: insets.top,
-    // 스크롤 끝 여백: 하단 탭 바를 비킴 (Android는 FAB가 없어 + 16)
+    // 스크롤 끝 여백: 하단 탭 바를 비킴 (Android는 FAB까지)
     paddingBottom: bottomPadding,
   };
 
@@ -261,6 +278,8 @@ export default function UpcomingPaymentsScreen({
           <ScrollView
             ref={scrollRef}
             showsVerticalScrollIndicator={false}
+            // 추가 메뉴가 열려 있는 동안 TalkBack이 뒤 화면으로 빠져나가지 않게
+            importantForAccessibility={add.showAddMethodSheet ? "no-hide-descendants" : "auto"}
             contentContainerStyle={contentContainerStyle}
           >
             {content}
@@ -270,6 +289,7 @@ export default function UpcomingPaymentsScreen({
             className="absolute top-0 left-0 right-0 bg-background"
             style={{ height: insets.top }}
           />
+          <AddFlowOverlays add={add} />
         </>
       ) : (
         <>

@@ -1,4 +1,4 @@
-# 설정 탭: 닉네임 시트·표시 통화 시트·테마 전환(복원)·개인정보처리방침 확인
+# 설정 탭: 닉네임 시트·언어 시트·표시 통화 시트·테마 전환(복원)·개인정보처리방침 확인
 appId: com.hyeonjun1968.SubHub
 name: 설정 화면 상호작용
 env:
@@ -6,6 +6,7 @@ env:
   UPCOMING_TAB: "결제 예정|Upcoming|支払い予定"
   SETTINGS_TAB: "설정|Settings|設定"
   NICKNAME: "닉네임|Nickname|ニックネーム"
+  LANGUAGE_ROW: "언어, .*|Language, .*|言語, .*"
   CURRENCY_ROW: "표시 통화|Display currency|表示通貨"
   CURRENCY_SHEET_FOOTER: "구독 금액은 등록한 통화 그대로 보여요|Each subscription still shows the currency it was added in|各サブスクは登録した通貨のまま表示されます"
   THEME_DARK: "다크|Dark|ダーク"
@@ -35,6 +36,25 @@ env:
 - waitForAnimationToEnd
 - takeScreenshot: 1-nickname-editor
 - tapOn: ${CANCEL}
+- waitForAnimationToEnd
+
+# 언어 시트 열기 → 닫기 (고르지 않음)
+- tapOn: ${LANGUAGE_ROW}
+- extendedWaitUntil:
+    visible: .*日本語.*
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 1b-language-picker
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: ${CLOSE}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
 - waitForAnimationToEnd
 
 # 2. 표시 통화 시트 열기 → 닫기 (iOS는 닫기 버튼, Android는 뒤로 키)

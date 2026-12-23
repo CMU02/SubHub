@@ -3,10 +3,10 @@
 // - 저장·삭제 뒤에는 이 구독의 결제 알림을 취소하고(삭제), 다시 예약함(저장. 알림이 꺼져 있으면 예약하지 않음)
 // - 개발 빌드에서 id가 "dev-"로 시작하면 devSample의 메모리 목록만 씀 (저장소·알림을 건드리지 않음)
 import { useCallback, useEffect, useRef, useState } from "react";
-import { startOfDay } from "../../domain/billing";
 import type { DisplayCurrency } from "../../domain/money";
 import { hasUnseenPriceChange } from "../../domain/priceChange";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
+import { useToday } from "../../hooks/useToday";
 import {
   cancelPaymentNotification,
   schedulePaymentNotification,
@@ -32,6 +32,8 @@ export type DetailMode = "view" | "edit" | "error" | "delete" | "menu";
 export interface DetailData {
   status: DetailStatus;
   subscription: Subscription | null;
+  /** 전체 구독 (구독료에서 차지하는 비율 계산용) */
+  subscriptions: readonly Subscription[];
   today: Date;
   rates: ExchangeRates;
   /** 환산 줄·환율 안내의 통화 (설정 → 통화) */
@@ -48,12 +50,14 @@ export interface DetailData {
 export function useSubscriptionDetail(subscriptionId: string): DetailData {
   const isDev = dev?.isDevId(subscriptionId);
   const devSubscription = dev?.useDevDetailStore((s) => s.subscriptions[subscriptionId]) ?? null;
+  const devSubscriptions = dev?.useDevDetailStore((s) => s.subscriptions);
+  const storedSubscriptions = useSubscriptionStore((s) => s.subscriptions);
   const loadSubscriptions = useSubscriptionStore((s) => s.loadSubscriptions);
   const { rates } = useExchangeRate();
   const { displayCurrency } = useDisplayCurrency();
 
   // 화면을 여는 동안 오늘은 고정 (렌더마다 새 Date를 만들지 않게)
-  const [realToday] = useState(() => startOfDay(new Date()));
+  const realToday = useToday();
   const [status, setStatus] = useState<DetailStatus>("loading");
   const [stored, setStored] = useState<Subscription | null>(null);
   const [initialMode] = useState<DetailMode>(() =>
@@ -77,6 +81,8 @@ export function useSubscriptionDetail(subscriptionId: string): DetailData {
   const load = useCallback(async () => {
     if (isDev) return;
     setStatus("loading");
+    // 비율은 전체 목록으로 계산하므로, 아직 불러오지 않았으면 함께 불러옴
+    if (!useSubscriptionStore.getState().subscriptions.length) loadSubscriptions();
     try {
       const result = await getSubscriptionById(subscriptionId);
       if (!result.success || !result.data) {
@@ -90,7 +96,7 @@ export function useSubscriptionDetail(subscriptionId: string): DetailData {
       console.error("구독 불러오기 오류:", error);
       setStatus("error");
     }
-  }, [isDev, subscriptionId, markSeen]);
+  }, [isDev, subscriptionId, markSeen, loadSubscriptions]);
 
   useEffect(() => {
     load();
@@ -154,6 +160,8 @@ export function useSubscriptionDetail(subscriptionId: string): DetailData {
   return {
     status,
     subscription,
+    subscriptions:
+      isDev && dev && devSubscriptions ? dev.homeSampleOf(devSubscriptions) : storedSubscriptions,
     today: isDev && dev ? dev.DEV_TODAY : realToday,
     rates: isDev && dev ? dev.DEV_RATES : (rates ?? FALLBACK_RATES),
     display: displayCurrency,
