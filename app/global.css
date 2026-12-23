@@ -87,6 +87,8 @@
       --color-insight-container: #dff6ef;
       --color-on-insight-container: #0b5546;
       --color-route: #1fd1a7;
+      --color-block-ground: #dfe4ea;
+      --color-block-ground-open: #e6eaef;
       --color-stop-fill: #ffffff;
       --color-today-dot: #0f172a;
       --color-countdown-ink: #9a6700;
@@ -171,6 +173,8 @@
       --color-insight-container: #12302a;
       --color-on-insight-container: #a6ebd8;
       --color-route: #1fd1a7;
+      --color-block-ground: #1e2835;
+      --color-block-ground-open: #1e2835;
       --color-stop-fill: #161e29;
       --color-today-dot: #e8eef5;
       --color-countdown-ink: #ffb21c;

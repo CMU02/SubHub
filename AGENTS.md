@@ -5,7 +5,7 @@
 ## 구조
 
 - `app/`: Expo SDK 58 · React Native 0.88 앱 (본체)
-  - `domain/`: 화면과 무관한 순수 계산(결제일, 노선도 배치, 금액). 테스트는 `domain/__tests__/`
+  - `domain/`: 화면과 무관한 순수 계산(결제일, 홈 결제 블록, 금액). 테스트는 `domain/__tests__/`
   - `screens/<화면>/`: `*.logic.tsx`(상태·핸들러) + `*.screen.tsx`(그리기) + `use*Data.ts`, 개발용 `devSample.ts`
   - `components/`: 공용 UI (Uniwind className + HeroUI Native)
   - `stores/`: zustand, `services/`: 광고·알림·OCR·환율·저장소
@@ -33,8 +33,8 @@ cd app && bun run start  # Metro (dev client)
 - 기준 문서: `DESIGN.md`(토큰·컴포넌트 규칙), `PRODUCT.md`(제품 맥락), `.impeccable/surfaces/*`(화면 계약).
 - 색·타입 토큰은 `DESIGN.md`에서 생성한다: `cd app && bun run theme` → `app/global.css`. `global.css`를 직접 고치지 않는다.
 - 색은 토큰 className(`bg-surface`, `text-ink-2` 등)만 쓴다. hex를 코드에 박지 않는다.
-- 민트(brand)는 노선·주요 동작·선택에만. 구독 색은 식별 표시(정류장 링, 점, 타일, 막대)에만.
-- 모션은 최소: 플랫폼 기본 전환·시트, 노선 이동(200ms)만. Reanimated 사용, 동작 줄이기(`useReducedMotion`) 함께 처리.
+- 민트(brand)는 주요 동작·선택에만. 구독 색은 식별 표시(결제 블록, 아이콘 타일, 정류장 링, 점, 비율 막대)에만. 행·카드 옆에 세로 색 막대를 두지 않는다.
+- 모션은 사용자가 일으킨 변화를 설명할 때만(블록 펼치기, 숫자 굴림, 추가 메뉴). 값은 `app/constants/motion.ts`. Reanimated 사용, 동작 줄이기(`useReducedMotion`) 함께 처리.
 - iOS는 HIG, Android는 Material 3 구조. 문구는 해요체.
 
 ## 코드 규칙

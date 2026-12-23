@@ -18,6 +18,9 @@ const NAMES = [
   "--color-on-brand-container",
   // HeroUI 의미 변수 (v2 danger 토큰과 같은 값)
   "--danger",
+  "--color-block-ground",
+  "--color-block-ground-open",
+  "--color-brand",
 ] as const;
 
 // Material 3 pressed 상태 레이어: on-surface(ink)를 12% 불투명도로 얹음
@@ -38,6 +41,10 @@ export interface TokenColors {
   subGray: string;
   onBrandContainer: string;
   danger: string;
+  /** 결제 블록에 구독 색을 섞을 바탕 (접힘 / 펼침) */
+  blockGround: string;
+  blockGroundOpen: string;
+  brand: string;
   /** android_ripple.color용 눌림 상태 레이어 (ink 12%) */
   ripple: string;
 }
@@ -59,6 +66,9 @@ export function useTokenColors(): TokenColors {
     subGray: v[11],
     onBrandContainer: v[12],
     danger: v[13],
+    blockGround: v[14],
+    blockGroundOpen: v[15],
+    brand: v[16],
     ripple: withAlpha(v[0], RIPPLE_ALPHA),
   };
 }
