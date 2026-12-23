@@ -94,7 +94,23 @@ describe("buildDayBlocks", () => {
     const [b] = buildDayBlocks([pay("eur", null, 2), pay("쿠팡", 7890, 2)], TODAY, "KRW");
     expect(b.members.map((m) => m.name)).toEqual(["쿠팡", "eur"]);
     expect(b.total).toBe(7890);
-    expect(b.excluded).toBe(1);
+  });
+
+  test("환산할 수 있는 결제가 하나도 없는 날·묶음의 합계는 0이 아니라 null", () => {
+    const [all] = buildDayBlocks([pay("e1", null, 2), pay("e2", null, 2)], TODAY, "KRW");
+    expect(all.total).toBeNull();
+    const [mixed] = buildDayBlocks(
+      [pay("a", 9000, 2), pay("b", 8000, 2), pay("e1", null, 2), pay("e2", null, 2)],
+      TODAY,
+      "KRW",
+    );
+    expect(mixed.total).toBe(17000);
+    expect(mixed.restTotal).toBeNull();
+  });
+
+  test("무료(0원)는 환산 불가와 달리 합계 0", () => {
+    const [b] = buildDayBlocks([pay("무료", 0, 2), pay("무료2", 0, 2)], TODAY, "KRW");
+    expect(b.total).toBe(0);
   });
 
   test("환산할 수 있는 금액이 하나도 없으면 비율은 null", () => {

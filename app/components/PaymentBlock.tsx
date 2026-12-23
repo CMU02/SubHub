@@ -95,7 +95,7 @@ export default function PaymentBlock({
   }, [open, progress, reduceMotion]);
 
   const layerCount = block.visible.length + (block.rest.length ? 1 : 0);
-  const closedHeight = collapsedHeight(block.total, maxTotal, layerCount);
+  const closedHeight = collapsedHeight(block.total ?? 0, maxTotal, layerCount);
 
   const columnStyle = useAnimatedStyle(() => ({
     width: interpolate(progress.get(), [0, 1], [BLOCK.collapsed, BLOCK.expanded]),
@@ -116,6 +116,12 @@ export default function PaymentBlock({
   const [first] = block.members;
   const status = (p: { isNew?: boolean; changed?: boolean }) =>
     p.isNew ? `${t("home.blocks.new")}, ` : p.changed ? `${t("home.blocks.changed")}, ` : "";
+  const amountText =
+    block.members.length === 1
+      ? spokenAmount(first, display, t)
+      : block.total != null
+        ? spokenMoney(block.total, display, t)
+        : t("home.fxMissing");
   const blockLabel =
     status(block) +
     t("home.blocks.a11yBlock", {
@@ -127,10 +133,7 @@ export default function PaymentBlock({
               count: String(block.members.length - 1),
             })
           : first.name,
-      amount:
-        block.members.length > 1
-          ? spokenMoney(block.total, display, t)
-          : spokenAmount(first, display, t),
+      amount: amountText,
       when,
     });
   const paymentLabel = (p: HomePayment) =>
@@ -153,7 +156,7 @@ export default function PaymentBlock({
                 dday={dday}
                 progress={progress}
                 onPress={() => onOpenSubscription(first.subscriptionId)}
-                accessibilityLabel={paymentLabel(first)}
+                accessibilityLabel={blockLabel}
               />
             ) : (
               <StackedLayers
@@ -303,7 +306,7 @@ function StackedLayers({
   const info = useInfoStyle(progress);
   const hasRest = block.rest.length > 0;
   const closed = collapsedLayers(
-    [...block.visible.map((p) => p.amount ?? 0), ...(hasRest ? [block.restTotal] : [])],
+    [...block.visible.map((p) => p.amount ?? 0), ...(hasRest ? [block.restTotal ?? 0] : [])],
     closedHeight,
   );
   const opened = expandedLayers(block.visible.length, hasRest);
@@ -339,9 +342,11 @@ function StackedLayers({
                 ? t(`home.blocks.${caption}`)
                 : t("home.blocks.sum", { count: String(block.members.length) })}
             </Text>
-            <Text {...FIXED} adjustsFontSizeToFit className="type-headline text-ink">
-              {formatMoney(block.total, display)}
-            </Text>
+            {block.total == null ? null : (
+              <Text {...FIXED} adjustsFontSizeToFit className="type-headline text-ink">
+                {formatMoney(block.total, display)}
+              </Text>
+            )}
           </View>
           <Text
             {...FIXED}
@@ -372,7 +377,7 @@ function StackedLayers({
           openHeight={opened.rest}
           shortLabel={t("home.blocks.moreShort", { count: restCount })}
           label={t("home.blocks.more", { count: restCount })}
-          amount={formatMoney(block.restTotal, display)}
+          amount={block.restTotal == null ? "" : formatMoney(block.restTotal, display)}
           progress={progress}
           onPress={onOpenDay}
           accessibilityLabel={t("home.blocks.a11yMore", { count: restCount })}

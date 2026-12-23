@@ -56,7 +56,9 @@ export default function DayPaymentsSheet({
             dday: ddayLabel(block.daysUntil, t),
           })}
         </Text>
-        <Text className="type-title-medium text-ink">{formatMoney(block.total, display)}</Text>
+        {block.total == null ? null : (
+          <Text className="type-title-medium text-ink">{formatMoney(block.total, display)}</Text>
+        )}
       </View>
       <SheetScrollView>
         <ListGroup>

@@ -13,17 +13,21 @@ const HomeLogic = () => {
   const add = useAddSubscriptionFlow();
 
   // "방금 추가" 표시는 추가를 마치고 돌아온 이 순간만: 홈을 떠나면(상세·다른 탭·추가 흐름) 지움
-  useFocusEffect(useCallback(() => () => useAddCompletionStore.getState().clear(), []));
+  // Android FAB 메뉴도 닫음: 열어 둔 채 탭을 옮기면 보이지 않는 메뉴가 뒤로 키를 가로챔
+  const { closeAddMethodSheet } = add;
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        useAddCompletionStore.getState().clear();
+        closeAddMethodSheet();
+      },
+      [closeAddMethodSheet],
+    ),
+  );
 
   /** 구독 행 → 상세 (홈 탭 스택에 쌓여 탭 바가 보임) */
   const handleOpenSubscription = (subscriptionId: string) => {
     navigation.navigate("SubscriptionDetail", { subscriptionId });
-  };
-
-  // 메뉴는 모달이 아니라서 내려가기를 기다리지 않고 바로 다음 화면으로 감
-  const choose = (action: () => void) => () => {
-    action();
-    add.onAddMethodSheetClosed();
   };
 
   return (
@@ -33,9 +37,11 @@ const HomeLogic = () => {
       addMenuOpen={add.showAddMethodSheet}
       onToggleAddMenu={add.showAddMethodSheet ? add.closeAddMethodSheet : add.openAddMethodSheet}
       onCloseAddMenu={add.closeAddMethodSheet}
-      onSelectCamera={choose(add.handleSelectCamera)}
-      onSelectManual={choose(add.handleSelectManual)}
-      onSelectPreset={choose(add.handleSelectPreset)}
+      onSelectCamera={add.chooseFromMenu(add.handleSelectCamera)}
+      onSelectManual={add.chooseFromMenu(add.handleSelectManual)}
+      onSelectPreset={add.chooseFromMenu(add.handleSelectPreset)}
+      onEmptyCapture={add.handleSelectCamera}
+      onEmptyManual={add.handleSelectManual}
       aiPhotoCount={add.aiPhotoCount}
       showLimitModal={add.showLimitModal}
       onCloseLimitModal={add.closeLimitModal}

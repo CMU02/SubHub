@@ -1,6 +1,7 @@
 // 홈 v5 (DESIGN.md Layout → Home order)
 // 상단 줄(iOS 캡션 / Android 탑 앱 바) → 합계 → 결제 블록과 그날까지의 금액 → 광고 → "전체 구독 · 결제일 순" 목록.
 // 추가 행동: iOS는 하단 탭 옆 버튼(components/GlassTabBar.tsx), Android는 오른쪽 아래 FAB 메뉴
+import { useScrollToTop } from "@react-navigation/native";
 import { useEffect, useRef } from "react";
 import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
@@ -49,6 +50,9 @@ interface HomeScreenProps {
   onSelectCamera: () => void;
   onSelectManual: () => void;
   onSelectPreset: () => void;
+  /** 구독이 없을 때 카드의 추가 행동 */
+  onEmptyCapture: () => void;
+  onEmptyManual: () => void;
 
   // AI 사진 촬영 관련
   aiPhotoCount: number;
@@ -83,6 +87,8 @@ export default function HomeScreen({
   onSelectCamera,
   onSelectManual,
   onSelectPreset,
+  onEmptyCapture,
+  onEmptyManual,
   aiPhotoCount,
   showLimitModal,
   onCloseLimitModal,
@@ -101,6 +107,8 @@ export default function HomeScreen({
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   const reduceMotion = useReducedMotion();
+  // 홈 탭을 다시 누르면 맨 위로
+  useScrollToTop(scrollRef);
 
   // 구독을 추가하고 돌아오면 방금 추가한 날의 블록이 보이도록 맨 위로 (분석 탭에서 추가해 스크롤된 홈으로 올 수 있음)
   useEffect(() => {
@@ -147,6 +155,8 @@ export default function HomeScreen({
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
+        // Android FAB 메뉴가 열려 있는 동안 TalkBack이 뒤 화면으로 빠져나가지 않게
+        importantForAccessibility={IS_ANDROID && addMenuOpen ? "no-hide-descendants" : "auto"}
         contentContainerStyle={{
           paddingTop: insets.top,
           paddingBottom: bottomPadding,
@@ -188,7 +198,7 @@ export default function HomeScreen({
             <Button variant="outline" label={t("home.retry")} onPress={retry} />
           </View>
         ) : isEmpty ? (
-          <HomeEmptyCard onCapture={onSelectCamera} onManual={onSelectManual} />
+          <HomeEmptyCard onCapture={onEmptyCapture} onManual={onEmptyManual} />
         ) : ready ? (
           <PaymentShelf
             payments={model.payments}

@@ -16,7 +16,7 @@ import {
   Search,
   Settings,
 } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { type LayoutChangeEvent, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   interpolate,
@@ -28,6 +28,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EASE, MOTION } from "../constants/motion";
 import { useAddSubscriptionFlow } from "../hooks/useAddSubscriptionFlow";
+import { useMenuFocus } from "../hooks/useMenuFocus";
 import { useTranslation } from "../hooks/useTranslation";
 import { IOS_TAB_BAR_HEIGHT, iosTabBarBottom } from "../navigations/tabBarInset";
 import type { MainTabList } from "../navigations/types";
@@ -36,7 +37,8 @@ import GlassSurface from "./GlassSurface";
 import { useTokenColors } from "./useTokenColors";
 
 const RADIUS = IOS_TAB_BAR_HEIGHT / 2;
-const MENU_HEIGHT = 156;
+// 글자를 1.2배로 키워도(이 메뉴의 최대) 아래 안내가 잘리지 않는 높이
+const MENU_HEIGHT = 160;
 const PAD = 4;
 // 중간에 살짝 좁아졌다 돌아오는 정도 (말랑한 느낌)
 const SQUASH = 0.05;
@@ -97,17 +99,21 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
     transform: [{ translateX: position.get() * tabWidth }],
   }));
 
+  // 알림·링크 등으로 탭이 바뀌면 메뉴를 닫음
+  const { closeAddMethodSheet } = add;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 탭이 바뀔 때마다 실행
+  useEffect(() => closeAddMethodSheet(), [state.index, closeAddMethodSheet]);
+
+  // 열리면 첫 항목으로, 닫히면 추가 버튼으로 VoiceOver 초점을 옮김
+  const firstItemRef = useRef<ComponentRef<typeof View>>(null);
+  const addButtonRef = useRef<ComponentRef<typeof View>>(null);
+  useMenuFocus(open, firstItemRef, addButtonRef);
+
   const toggle = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (open) add.closeAddMethodSheet();
     else add.openAddMethodSheet();
   };
-  // 메뉴는 모달이 아니라서 내려가기를 기다리지 않고 바로 다음 화면으로 감
-  const choose = (action: () => void) => () => {
-    action();
-    add.onAddMethodSheetClosed();
-  };
-
   const count = String(add.aiPhotoCount);
   const items: { key: string; Icon: LucideIcon; label: string; a11y: string; run: () => void }[] = [
     {
@@ -115,26 +121,32 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
       Icon: Camera,
       label: t("addMethod.camera"),
       a11y: `${t("addMethod.camera")}, ${t("addMethod.remaining", { count })}`,
-      run: choose(add.handleSelectCamera),
+      run: add.chooseFromMenu(add.handleSelectCamera),
     },
     {
       key: "manual",
       Icon: Pencil,
       label: t("addMethod.manual"),
       a11y: t("addMethod.manual"),
-      run: choose(add.handleSelectManual),
+      run: add.chooseFromMenu(add.handleSelectManual),
     },
     {
       key: "preset",
       Icon: Search,
       label: t("addMethod.menuPreset"),
       a11y: t("addMethod.preset"),
-      run: choose(add.handleSelectPreset),
+      run: add.chooseFromMenu(add.handleSelectPreset),
     },
   ];
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents="box-none"
+      // VoiceOver의 모달 영역은 형제 뷰(탭 화면)만 가리므로 가장 바깥에 둠
+      accessibilityViewIsModal={open}
+      onAccessibilityEscape={open ? add.closeAddMethodSheet : undefined}
+    >
       {open ? (
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -147,8 +159,6 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
         pointerEvents="box-none"
         className="absolute left-5 right-5 flex-row items-end justify-center gap-2.5"
         style={{ bottom: iosTabBarBottom(insets.bottom) }}
-        accessibilityViewIsModal={open}
-        onAccessibilityEscape={open ? add.closeAddMethodSheet : undefined}
       >
         <Animated.View
           className="flex-1 max-w-[380px]"
@@ -220,6 +230,7 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
                   return (
                     <Pressable
                       key={key}
+                      ref={primary ? firstItemRef : undefined}
                       className="flex-1 active:opacity-60"
                       accessibilityRole="button"
                       accessibilityLabel={a11y}
@@ -257,6 +268,7 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
         </Animated.View>
 
         <Pressable
+          ref={addButtonRef}
           onPress={toggle}
           accessibilityRole="button"
           accessibilityLabel={open ? t("addMethod.menuClose") : t("home.add")}

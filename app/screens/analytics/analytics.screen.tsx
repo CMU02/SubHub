@@ -2,6 +2,7 @@
 // 큰 제목(iOS) / 탑 앱 바(Android) → 요약 줄 "이번 달 ₩81,680 · 연간 ₩980,160" (+ 환율 안내)
 // → 구독별 | 카테고리별 세그먼트 → 한 줄 인사이트 → "비싼 순 · n개" 카드(비율 막대, 누적 비율, 70% 울타리)
 // 구독이 없으면 빈 카드와 "구독 추가하기"
+import { useScrollToTop } from "@react-navigation/native";
 import { Fragment, useEffect, useRef } from "react";
 import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
@@ -118,6 +119,8 @@ export default function AnalyticsScreen({
   });
   const scrollRef = useRef<ScrollViewInstance>(null);
   const animatedScrollRef = useRef<Animated.ScrollView>(null);
+  // 지금 탭을 다시 누르면 맨 위로
+  useScrollToTop(IS_ANDROID ? scrollRef : animatedScrollRef);
 
   useEffect(() => {
     if (DEV_SCROLL_TO_END && ready) {

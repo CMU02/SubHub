@@ -52,10 +52,13 @@ export default function PaymentShelf({
 
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [seenNewId, setSeenNewId] = useState<string | null>(null);
-  if (newSubscriptionId !== seenNewId) {
+  // 저장 직후에는 id가 목록보다 먼저 올 수 있으므로, 그 구독의 블록이 실제로 생겼을 때 한 번만 펼침
+  const fresh = blocks.find((b) => b.isNew);
+  if (newSubscriptionId == null) {
+    if (seenNewId != null) setSeenNewId(null);
+  } else if (newSubscriptionId !== seenNewId && fresh) {
     setSeenNewId(newSubscriptionId);
-    const fresh = blocks.find((b) => b.isNew);
-    if (newSubscriptionId && fresh) setSelectedKey(fresh.key);
+    setSelectedKey(fresh.key);
   }
   // 고른 날의 결제가 사라졌으면(삭제, 날짜 변경) 가장 가까운 날로
   const index = Math.max(
@@ -64,21 +67,23 @@ export default function PaymentShelf({
   );
   const selected = blocks[index] as DayBlock<HomePayment> | undefined;
 
-  const [sheetKey, setSheetKey] = useState<string | null>(null);
+  // 연 순간의 날을 그대로 둠: 자정이 지나 그날 블록이 사라져도 시트가 갑자기 없어지지 않음
+  const [sheetBlock, setSheetBlock] = useState<DayBlock<HomePayment> | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const sheetBlock = blocks.find((b) => b.key === sheetKey) ?? null;
 
   const scrollRef = useRef<ScrollViewInstance>(null);
   const offset = useRef(0);
   const [viewport, setViewport] = useState(0);
   const count = blocks.length;
+  // seenNewId: 이미 펼쳐진 날에 구독을 추가하고 돌아와도 옆으로 밀어 둔 줄을 되돌림
+  // biome-ignore lint/correctness/useExhaustiveDependencies: seenNewId가 바뀔 때도 다시 맞춤
   useEffect(() => {
     if (!viewport) return;
     const to = shelfScrollOffset({ index, count, viewport, current: offset.current });
     if (to === offset.current) return;
     offset.current = to;
     scrollRef.current?.scrollTo({ x: to, animated: !reduceMotion });
-  }, [index, count, viewport, reduceMotion]);
+  }, [index, count, viewport, reduceMotion, seenNewId]);
 
   if (!selected) {
     return (
@@ -88,7 +93,7 @@ export default function PaymentShelf({
     );
   }
 
-  const maxTotal = Math.max(...blocks.map((b) => b.total));
+  const maxTotal = Math.max(...blocks.map((b) => b.total ?? 0));
   const dateLabelOf = (b: DayBlock<HomePayment>) =>
     t("home.blocks.dateFull", dateParams(b.date, t));
   const untilLabel = (b: DayBlock<HomePayment>) =>
@@ -131,7 +136,7 @@ export default function PaymentShelf({
             onSelect={() => select(block)}
             onOpenSubscription={onOpenSubscription}
             onOpenDay={() => {
-              setSheetKey(block.key);
+              setSheetBlock(block);
               setSheetOpen(true);
             }}
           />

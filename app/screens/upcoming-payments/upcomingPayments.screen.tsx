@@ -1,5 +1,6 @@
 // 결제 예정 v2 (DESIGN.md Layout → Tab screens, Components → Upcoming Calendar and Stop Card)
 // 큰 제목(iOS) / 탑 앱 바(Android) → 요약 줄(보고 있는 달을 따름) → 달력 카드 → 선택한 날의 정류장 카드 → 결제 알림 행
+import { useScrollToTop } from "@react-navigation/native";
 import { useEffect, useRef } from "react";
 import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
@@ -96,6 +97,8 @@ export default function UpcomingPaymentsScreen({
   });
   const scrollRef = useRef<ScrollViewInstance>(null);
   const animatedScrollRef = useRef<Animated.ScrollView>(null);
+  // 지금 탭을 다시 누르면 맨 위로
+  useScrollToTop(IS_ANDROID ? scrollRef : animatedScrollRef);
 
   useEffect(() => {
     if (DEV_SCROLL_TO_END && ready) {

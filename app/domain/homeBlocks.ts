@@ -42,21 +42,23 @@ export interface DayBlock<P extends BlockPayment = BlockPayment> {
   visible: P[];
   /** "외 n개"로 묶은 결제 */
   rest: P[];
-  /** 그날 합계 (표시 통화) */
-  total: number;
-  restTotal: number;
+  /** 그날 합계 (표시 통화). 환산할 수 있는 결제가 하나도 없으면 null (₩0으로 보이지 않게) */
+  total: number | null;
+  /** "외 n개" 합계. total과 같은 규칙, 묶음이 없으면 null */
+  restTotal: number | null;
   /** 오늘부터 이날까지 빠져나갈 금액 */
   cumulative: number;
   /** cumulative ÷ 30일 합계 (%). 환산할 수 있는 금액이 없으면 null */
   share: number | null;
-  /** 환율이 없어 합계에서 뺀 결제 수 */
-  excluded: number;
   changed: boolean;
   isNew: boolean;
 }
 
 const sum = (payments: readonly BlockPayment[]): number =>
   payments.reduce((acc, p) => acc + (p.amount ?? 0), 0);
+
+const totalOf = (payments: readonly BlockPayment[], display: string): number | null =>
+  payments.some((p) => p.amount != null) ? roundMoney(sum(payments), display) : null;
 
 const dayKey = (d: Date): string => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
@@ -86,11 +88,10 @@ export const buildDayBlocks = <P extends BlockPayment>(
       members,
       visible,
       rest,
-      total: roundMoney(sum(members), display),
-      restTotal: roundMoney(sum(rest), display),
+      total: totalOf(members, display),
+      restTotal: totalOf(rest, display),
       cumulative: roundMoney(running, display),
       share: windowTotal > 0 ? Math.round((running / windowTotal) * 100) : null,
-      excluded: members.filter((m) => m.amount == null).length,
       changed: members.some((m) => m.changed),
       isNew: members.some((m) => m.isNew),
     };

@@ -3,7 +3,7 @@
 // - 엄지에서 가장 가까운 아래쪽에 AI 사진 촬영을 둠
 // - 바깥을 누르거나 뒤로 키, ×로 닫힘. 동작 줄이기에서는 바로 바뀜
 import { Camera, type LucideIcon, Pencil, Plus, Search } from "lucide-react-native";
-import { useEffect } from "react";
+import { type ComponentRef, type Ref, useEffect, useRef } from "react";
 import { BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   interpolate,
@@ -14,6 +14,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { EASE, MOTION } from "../constants/motion";
+import { useMenuFocus } from "../hooks/useMenuFocus";
 import { useTranslation } from "../hooks/useTranslation";
 import { useTokenColors } from "./useTokenColors";
 
@@ -60,6 +61,10 @@ export default function AddFabMenu({
     return () => sub.remove();
   }, [open, onClose]);
 
+  const firstItemRef = useRef<ComponentRef<typeof View>>(null);
+  const fabRef = useRef<ComponentRef<typeof View>>(null);
+  useMenuFocus(open, firstItemRef, fabRef);
+
   const liftStyle = useAnimatedStyle(() => ({
     transform: [
       { translateY: withTiming(-lift, { duration: reduceMotion ? 0 : 240, easing: EASE }) },
@@ -86,12 +91,7 @@ export default function AddFabMenu({
   ];
 
   return (
-    <View
-      style={StyleSheet.absoluteFill}
-      pointerEvents="box-none"
-      accessibilityViewIsModal={open}
-      accessibilityLiveRegion={open ? "polite" : "none"}
-    >
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {open ? (
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -112,6 +112,7 @@ export default function AddFabMenu({
           {items.map((item, i) => (
             <MenuItem
               key={item.key}
+              pressableRef={i === 0 ? firstItemRef : undefined}
               Icon={item.Icon}
               label={item.label}
               onPress={item.run}
@@ -123,6 +124,7 @@ export default function AddFabMenu({
         </View>
         <Animated.View style={fabStyle} className="size-14 bg-brand overflow-hidden">
           <Pressable
+            ref={fabRef}
             onPress={onToggle}
             accessibilityRole="button"
             accessibilityLabel={open ? t("addMethod.menuClose") : t("home.add")}
@@ -141,12 +143,14 @@ export default function AddFabMenu({
 }
 
 function MenuItem({
+  pressableRef,
   Icon,
   label,
   onPress,
   order,
   progress,
 }: {
+  pressableRef?: Ref<ComponentRef<typeof View>>;
   Icon: LucideIcon;
   label: string;
   onPress: () => void;
@@ -161,6 +165,7 @@ function MenuItem({
   return (
     <Animated.View style={style} className="rounded-dialog bg-brand-container overflow-hidden">
       <Pressable
+        ref={pressableRef}
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={label}

@@ -2,7 +2,7 @@
 // 홈 로직에 있던 처리를 그대로 옮겨 두 화면이 같은 흐름을 씀
 
 import { useNavigation } from "@react-navigation/native";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { DetailStackList, TabStackNavigationProp } from "../navigations/types";
 import { useAIPhotoStore } from "../stores/useAIPhotoStore";
@@ -19,6 +19,11 @@ export interface AddSubscriptionFlow {
   handleSelectManual: () => void;
   /** 시트의 [인기 서비스에서 고르기] */
   handleSelectPreset: () => void;
+  /**
+   * 모달이 아닌 메뉴(iOS 탭 메뉴·Android FAB 메뉴)용: 내려가기를 기다리지 않고 메뉴를 닫으며 바로 실행.
+   * 한 번 열린 동안 한 번만 실행해, 연달아 눌러도 화면이 두 번 열리지 않음
+   */
+  chooseFromMenu: (select: () => void) => () => void;
   /** 시트가 완전히 내려간 뒤: 고른 방법(사진 촬영·직접 입력·인기 서비스 목록·광고 충전 모달)으로 넘어감 */
   onAddMethodSheetClosed: () => void;
 
@@ -130,6 +135,20 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
     action?.();
   };
 
+  const closeAddMethodSheet = useCallback(() => setShowAddMethodSheet(false), []);
+
+  const menuUsedRef = useRef(false);
+  const openAddMethodSheet = () => {
+    menuUsedRef.current = false;
+    setShowAddMethodSheet(true);
+  };
+  const chooseFromMenu = (select: () => void) => () => {
+    if (menuUsedRef.current) return;
+    menuUsedRef.current = true;
+    select();
+    onAddMethodSheetClosed();
+  };
+
   // 횟수 소진 시트도 같은 이유로 완전히 내려간 뒤에 다음 화면을 띄움
   const limitPendingRef = useRef<(() => void) | null>(null);
   const closeLimitSheetThen = (action: () => void) => {
@@ -187,8 +206,9 @@ export function useAddSubscriptionFlow(): AddSubscriptionFlow {
 
   return {
     showAddMethodSheet,
-    openAddMethodSheet: () => setShowAddMethodSheet(true),
-    closeAddMethodSheet: () => setShowAddMethodSheet(false),
+    openAddMethodSheet,
+    closeAddMethodSheet,
+    chooseFromMenu,
     handleSelectCamera,
     handleSelectManual,
     handleSelectPreset,

@@ -7,6 +7,7 @@
 // - AI 촬영 횟수: AI 촬영 카드 (모두 남음 / 줄어듦 + 광고 보고 1회 더 받기)
 // - 정보: 버전, 개인정보처리방침, 광고 개인정보 보호 옵션(동의 대상 지역에서만)
 // - 맨 아래 따로 떨어진 위험 행 "모든 데이터 삭제" → 확인(iOS alert / Android dialog)
+import { useScrollToTop } from "@react-navigation/native";
 import { type ReactNode, useEffect, useRef } from "react";
 import { Platform, ScrollView, type ScrollViewInstance, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
@@ -106,6 +107,8 @@ export default function SettingsScreen(props: SettingsScreenProps) {
   const scrollY = useSharedValue(0);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const animatedScrollRef = useRef<Animated.ScrollView>(null);
+  // 지금 탭을 다시 누르면 맨 위로
+  useScrollToTop(IS_ANDROID ? scrollRef : animatedScrollRef);
   useEffect(() => {
     if (!DEV_SCROLL_TO_END) return;
     const id = setTimeout(() => {
