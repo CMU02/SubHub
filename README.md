@@ -101,6 +101,8 @@ SubHub/
 ├── server/          # @subhub/server - Hono 기반 Cloudflare Workers API (OCR 등)
 ├── packages/
 │   └── shared/      # @subhub/shared - 공용 타입(OCR API 요청/응답), 빌드 없이 TS 소스 그대로 사용
+├── docs/
+│   └── adr/         # 스택별 설계 결정 기록 (common, app, server, web, shared)
 ├── package.json     # 워크스페이스, Turborepo 스크립트, bun 전역 설정
 ├── turbo.json       # Turborepo 파이프라인
 └── bunfig.toml      # bun 설정 (hoisted linker)

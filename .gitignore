@@ -46,8 +46,8 @@ coverage/
 /app/ios
 /app/android
 
-# Superpowers
-/docs
+# Superpowers (local specs & plans)
+/docs/superpowers/
 
 # Claude
 .claude/worktrees
@@ -62,10 +62,9 @@ google-services.json
 GoogleService-Info.plist
 *service-account*.json
 
-# Local agent settings & downloaded engine binaries
+# Local agent & editor settings
 .claude/settings.local.json
-.impeccable/config.local.json
-.claude/skills/impeccable/scripts/bin/
+.vscode/
 
 # Monorepo build outputs
 .turbo/
