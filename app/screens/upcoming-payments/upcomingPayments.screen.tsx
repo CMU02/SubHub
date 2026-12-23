@@ -26,6 +26,7 @@ import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { billingWhenLabel } from "../../utils/billingLabel";
+import { countKey } from "../../utils/countKey";
 import { dateParams, ddayLabel } from "../../utils/dayLabel";
 import { spokenMoney } from "../../utils/subscriptionLabels";
 import { templateParts } from "../../utils/templateParts";
@@ -138,7 +139,7 @@ export default function UpcomingPaymentsScreen({
   const monthNames = t("home.monthNames").split(",");
 
   const countText = (count: number) =>
-    t(count === 1 ? "upcomingPayments.countOne" : "upcomingPayments.count", {
+    t(countKey("upcomingPayments.count", count), {
       count: String(count),
     });
 

@@ -32,6 +32,7 @@ import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
 import { IOS_TAB_BAR_HEIGHT, iosTabBarBottom } from "../navigations/tabBarInset";
 import type { MainTabList } from "../navigations/types";
+import { countKey } from "../utils/countKey";
 import AIPhotoLimitSheet from "./AIPhotoLimitSheet";
 import GlassSurface from "./GlassSurface";
 import { useTokenColors } from "./useTokenColors";
@@ -261,7 +262,7 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
                 minimumFontScale={0.8}
                 maxFontSizeMultiplier={1.2}
               >
-                {t("addMethod.menuNote", { count })}
+                {t(countKey("addMethod.menuNote", add.aiPhotoCount), { count })}
               </Text>
             </Animated.View>
           </View>

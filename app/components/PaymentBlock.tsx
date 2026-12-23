@@ -26,6 +26,7 @@ import {
 import { type DisplayCurrency, formatMoney } from "../domain/money";
 import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
+import { countKey } from "../utils/countKey";
 import { spokenMoney } from "../utils/subscriptionLabels";
 import IconTile from "./IconTile";
 import { useTokenColors } from "./useTokenColors";
@@ -112,7 +113,7 @@ export default function PaymentBlock({
   const when =
     block.daysUntil === 0
       ? t("home.blocks.a11yToday")
-      : t("home.blocks.a11yInDays", { days: String(block.daysUntil) });
+      : t(countKey("home.blocks.a11yInDays", block.daysUntil), { days: String(block.daysUntil) });
   const [first] = block.members;
   const status = (p: { isNew?: boolean; changed?: boolean }) =>
     p.isNew ? `${t("home.blocks.new")}, ` : p.changed ? `${t("home.blocks.changed")}, ` : "";

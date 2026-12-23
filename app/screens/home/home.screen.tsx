@@ -23,6 +23,7 @@ import { useReduceMotion } from "../../hooks/useReduceMotion";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { billingWhenLabel } from "../../utils/billingLabel";
+import { countKey } from "../../utils/countKey";
 import { dateParams, ddayLabel } from "../../utils/dayLabel";
 import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
 import { templateParts } from "../../utils/templateParts";
@@ -76,7 +77,9 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
 
   const month = t("home.monthNames").split(",")[today.getMonth()] ?? String(today.getMonth() + 1);
   // 첫 불러오기 전에는 "0개"·"₩0"이 잠깐 보이지 않도록 제목과 합계를 비워 둠
-  const title = ready ? t("home.title", { month, count: String(model.count) }) : "";
+  const title = ready
+    ? t(countKey("home.title", model.count), { month, count: String(model.count) })
+    : "";
   const isEmpty = ready && !error && model.count === 0;
 
   // 요약 줄: 연간 · (오늘 결제 | 다음 결제까지 n일). 금액은 표시 통화(설정 → 통화)
@@ -130,11 +133,11 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
             fxNote={fxNote}
             accessibilityLabel={
               model.monthlyEquivalent
-                ? t("home.totalA11yEquivalent", {
+                ? t(countKey("home.totalA11yEquivalent", model.count), {
                     amount: spokenMoney(model.monthly, display, t),
                     count: String(model.count),
                   })
-                : t("home.totalA11y", {
+                : t(countKey("home.totalA11y", model.count), {
                     month,
                     amount: spokenMoney(model.monthly, display, t),
                     count: String(model.count),
