@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import type { Subscription } from "../../types/Subscription";
 import { andParticle, hasFinalConsonant, subjectParticle } from "../../utils/koreanParticle";
-import { buildAnalyticsModel, buildInsight, findFenceIndex, normalizeCategory } from "../analytics";
+import {
+  buildAnalyticsModel,
+  buildInsight,
+  buildShareChart,
+  findFenceIndex,
+  normalizeCategory,
+} from "../analytics";
 import { buildHomeModel } from "../home";
 
 const RATES = { USD_KRW: 1450, USD_JPY: 150, lastUpdated: 0 };
@@ -69,12 +75,6 @@ describe("구독별 (Figma 시안)", () => {
     expect(items[0].monthly).toBe(29000);
   });
 
-  test("막대 길이는 가장 비싼 행 대비 (첫 행은 꽉 참)", () => {
-    expect(items[0].barRatio).toBe(1);
-    expect(items[1].barRatio).toBeCloseTo(14900 / 29000);
-    expect(items[5].barRatio).toBeCloseTo(4400 / 29000);
-  });
-
   test("울타리는 Netflix(누적 70%) 다음, 인사이트는 상위 3개가 70%", () => {
     expect(fenceIndex).toBe(2);
     expect(insight).toEqual({ count: 3, percent: 70, reachesFence: true });
@@ -101,7 +101,6 @@ describe("카테고리별 (Figma 시안)", () => {
     const streaming = items[1];
     expect(streaming.members.map((m) => m.name)).toEqual(["YouTube Premium", "Netflix"]);
     expect(streaming.members.map((m) => m.color)).toEqual(["#FF2D55", "#FF3B30"]);
-    expect(streaming.barRatio).toBeCloseTo(28400 / 29000);
   });
 
   test("울타리는 스트리밍 다음, 인사이트는 상위 2개가 70%", () => {
@@ -123,7 +122,7 @@ describe("경계", () => {
     const { items, fenceIndex, insight } = build([
       sub("Netflix", 13500, "streaming"),
     ]).bySubscription;
-    expect(items.map((i) => [i.share, i.cumulative, i.barRatio])).toEqual([[100, 100, 1]]);
+    expect(items.map((i) => [i.share, i.cumulative])).toEqual([[100, 100]]);
     expect(fenceIndex).toBeNull();
     expect(insight).toBeNull();
   });
@@ -133,7 +132,6 @@ describe("경계", () => {
     const { items, fenceIndex, insight } = build(subs).bySubscription;
     expect(items.map((i) => i.key)).toEqual(["a", "b", "c", "d"]);
     expect(items.map((i) => i.share)).toEqual([25, 25, 25, 25]);
-    expect(items.every((i) => i.barRatio === 1)).toBe(true);
     expect(fenceIndex).toBe(2);
     expect(insight).toEqual({ count: 3, percent: 75, reachesFence: true });
   });
@@ -154,14 +152,14 @@ describe("경계", () => {
     expect(insight).toEqual({ count: 1, percent: 60, reachesFence: false });
   });
 
-  test("금액이 모두 0이면 비율·막대 0, 울타리·인사이트 없음", () => {
+  test("금액이 모두 0이면 비율 0, 울타리·인사이트 없음", () => {
     const { items, fenceIndex, insight } = build([
       sub("a", 0, "music"),
       sub("b", 0, "cloud"),
     ]).bySubscription;
-    expect(items.map((i) => [i.share, i.cumulative, i.barRatio])).toEqual([
-      [0, 0, 0],
-      [0, 0, 0],
+    expect(items.map((i) => [i.share, i.cumulative])).toEqual([
+      [0, 0],
+      [0, 0],
     ]);
     expect(fenceIndex).toBeNull();
     expect(insight).toBeNull();
@@ -246,6 +244,67 @@ describe("울타리·인사이트 규칙", () => {
       reachesFence: false,
     });
     expect(buildInsight([72, 100], 0, 1)).toEqual({ count: 1, percent: 72, reachesFence: true });
+  });
+});
+
+describe("비율 막대", () => {
+  const chartOf = (subs: Subscription[]) => {
+    const model = build(subs);
+    return buildShareChart(model.bySubscription, model.monthly, model.display);
+  };
+
+  test("시안: 상위 3개 ₩57,400, 나머지 ₩24,280 (더하면 월 합계)", () => {
+    const chart = chartOf(FIGMA);
+    expect(chart?.bars.map((b) => b.share)).toEqual([35, 18, 17, 15, 10, 5]);
+    expect(chart?.bars.map((b) => b.leading)).toEqual([true, true, true, false, false, false]);
+    expect(chart?.bars[0].ratio).toBe(1);
+    expect(chart?.bars[5].ratio).toBeCloseTo(4400 / 29000);
+    expect(chart?.leading).toEqual({ count: 3, amount: 57400 });
+    expect(chart?.rest).toEqual({ count: 3, amount: 24280 });
+  });
+
+  test("카테고리: 상위 2개", () => {
+    const model = build(FIGMA);
+    const chart = buildShareChart(model.byCategory, model.monthly, model.display);
+    expect(chart?.leading).toEqual({ count: 2, amount: 57400 });
+    expect(chart?.bars).toHaveLength(5);
+  });
+
+  test("8개부터는 6개와 나머지 묶음, 비율 합은 100", () => {
+    const chart = chartOf(Array.from({ length: 10 }, (_, i) => sub(`s${i}`, 8000, "music")));
+    expect(chart?.bars).toHaveLength(7);
+    expect(chart?.bars[6]).toEqual({
+      key: "folded",
+      item: null,
+      folded: 4,
+      share: 40,
+      ratio: 1,
+      leading: false,
+    });
+    expect(chart?.bars.reduce((sum, b) => sum + b.share, 0)).toBe(100);
+    expect(chart?.leading).toEqual({ count: 3, amount: 24000 });
+    expect(chart?.rest).toEqual({ count: 7, amount: 56000 });
+    expect(
+      chartOf(Array.from({ length: 7 }, (_, i) => sub(`s${i}`, 1000, "music")))?.bars[6].item,
+    ).not.toBeNull();
+  });
+
+  test("0원 구독은 막대에서 빼고, 비교할 것이 없으면 막대도 없음", () => {
+    expect(
+      chartOf([sub("a", 6000, "music"), sub("b", 4000, "music"), sub("free", 0, "music")])?.bars,
+    ).toHaveLength(2);
+    expect(chartOf([sub("a", 6000, "music"), sub("free", 0, "music")])).toBeNull();
+    expect(chartOf([sub("a", 6000, "music")])).toBeNull();
+    expect(chartOf([])).toBeNull();
+  });
+
+  test("상위 묶음이 막대 전부면 나머지는 없음", () => {
+    const chart = chartOf([
+      ...["a", "b", "c"].map((id) => sub(id, 1000, "music")),
+      sub("free", 0, "music"),
+    ]);
+    expect(chart?.leading.count).toBe(3);
+    expect(chart?.rest).toBeNull();
   });
 });
 

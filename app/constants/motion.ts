@@ -13,4 +13,6 @@ export const MOTION = {
   tab: 260,
   /** 상세가 밀려 들어오는 동안 막대가 기다리는 시간 */
   enter: 240,
+  /** 분석 막대가 왼쪽부터 차례로 자라는 간격 */
+  stagger: 40,
 } as const;

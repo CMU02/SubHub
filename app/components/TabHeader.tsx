@@ -15,8 +15,6 @@ interface TabHeaderProps {
   summaryA11y?: string;
   /** 요약 줄 아래 환율 안내 ("환율 1,450원/$ 기준") */
   note?: string;
-  /** Android에서 요약 줄을 앱 바(64) 바로 아래에 둠 (Figma 분석). 기본은 앱 바 안쪽으로 12 올림 (Figma 결제 예정) */
-  summaryBelowAppBar?: boolean;
   onLongPressTitle?: () => void;
 }
 
@@ -25,7 +23,6 @@ export default function TabHeader({
   summary,
   summaryA11y,
   note,
-  summaryBelowAppBar = false,
   onLongPressTitle,
 }: TabHeaderProps) {
   return (
@@ -51,11 +48,7 @@ export default function TabHeader({
       {summary ? (
         // Android는 앱 바 아래쪽에 붙여 올림 (Figma: 앱 바 64 안쪽까지 요약 줄이 올라옴)
         <Text
-          className={
-            summaryBelowAppBar
-              ? "type-callout text-ink-2 px-4 ios:mt-2.5 android:mt-0"
-              : "type-callout text-ink-2 px-4 ios:mt-2.5 android:-mt-3"
-          }
+          className="type-callout text-ink-2 px-4 ios:mt-2.5 android:-mt-3"
           maxFontSizeMultiplier={1.5}
           accessible
           accessibilityLabel={summaryA11y}

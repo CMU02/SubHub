@@ -1,9 +1,9 @@
-// 분석 v2 (DESIGN.md Layout → Tab screens, Components → Analytics Ranking)
-// 큰 제목(iOS) / 탑 앱 바(Android) → 요약 줄 "이번 달 ₩81,680 · 연간 ₩980,160" (+ 환율 안내)
-// → 구독별 | 카테고리별 세그먼트 → 한 줄 인사이트 → "비싼 순 · n개" 카드(비율 막대, 누적 비율, 70% 울타리)
-// 구독이 없으면 빈 카드와 "구독 추가하기"
-import { useScrollToTop } from "@react-navigation/native";
-import { Fragment, useEffect, useRef } from "react";
+// 분석 (DESIGN.md "Analytics Shares")
+// "분석" → 큰 제목이 곧 결론 "상위 3개가 지출의 70%예요" → "한 달 ₩81,680 · 연간 ₩980,160" (+ 환율 안내)
+// → 구독별 | 카테고리별 → 비율 막대 카드 → 비싼 순 목록
+// 금액은 서로 비교할 수 있게 모두 표시 통화의 한 달 금액. 원래 금액이 다르면 그 아래에 작게 씀
+import { useIsFocused, useScrollToTop } from "@react-navigation/native";
+import { useEffect, useRef, useState } from "react";
 import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,26 +11,35 @@ import AddMethodSheet from "../../components/AddMethodSheet";
 import AIPhotoLimitSheet from "../../components/AIPhotoLimitSheet";
 import AnalyticsEmptyCard from "../../components/AnalyticsEmptyCard";
 import Button from "../../components/Button";
-import CumulativeFence from "../../components/CumulativeFence";
+import CategoryRow, { CategoryTile, FoldedTile } from "../../components/CategoryRow";
+import IconTile from "../../components/IconTile";
 import InlineTitleBar from "../../components/InlineTitleBar";
-import InsightBanner from "../../components/InsightBanner";
-import RankRow from "../../components/RankRow";
+import ListGroup from "../../components/ListGroup";
 import Segmented from "../../components/Segmented";
-import TabHeader from "../../components/TabHeader";
-import type { CategoryRank, Ranking, SubscriptionRank } from "../../domain/analytics";
+import ShareChart from "../../components/ShareChart";
+import SubscriptionRow from "../../components/SubscriptionRow";
+import {
+  buildShareChart,
+  type CategoryRank,
+  type Ranking,
+  type ShareChart as ShareChartModel,
+  type SubscriptionRank,
+} from "../../domain/analytics";
 import { type DisplayCurrency, formatMoney } from "../../domain/money";
 import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
 import { andParticle, subjectParticle } from "../../utils/koreanParticle";
 import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
-import { templateParts } from "../../utils/templateParts";
 import type { AnalyticsData } from "./useAnalyticsData";
 
 const IS_ANDROID = Platform.OS === "android";
 
 // 개발 빌드에서 맨 아래로 스크롤해 보는 확인용 플래그
 const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_TO_END : false;
+
+// 큰 제목이 다 가려지는 스크롤 위치: 위 여백 4 + "분석" 24 + 큰 제목 두 줄 68
+const TITLE_BOTTOM = 96;
 
 export type AnalyticsView = "subscription" | "category";
 
@@ -89,18 +98,34 @@ const insightText = (
     : t("analytics.insightCategoryTop", { count, percent });
 };
 
-/** 금액 아래 줄: 표시 통화와 다르면 "≈ ₩29,000"(월 환산), 연간·주간이면 원래 결제 금액 "연 ₩240,000" */
-const subscriptionSubLines = (item: SubscriptionRank, display: DisplayCurrency, t: T): string[] => {
-  const lines: string[] = [];
-  if (item.currency !== display) {
-    lines.push(t("home.list.converted", { amount: formatMoney(item.monthly, display) }));
-  }
+/** 금액 아래 줄: 실제로 결제하는 금액이 한 달 금액과 다를 때 "$20.00" / "연 ₩240,000" */
+const billedAmount = (item: SubscriptionRank, display: DisplayCurrency, t: T) => {
+  const amount = formatMoney(item.subscription.price, item.currency);
   if (item.cycle !== "monthly") {
-    const amount = formatMoney(item.subscription.price, item.currency);
-    lines.push(t(item.cycle === "yearly" ? "analytics.perYear" : "analytics.perWeek", { amount }));
+    return t(item.cycle === "yearly" ? "analytics.perYear" : "analytics.perWeek", { amount });
   }
-  return lines;
+  return item.currency === display ? undefined : amount;
 };
+
+/** 묶음 금액 한 문장: "상위 3개 57,400원, 나머지 3개 24,280원" */
+const chartA11y = (
+  { leading, rest }: Pick<ShareChartModel<SubscriptionRank>, "leading" | "rest">,
+  display: DisplayCurrency,
+  t: T,
+): string =>
+  [
+    t("analytics.chartTopA11y", {
+      count: String(leading.count),
+      amount: spokenMoney(leading.amount, display, t),
+    }),
+    rest &&
+      t("analytics.chartRestA11y", {
+        count: String(rest.count),
+        amount: spokenMoney(rest.amount, display, t),
+      }),
+  ]
+    .filter(Boolean)
+    .join(", ");
 
 export default function AnalyticsScreen({
   data,
@@ -136,93 +161,132 @@ export default function AnalyticsScreen({
   const hasData = ready && !error && model.count > 0;
   const isEmpty = ready && !error && model.count === 0;
 
-  // 요약 줄: 이번 달 금액만 강조, 연간은 ink-2. 금액은 표시 통화(설정 → 통화)
   const display = model.display;
   const monthly = formatMoney(model.monthly, display);
-  const yearly = formatMoney(model.yearly, display);
-  const summaryParts = hasData
-    ? templateParts(t("analytics.summary"), { monthly, yearly }).map((part) =>
-        part.param === "monthly" ? part : { text: part.text },
-      )
-    : undefined;
-  const summaryA11y = t("analytics.summaryA11y", {
-    monthly: spokenMoney(model.monthly, display, t),
-    yearly: spokenMoney(model.yearly, display, t),
-  });
 
   // 표시 통화와 다른 통화가 합계에 들어가면 쓴 환율 안내 (홈과 같은 문구)
   const fxNote = totalsFxNote(model, rates, t);
 
   const ranking = view === "subscription" ? model.bySubscription : model.byCategory;
+  // 비교할 것이 없으면(구독 하나) 결론 대신 한 달 금액을 말하고, 요약 줄에는 연간만 남김
   const insight = hasData ? insightText(view, ranking, t, locale) : undefined;
-  const percentParams = (share: number, cumulative: number) => ({
-    shareLabel: t("analytics.share", { percent: String(share) }),
-    cumulativeLabel: t("analytics.cumulative", { percent: String(cumulative) }),
-  });
+  const headline = hasData
+    ? (insight ?? t("analytics.headlineTotal", { monthly }))
+    : isEmpty
+      ? t("analytics.emptyTitle")
+      : undefined;
+  const summaryOf = (money: (amount: number) => string, key: string) => {
+    const amounts = { monthly: money(model.monthly), yearly: money(model.yearly) };
+    return t(insight ? key : "home.summaryYearly", amounts);
+  };
+  const percent = (share: number) => t("analytics.share", { percent: String(share) });
+
+  const chart = hasData
+    ? view === "subscription"
+      ? buildShareChart(model.bySubscription, model.monthly, display)
+      : buildShareChart(model.byCategory, model.monthly, display)
+    : null;
+  const chartBars = chart?.bars.map(({ key, item, folded, ratio, leading, share }) => ({
+    key,
+    ratio,
+    leading,
+    label: percent(share),
+    tile: !item ? (
+      <FoldedTile label={t("home.blocks.moreShort", { count: String(folded) })} />
+    ) : "subscription" in item ? (
+      <IconTile size="xs" color={item.subscription.color} icon={item.subscription.icon} />
+    ) : (
+      <CategoryTile size="xs" category={item.category} />
+    ),
+  }));
+  // 막대는 이 탭을 처음 볼 때 한 번 자람 (보이지 않는 동안 미리 그려져도 기다림)
+  const focused = useIsFocused();
+  const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    if (focused && hasData) setOpened(true);
+  }, [focused, hasData]);
 
   const rows =
     view === "subscription"
-      ? model.bySubscription.items.map((item, i) => {
+      ? model.bySubscription.items.map((item) => {
           const sub = item.subscription;
           return (
-            <RankRow
+            <SubscriptionRow
               key={item.key}
               name={sub.serviceName}
-              amount={formatMoney(item.monthlyPrice, item.currency)}
-              subLines={subscriptionSubLines(item, display, t)}
-              colors={item.members.map((m) => m.color)}
-              segments={item.members.map((m) => ({ color: m.color, weight: 1 }))}
-              barRatio={item.barRatio}
-              {...percentParams(item.share, item.cumulative)}
-              topRule={i > 0 && i - 1 !== ranking.fenceIndex}
+              detail={percent(item.share)}
+              amount={formatMoney(item.monthly, display)}
+              converted={billedAmount(item, display, t)}
+              color={sub.color}
+              icon={sub.icon}
               onPress={() => onOpenSubscription(sub.id)}
               accessibilityLabel={t("analytics.rowA11y", {
                 name: sub.serviceName,
                 amount: spokenMoney(item.monthly, display, t),
                 share: String(item.share),
-                cumulative: String(item.cumulative),
               })}
             />
           );
         })
-      : model.byCategory.items.map((item, i) => {
+      : model.byCategory.items.map((item) => {
           const name = categoryLabel(item, t);
           const count = item.members.length;
           return (
-            <RankRow
+            <CategoryRow
               key={item.key}
+              category={item.category}
               name={name}
-              countLabel={countText(count, t)}
+              detail={`${percent(item.share)} · ${countText(count, t)}`}
               amount={formatMoney(item.monthly, display)}
-              colors={item.members.map((m) => m.color)}
-              segments={item.members.map((m) => ({ color: m.color, weight: m.monthly }))}
-              barRatio={item.barRatio}
-              {...percentParams(item.share, item.cumulative)}
-              topRule={i > 0 && i - 1 !== ranking.fenceIndex}
               accessibilityLabel={t("analytics.categoryRowA11y", {
                 name,
                 count: String(count),
                 amount: spokenMoney(item.monthly, display, t),
                 share: String(item.share),
-                cumulative: String(item.cumulative),
               })}
             />
           );
         });
 
-  const fencePercent =
-    ranking.fenceIndex != null ? ranking.items[ranking.fenceIndex].cumulative : 0;
-
   const content = (
     <>
-      <TabHeader
-        title={title}
-        summary={summaryParts}
-        summaryA11y={summaryA11y}
-        note={fxNote}
-        summaryBelowAppBar
-        onLongPressTitle={devCycleSample}
-      />
+      <View className="px-5 ios:pt-1 android:pt-3">
+        <Text
+          className="type-headline text-ink-2"
+          accessibilityRole="header"
+          maxFontSizeMultiplier={1.3}
+          onLongPress={devCycleSample}
+        >
+          {title}
+        </Text>
+        {headline ? (
+          <Text
+            className="type-title text-ink mt-0.5"
+            lineBreakStrategyIOS="hangul-word"
+            maxFontSizeMultiplier={1.3}
+            accessibilityLabel={headline.replace("\n", " ")}
+          >
+            {headline}
+          </Text>
+        ) : null}
+        {hasData ? (
+          <Text
+            className="type-callout text-ink-2 mt-2.5"
+            maxFontSizeMultiplier={1.5}
+            accessibilityLabel={summaryOf(
+              (amount) => spokenMoney(amount, display, t),
+              "analytics.summaryA11y",
+            )}
+          >
+            {summaryOf((amount) => formatMoney(amount, display), "analytics.summary")}
+          </Text>
+        ) : null}
+        {hasData && fxNote ? (
+          <Text className="type-footnote text-ink-3 mt-1" maxFontSizeMultiplier={1.5}>
+            {fxNote}
+          </Text>
+        ) : null}
+      </View>
 
       {error ? (
         <View className="mx-4 mt-3 p-4 rounded-panel bg-surface gap-3">
@@ -234,7 +298,6 @@ export default function AnalyticsScreen({
       {isEmpty ? (
         <View className="mt-6">
           <AnalyticsEmptyCard
-            title={t("analytics.emptyTitle")}
             subtitle={t("emptyState.noSubscriptions.subtitle")}
             actionLabel={t("emptyState.noSubscriptions.action")}
             onAction={add.openAddMethodSheet}
@@ -244,7 +307,7 @@ export default function AnalyticsScreen({
 
       {hasData ? (
         <>
-          <View className="mt-4 px-4 ios:gap-2 android:gap-4">
+          <View className="mt-3 px-4">
             <Segmented
               options={[
                 { value: "subscription", label: t("analytics.bySubscription") },
@@ -253,32 +316,17 @@ export default function AnalyticsScreen({
               value={view}
               onChange={onChangeView}
             />
-            {insight ? <InsightBanner text={insight} /> : null}
           </View>
-
-          <View className="mx-4 mt-3 pt-4 pb-1 gap-1 rounded-panel bg-surface overflow-hidden">
-            <View className="px-4 flex-row items-center justify-between gap-3">
-              <Text className="type-callout-strong text-ink" accessibilityRole="header">
-                {t("analytics.cardTitle")}
-              </Text>
-              <Text className="type-footnote-medium text-ink-3">
-                {countText(ranking.items.length, t)}
-              </Text>
-            </View>
-            {rows.map((row, i) => (
-              <Fragment key={row.key}>
-                {row}
-                {i === ranking.fenceIndex ? (
-                  <CumulativeFence
-                    label={t("analytics.fence", { percent: String(fencePercent) })}
-                    accessibilityLabel={t("analytics.fenceA11y", {
-                      percent: String(fencePercent),
-                    })}
-                  />
-                ) : null}
-              </Fragment>
-            ))}
-          </View>
+          {chart && chartBars ? (
+            <ShareChart
+              bars={chartBars}
+              leadingAmount={formatMoney(chart.leading.amount, display)}
+              restAmount={chart.rest ? formatMoney(chart.rest.amount, display) : null}
+              opened={opened}
+              accessibilityLabel={chartA11y(chart, display, t)}
+            />
+          ) : null}
+          <ListGroup className="mt-4">{rows}</ListGroup>
         </>
       ) : null}
     </>
@@ -320,7 +368,12 @@ export default function AnalyticsScreen({
             {content}
           </Animated.ScrollView>
           {/* 큰 제목이 가려지면 inline 제목, 상태 표시줄 자리는 늘 바탕색 */}
-          <InlineTitleBar title={title} topInset={insets.top} scrollY={scrollY} />
+          <InlineTitleBar
+            title={title}
+            topInset={insets.top}
+            scrollY={scrollY}
+            collapseAt={TITLE_BOTTOM}
+          />
         </>
       )}
 
