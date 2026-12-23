@@ -3,10 +3,10 @@
 // - 저장·삭제 뒤에는 이 구독의 결제 알림을 취소하고(삭제), 다시 예약함(저장. 알림이 꺼져 있으면 예약하지 않음)
 // - 개발 빌드에서 id가 "dev-"로 시작하면 devSample의 메모리 목록만 씀 (저장소·알림을 건드리지 않음)
 import { useCallback, useEffect, useRef, useState } from "react";
-import { startOfDay } from "../../domain/billing";
 import type { DisplayCurrency } from "../../domain/money";
 import { hasUnseenPriceChange } from "../../domain/priceChange";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
+import { useToday } from "../../hooks/useToday";
 import {
   cancelPaymentNotification,
   schedulePaymentNotification,
@@ -57,7 +57,7 @@ export function useSubscriptionDetail(subscriptionId: string): DetailData {
   const { displayCurrency } = useDisplayCurrency();
 
   // 화면을 여는 동안 오늘은 고정 (렌더마다 새 Date를 만들지 않게)
-  const [realToday] = useState(() => startOfDay(new Date()));
+  const realToday = useToday();
   const [status, setStatus] = useState<DetailStatus>("loading");
   const [stored, setStored] = useState<Subscription | null>(null);
   const [initialMode] = useState<DetailMode>(() =>

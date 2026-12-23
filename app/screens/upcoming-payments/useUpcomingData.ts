@@ -2,9 +2,9 @@
 
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useState } from "react";
-import { startOfDay } from "../../domain/billing";
 import type { DisplayCurrency } from "../../domain/money";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
+import { useToday } from "../../hooks/useToday";
 import { useDisplayCurrency } from "../../stores/useSettingsStore";
 import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import { type ExchangeRates, FALLBACK_RATES } from "../../types/Currency";
@@ -35,8 +35,6 @@ export interface UpcomingData {
   devCycleSample?: () => void;
 }
 
-const sameDay = (a: Date, b: Date) => a.getTime() === b.getTime();
-
 export function useUpcomingData(): UpcomingData {
   const subscriptions = useSubscriptionStore((s) => s.subscriptions);
   const error = useSubscriptionStore((s) => s.error);
@@ -44,14 +42,12 @@ export function useUpcomingData(): UpcomingData {
   const { rates } = useExchangeRate();
   const { displayCurrency, loaded: currencyLoaded } = useDisplayCurrency();
   const [ready, setReady] = useState(false);
-  const [today, setToday] = useState(() => startOfDay(new Date()));
+  const today = useToday();
   const dev = useDevUpcomingSample();
 
-  // 화면에 돌아올 때마다 다시 읽고, 자정이 지났으면 오늘을 바꿈
+  // 화면에 돌아올 때마다 다시 읽음
   useFocusEffect(
     useCallback(() => {
-      const now = startOfDay(new Date());
-      setToday((prev) => (sameDay(prev, now) ? prev : now));
       loadSubscriptions().finally(() => setReady(true));
     }, [loadSubscriptions]),
   );
