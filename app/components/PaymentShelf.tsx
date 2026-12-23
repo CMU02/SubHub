@@ -13,13 +13,7 @@ import {
   Text,
   View,
 } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
-import { EASE, MOTION } from "../constants/motion";
+import { useReducedMotion, useSharedValue } from "react-native-reanimated";
 import type { HomePayment } from "../domain/home";
 import { BLOCK, buildDayBlocks, type DayBlock, shelfScrollOffset } from "../domain/homeBlocks";
 import { currencySymbol, type DisplayCurrency, formatFigure } from "../domain/money";
@@ -28,6 +22,7 @@ import { dateParams } from "../utils/dayLabel";
 import { spokenMoney } from "../utils/subscriptionLabels";
 import DayPaymentsSheet from "./DayPaymentsSheet";
 import PaymentBlock from "./PaymentBlock";
+import ProgressTrack from "./ProgressTrack";
 import RollingFigure from "./RollingFigure";
 
 interface PaymentShelfProps {
@@ -167,13 +162,8 @@ function DueByDay({
   accessibilityLabel: string;
 }) {
   const { t } = useTranslation();
-  const reduceMotion = useReducedMotion();
   const share = block.share ?? 0;
   const fill = useSharedValue(share);
-  useEffect(() => {
-    fill.set(withTiming(share, { duration: reduceMotion ? 0 : MOTION.block, easing: EASE }));
-  }, [share, fill, reduceMotion]);
-  const fillStyle = useAnimatedStyle(() => ({ width: `${fill.get()}%` }));
 
   return (
     <View className="px-5 mt-5" accessible accessibilityLabel={accessibilityLabel}>
@@ -200,8 +190,13 @@ function DueByDay({
           </Text>
         )}
       </View>
-      <View className="mt-2 h-1.5 rounded-full bg-control-fill overflow-hidden">
-        <Animated.View className="h-full rounded-full bg-brand" style={fillStyle} />
+      <View className="mt-2">
+        <ProgressTrack
+          percent={share}
+          fill={fill}
+          fillClassName="bg-brand"
+          trackClassName="bg-control-fill"
+        />
       </View>
     </View>
   );

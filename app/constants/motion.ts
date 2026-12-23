@@ -11,4 +11,6 @@ export const MOTION = {
   menuClose: 260,
   /** 탭 선택 표시 이동 */
   tab: 260,
+  /** 상세가 밀려 들어오는 동안 막대가 기다리는 시간 */
+  enter: 240,
 } as const;
