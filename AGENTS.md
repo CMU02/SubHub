@@ -22,10 +22,11 @@ bun run typecheck      # 전체 tsc
 bun run check          # Biome 린트+포맷 검사
 bun run check:fix      # 자동 수정
 cd app && bun test     # 도메인 테스트 (bun test)
+cd server && bun test  # 서버 테스트
 cd app && bun run start  # Metro (dev client)
 ```
 
-- 작업을 마치기 전에 `typecheck`, `check`, `bun test`를 모두 통과시킨다.
+- 작업을 마치기 전에 `typecheck`, `check`, `bun test`를 모두 통과시킨다. PR에서는 CI가 같은 검사를 다시 돌린다.
 - E2E: `app/.maestro/*.yaml` (Maestro).
 
 ## 디자인
@@ -50,6 +51,7 @@ cd app && bun run start  # Metro (dev client)
 - 논리 단위로 나눠 커밋. 포맷 변경과 동작 변경을 섞지 않는다.
 - AI 서명·`Co-Authored-By`·세션 트레일러를 넣지 않는다.
 - 푸시는 요청받았을 때만.
+- `main`에는 직접 푸시하지 않는다. 브랜치에서 PR을 만들고 CI(`.github/workflows/ci.yml`의 `checks`)가 통과한 뒤 합친다.
 
 ## 빌드·출시
 
