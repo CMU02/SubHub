@@ -7,6 +7,7 @@
 // - 화면 읽기: iOS는 나타날 때 읽어 주고, Android는 live region으로 읽힘
 // - 움직임: 아래에서 살짝 올라오며 나타나고 흐려지며 사라짐. 동작 줄이기가 켜져 있으면 흐려지기만 함
 // HeroUI Toast는 자체 쌓기·밀어 닫기·위치 규칙을 가져 Figma 캡슐·막대와 맞추기 어려워 Reanimated로 그림
+
 import { CircleCheck } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Platform, Text, View } from "react-native";

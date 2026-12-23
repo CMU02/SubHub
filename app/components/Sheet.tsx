@@ -5,6 +5,7 @@
 // - 안에 SheetScrollView가 있으면, 키보드가 올라와 내용이 남은 높이를 넘을 때 시트가 화면 위(안전 영역 아래)까지만
 //   커지고 SheetScrollView 부분만 줄어들어 스크롤됨 (없으면 줄지 않고 위쪽이 화면 밖으로 밀려남)
 // HeroUI BottomSheet는 네이티브 모듈(TrueSheet)이 있어야 해서 RN Modal + Reanimated + Gesture Handler로 그림
+
 import { X } from "lucide-react-native";
 import {
   createContext,
@@ -241,6 +242,8 @@ export default function Sheet({
               ]}
               onLayout={(e) => sheetHeight.set(e.nativeEvent.layout.height)}
               accessibilityViewIsModal
+              // VoiceOver 닫기 제스처(두 손가락 Z)
+              onAccessibilityEscape={requestClose}
               accessibilityLabel={accessibilityLabel}
             >
               {IS_ANDROID ? (

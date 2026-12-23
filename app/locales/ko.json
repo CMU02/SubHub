@@ -533,6 +533,7 @@
       "emptyTitle": "아직 구독이 없어요",
       "emptySubtitle": "첫 구독을 추가해 보세요",
       "a11yBlock": "{{date}}, {{names}}, {{amount}}, {{when}}",
+      "a11yExpanded": "펼쳐짐",
       "a11yToday": "오늘 결제",
       "a11yInDays": "{{days}}일 후",
       "a11yInDaysOne": "{{days}}일 후",

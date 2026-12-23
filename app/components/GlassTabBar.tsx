@@ -4,6 +4,7 @@
 // - 메뉴 바깥을 누르거나 ×, VoiceOver의 닫기 제스처로 닫힘
 // - 동작 줄이기에서는 움직임 없이 바로 바뀜
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import { useIsFocused } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import {
   CalendarClock,
@@ -105,10 +106,11 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: 탭이 바뀔 때마다 실행
   useEffect(() => closeAddMethodSheet(), [state.index, closeAddMethodSheet]);
 
-  // 열리면 첫 항목으로, 닫히면 추가 버튼으로 VoiceOver 초점을 옮김
+  // 열리면 첫 항목으로, 닫히면 추가 버튼으로 VoiceOver 초점을 옮김.
+  // 항목을 골라 다른 화면이나 횟수 소진 시트가 떴으면 가려진 버튼으로 옮기지 않음
   const firstItemRef = useRef<ComponentRef<typeof View>>(null);
   const addButtonRef = useRef<ComponentRef<typeof View>>(null);
-  useMenuFocus(open, firstItemRef, addButtonRef);
+  useMenuFocus(open, firstItemRef, addButtonRef, useIsFocused() && !add.showLimitModal);
 
   const toggle = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

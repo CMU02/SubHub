@@ -27,6 +27,8 @@ interface AddFabMenuProps {
   onSelectManual: () => void;
   onSelectPreset: () => void;
   aiPhotoCount: number;
+  /** 횟수 소진 시트가 위에 떠 있음. 메뉴가 닫혀도 초점을 가려진 FAB로 옮기지 않음 */
+  covered: boolean;
   /** 화면 아래에서 FAB까지 */
   bottom: number;
   /** Snackbar가 떠 있는 동안 올릴 높이 */
@@ -41,6 +43,7 @@ export default function AddFabMenu({
   onSelectManual,
   onSelectPreset,
   aiPhotoCount,
+  covered,
   bottom,
   lift,
 }: AddFabMenuProps) {
@@ -64,7 +67,7 @@ export default function AddFabMenu({
 
   const firstItemRef = useRef<ComponentRef<typeof View>>(null);
   const fabRef = useRef<ComponentRef<typeof View>>(null);
-  useMenuFocus(open, firstItemRef, fabRef, useIsFocused());
+  useMenuFocus(open, firstItemRef, fabRef, useIsFocused() && !covered);
 
   const liftStyle = useAnimatedStyle(() => ({
     transform: [

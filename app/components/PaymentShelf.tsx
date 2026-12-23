@@ -105,7 +105,11 @@ export default function PaymentShelf({
 
   const select = (b: DayBlock<HomePayment>) => {
     setSelectedKey(b.key);
-    AccessibilityInfo.announceForAccessibility(untilLabel(b));
+    // 여러 개인 날은 초점이 합계 줄로 옮겨 가며 펼쳐짐을 읽으므로(PaymentBlock) 안내를 겹치지 않음
+    if (b.members.length > 1) return;
+    AccessibilityInfo.announceForAccessibility(
+      `${t("home.blocks.a11yExpanded")}, ${untilLabel(b)}`,
+    );
   };
 
   return (

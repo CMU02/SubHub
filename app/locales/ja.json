@@ -534,6 +534,7 @@
       "emptyTitle": "まだサブスクがありません",
       "emptySubtitle": "最初のサブスクを追加しましょう",
       "a11yBlock": "{{date}}、{{names}}、{{amount}}、{{when}}",
+      "a11yExpanded": "展開中",
       "a11yToday": "本日支払い",
       "a11yInDays": "{{days}}日後",
       "a11yInDaysOne": "{{days}}日後",

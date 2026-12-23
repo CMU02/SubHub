@@ -1,10 +1,10 @@
 // 결제 블록 하나 = 하루 (DESIGN.md "Payment Blocks")
 // - 접힘: 폭 44, 높이는 그날 금액. 구독 색을 옅게 섞은 면 위에 아이콘. 같은 날 여러 개면 층으로 쌓음
 // - 펼침: 폭 204, 높이 220. 하나면 이름·금액·D-n, 여러 개면 맨 위에 합계 줄, 아래에 구독 줄
-// - 접힌 블록은 통째로 버튼 하나, 펼친 블록은 안의 줄이 각각 버튼
+// - 접힌 블록은 통째로 버튼 하나. 펼치면 하나인 날은 같은 버튼이 상세로 가고, 여러 개인 날은 안의 줄이 각각 버튼
 // 치수와 층 높이 계산은 domain/homeBlocks.ts
-import { useEffect } from "react";
-import { Pressable, Text, View } from "react-native";
+import { type ComponentRef, type Ref, useEffect, useRef } from "react";
+import { AccessibilityInfo, Pressable, Text, View } from "react-native";
 import Animated, {
   interpolate,
   interpolateColor,
@@ -50,6 +50,8 @@ const FIXED = { maxFontSizeMultiplier: 1.2, numberOfLines: 1 } as const;
 const CLOSED_TILE = 28;
 const CLOSED_INSET = 8;
 const OPEN_INSET = 16;
+// 펼친 합계 줄이 스크린 리더 초점을 받을 수 있게 된 뒤에 옮김
+const FOCUS_DELAY_MS = 120;
 
 /** 환산할 수 있으면 표시 통화, 없으면 원래 통화 금액 */
 const amountLabel = (p: HomePayment, display: DisplayCurrency): string =>
@@ -137,27 +139,39 @@ export default function PaymentBlock({
       amount: amountText,
       when,
     });
+  const openLabel = `${blockLabel}, ${t("home.blocks.a11yExpanded")}`;
   const paymentLabel = (p: HomePayment) =>
     `${status(p)}${p.name}, ${spokenAmount(p, display, t)}, ${when}`;
+
+  // 펼침은 라벨로 알림: accessibilityState는 iOS가 접힘을 읽지 않고, Android는 쓰지 않는 접기 동작을 더함.
+  // 하나인 날은 펼쳐도 덮개 버튼이 그대로 남아 스크린 리더 초점이 유지됨.
+  // 여러 개인 날은 덮개가 사라지고 안의 줄이 드러나므로 맨 위 합계 줄로 초점을 옮김
+  const single = block.members.length === 1;
+  const headerRef = useRef<ComponentRef<typeof View>>(null);
+  const selectDay = () => {
+    onSelect();
+    if (single) return;
+    setTimeout(() => {
+      if (headerRef.current) AccessibilityInfo.sendAccessibilityEvent(headerRef.current, "focus");
+    }, FOCUS_DELAY_MS);
+  };
 
   return (
     <Animated.View style={columnStyle} className="items-center">
       <View className="self-stretch justify-end" style={{ height: BLOCK.height }}>
         <Animated.View style={blockStyle} className="overflow-hidden">
-          {/* 접혀 있을 때는 안쪽 줄 대신 아래의 덮개 버튼 하나만 읽힘 */}
+          {/* 접혀 있을 때와 하나인 날은 안쪽 대신 아래의 덮개 버튼 하나만 읽힘 */}
           <View
             className="flex-1"
-            importantForAccessibility={open ? "auto" : "no-hide-descendants"}
-            accessibilityElementsHidden={!open}
+            importantForAccessibility={open && !single ? "auto" : "no-hide-descendants"}
+            accessibilityElementsHidden={!open || single}
           >
-            {block.members.length === 1 ? (
+            {single ? (
               <SingleLayer
                 payment={first}
                 amount={amountLabel(first, display)}
                 dday={dday}
                 progress={progress}
-                onPress={() => onOpenSubscription(first.subscriptionId)}
-                accessibilityLabel={blockLabel}
               />
             ) : (
               <StackedLayers
@@ -169,18 +183,18 @@ export default function PaymentBlock({
                 onOpenSubscription={onOpenSubscription}
                 onOpenDay={onOpenDay}
                 paymentLabel={paymentLabel}
-                headerLabel={blockLabel}
+                headerLabel={openLabel}
+                headerRef={headerRef}
               />
             )}
           </View>
-          {open ? null : (
+          {open && !single ? null : (
             <Pressable
-              onPress={onSelect}
+              onPress={open ? () => onOpenSubscription(first.subscriptionId) : selectDay}
               accessibilityRole="button"
-              accessibilityLabel={blockLabel}
-              accessibilityHint={t("home.blocks.a11yOpenDay")}
-              accessibilityState={{ expanded: false }}
-              className="absolute inset-0 active:bg-ink/10"
+              accessibilityLabel={open ? openLabel : blockLabel}
+              accessibilityHint={t(open ? "home.blocks.a11yOpenDetail" : "home.blocks.a11yOpenDay")}
+              className={`absolute inset-0 ${open ? "active:bg-ink/5" : "active:bg-ink/10"}`}
             />
           )}
         </Animated.View>
@@ -224,17 +238,12 @@ function SingleLayer({
   amount,
   dday,
   progress,
-  onPress,
-  accessibilityLabel,
 }: {
   payment: HomePayment;
   amount: string;
   dday: string;
   progress: SharedValue<number>;
-  onPress: () => void;
-  accessibilityLabel: string;
 }) {
-  const { t } = useTranslation();
   const tint = useTintStyle(payment.color, progress);
   const info = useInfoStyle(progress);
   const tile = useAnimatedStyle(() => {
@@ -250,34 +259,26 @@ function SingleLayer({
   });
   return (
     <Animated.View style={tint} className="flex-1">
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-        accessibilityHint={t("home.blocks.a11yOpenDetail")}
-        className="flex-1 active:bg-ink/5"
+      <Animated.View className="absolute top-0 left-0" style={[tile, TOP_LEFT]}>
+        <IconTile size="block" color={payment.color} icon={payment.icon} />
+      </Animated.View>
+      <Animated.View
+        className="absolute left-0 bottom-0 p-4 justify-between"
+        style={[info, { width: BLOCK.expanded, height: BLOCK.height }]}
       >
-        <Animated.View className="absolute top-0 left-0" style={[tile, TOP_LEFT]}>
-          <IconTile size="block" color={payment.color} icon={payment.icon} />
-        </Animated.View>
-        <Animated.View
-          className="absolute left-0 bottom-0 p-4 justify-between"
-          style={[info, { width: BLOCK.expanded, height: BLOCK.height }]}
-        >
-          <Text {...FIXED} className="type-countdown text-ink text-right mt-1 ml-12">
-            {dday}
+        <Text {...FIXED} className="type-countdown text-ink text-right mt-1 ml-12">
+          {dday}
+        </Text>
+        <View>
+          <StatusChip payment={payment} />
+          <Text {...FIXED} className="type-headline text-ink mt-1">
+            {payment.name}
           </Text>
-          <View>
-            <StatusChip payment={payment} />
-            <Text {...FIXED} className="type-headline text-ink mt-1">
-              {payment.name}
-            </Text>
-            <Text {...FIXED} adjustsFontSizeToFit className="type-title text-ink">
-              {amount}
-            </Text>
-          </View>
-        </Animated.View>
-      </Pressable>
+          <Text {...FIXED} adjustsFontSizeToFit className="type-title text-ink">
+            {amount}
+          </Text>
+        </View>
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -292,6 +293,7 @@ function StackedLayers({
   onOpenDay,
   paymentLabel,
   headerLabel,
+  headerRef,
 }: {
   block: DayBlock<HomePayment>;
   closedHeight: number;
@@ -302,6 +304,7 @@ function StackedLayers({
   onOpenDay: () => void;
   paymentLabel: (p: HomePayment) => string;
   headerLabel: string;
+  headerRef: Ref<ComponentRef<typeof View>>;
 }) {
   const { t } = useTranslation();
   const info = useInfoStyle(progress);
@@ -324,6 +327,7 @@ function StackedLayers({
         <Animated.View
           className="flex-row items-center justify-between px-4"
           style={[info, { width: BLOCK.expanded, height: BLOCK.header }]}
+          ref={headerRef}
           accessible
           accessibilityRole="header"
           accessibilityLabel={headerLabel}
@@ -381,7 +385,12 @@ function StackedLayers({
           amount={block.restTotal == null ? "" : formatMoney(block.restTotal, display)}
           progress={progress}
           onPress={onOpenDay}
-          accessibilityLabel={t("home.blocks.a11yMore", { count: restCount })}
+          accessibilityLabel={[
+            t("home.blocks.a11yMore", { count: restCount }),
+            block.restTotal == null ? null : spokenMoney(block.restTotal, display, t),
+          ]
+            .filter(Boolean)
+            .join(", ")}
         />
       ) : null}
     </>

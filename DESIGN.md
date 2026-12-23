@@ -624,7 +624,7 @@ The next 30 days (today plus 29) as one horizontal shelf, 220 tall, with 6 betwe
 - **States:** "요금 변경" (changed-ink) and "방금 추가" (brand-ink) sit on a surface chip on an open single block, or replace the count on an open multi-payment block. A closed block with a price change has a changed-ink dot beside its date.
 - **Empty:** no subscriptions gives a surface card with "아직 구독이 없어요", then Primary "AI 사진 촬영" and Outline "직접 입력". Subscriptions but no payment within 30 days gives a one-line surface card.
 - **Unconvertible amounts** keep their own currency on the block and stay out of the day's total.
-- **Accessibility:** a closed block is one button ("11월 25일 수요일, 쿠팡 와우, 7,890원, 2일 후"). Opening it announces the due-by-day sentence. An open block exposes each row.
+- **Accessibility:** a closed block is one button ("11월 25일 수요일, 쿠팡 와우, 7,890원, 2일 후"). An open block adds "펼쳐짐" to its label. A single payment stays the same button when it opens, so screen reader focus is kept, and the due-by-day sentence is announced. A multi-payment day exposes each row and moves focus to its total row. The folded row reads its count and amount.
 
 ### Detail Block
 The open Home block grown to the full width, in the same open tint. Everything on it is ink. The numbers come from `domain/detail.ts`.
@@ -644,7 +644,7 @@ One easing, `cubic-bezier(0.22, 1, 0.36, 1)`, and values in `app/constants/motio
 - **Analytics bars:** grow from the ground the first time the tab is seen, left to right, 40ms apart. Switching 구독별 / 카테고리별 moves each bar from its height to the new one.
 - **Calendar:** the selection ring slides from the last chosen day to the new one (260ms), and the list under it fades in with that day's payments. Changing the month only fades the list.
 - **Tab bubble:** 260ms slide to the selected tab.
-- **Reduce Motion:** all of these change instantly, and the shelf jumps instead of scrolling.
+- **Reduce Motion:** all of these change instantly, and the shelf jumps instead of scrolling. It follows the setting while the app is running (`hooks/useReduceMotion.ts`).
 - Settings has no motion of its own. Nothing loops.
 
 ### Total Block
@@ -709,7 +709,7 @@ The build uses four selection marks, chosen by control type:
   - The selected item gets a glass-pill bubble (radius 27) that slides between tabs, with icon and label in brand-ink. Other items are ink.
   - Lucide icons: house, calendar-clock, chart-column, settings.
   - Before iOS 26, the capsule is surface-sheet with a 1px outline and the add button is solid mint.
-- **Add menu (iOS):** touching add grows the capsule from 62 to 156. Tab labels fade first, the menu fades in late, the capsule narrows 5% midway and the plus turns into ×. Three tiles: AI 사진 촬영 (mint), 직접 입력 and 인기 서비스, over "AI 촬영 n회 남음 · 일주일마다 충전돼요". Outside tap, × or the VoiceOver escape gesture closes it. Fade only what sits on the glass, never the glass itself.
+- **Add menu (iOS):** touching add grows the capsule from 62 to 160. Tab labels fade first, the menu fades in late, the capsule narrows 5% midway and the plus turns into ×. Three tiles: AI 사진 촬영 (mint), 직접 입력 and 인기 서비스, over "AI 촬영 n회 남음 · 일주일마다 충전돼요". Outside tap, × or the VoiceOver escape gesture closes it. Fade only what sits on the glass, never the glass itself.
 - **Android Navigation Bar:** the same four destinations on surface-2, with no shadow.
   - The active item gets a brand-container pill, a filled Material icon and a Caption Strong label.
   - Inactive items get outlined icons and ink-2 Caption labels.

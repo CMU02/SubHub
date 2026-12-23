@@ -50,7 +50,7 @@ env:
 - waitForAnimationToEnd
 
 # ---------- 흐름 1: 검색해서 바로 추가 ----------
-# 홈의 추가 버튼(iOS 위쪽 [+], Android FAB) → 추가 방법 시트 → "인기 서비스에서 고르기"
+# 홈의 추가 버튼(iOS 하단 탭 옆 [+], Android FAB) → 추가 메뉴 → "인기 서비스에서 고르기"
 - tapOn: ${ADD}
 - waitForAnimationToEnd
 - tapOn: ${PRESET}
