@@ -12,14 +12,14 @@ SubHub는 여러분의 모든 구독 서비스를 한눈에 관리할 수 있는
 
 ### 📷 AI 스마트 캡처
 
-카메라로 영수증이나 결제 화면을 촬영하면 OpenAI 기반 서버 OCR이 자동으로 구독 정보를 인식합니다. 일일이 입력할 필요 없이 빠르게 구독을 등록하세요.
+카메라로 영수증이나 결제 화면을 촬영하면 서버의 AI가 자동으로 구독 정보를 인식합니다. 일일이 입력할 필요 없이 빠르게 구독을 등록하세요.
 
 - 일주일마다 AI 촬영 횟수 자동 충전
 - 광고 시청으로 추가 충전 가능
 
 ### 🔔 스마트 알림
 
-결제일을 잊지 않도록 미리 알림을 받으세요. 7일 이내 결제 예정인 구독을 한눈에 확인할 수 있습니다.
+결제일을 잊지 않도록 전날 오전 9시에 알림을 받으세요. 달력에서 이번 달에 남은 결제와 날짜별 결제를 확인할 수 있습니다.
 
 ### 🌓 나만의 테마
 
@@ -29,7 +29,7 @@ SubHub는 여러분의 모든 구독 서비스를 한눈에 관리할 수 있는
 
 한국어, 영어, 일본어를 지원합니다.
 
-### � 지출 대시보드
+### 📊 지출 대시보드
 
 월간/연간 총 구독 지출을 확인하고, 다양한 통화(KRW, USD, EUR, JPY)로 환산하여 볼 수 있습니다.
 
@@ -40,9 +40,9 @@ SubHub는 여러분의 모든 구독 서비스를 한눈에 관리할 수 있는
 - **React**: React 19.3.0 + React Compiler
 - **UI/UX**: Uniwind (Tailwind CSS v4) + HeroUI Native, React Navigation 7.x
 - **Animation**: React Native Reanimated 4.x
-- **OCR**: OpenAI Vision API (Cloudflare Workers 서버 기반)
+- **OCR**: Cloudflare Workers AI (`server/`의 `POST /api/ocr`)
 - **Storage**: AsyncStorage 2.2.0 (로컬 데이터 저장)
-- **State**: React Context API, TanStack Query 5.x
+- **State**: Zustand 5.x, TanStack Query 5.x, React Context API (테마·언어)
 - **Ads**: Google Mobile Ads (보상형 광고)
 - **Notifications**: expo-notifications (로컬 푸시 알림)
 - **Internationalization**: 한국어, 영어, 일본어 지원
@@ -114,12 +114,15 @@ SubHub/
 app/
 ├── assets/          # 정적 리소스 (이미지, 폰트)
 ├── components/      # 재사용 가능한 UI 컴포넌트
-├── context/         # React Context (테마, AI 촬영, 다국어 등)
+├── constants/       # 움직임 값, 저장소 키
+├── context/         # React Context (테마, 다국어)
+├── domain/          # 화면과 무관한 순수 계산 (결제일, 금액, 분석)과 테스트
 ├── hooks/           # 커스텀 훅 (구독, 환율, OCR 등)
 ├── locales/         # 다국어 지원 (ko, en, ja)
 ├── navigations/     # 네비게이션 설정
 ├── screens/         # 화면 컴포넌트
 ├── services/        # 비즈니스 로직 (환율, 알림, OCR API, 보상형 광고 등)
+├── stores/          # Zustand 저장소 (AI 촬영 횟수, 설정, 알림 문구 등)
 ├── types/           # TypeScript 타입 정의
 └── utils/           # 유틸리티 함수
 ```
@@ -127,7 +130,7 @@ app/
 ## 🚢 배포
 
 - **앱 (EAS)**: `app/` 폴더에서 `eas build`를 실행합니다. expo.dev의 GitHub 연동 빌드를 쓴다면 기준 폴더를 `app/`으로 설정하세요.
-- **웹 (Vercel)**: 프로젝트 설정의 Root Directory를 `web`으로 지정합니다.
+- **웹 (Cloudflare)**: `web/` 폴더에서 `bun run deploy`를 실행합니다. 정적 사이트로 빌드해 Worker `subhub-web`에 올립니다.
 - **서버 (Cloudflare)**: `server/` 폴더에서 `wrangler deploy`를 실행합니다. Worker 이름은 `subhub-server`입니다.
 
 ## 🎨 주요 기능 상세
@@ -142,8 +145,9 @@ app/
 
 ### AI OCR (서버 기반)
 
-- OpenAI Vision API를 활용한 텍스트 자동 인식
-- Cloudflare Workers를 통한 서버 기반 처리
+- Cloudflare Workers AI로 서비스 이름, 금액, 결제 주기, 결제일을 자동 인식
+- 기본 모델이 실패하면 다른 모델로 한 번 더 분석
+- 사진과 분석 결과는 서버에 저장하지 않음
 - 카메라 촬영 또는 갤러리 이미지 선택
 - 한국어, 영어, 일본어 지원
 - 일주일마다 자동 충전 (3회)
@@ -151,8 +155,8 @@ app/
 
 ### 결제 예정 알림
 
-- 7일 이내 결제 예정 구독 목록
-- 결제일 기반 로컬 푸시 알림
+- 월별 결제 달력과 남은 결제 목록
+- 결제일 하루 전 오전 9시 로컬 푸시 알림
 - 알림 활성화/비활성화 설정
 
 ### 지출 대시보드
