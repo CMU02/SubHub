@@ -92,17 +92,33 @@ describe("buildHomeModel (Figma default, 2026-11-23, 1,450원/$)", () => {
     expect(model.foreignCurrencies).toEqual(["USD"]);
   });
 
-  test("목록은 금액 순, 달러는 원화 환산을 함께", () => {
+  test("목록은 결제일 순, 달러는 원화 환산을 함께", () => {
     expect(model.rows.map((r) => r.subscription.serviceName)).toEqual([
-      "ChatGPT Plus",
-      "YouTube Premium",
-      "Netflix",
-      "Spotify",
       "쿠팡 와우",
       "iCloud+",
+      "Netflix",
+      "YouTube Premium",
+      "Spotify",
+      "ChatGPT Plus",
     ]);
-    expect(model.rows[0].converted).toBe(29000);
-    expect(model.rows[1].converted).toBeNull();
+    expect(model.rows[0].converted).toBeNull();
+    expect(model.rows[5].converted).toBe(29000);
+    expect(model.rows[0].nextDate).toEqual(new Date(2026, 10, 25));
+    expect(model.rows[0].daysUntil).toBe(2);
+  });
+
+  test("같은 날은 금액 순, 결제일을 모르는 구독은 맨 뒤", () => {
+    const m = buildHomeModel(
+      [
+        sub("모름", 99000, 0, { paymentDate: undefined }),
+        sub("작은", 1000, 25),
+        sub("큰", 9000, 25),
+      ],
+      { today: TODAY, rates: RATES },
+    );
+    expect(m.rows.map((r) => r.subscription.serviceName)).toEqual(["큰", "작은", "모름"]);
+    expect(m.rows[2].daysUntil).toBeNull();
+    expect(m.rows[2].nextDate).toBeNull();
   });
 
   test("정류장은 실제 남은 일수", () => {

@@ -1,10 +1,10 @@
-// 홈 화면 데이터 모델: 이번 달 합계, 노선도 정류장, 금액 순 목록. 화면과 무관한 순수 함수
+// 홈 화면 데이터 모델: 이번 달 합계, 앞으로 30일의 결제, 결제일 순 목록. 화면과 무관한 순수 함수
 
 import type { ExchangeRates } from "../types/Currency";
 import type { Subscription } from "../types/Subscription";
 import {
   daysBetween,
-  getDaysUntilPayment,
+  getNextPaymentDate,
   getPaymentDatesInRange,
   normalizeBillingCycle,
   startOfDay,
@@ -14,7 +14,7 @@ import { convertMoney, DEFAULT_DISPLAY_CURRENCY, type DisplayCurrency, roundMone
 import { unseenPriceChangeIds } from "./priceChange";
 import { ROUTE_WINDOW_DAYS, type RoutePayment } from "./route";
 
-/** 노선도 정류장 하나 = 결제 한 번 (주간 결제는 30일 안에 여러 번 나옴) */
+/** 결제 한 번 (주간 결제는 30일 안에 여러 번 나옴). 홈 블록은 homeBlocks.ts가 날짜별로 묶음 */
 export interface HomePayment extends RoutePayment {
   subscriptionId: string;
   /** 원래 통화의 결제 금액 */
@@ -28,6 +28,9 @@ export interface HomeRow {
   monthly: number | null;
   /** 원래 통화가 표시 통화와 다르면 결제 금액의 표시 통화 환산. 같거나 환산할 수 없으면 null */
   converted: number | null;
+  /** 오늘 이후 가장 가까운 결제일과 남은 일수. 결제일을 알 수 없으면 null */
+  nextDate: Date | null;
+  daysUntil: number | null;
   changed: boolean;
 }
 
@@ -51,7 +54,7 @@ export interface HomeModel {
   foreignCurrencies: string[];
   /** 환율이 없어 합계에서 뺀 통화 */
   excludedCurrencies: string[];
-  /** 금액 순 (표시 통화 월 금액 내림차순, 환산할 수 없는 구독은 맨 뒤) */
+  /** 결제일 순. 같은 날은 월 금액이 큰 순, 결제일을 모르는 구독은 맨 뒤 */
   rows: HomeRow[];
   /** 오늘부터 30일 안의 결제 */
   payments: HomePayment[];
@@ -67,7 +70,7 @@ export interface BuildHomeOptions {
    * 생략하면 저장된 요금 변경 기록(previousPrice·priceChangeSeen)으로 정함 (개발 샘플은 직접 넘김)
    */
   changedIds?: ReadonlySet<string>;
-  /** 방금 추가한 구독 id. 그 구독의 가장 가까운 결제 한 번만 "새 정류장"으로 표시 */
+  /** 방금 추가한 구독 id. 그 구독의 가장 가까운 결제 한 번만 "방금 추가"로 표시 */
   newIds?: ReadonlySet<string>;
 }
 
@@ -101,19 +104,26 @@ export const buildHomeModel = (
   const rows: HomeRow[] = subs
     .map((sub) => {
       const payment = convertMoney(sub.price, currencyOf(sub), display, rates);
+      const nextDate = getNextPaymentDate(sub, base);
       return {
         subscription: sub,
         monthly: payment == null ? null : toMonthlyAmount(payment, sub.billingCycle),
         converted: currencyOf(sub) === display ? null : payment,
+        nextDate,
+        daysUntil: nextDate ? daysBetween(base, nextDate) : null,
         changed: changed.has(sub.id),
       };
     })
-    .sort((a, b) => (b.monthly ?? -1) - (a.monthly ?? -1));
+    .sort(
+      (a, b) =>
+        (a.daysUntil ?? Number.POSITIVE_INFINITY) - (b.daysUntil ?? Number.POSITIVE_INFINITY) ||
+        (b.monthly ?? -1) - (a.monthly ?? -1),
+    );
 
   const payments: HomePayment[] = subs.flatMap((sub) => {
     const amount = convertMoney(sub.price, currencyOf(sub), display, rates);
     const isNew = newIds?.has(sub.id) ?? false;
-    // 결제 날짜는 빠른 순이므로 첫 번째가 가장 가까운 결제 (주간 결제도 정류장 하나만 새 정류장)
+    // 결제 날짜는 빠른 순이므로 첫 번째가 가장 가까운 결제 (주간 결제도 한 번만 표시)
     return getPaymentDatesInRange(sub, base, windowEnd).map((date, index) => ({
       id: `${sub.id}@${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`,
       subscriptionId: sub.id,
@@ -134,9 +144,7 @@ export const buildHomeModel = (
     display,
   );
   const currencies = [...new Set(subs.map(currencyOf))].filter((c) => c !== display);
-  const days = subs
-    .map((sub) => getDaysUntilPayment(sub, base))
-    .filter((d): d is number => d != null);
+  const days = rows.map((r) => r.daysUntil).filter((d): d is number => d != null);
 
   return {
     count: subs.length,

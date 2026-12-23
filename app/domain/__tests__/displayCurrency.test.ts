@@ -187,8 +187,7 @@ describe("유로 구독", () => {
     expect(m.monthly).toBe(81680);
     expect(m.excludedCurrencies).toEqual(["EUR"]);
     expect(m.foreignCurrencies).toEqual(["USD"]);
-    const row = m.rows[m.rows.length - 1];
-    expect(row.subscription.serviceName).toBe("Le Monde");
+    const row = m.rows.find((r) => r.subscription.serviceName === "Le Monde")!;
     expect(row.monthly).toBeNull();
     expect(row.converted).toBeNull();
     expect(m.payments.find((p) => p.subscriptionId === "Le Monde")!.amount).toBeNull();
