@@ -81,6 +81,8 @@ export function useSubscriptionDetail(subscriptionId: string): DetailData {
   const load = useCallback(async () => {
     if (isDev) return;
     setStatus("loading");
+    // 비율은 전체 목록으로 계산하므로, 아직 불러오지 않았으면 함께 불러옴
+    if (!useSubscriptionStore.getState().subscriptions.length) loadSubscriptions();
     try {
       const result = await getSubscriptionById(subscriptionId);
       if (!result.success || !result.data) {
@@ -94,7 +96,7 @@ export function useSubscriptionDetail(subscriptionId: string): DetailData {
       console.error("구독 불러오기 오류:", error);
       setStatus("error");
     }
-  }, [isDev, subscriptionId, markSeen]);
+  }, [isDev, subscriptionId, markSeen, loadSubscriptions]);
 
   useEffect(() => {
     load();
