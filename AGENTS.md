@@ -13,6 +13,9 @@
 - `server/`: Hono on Cloudflare Workers (OCR API)
 - `web/`: Next.js
 - `packages/shared/`: 앱·서버 공유 타입
+- `docs/`
+  - `adr/<스택>/`: 설계 결정 기록. 스택은 `common`, `app`, `server`, `web`, `shared`. 쓰는 법은 `docs/adr/README.md`
+  - `superpowers/`: 작업용 설계(`specs/`)·계획(`plans/`). 각자 컴퓨터에만 두고 커밋하지 않는다
 
 ## 명령 (루트에서)
 

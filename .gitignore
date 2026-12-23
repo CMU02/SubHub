@@ -43,8 +43,8 @@ yarn-error.*
 /app/ios
 /app/android
 
-# Superpowers
-/docs
+# Superpowers (local specs & plans)
+/docs/superpowers/
 
 # Claude
 .claude/worktrees
