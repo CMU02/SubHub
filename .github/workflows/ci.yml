@@ -50,15 +50,9 @@ jobs:
         working-directory: server
         run: bun test --coverage --coverage-reporter=text --coverage-reporter=lcov
 
-      # lcov의 경로는 테스트를 돌린 폴더 기준이라 저장소 기준으로 바꿔야 SonarQube가 파일을 찾음.
-      # 앱 테스트가 읽는 서버 파일은 ../server/…로 적히므로 앞의 ../만 뗌
-      - name: 커버리지 경로 맞추기
-        run: |
-          for stack in app server; do
-            sed -i -e 's#^SF:\.\./#SF:#;t' -e "s#^SF:#SF:$stack/#" "$stack/coverage/lcov.info"
-          done
-
+      # sonar job에 넘길 보고서. 필수 검사가 아닌 분석 때문에 checks가 실패하지 않게, 올리지 못해도 넘어감
       - name: 커버리지 올리기
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
@@ -93,6 +87,14 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: coverage
+
+      # lcov의 경로는 테스트를 돌린 폴더 기준이라 저장소 기준으로 바꿔야 SonarQube가 파일을 찾음.
+      # 앱 테스트가 읽는 서버 파일은 ../server/…로 적히므로 앞의 ../만 뗌
+      - name: 커버리지 경로 맞추기
+        run: |
+          for stack in app server; do
+            sed -i -e 's#^SF:\.\./#SF:#;t' -e "s#^SF:#SF:$stack/#" "$stack/coverage/lcov.info"
+          done
 
       - name: SonarQube 인증
         uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
