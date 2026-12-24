@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { syncReminders } from "../services/notificationService";
 import { deleteSubscription, getSubscriptions } from "../services/subscriptionService";
 import type { Subscription } from "../types/Subscription";
 
@@ -105,6 +106,7 @@ export const useSubscriptions = () => {
         return;
       }
 
+      void syncReminders({ force: true });
       await loadSubscriptions();
 
       setResultModal({

@@ -1,5 +1,5 @@
 // 구독 저장 흐름 (추가 폼·인기 서비스 확인 시트 공용)
-// - create: 구독을 만들고 → 알림이 켜져 있으면 결제 알림 예약(실패해도 계속) → 목록 새로 읽기
+// - create: 구독을 만들고 → 알림이 켜져 있으면 결제 알림을 다시 채움(기다리지 않음) → 목록 새로 읽기
 //   실패하면 오류 알림을 띄우고 null. 저장 중에 다시 부르면 바로 null (두 번 눌러도 하나만 생김)
 // - finish: 방금 추가 표시 → 확인 알림 → 홈 탭으로 돌아감
 
@@ -7,7 +7,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useCallback, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { AddFlowNavigationProp } from "../navigations/types";
-import { schedulePaymentNotification } from "../services/notificationService";
+import { syncReminders } from "../services/notificationService";
 import { createSubscription } from "../services/subscriptionService";
 import { useAddCompletionStore } from "../stores/useAddCompletionStore";
 import { showNotice } from "../stores/useNoticeStore";
@@ -19,7 +19,7 @@ export interface CreateSubscriptionFlow {
   /** 구독을 저장하고 새 구독 id를 돌려줌. 실패하거나 저장 중이면 null */
   create: (input: CreateSubscriptionInput) => Promise<string | null>;
   saving: boolean;
-  /** 저장을 마친 뒤 홈으로 돌아감 (id가 있으면 홈 결제 블록에 방금 추가로 표시) */
+  /** 저장을 마친 뒤 홈으로 돌아감 (id가 있으면 홈의 판에 방금 추가로 표시) */
   finish: (newSubscriptionId: string | null) => void;
 }
 
@@ -41,12 +41,8 @@ export const useCreateSubscription = (): CreateSubscriptionFlow => {
           Alert.alert(t("common.error"), t("addForm.saveError"));
           return null;
         }
-        // 알림이 꺼져 있으면 schedulePaymentNotification이 아무것도 하지 않음
-        try {
-          await schedulePaymentNotification(result.data);
-        } catch (error) {
-          console.error("결제 알림 예약 오류:", error);
-        }
+        // 알림이 꺼져 있으면 예약하지 않음. 저장을 늦추지 않도록 기다리지 않음 (오류는 안에서 처리)
+        void syncReminders({ force: true });
         loadSubscriptions();
         return result.data.id;
       } catch (error) {

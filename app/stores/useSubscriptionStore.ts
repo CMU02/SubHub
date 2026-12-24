@@ -4,6 +4,7 @@
  * - 기존 useSubscriptions 훅의 데이터 불일치 문제 해결
  */
 import { create } from "zustand";
+import { syncReminders } from "../services/notificationService";
 import {
   deleteSubscription as deleteSubscriptionService,
   getSubscriptions,
@@ -102,6 +103,7 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
         return;
       }
 
+      void syncReminders({ force: true });
       await get().loadSubscriptions();
       set({
         resultModal: {

@@ -6,7 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { type HeroUINativeConfig, HeroUINativeProvider } from "heroui-native";
 import { useEffect } from "react";
-import { LogBox } from "react-native";
+import { AppState, LogBox } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useCSSVariable } from "uniwind";
@@ -17,6 +17,7 @@ import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider, { useTheme } from "./context/ThemeProvider";
 import AppNaviContainer from "./navigations/AppNaviContainer";
 import AdsConsentService from "./services/adsConsentService";
+import { syncReminders } from "./services/notificationService";
 import { buildSentryOptions } from "./services/sentryOptions";
 import { useAIPhotoStore } from "./stores/useAIPhotoStore";
 import { useSettingsStore } from "./stores/useSettingsStore";
@@ -66,6 +67,15 @@ function ThemedApp() {
   useEffect(() => {
     useAIPhotoStore.getState().initialize();
     useSettingsStore.getState().loadDisplayCurrency();
+  }, []);
+
+  // 앱을 켤 때와 돌아올 때 앞으로의 결제 알림을 다시 채움 (하루에 한 번이면 충분해 나머지는 안에서 건너뜀)
+  useEffect(() => {
+    void syncReminders();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void syncReminders();
+    });
+    return () => subscription.remove();
   }, []);
 
   return (

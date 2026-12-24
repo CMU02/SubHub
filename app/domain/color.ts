@@ -44,6 +44,13 @@ export const mixColors = (color: string, ground: string, amount: number): string
   return `#${mixed.map((n) => n.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
 };
 
+/** 달력의 결제일 칸에 섞는 구독 색의 양 */
+const PAYDAY_TINT = 0.18;
+
+/** 구독 색을 바탕색에 옅게 섞은 결제일 칸의 색. 위에 놓인 ink 숫자가 늘 4.5:1 이상 */
+export const paydayTint = (color: string, ground: string): string =>
+  mixColors(color, ground, PAYDAY_TINT);
+
 /**
  * hex(#RGB/#RGBA/#RRGGBB/#RRGGBBAA)나 rgb()/rgba() 색에 새 알파를 적용한 rgba()를 돌려줌.
  * 원래 알파는 버림. 해석할 수 없는 값(oklch, transparent 등)은 같은 알파의 검정으로 대체해
