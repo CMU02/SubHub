@@ -619,7 +619,7 @@ The next 30 days (today plus 29) as one board, 272 tall and as wide as the scree
 - **One piece per payment.** Area follows the amount. Pieces run in date order, left to right and top to bottom; on the same day the larger amount comes first.
 - **Rows never change.** Rows are split from the amounts alone, so selecting a piece stretches it in place and no piece jumps to another row.
 - **Selected:** exactly one piece, the nearest payment at first, or the subscription just added. It takes at least 38% of the board and never less than 148 x 116. It shows a 28 glyph, D-n (Countdown), the name (Headline) and the amount (Title).
-- **Other pieces:** a 22 glyph, and the amount (Callout Strong) when the piece is at least 84 x 72. None is smaller than 48 x 56, so a very cheap subscription can look slightly larger than its price.
+- **Other pieces:** a 22 glyph, and the amount (Callout Strong): under the glyph when the piece is at least 84 x 72, or at the right, level with the glyph's row, when it is lower but at least 128 wide. None is smaller than 48 x 56, so a very cheap subscription can look slightly larger than its price.
 - **Color:** the subscription color at full strength, with text by the Readable Piece Rule. No icon tile: the glyph sits directly on the color.
 - **More than eight payments:** seven pieces and one control-fill piece ("+6 ₩43,390") that opens a sheet with the rest. The cheapest are folded first. The nearest payment and one just added are never folded.
 - **Touch:** a piece that is not selected becomes selected. The selected piece goes to that subscription's detail.

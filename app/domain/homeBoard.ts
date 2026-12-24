@@ -20,9 +20,11 @@ export const BOARD = {
   minHeight: 56,
   selectedMinWidth: 148,
   selectedMinHeight: 116,
-  /** 이 크기부터 접힌 조각에도 금액을 씀 */
+  /** 이 크기부터 접힌 조각의 아이콘 아래에 금액을 씀 */
   amountWidth: 84,
   amountHeight: 72,
+  /** 낮은 조각은 이 폭부터 아이콘 옆에 금액을 씀 */
+  amountBesideWidth: 128,
 } as const;
 
 /** 한 판에 놓는 조각 수. 넘으면 마지막 하나가 "외 n개" */
@@ -91,6 +93,15 @@ export const buildHomeBoard = <P extends RoutePayment>(
     rest,
     restTotal: rest.some((p) => p.amount != null) ? roundMoney(sum(rest), display) : null,
   };
+};
+
+/** 접힌 조각에 금액을 쓸 자리. 들어갈 곳이 없으면 null */
+export const amountPlace = ({
+  width,
+  height,
+}: Pick<BoardPiece, "width" | "height">): "below" | "beside" | null => {
+  if (height >= BOARD.amountHeight) return width >= BOARD.amountWidth ? "below" : null;
+  return width >= BOARD.amountBesideWidth ? "beside" : null;
 };
 
 /** 조각마다의 자리. "외 n개"가 있으면 REST_ID로 맨 뒤에 옴 */

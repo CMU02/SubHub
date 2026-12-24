@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { BOARD, buildHomeBoard, layoutHomeBoard, MAX_PIECES, REST_ID } from "../homeBoard";
+import {
+  amountPlace,
+  BOARD,
+  buildHomeBoard,
+  layoutHomeBoard,
+  MAX_PIECES,
+  REST_ID,
+} from "../homeBoard";
 import type { RoutePayment } from "../route";
 
 const TODAY = new Date(2026, 10, 23);
@@ -109,6 +116,15 @@ describe("buildHomeBoard", () => {
       ["s1", "s2", "s3"].includes(p.name) ? { ...p, amount: null } : p,
     );
     expect(buildHomeBoard(list, TODAY, "KRW").restTotal).toBeNull();
+  });
+});
+
+describe("amountPlace", () => {
+  test("높으면 아이콘 아래, 낮고 넓으면 옆, 좁으면 쓰지 않음", () => {
+    expect(amountPlace({ width: 107, height: 82 })).toBe("below");
+    expect(amountPlace({ width: 361, height: 63 })).toBe("beside");
+    expect(amountPlace({ width: 48, height: 143 })).toBeNull();
+    expect(amountPlace({ width: 100, height: 60 })).toBeNull();
   });
 });
 
