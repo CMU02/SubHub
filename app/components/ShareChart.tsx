@@ -7,12 +7,12 @@ import { type ReactNode, useEffect } from "react";
 import { Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withDelay,
   withTiming,
 } from "react-native-reanimated";
 import { EASE, MOTION } from "../constants/motion";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 
 const BAR_MAX = 150;
 const BAR_MIN = 6;
@@ -96,7 +96,7 @@ export default function ShareChart({
 }
 
 function Bar({ bar, index, opened }: { bar: ShareChartBar; index: number; opened: boolean }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const height = useSharedValue<number>(BAR_MIN);
   const label = useSharedValue(0);
   const target = opened ? Math.max(BAR_MIN, BAR_MAX * bar.ratio) : BAR_MIN;
@@ -151,7 +151,7 @@ function GroupLine({
   leading: boolean;
   opened: boolean;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const width = useSharedValue(0);
   useEffect(() => {
     const to = opened ? 100 : 0;

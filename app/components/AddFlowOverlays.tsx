@@ -64,6 +64,7 @@ function Fab({ add }: { add: AddSubscriptionFlow }) {
       onSelectManual={add.chooseFromMenu(add.handleSelectManual)}
       onSelectPreset={add.chooseFromMenu(add.handleSelectPreset)}
       aiPhotoCount={add.aiPhotoCount}
+      covered={add.showLimitModal}
       bottom={insets.bottom + ANDROID_NAV_BAR + 16}
       lift={snackbarShown ? SNACKBAR_LIFT : 0}
     />

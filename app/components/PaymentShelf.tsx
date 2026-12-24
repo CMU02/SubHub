@@ -13,10 +13,11 @@ import {
   Text,
   View,
 } from "react-native";
-import { useReducedMotion, useSharedValue } from "react-native-reanimated";
+import { useSharedValue } from "react-native-reanimated";
 import type { HomePayment } from "../domain/home";
 import { BLOCK, buildDayBlocks, type DayBlock, shelfScrollOffset } from "../domain/homeBlocks";
 import { currencySymbol, type DisplayCurrency, formatFigure } from "../domain/money";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
 import { dateParams } from "../utils/dayLabel";
 import { spokenMoney } from "../utils/subscriptionLabels";
@@ -42,7 +43,7 @@ export default function PaymentShelf({
   onOpenSubscription,
 }: PaymentShelfProps) {
   const { t } = useTranslation();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const blocks = buildDayBlocks(payments, today, display);
 
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -104,7 +105,11 @@ export default function PaymentShelf({
 
   const select = (b: DayBlock<HomePayment>) => {
     setSelectedKey(b.key);
-    AccessibilityInfo.announceForAccessibility(untilLabel(b));
+    // 여러 개인 날은 초점이 합계 줄로 옮겨 가며 펼쳐짐을 읽으므로(PaymentBlock) 안내를 겹치지 않음
+    if (b.members.length > 1) return;
+    AccessibilityInfo.announceForAccessibility(
+      `${t("home.blocks.a11yExpanded")}, ${untilLabel(b)}`,
+    );
   };
 
   return (

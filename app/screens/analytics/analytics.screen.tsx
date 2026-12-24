@@ -28,6 +28,7 @@ import { type DisplayCurrency, formatMoney } from "../../domain/money";
 import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
+import { countKey } from "../../utils/countKey";
 import { andParticle, subjectParticle } from "../../utils/koreanParticle";
 import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
 import type { AnalyticsData } from "./useAnalyticsData";
@@ -56,7 +57,7 @@ const categoryLabel = (item: CategoryRank, t: T): string =>
   item.known ? t(`addSubscription.categories.${item.category}`) : item.category;
 
 const countText = (count: number, t: T) =>
-  t(count === 1 ? "analytics.countOne" : "analytics.count", { count: String(count) });
+  t(countKey("analytics.count", count), { count: String(count) });
 
 /**
  * 인사이트 문장 (도메인이 고른 n·비율로 만듦)
@@ -243,7 +244,7 @@ export default function AnalyticsScreen({
               name={name}
               detail={`${percent(item.share)} · ${countText(count, t)}`}
               amount={formatMoney(item.monthly, display)}
-              accessibilityLabel={t("analytics.categoryRowA11y", {
+              accessibilityLabel={t(countKey("analytics.categoryRowA11y", count), {
                 name,
                 count: String(count),
                 amount: spokenMoney(item.monthly, display, t),

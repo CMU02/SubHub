@@ -4,6 +4,7 @@
 // - 메뉴 바깥을 누르거나 ×, VoiceOver의 닫기 제스처로 닫힘
 // - 동작 줄이기에서는 움직임 없이 바로 바뀜
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import { useIsFocused } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import {
   CalendarClock,
@@ -21,7 +22,6 @@ import { type LayoutChangeEvent, Pressable, StyleSheet, Text, View } from "react
 import Animated, {
   interpolate,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
@@ -29,9 +29,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EASE, MOTION } from "../constants/motion";
 import { useAddSubscriptionFlow } from "../hooks/useAddSubscriptionFlow";
 import { useMenuFocus } from "../hooks/useMenuFocus";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
 import { IOS_TAB_BAR_HEIGHT, iosTabBarBottom } from "../navigations/tabBarInset";
 import type { MainTabList } from "../navigations/types";
+import { countKey } from "../utils/countKey";
 import AIPhotoLimitSheet from "./AIPhotoLimitSheet";
 import GlassSurface from "./GlassSurface";
 import { useTokenColors } from "./useTokenColors";
@@ -59,7 +61,7 @@ const LABELS: Record<keyof MainTabList, string> = {
 export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const { ink, brandInk, onBrand } = useTokenColors();
   const add = useAddSubscriptionFlow();
   const open = add.showAddMethodSheet;
@@ -104,10 +106,11 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: 탭이 바뀔 때마다 실행
   useEffect(() => closeAddMethodSheet(), [state.index, closeAddMethodSheet]);
 
-  // 열리면 첫 항목으로, 닫히면 추가 버튼으로 VoiceOver 초점을 옮김
+  // 열리면 첫 항목으로, 닫히면 추가 버튼으로 VoiceOver 초점을 옮김.
+  // 항목을 골라 다른 화면이나 횟수 소진 시트가 떴으면 가려진 버튼으로 옮기지 않음
   const firstItemRef = useRef<ComponentRef<typeof View>>(null);
   const addButtonRef = useRef<ComponentRef<typeof View>>(null);
-  useMenuFocus(open, firstItemRef, addButtonRef);
+  useMenuFocus(open, firstItemRef, addButtonRef, useIsFocused() && !add.showLimitModal);
 
   const toggle = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -261,7 +264,7 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
                 minimumFontScale={0.8}
                 maxFontSizeMultiplier={1.2}
               >
-                {t("addMethod.menuNote", { count })}
+                {t(countKey("addMethod.menuNote", add.aiPhotoCount), { count })}
               </Text>
             </Animated.View>
           </View>

@@ -35,13 +35,13 @@ import Animated, {
   Easing,
   type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
@@ -97,7 +97,7 @@ export default function Sheet({
 }: SheetProps) {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   // 닫는 동작이 끝날 때까지 Modal을 남겨 둠
   const [mounted, setMounted] = useState(visible);
   const progress = useSharedValue(0);
@@ -242,6 +242,8 @@ export default function Sheet({
               ]}
               onLayout={(e) => sheetHeight.set(e.nativeEvent.layout.height)}
               accessibilityViewIsModal
+              // VoiceOver 닫기 제스처(두 손가락 Z)
+              onAccessibilityEscape={requestClose}
               accessibilityLabel={accessibilityLabel}
             >
               {IS_ANDROID ? (

@@ -4,13 +4,9 @@
 // - 동작 줄이기에서는 바로 바뀜
 import { useEffect } from "react";
 import { PixelRatio, Text, View } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { EASE, MOTION } from "../constants/motion";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 const MAX_FONT_SCALE = 1.2;
@@ -57,7 +53,7 @@ function Digit({
   className: string;
   rowHeight: number;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const position = useSharedValue(digit);
   useEffect(() => {
     position.set(withTiming(digit, { duration: reduceMotion ? 0 : MOTION.block, easing: EASE }));

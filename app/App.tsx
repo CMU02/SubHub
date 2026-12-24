@@ -12,6 +12,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useCSSVariable } from "uniwind";
 import FontLoader from "./components/FontLoader";
 import NoticeHost from "./components/NoticeHost";
+import ReduceMotionSync from "./components/ReduceMotionSync";
 import LocalizationProvider from "./context/LocalizationProvider";
 import ThemeProvider, { useTheme } from "./context/ThemeProvider";
 import AppNaviContainer from "./navigations/AppNaviContainer";
@@ -74,6 +75,7 @@ function ThemedApp() {
           고르면 어두운 바가 되도록 직접 지정 (Appearance만 바꿔서는 바뀌지 않음). iOS에서는 아무 일도 안 함.
           style은 StatusBar처럼 버튼(내용) 색: "light" = 밝은 버튼·어두운 바 */}
       <NavigationBar style={isDark ? "light" : "dark"} />
+      <ReduceMotionSync />
       <AppNaviContainer />
       {/* 확인 알림 ("구독을 추가했어요"): 화면 위, 탭 바 바로 위에 뜸 */}
       <NoticeHost />

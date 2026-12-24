@@ -14,12 +14,12 @@ import { AccessibilityInfo, Platform, Text, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
+import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
 import { ANDROID_NAV_BAR, IOS_TAB_BAR_HEIGHT, iosTabBarBottom } from "../navigations/tabBarInset";
 import { type NoticeItem, showNotice, useNoticeStore } from "../stores/useNoticeStore";
@@ -53,7 +53,7 @@ function useTabBarTop(): number {
 export default function NoticeHost() {
   const current = useNoticeStore((s) => s.current);
   const hide = useNoticeStore((s) => s.hide);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const tabBarTop = useTabBarTop();
   const { brandInk } = useTokenColors();
   // 사라지는 동안에도 글자를 남겨 둠. 다 사라진 뒤 비워야 같은 문구도 Android가 다시 읽음

@@ -11,6 +11,7 @@ import { type DisplayCurrency, formatMoney } from "../domain/money";
 import { FALLBACK_TILE_COLOR } from "../domain/tileGlyph";
 import { useTranslation } from "../hooks/useTranslation";
 import type { Subscription } from "../types/Subscription";
+import { countKey } from "../utils/countKey";
 import { dateParams, ddayLabel } from "../utils/dayLabel";
 import { spokenMoney } from "../utils/subscriptionLabels";
 import IconTile from "./IconTile";
@@ -50,7 +51,9 @@ export function DetailBlock({ subscription: sub, model, today, display, fill }: 
     ? null
     : payment.daysUntil === 0
       ? t("home.blocks.a11yToday")
-      : t("home.blocks.a11yInDays", { days: String(payment.daysUntil) });
+      : t(countKey("home.blocks.a11yInDays", payment.daysUntil), {
+          days: String(payment.daysUntil),
+        });
   const label = [
     sub.serviceName,
     spokenMoney(sub.price, currency, t),
