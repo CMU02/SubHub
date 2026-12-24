@@ -1,4 +1,4 @@
-/* Generated from DESIGN.md by scripts/gen-theme.py. Edit DESIGN.md, then regenerate. */
+/* DESIGN.md의 색·둥글기·글자 값을 옮긴 파일. 값을 바꿀 때 DESIGN.md와 함께 고침 */
 @import "tailwindcss";
 @import "uniwind";
 @import "heroui-native/styles";
