@@ -4,10 +4,12 @@
 import type { ExchangeRates } from "../types/Currency";
 import type { Subscription } from "../types/Subscription";
 import { daysBetween, getPaymentDatesInRange, startOfDay } from "./billing";
-import { MAX_LAYERS } from "./homeBlocks";
 import { convertMoney, DEFAULT_DISPLAY_CURRENCY, type DisplayCurrency, roundMoney } from "./money";
 
 const FALLBACK_COLOR = "#8E8E93";
+
+/** 달력 한 칸에 이 수까지는 층으로 모두 보여 주고, 넘으면 두 개와 나머지로 묶음 */
+const MAX_LAYERS = 3;
 
 /** 달력 한 칸 */
 export interface CalendarDay {

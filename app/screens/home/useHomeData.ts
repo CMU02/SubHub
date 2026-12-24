@@ -27,7 +27,7 @@ export interface HomeData {
   ready: boolean;
   error: string | null;
   retry: () => void;
-  /** 방금 추가한 구독 id (그날 블록을 펼침). 없으면 null */
+  /** 방금 추가한 구독 id (그 조각을 고름). 없으면 null */
   newSubscriptionId: string | null;
   /** 개발 빌드에서 샘플 상태를 바꾸는 함수 (릴리스에서는 undefined) */
   devCycleSample?: () => void;

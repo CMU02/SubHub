@@ -1,12 +1,12 @@
 // 구독 상세의 큰 블록과 1년 카드 (DESIGN.md "Detail Block")
-// - 블록: 홈에서 펼친 결제 블록이 화면 폭으로 커진 모습. 같은 색 위에 아이콘, D-n, 이름, 금액, 결제일 문장
+// - 블록: 홈에서 고른 조각이 화면 폭으로 커진 모습. 같은 색 위에 아이콘, D-n, 이름, 금액, 결제일 문장
 //   막대는 지난 결제에서 다음 결제까지 온 정도. 이름과 금액은 서로 다른 줄이라 긴 금액이 이름을 밀지 않음
 // - 1년 카드: 1년이면 얼마인지(연간 구독은 한 달)와 전체 구독료에서 차지하는 비율
+import { boardColor } from "@subhub/shared";
 import { Text, View } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 import { MOTION } from "../constants/motion";
 import type { DetailModel } from "../domain/detail";
-import { blockTint } from "../domain/homeBlocks";
 import { type DisplayCurrency, formatMoney } from "../domain/money";
 import { FALLBACK_TILE_COLOR } from "../domain/tileGlyph";
 import { useTranslation } from "../hooks/useTranslation";
@@ -14,9 +14,15 @@ import type { Subscription } from "../types/Subscription";
 import { countKey } from "../utils/countKey";
 import { dateParams, ddayLabel } from "../utils/dayLabel";
 import { spokenMoney } from "../utils/subscriptionLabels";
-import IconTile from "./IconTile";
 import ProgressTrack from "./ProgressTrack";
+import SubscriptionGlyph from "./SubscriptionGlyph";
 import { useTokenColors } from "./useTokenColors";
+
+// 구독 색 위의 글자와 막대 (boardColor가 밝은 색에는 짙은 글자를 고름)
+const TONE = {
+  dark: { ink: "text-on-light-tile", fill: "bg-on-light-tile", track: "bg-on-light-tile/20" },
+  light: { ink: "text-on-sub", fill: "bg-on-sub", track: "bg-on-sub/30" },
+} as const;
 
 const BIG = { maxFontSizeMultiplier: 1.2, numberOfLines: 1 } as const;
 
@@ -30,7 +36,9 @@ interface DetailBlockProps {
 
 export function DetailBlock({ subscription: sub, model, today, display, fill }: DetailBlockProps) {
   const { t } = useTranslation();
-  const { blockGroundOpen } = useTokenColors();
+  const { onLightTile, onSub } = useTokenColors();
+  const { background, text } = boardColor(sub.color || FALLBACK_TILE_COLOR);
+  const tone = TONE[text];
   const currency = (sub.currency || "KRW").toUpperCase();
   const { payment, converted } = model;
 
@@ -72,46 +80,48 @@ export function DetailBlock({ subscription: sub, model, today, display, fill }: 
       accessibilityLabel={label}
       className="mx-4 mt-2 rounded-circle p-5"
       // 구독 색은 사용자 데이터라 인라인 style로 칠함
-      style={{
-        backgroundColor: blockTint(sub.color || FALLBACK_TILE_COLOR, blockGroundOpen, true),
-      }}
+      style={{ backgroundColor: background }}
     >
       <View className="flex-row items-start justify-between gap-3">
-        <IconTile size="lg" color={sub.color} icon={sub.icon} />
+        <SubscriptionGlyph
+          icon={sub.icon}
+          size={40}
+          color={text === "dark" ? onLightTile : onSub}
+        />
         {payment ? (
           <Text
             {...BIG}
             adjustsFontSizeToFit
-            className="type-large-title text-ink text-right shrink"
+            className={`type-large-title text-right shrink ${tone.ink}`}
           >
             {ddayLabel(payment.daysUntil, t)}
           </Text>
         ) : null}
       </View>
       <Text
-        className="type-headline text-ink mt-5"
+        className={`type-headline mt-5 ${tone.ink}`}
         numberOfLines={2}
         lineBreakStrategyIOS="hangul-word"
         maxFontSizeMultiplier={1.5}
       >
         {sub.serviceName}
       </Text>
-      <Text {...BIG} adjustsFontSizeToFit className="type-display text-ink">
+      <Text {...BIG} adjustsFontSizeToFit className={`type-display ${tone.ink}`}>
         {formatMoney(sub.price, currency)}
       </Text>
       {converted == null ? null : (
-        <Text className="type-callout text-ink">
+        <Text className={`type-callout ${tone.ink}`}>
           {t("home.list.converted", { amount: formatMoney(converted, display) })}
         </Text>
       )}
-      {line ? <Text className="type-callout text-ink mt-2">{line}</Text> : null}
+      {line ? <Text className={`type-callout mt-2 ${tone.ink}`}>{line}</Text> : null}
       {payment ? (
         <View className="mt-3.5">
           <ProgressTrack
             percent={payment.progress * 100}
             fill={fill}
-            fillClassName="bg-ink"
-            trackClassName="bg-ink/15"
+            fillClassName={tone.fill}
+            trackClassName={tone.track}
             delay={MOTION.enter}
           />
         </View>
