@@ -195,7 +195,10 @@ export default function BoardPiece({
 
       {/* 접힌 조각의 요금 변경·방금 추가 표시. 고르면 글로 보여 줌 */}
       {!open && (payment.changed || payment.isNew) ? (
-        <View className="absolute top-3 right-3 size-2 rounded-full bg-on-sub" />
+        <View
+          // 좁은 조각에서는 글리프와 겹치지 않게 아래로
+          className={`absolute size-2 rounded-full bg-on-sub ${showAmount ? "top-3 right-3" : "bottom-3 left-3"}`}
+        />
       ) : null}
 
       <Animated.View className="absolute left-3 right-2 bottom-2.5" style={closed}>
