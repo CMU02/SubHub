@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SubHub 웹
 
-## Getting Started
+SubHub 앱의 소개 페이지와 개인정보처리방침. Next.js로 만든 정적 사이트이고, Cloudflare Workers의 정적 자산으로 올린다. 대표 주소는 https://subhub.cmu02-studio.com 이다.
 
-First, run the development server:
+| 주소 | 내용 |
+|---|---|
+| `/`, `/en`, `/ja` | 소개 페이지 (한국어, 영어, 일본어) |
+| `/privacy`, `/privacy/en`, `/privacy/ja` | 개인정보처리방침. 스토어에 등록하는 주소라 바꾸지 않는다 |
+
+결정한 이유는 [`docs/adr/web/`](../docs/adr/web/README.md)에 있다.
+
+## 명령 (`web/`에서)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun run dev        # 개발 서버
+bun run build      # out/에 정적 파일 만들기
+bunx wrangler dev  # out/을 배포할 때와 같은 주소 규칙으로 띄우기
+bun run typecheck
+bun run fonts      # 글꼴 다시 나누기 (uv 필요)
+bun run deploy     # 빌드하고 배포
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 고칠 곳
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **가격, 날짜, 서비스**: `src/content/services.ts`. 합계와 비율, 막대, 영수증, 공유 이미지는 여기 값으로 계산한다.
+- **문구**: `src/content/landing.ts`. 개인정보처리방침 문구는 앱과 같은 `app/locales/*.json`에서 고친다.
+- **App Store 주소**: 공개되면 `src/content/landing.ts`의 `APP_STORE_URL`에 넣는다. 넣기 전에는 "출시 예정"으로 보이고 눌리지 않는다.
+- **색**: `src/app/globals.css`. 앱 토큰(`DESIGN.md`)과 같은 값을 쓴다.
+- **조각 배치와 색 계산**: `@subhub/shared`의 `layoutBoard`, `boardColor`. 앱 홈과 함께 쓴다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 글꼴
 
-## Learn More
+세 언어 모두 Paperlogy를 쓴다. `scripts/build-fonts.py`가 `app/assets/fonts`의 원본을 woff2 조각으로 나눠 `public/fonts/paperlogy/`에 두고, `src/app/fonts.css`와 `src/lib/fontFiles.ts`를 만든다. 만든 파일은 직접 고치지 않는다.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 문구를 고친 뒤 `bun run fonts`를 돌리면 새 글자가 언어별 조각에 들어간다. 돌리지 않아도 글자는 나머지 조각에서 받아 나오고, 받는 파일만 늘어난다.
+- 화면에 쓰는 굵기는 400, 600, 700이다. 늘리려면 스크립트의 `WEIGHTS`를 함께 고친다.
+- Paperlogy에는 `、` `。` `（` `）` 같은 전각 기호가 없다. 일본어 페이지에서 이 글자만 기기의 일본어 글꼴로 나온다.
+- 라이선스는 SIL OFL 1.1이고 `public/fonts/paperlogy/OFL.txt`에 있다. 원본에 예약 글꼴 이름(Reserved Font Name)이 없어 나눈 파일도 같은 이름을 쓴다.
