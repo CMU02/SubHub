@@ -1,4 +1,4 @@
-// 날짜 문구 (홈 결제 블록·목록 공용)
+// 날짜 문구 (홈의 판·목록 공용)
 type T = (key: string, params?: Record<string, string>) => string;
 
 /** 날짜 문구에 쓰는 값. 언어마다 필요한 것만 골라 씀 (한·일은 month, 영어는 monthShort) */

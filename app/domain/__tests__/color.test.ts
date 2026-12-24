@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { SUBSCRIPTION_COLOR_HEXES, withAlpha } from "../color";
+import { mixColors, paydayTint, SUBSCRIPTION_COLOR_HEXES, withAlpha } from "../color";
+import { relativeLuminance } from "../tileGlyph";
 
 describe("withAlpha", () => {
   test("6자리 hex", () => {
@@ -42,5 +43,31 @@ describe("SUBSCRIPTION_COLOR_HEXES", () => {
     ]);
     for (const hex of SUBSCRIPTION_COLOR_HEXES) expect(hex).toMatch(/^#[0-9A-F]{6}$/);
     expect(new Set(SUBSCRIPTION_COLOR_HEXES).size).toBe(10);
+  });
+});
+
+describe("구독 색 섞기", () => {
+  const contrast = (a: string, b: string) => {
+    const [x, y] = [relativeLuminance(a) ?? 0, relativeLuminance(b) ?? 0].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  };
+
+  test("mixColors", () => {
+    expect(mixColors("#000000", "#FFFFFF", 0.5)).toBe("#808080");
+    expect(mixColors("#FF0000", "#FFFFFF", 0)).toBe("#FFFFFF");
+    expect(mixColors("이상한 값", "#FFFFFF", 0.3)).toBe("#FFFFFF");
+  });
+
+  test("결제일 칸은 구독 색 10가지 모두 라이트·다크에서 숫자 대비 4.5 이상", () => {
+    // DESIGN.md payday-ground / ink
+    const modes = [
+      { ground: "#DFE4EA", ink: "#0F172A" },
+      { ground: "#1E2835", ink: "#E8EEF5" },
+    ];
+    for (const { ground, ink } of modes) {
+      for (const color of SUBSCRIPTION_COLOR_HEXES) {
+        expect(contrast(paydayTint(color, ground), ink)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });

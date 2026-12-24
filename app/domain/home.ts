@@ -14,7 +14,7 @@ import { convertMoney, DEFAULT_DISPLAY_CURRENCY, type DisplayCurrency, roundMone
 import { unseenPriceChangeIds } from "./priceChange";
 import { ROUTE_WINDOW_DAYS, type RoutePayment } from "./route";
 
-/** 결제 한 번 (주간 결제는 30일 안에 여러 번 나옴). 홈 블록은 homeBlocks.ts가 날짜별로 묶음 */
+/** 결제 한 번 (주간 결제는 30일 안에 여러 번 나옴). 홈의 판은 homeBoard.ts가 놓음 */
 export interface HomePayment extends RoutePayment {
   subscriptionId: string;
   /** 원래 통화의 결제 금액 */

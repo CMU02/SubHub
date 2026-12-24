@@ -1,4 +1,4 @@
-// 광고 자리 (DESIGN.md "Ad Slot"): 홈 결제 블록과 목록 사이, 카드 폭 전체의 surface-2 안에
+// 광고 자리 (DESIGN.md "Ad Slot"): 홈의 판과 목록 사이, 카드 폭 전체의 surface-2 안에
 // 자리 폭에 맞춘 적응형 AdMob 배너를 둠. 광고를 요청할 수 없거나(동의 전) 불러오지 못하면 자리째 숨김
 import { useEffect, useState } from "react";
 import { type LayoutChangeEvent, Platform, View } from "react-native";

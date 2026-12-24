@@ -19,7 +19,7 @@ export interface CreateSubscriptionFlow {
   /** 구독을 저장하고 새 구독 id를 돌려줌. 실패하거나 저장 중이면 null */
   create: (input: CreateSubscriptionInput) => Promise<string | null>;
   saving: boolean;
-  /** 저장을 마친 뒤 홈으로 돌아감 (id가 있으면 홈 결제 블록에 방금 추가로 표시) */
+  /** 저장을 마친 뒤 홈으로 돌아감 (id가 있으면 홈의 판에 방금 추가로 표시) */
   finish: (newSubscriptionId: string | null) => void;
 }
 

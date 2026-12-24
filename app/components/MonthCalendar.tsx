@@ -10,7 +10,7 @@ import { Platform, Pressable, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { EASE, MOTION } from "../constants/motion";
 import { startOfDay } from "../domain/billing";
-import { blockTint } from "../domain/homeBlocks";
+import { paydayTint } from "../domain/color";
 import {
   buildMonthGrid,
   type CalendarPayment,
@@ -258,7 +258,7 @@ function DayCell({
 
 /** 결제일 칸의 바탕: 결제마다 한 층 (위가 큰 금액) */
 function Layers({ payments }: { payments: readonly CalendarPayment[] }) {
-  const { blockGround } = useTokenColors();
+  const { paydayGround } = useTokenColors();
   return (
     <View className="absolute inset-0 rounded-tile overflow-hidden">
       {dayLayers(payments).map((color, i) => (
@@ -267,7 +267,7 @@ function Layers({ payments }: { payments: readonly CalendarPayment[] }) {
           key={i}
           className={color ? "flex-1" : "flex-1 bg-control-fill"}
           // 구독 색은 사용자 데이터라 인라인 style로 칠함
-          style={color ? { backgroundColor: blockTint(color, blockGround, false) } : undefined}
+          style={color ? { backgroundColor: paydayTint(color, paydayGround) } : undefined}
         />
       ))}
     </View>

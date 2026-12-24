@@ -1,5 +1,5 @@
-// 홈 v5 (DESIGN.md Layout → Home order)
-// 상단 줄(iOS 캡션 / Android 탑 앱 바) → 합계 → 결제 블록과 그날까지의 금액 → 광고 → "전체 구독 · 결제일 순" 목록.
+// 홈 (DESIGN.md Layout → Home order)
+// 상단 줄(iOS 캡션 / Android 탑 앱 바) → 합계 → 한 판과 고른 결제까지의 금액 → 광고 → "전체 구독 · 결제일 순" 목록.
 // 추가 행동: iOS는 하단 탭 옆 버튼(components/GlassTabBar.tsx), Android는 오른쪽 아래 FAB 메뉴
 import { useScrollToTop } from "@react-navigation/native";
 import { useEffect, useRef } from "react";
@@ -10,7 +10,7 @@ import AdSlot from "../../components/AdSlot";
 import Button from "../../components/Button";
 import HomeEmptyCard from "../../components/HomeEmptyCard";
 import ListGroup from "../../components/ListGroup";
-import PaymentShelf from "../../components/PaymentShelf";
+import PaymentBoard from "../../components/PaymentBoard";
 import SectionHeader from "../../components/SectionHeader";
 import SubscriptionRow from "../../components/SubscriptionRow";
 import TopAppBar from "../../components/TopAppBar";
@@ -63,7 +63,7 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
   // 홈 탭을 다시 누르면 맨 위로
   useScrollToTop(scrollRef);
 
-  // 구독을 추가하고 돌아오면 방금 추가한 날의 블록이 보이도록 맨 위로 (분석 탭에서 추가해 스크롤된 홈으로 올 수 있음)
+  // 구독을 추가하고 돌아오면 방금 추가한 조각이 보이도록 맨 위로 (분석 탭에서 추가해 스크롤된 홈으로 올 수 있음)
   useEffect(() => {
     if (data.newSubscriptionId) scrollRef.current?.scrollTo({ y: 0, animated: !reduceMotion });
   }, [data.newSubscriptionId, reduceMotion]);
@@ -154,7 +154,7 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
         ) : isEmpty ? (
           <HomeEmptyCard onCapture={add.handleSelectCamera} onManual={add.handleSelectManual} />
         ) : ready ? (
-          <PaymentShelf
+          <PaymentBoard
             payments={model.payments}
             today={today}
             display={display}
