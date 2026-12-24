@@ -24,11 +24,22 @@ export const currencyDecimals = (currency: string): number => DECIMALS[currency.
 export const currencySymbol = (currency: string): string | null =>
   SYMBOLS[currency.toUpperCase()] ?? null;
 
+/**
+ * 정수 문자열에 천 단위 쉼표 ("13500" → "13,500"). 숫자로만 된 문자열이 아니면("1e+21", "NaN") 그대로.
+ * 앞을 내다보는 정규식 하나로 쓰면 긴 입력에서 길이의 제곱으로 느려지므로 세 자리씩 잘라 이음
+ */
+export const groupThousands = (int: string): string => {
+  if (!/^\d+$/.test(int)) return int;
+  const groups: string[] = [];
+  for (let end = int.length; end > 0; end -= 3) groups.push(int.slice(Math.max(0, end - 3), end));
+  return groups.reverse().join(",");
+};
+
 /** 천 단위 쉼표만 붙인 숫자 ("81,680"). 접근성 문장과 큰 합계에 사용 */
 export const formatNumber = (value: number, decimals = 0): string => {
   const fixed = Math.abs(value).toFixed(decimals);
   const [int, frac] = fixed.split(".");
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const grouped = groupThousands(int);
   const sign = value < 0 && Number(fixed) !== 0 ? "-" : "";
   return `${sign}${grouped}${frac ? `.${frac}` : ""}`;
 };

@@ -83,8 +83,9 @@ function ThemedApp() {
 
 function App() {
   useEffect(() => {
-    // 광고 동의(UMP) 수집 후 허용된 경우에만 Google Mobile Ads 초기화
-    AdsConsentService.initialize();
+    // 광고 동의(UMP) 수집 후 허용된 경우에만 Google Mobile Ads 초기화.
+    // 오류는 initialize 안에서 처리하므로 기다리지 않음
+    void AdsConsentService.initialize();
   }, []);
 
   return (

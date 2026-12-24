@@ -13,7 +13,7 @@ import {
   type Weekday,
 } from "./billing";
 import { SUBSCRIPTION_COLOR_HEXES } from "./color";
-import { currencyDecimals } from "./money";
+import { currencyDecimals, groupThousands } from "./money";
 import { priceChangeOnSave } from "./priceChange";
 
 export const SERVICE_NAME_MAX = 50;
@@ -51,7 +51,7 @@ const priceToInput = (price: number, currency: string): string => {
   const decimals = currencyDecimals(currency);
   const fixed = price.toFixed(decimals);
   // 입력 칸에서는 끝의 0을 지움 ("20.00" → "20", "9.90" → "9.9")
-  return decimals > 0 ? fixed.replace(/\.?0+$/, "") : fixed;
+  return decimals > 0 ? String(Number(fixed)) : fixed;
 };
 
 export const formFromSubscription = (sub: Subscription): SubscriptionForm => {
@@ -89,7 +89,7 @@ export const sanitizePriceInput = (text: string, currency: string): string => {
 export const formatPriceInput = (raw: string): string => {
   if (!raw) return "";
   const [int, frac] = raw.split(".");
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const grouped = groupThousands(int);
   return frac === undefined ? grouped : `${grouped}.${frac}`;
 };
 
