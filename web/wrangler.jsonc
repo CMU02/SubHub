@@ -3,6 +3,10 @@
   // 개인정보처리방침 등 정적 페이지만 올림 (next build의 out/). Worker 코드 없이 정적 자산만 씀
   "name": "subhub-web",
   "compatibility_date": "2026-11-01",
+  // 대표 주소. 배포하면 Cloudflare가 DNS 레코드와 인증서를 만듦
+  "routes": [{ "pattern": "subhub.cmu02-studio.com", "custom_domain": true }],
+  // routes를 두면 기본값이 꺼짐으로 바뀌므로, 예전 workers.dev 주소도 계속 열리게 켜 둠
+  "workers_dev": true,
   "assets": {
     "directory": "./out",
     // /privacy → privacy.html, 없는 경로는 404.html

@@ -130,7 +130,7 @@ app/
 ## 🚢 배포
 
 - **앱 (EAS)**: `app/` 폴더에서 `eas build`를 실행합니다. expo.dev의 GitHub 연동 빌드를 쓴다면 기준 폴더를 `app/`으로 설정하세요.
-- **웹 (Cloudflare)**: `web/` 폴더에서 `bun run deploy`를 실행합니다. 정적 사이트로 빌드해 Worker `subhub-web`에 올립니다.
+- **웹 (Cloudflare)**: `web/` 폴더에서 `bun run deploy`를 실행합니다. 정적 사이트로 빌드해 Worker `subhub-web`에 올립니다. 주소는 <https://subhub.cmu02-studio.com>입니다.
 - **서버 (Cloudflare)**: `server/` 폴더에서 `bunx wrangler deploy`를 실행합니다. Worker 이름은 `subhub-server`입니다.
 
 ## 🎨 주요 기능 상세
