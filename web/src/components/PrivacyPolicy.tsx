@@ -1,35 +1,21 @@
 // 개인정보처리방침 웹 페이지 (스토어 등록용 URL). 문구는 앱과 같은 app/locales/*.json의 privacyPolicy를 그대로 써서
 // 앱 화면(app/screens/PrivacyPolicyScreen.tsx)과 내용이 어긋나지 않게 함. 법률 문서라 합니다체를 그대로 둠
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
-import en from "../../../app/locales/en.json";
-import ja from "../../../app/locales/ja.json";
-import ko from "../../../app/locales/ko.json";
-
-const LOCALES = { ko, en, ja } as const;
-type Locale = keyof typeof LOCALES;
-
-// 경로: 한국어는 /privacy, 나머지는 /privacy/en·/privacy/ja
-const LANGUAGES: { locale: Locale; label: string; href: string }[] = [
-  { locale: "ko", label: "한국어", href: "/privacy" },
-  { locale: "en", label: "English", href: "/privacy/en" },
-  { locale: "ja", label: "日本語", href: "/privacy/ja" },
-];
+import SubHubLogo from "@/components/SubHubLogo";
+import { LANGUAGE_NAMES, LOCALES, type Locale, PATHS } from "@/content/locales";
+import { pageMetadata } from "@/lib/metadata";
+import { POLICY_MESSAGES, POLICY_TITLES } from "@/lib/policy";
 
 // 앱 화면과 같은 문의처
 const DEVELOPER = "CMU02";
 const CONTACT_EMAIL = "hyeonjun1968@naver.com";
 
 export function privacyMetadata(locale: Locale): Metadata {
-  const messages = LOCALES[locale];
-  return {
-    title: `${messages.settings.privacyPolicy} | SubHub`,
-    description: messages.privacyPolicy.intro,
-    alternates: {
-      languages: Object.fromEntries(LANGUAGES.map((l) => [l.locale, l.href])),
-    },
-  };
+  return pageMetadata("privacy", locale, {
+    title: `${POLICY_TITLES[locale]} | SubHub`,
+    description: POLICY_MESSAGES[locale].intro,
+  });
 }
 
 function Heading({ children }: { children: ReactNode }) {
@@ -41,10 +27,7 @@ function List({ items, marker }: { items: string[]; marker: "check" | "dot" }) {
     <ul className="mt-3 space-y-2">
       {items.map((item) => (
         <li key={item} className="flex gap-3">
-          <span
-            aria-hidden
-            className="mt-[0.15em] w-4 shrink-0 text-center text-zinc-500 dark:text-zinc-400"
-          >
+          <span aria-hidden className="mt-[0.15em] w-4 shrink-0 text-center text-ink-2">
             {marker === "check" ? "✓" : "•"}
           </span>
           <span>{item}</span>
@@ -55,40 +38,38 @@ function List({ items, marker }: { items: string[]; marker: "check" | "dot" }) {
 }
 
 export default function PrivacyPolicy({ locale }: { locale: Locale }) {
-  const messages = LOCALES[locale];
-  const p = messages.privacyPolicy;
+  const p = POLICY_MESSAGES[locale];
 
   return (
-    // 루트 레이아웃의 html lang은 하나뿐이라 본문 언어는 여기서 지정함
-    <div lang={locale} className="flex flex-1 justify-center bg-background text-foreground">
-      <main
-        // 한국어는 어절 단위로 줄을 바꿈. 일본어는 띄어쓰기가 없어 keep-all이면 쉼표에서만 끊기므로 기본 규칙을 씀
-        className={`w-full max-w-2xl px-5 py-12 text-[16px] leading-[1.75] wrap-break-word sm:py-16 ${locale === "ko" ? "break-keep" : ""}`}
-      >
-        <nav aria-label="Language" className="mb-10 flex gap-4 text-sm">
-          {LANGUAGES.map((l) =>
-            l.locale === locale ? (
-              <span key={l.locale} aria-current="page" className="font-semibold">
-                {l.label}
-              </span>
-            ) : (
-              <Link
-                key={l.locale}
-                href={l.href}
-                hrefLang={l.locale}
-                className="text-zinc-500 underline-offset-4 hover:underline dark:text-zinc-400"
+    <div className="flex min-h-svh justify-center">
+      <main className="w-full max-w-2xl px-5 py-8 text-[16px] leading-[1.75] sm:py-12">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-x-6">
+          <a
+            href={PATHS.home[locale]}
+            className="flex h-11 items-center gap-2 text-[18px] font-semibold"
+          >
+            <SubHubLogo className="size-6 text-brand" />
+            SubHub
+          </a>
+          <nav aria-label="Language" className="-mx-2 flex text-sm">
+            {/* 언어마다 루트 레이아웃이 달라 페이지를 새로 받으므로 next/link를 쓰지 않음 */}
+            {LOCALES.map((l) => (
+              <a
+                key={l}
+                href={PATHS.privacy[l]}
+                hrefLang={l}
+                lang={l}
+                aria-current={l === locale ? "page" : undefined}
+                className="flex h-11 items-center px-2 text-ink-2 underline-offset-4 hover:underline aria-[current=page]:font-semibold aria-[current=page]:text-ink"
               >
-                {l.label}
-              </Link>
-            ),
-          )}
-        </nav>
+                {LANGUAGE_NAMES[l]}
+              </a>
+            ))}
+          </nav>
+        </div>
 
-        <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">SubHub</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">
-          {messages.settings.privacyPolicy}
-        </h1>
-        <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">{p.effectiveDate}</p>
+        <h1 className="text-3xl font-bold tracking-tight">{POLICY_TITLES[locale]}</h1>
+        <p className="mt-3 text-sm text-ink-2">{p.effectiveDate}</p>
 
         <p className="mt-8">{p.intro}</p>
 
@@ -127,7 +108,7 @@ export default function PrivacyPolicy({ locale }: { locale: Locale }) {
 
         <Heading>{p.section4Title}</Heading>
         <p>{p.section4Content}</p>
-        <div className="mt-4 rounded-xl bg-zinc-100 px-5 py-4 dark:bg-zinc-900">
+        <div className="mt-4 rounded-panel bg-surface px-5 py-4">
           <p>
             {p.developer}: {DEVELOPER}
           </p>
