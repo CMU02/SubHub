@@ -742,7 +742,7 @@ The headline is the conclusion, and the bars under it are the proof. Numbers com
 - **Empty:** "구독을 추가하면 / 비싼 순으로 보여드려요" as the headline, then a card with five empty control-fill bars and the Primary button.
 
 ### Ad Slot
-The required AdMob banner, below the payment blocks: surface-2 at full card width, with no outline. The banner is requested at the slot's inner width so it fills the slot with no side gaps: inline adaptive on iOS (at most 90 tall) and large anchored adaptive on Android, the size that filled the width on each platform; the slot is at least 52 tall and is hidden when ads can't be requested or fail to load.
+The required AdMob banner, below the payment blocks: surface-2 at full card width, with no outline. The banner is requested at the slot's inner width so it fills the slot with no side gaps: anchored adaptive on iOS (always the same height, about 58) and large anchored adaptive on Android, the size that filled the width on each platform; the slot is at least 52 tall and is hidden when ads can't be requested or fail to load.
 
 ## Do's and Don'ts
 

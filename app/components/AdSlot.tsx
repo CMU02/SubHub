@@ -14,15 +14,15 @@ const AD_UNIT_ID = __DEV__
     }) as string);
 
 // 자리 폭을 꽉 채우는 크기가 플랫폼마다 달라 따로 고름
-// - iOS: 인라인 적응형이 폭에 맞는 광고를 받음(대형 앵커는 320×50을 위아래 검은 띠와 함께 받음)
+// - iOS: 앵커 적응형은 높이가 늘 같고(폭 370에서 58) 광고가 폭을 채움.
+//   인라인 적응형은 높이가 광고마다 25~90으로 달라 얇은 띠로 보일 때가 있고, 대형 앵커(116)는 작은 광고에 위아래 검은 띠가 큼.
+//   SDK가 지원 중단(deprecated)으로 표시했으므로, SDK에서 빠지면 대형 앵커로 옮길 것
 // - Android: 인라인 적응형은 320×100을 양옆 검은 띠와 함께 받고, 대형 앵커가 폭에 맞게 채움
 //   (Android SDK는 일반 앵커 적응형을 지원 중단하고 대형 앵커로 옮김)
 const BANNER_SIZE =
   Platform.OS === "ios"
-    ? BannerAdSize.INLINE_ADAPTIVE_BANNER
+    ? BannerAdSize.ANCHORED_ADAPTIVE_BANNER
     : BannerAdSize.LARGE_ANCHORED_ADAPTIVE_BANNER;
-// 인라인 적응형이 결제 블록과 목록 사이에서 너무 커지지 않게 둔 높이 상한(앵커형에는 쓰이지 않음)
-const MAX_BANNER_HEIGHT = 90;
 
 interface AdSlotProps {
   className?: string;
@@ -56,7 +56,6 @@ export default function AdSlot({ className = "" }: AdSlotProps) {
           unitId={AD_UNIT_ID}
           size={BANNER_SIZE}
           width={width}
-          maxHeight={MAX_BANNER_HEIGHT}
           onAdFailedToLoad={(error) => {
             if (__DEV__) console.log("[AdSlot] 광고 로드 실패:", error);
             setFailed(true);
