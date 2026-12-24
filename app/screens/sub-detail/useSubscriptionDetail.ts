@@ -7,10 +7,7 @@ import type { DisplayCurrency } from "../../domain/money";
 import { hasUnseenPriceChange } from "../../domain/priceChange";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
 import { useToday } from "../../hooks/useToday";
-import {
-  cancelPaymentNotification,
-  schedulePaymentNotification,
-} from "../../services/notificationService";
+import { syncReminders } from "../../services/notificationService";
 import {
   deleteSubscription,
   getSubscriptionById,
@@ -127,13 +124,8 @@ export function useSubscriptionDetail(subscriptionId: string): DetailData {
       if (!result.success || !result.data) return null;
       const updated = result.data;
       setStored(updated);
-      // 결제일·요일·금액이 바뀌었을 수 있으므로 이 구독의 알림을 다시 예약 (알림이 꺼져 있으면 예약하지 않음)
-      try {
-        await cancelPaymentNotification(updated.id);
-        await schedulePaymentNotification(updated);
-      } catch (error) {
-        console.error("알림 다시 예약 오류:", error);
-      }
+      // 결제일·요일·금액이 바뀌었을 수 있으므로 알림을 다시 예약 (알림이 꺼져 있으면 예약하지 않음)
+      void syncReminders({ force: true });
       loadSubscriptions();
       return updated;
     },
@@ -148,11 +140,8 @@ export function useSubscriptionDetail(subscriptionId: string): DetailData {
     }
     const result = await deleteSubscription(subscription.id);
     if (!result.success) return false;
-    try {
-      await cancelPaymentNotification(subscription.id);
-    } catch (error) {
-      console.error("알림 취소 오류:", error);
-    }
+    // 지운 구독의 알림이 남지 않게 모두 취소하고 남은 구독으로 다시 채움
+    void syncReminders({ force: true });
     loadSubscriptions();
     return true;
   }, [subscription, loadSubscriptions]);

@@ -1,5 +1,5 @@
 // 결제 알림 문구 만들기 (순수 함수). 예약·취소는 services/notificationService.ts
-// 문구는 예약할 때 정해져 OS에 저장되므로, 언어가 바뀌면 다시 예약해야 함 (needsReminderRefresh)
+// 문구는 예약할 때 정해져 OS에 저장되므로, 언어가 바뀌면 다시 예약해야 함 (syncReminders)
 import { type SupportedLocale, translations } from "../locales";
 import type { Subscription } from "../types/Subscription";
 import { formatMoney } from "./money";
@@ -33,9 +33,3 @@ export const paymentReminderText = (
   };
   return { title: fill(title, values), body: fill(body, values) };
 };
-
-/** 예약된 알림 중 지금 언어가 아닌 것이 있는지. 언어를 기록하지 않던 예전 버전의 알림도 해당 */
-export const needsReminderRefresh = (
-  scheduled: readonly { locale?: SupportedLocale }[],
-  locale: SupportedLocale,
-): boolean => scheduled.some((reminder) => reminder.locale !== locale);

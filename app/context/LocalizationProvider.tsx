@@ -3,7 +3,7 @@ import { getLocales } from "expo-localization";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { STORAGE_KEYS } from "../constants/storageKeys";
 import { defaultLocale, type SupportedLocale, supportedLocales, translations } from "../locales";
-import { syncReminderLanguage } from "../services/notificationService";
+import { syncReminders } from "../services/notificationService";
 
 // LocalizationContext 타입 정의
 interface LocalizationContextProps {
@@ -66,8 +66,6 @@ export default function LocalizationProvider({ children }: LocalizationProviderP
       } finally {
         setIsLoading(false);
       }
-      // 예전 버전이 한국어로 예약해 둔 알림을 앱 언어로 바꿈. 이미 맞으면 그대로 둠
-      void syncReminderLanguage();
     };
 
     // 오류는 initializeLocale 안에서 처리하므로 기다리지 않음
@@ -86,7 +84,7 @@ export default function LocalizationProvider({ children }: LocalizationProviderP
       throw error;
     }
     // 알림 문구는 예약할 때 정해지므로 새 언어로 다시 예약 (기다리지 않음. 오류는 안에서 처리)
-    void syncReminderLanguage();
+    void syncReminders();
   };
 
   // 모든 데이터 삭제 뒤: 다음에 앱을 켤 때처럼 기기 언어를 따름 (저장소 키는 이미 지워져 있음)
