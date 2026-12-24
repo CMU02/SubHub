@@ -36,7 +36,7 @@ cd app && bun run start  # Metro (dev client)
 ## 디자인
 
 - 기준 문서: `DESIGN.md`(토큰·컴포넌트 규칙). 바꾸지 않기로 한 제품·브랜드 결정은 `docs/adr/app/`(0005 기기에만 저장, 0006 브랜드 유지).
-- 색·타입 토큰은 `DESIGN.md`에서 생성한다: `cd app && bun run theme` → `app/global.css`. `global.css`를 직접 고치지 않는다.
+- 색·둥글기·타입 토큰을 바꿀 때는 `DESIGN.md`와 `app/global.css`를 함께 고친다. 같은 색이 `global.css`의 라이트·다크 블록마다 HeroUI 변수(`--accent` 등)와 토큰(`--color-brand` 등)에 있으니 모두 바꾼다.
 - 색은 토큰 className(`bg-surface`, `text-ink-2` 등)만 쓴다. hex를 코드에 박지 않는다.
 - 민트(brand)는 주요 동작·선택에만. 구독 색은 식별 표시(결제 블록, 달력의 결제일, 아이콘 타일, 색 견본)에만. 행·카드 옆에 세로 색 막대를 두지 않는다.
 - 모션은 사용자가 일으킨 변화를 설명할 때만(블록 펼치기, 숫자 굴림, 추가 메뉴). 값은 `app/constants/motion.ts`. Reanimated 사용, 동작 줄이기(`useReducedMotion`) 함께 처리.
