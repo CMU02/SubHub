@@ -30,6 +30,7 @@ cd app && bun run start  # Metro (dev client)
 ```
 
 - 작업을 마치기 전에 `typecheck`, `check`, `bun test`를 모두 통과시킨다. PR에서는 CI가 같은 검사를 다시 돌린다.
+- `checks`가 통과하면 CI가 SonarQube Cloud 분석과 앱·서버 테스트 커버리지를 보낸다(`sonar-project.properties`). 필수 검사는 아니지만 새로 나온 지적은 합치기 전에 확인한다.
 - E2E: `app/.maestro/*.yaml` (Maestro).
 
 ## 디자인

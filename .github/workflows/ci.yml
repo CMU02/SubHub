@@ -1,4 +1,4 @@
-# PR과 main을 검사: 타입, 린트·포맷, 앱·서버 단위 테스트
+# PR과 main을 검사: 타입, 린트·포맷, 앱·서버 단위 테스트, SonarQube 분석
 name: CI
 
 on:
@@ -43,9 +43,61 @@ jobs:
       - name: 앱 단위 테스트
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: app
-        run: bun test
+        run: bun test --coverage --coverage-reporter=text --coverage-reporter=lcov
 
       - name: 서버 단위 테스트
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: server
-        run: bun test
+        run: bun test --coverage --coverage-reporter=text --coverage-reporter=lcov
+
+      # sonar job에 넘길 보고서. 필수 검사가 아닌 분석 때문에 checks가 실패하지 않게, 올리지 못해도 넘어감
+      - name: 커버리지 올리기
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: |
+            app/coverage/lcov.info
+            server/coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 1
+
+  # SonarQube Cloud 분석. 설정은 sonar-project.properties.
+  # 필수 검사가 아님. SonarQube 쪽 Automatic Analysis를 켜면 이 분석이 거부되므로 꺼 둬야 함.
+  # 저장된 토큰 없이 GitHub OIDC로 짧게 쓰는 토큰을 받음. 포크와 Dependabot PR은 받을 수 없어 건너뜀
+  sonar:
+    needs: checks
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 새 코드를 가려내려면 전체 이력이 필요함
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 커버리지 받기
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage
+
+      # lcov의 경로는 테스트를 돌린 폴더 기준이라 저장소 기준으로 바꿔야 SonarQube가 파일을 찾음.
+      # 앱 테스트가 읽는 서버 파일은 ../server/…로 적히므로 앞의 ../만 뗌
+      - name: 커버리지 경로 맞추기
+        run: |
+          for stack in app server; do
+            sed -i -e 's#^SF:\.\./#SF:#;t' -e "s#^SF:#SF:$stack/#" "$stack/coverage/lcov.info"
+          done
+
+      - name: SonarQube 인증
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+
+      - name: SonarQube 분석
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
