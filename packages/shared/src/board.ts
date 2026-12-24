@@ -28,6 +28,9 @@ export interface BoardOptions {
   minShare?: number;
   minWidth?: number;
   minHeight?: number;
+  /** 고른 조각의 최소 크기. 안에 넣을 내용이 잘리지 않게 함 */
+  selectedMinWidth?: number;
+  selectedMinHeight?: number;
 }
 
 /** 조각이 이 비율(가로÷세로)에 가까워지도록 줄을 나눔 */
@@ -35,31 +38,62 @@ const TARGET_ASPECT = 1.25;
 
 const sum = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0);
 
-/** total을 weights 비율로 나누되 min보다 작은 칸은 min으로 올리고 나머지에서 뺌 */
-const distribute = (total: number, weights: readonly number[], min: number): number[] => {
-  const floor = Math.min(min, total / weights.length);
+/** total을 weights 비율로 나누되 칸마다의 최솟값(mins)보다 작으면 최솟값으로 올리고 나머지에서 뺌 */
+const distribute = (
+  total: number,
+  weights: readonly number[],
+  mins: readonly number[],
+): number[] => {
+  // 최솟값을 다 줄 수 없을 만큼 좁으면 최솟값의 비율대로 나눔
+  const needed = sum(mins);
+  if (needed >= total) return mins.map((m) => (total * m) / needed);
   const fixed = new Set<number>();
   for (;;) {
-    const free = total - floor * fixed.size;
+    const free = total - sum(mins.filter((_, i) => fixed.has(i)));
     const weight = sum(weights.filter((_, i) => !fixed.has(i)));
-    const next = weights.findIndex((w, i) => !fixed.has(i) && (free * w) / weight < floor - 1e-9);
-    if (next < 0) return weights.map((w, i) => (fixed.has(i) ? floor : (free * w) / weight));
+    const next = weights.findIndex((w, i) => !fixed.has(i) && (free * w) / weight < mins[i] - 1e-9);
+    if (next < 0) return weights.map((w, i) => (fixed.has(i) ? mins[i] : (free * w) / weight));
     fixed.add(next);
   }
 };
 
-/** 순서를 지키며 줄을 나누는 모든 방법 가운데 조각 모양이 가장 고른 것 */
-const splitRows = (weights: readonly number[], width: number, height: number): number[][] => {
+/** length 안에 큰 칸 하나와 나머지 작은 칸이 간격을 두고 몇 개까지 들어가는지. 적어도 하나 */
+const capacity = (length: number, gap: number, large: number, small: number): number => {
+  const step = small + gap;
+  return step > 0 ? Math.max(1, 1 + Math.floor((length - large) / step + 1e-9)) : length;
+};
+
+interface Split {
+  score: number;
+  rows: number[][];
+}
+
+/**
+ * 순서를 지키며 줄을 나누는 방법 가운데 조각 모양이 가장 고른 것.
+ * 한 줄에 maxColumns개, 모두 maxRows줄까지. 다 담을 수 없으면 줄 수 제한을 풂
+ */
+const splitRows = (
+  weights: readonly number[],
+  width: number,
+  height: number,
+  maxColumns: number,
+  maxRows: number,
+): number[][] => {
   const total = sum(weights);
   const count = weights.length;
-  // best[i]: i번째부터 끝까지를 나누는 가장 좋은 방법
-  const best: { score: number; end: number }[] = Array.from({ length: count + 1 }, () => ({
-    score: Number.POSITIVE_INFINITY,
-    end: count,
-  }));
-  best[count] = { score: 0, end: count };
-  for (let start = count - 1; start >= 0; start--) {
-    for (let end = start + 1; end <= count; end++) {
+  const limit = Math.max(maxRows, Math.ceil(count / maxColumns));
+  const memo = new Map<string, Split | null>();
+
+  const solve = (start: number, rowsLeft: number): Split | null => {
+    if (start === count) return { score: 0, rows: [] };
+    if (rowsLeft === 0) return null;
+    const key = `${start}/${rowsLeft}`;
+    const known = memo.get(key);
+    if (known !== undefined) return known;
+    let best: Split | null = null;
+    for (let end = start + 1; end <= Math.min(count, start + maxColumns); end++) {
+      const tail = solve(end, rowsLeft - 1);
+      if (!tail) continue;
       const row = weights.slice(start, end);
       const rowWeight = sum(row);
       const rowHeight = (height * rowWeight) / total;
@@ -69,26 +103,34 @@ const splitRows = (weights: readonly number[], width: number, height: number): n
           return off * off;
         }),
       );
-      const score = shape + best[end].score;
-      if (score < best[start].score) best[start] = { score, end };
+      const score = shape + tail.score;
+      if (!best || score < best.score) {
+        const indexes = Array.from({ length: end - start }, (_, i) => start + i);
+        best = { score, rows: [indexes, ...tail.rows] };
+      }
     }
-  }
-  const rows: number[][] = [];
-  for (let start = 0; start < count; start = best[start].end) {
-    rows.push(Array.from({ length: best[start].end - start }, (_, i) => start + i));
-  }
-  return rows;
+    memo.set(key, best);
+    return best;
+  };
+  return solve(0, limit)?.rows ?? [weights.map((_, i) => i)];
 };
 
 export const layoutBoard = (items: readonly BoardItem[], options: BoardOptions): BoardPiece[] => {
   const { width, height, gap, selectedId, minWidth = 0, minHeight = 0 } = options;
   const { selectedShare = 0, minShare = 0 } = options;
+  const { selectedMinWidth = minWidth, selectedMinHeight = minHeight } = options;
   if (items.length === 0 || width <= 0 || height <= 0) return [];
 
   const values = items.map((item) => Math.max(0, item.value));
   const total = sum(values);
   const base = values.map((v) => Math.max(total > 0 ? v / total : 1, minShare, 1e-6));
-  const rows = splitRows(base, width, height);
+  const rows = splitRows(
+    base,
+    width,
+    height,
+    capacity(width, gap, selectedMinWidth, minWidth),
+    capacity(height, gap, selectedMinHeight, minHeight),
+  );
 
   // 고른 조각이 전체의 selectedShare가 되도록 키움. 이미 더 크면 그대로
   const selected = items.findIndex((item) => item.id === selectedId);
@@ -100,14 +142,16 @@ export const layoutBoard = (items: readonly BoardItem[], options: BoardOptions):
   const heights = distribute(
     height - gap * (rows.length - 1),
     rows.map((row) => sum(row.map((i) => weights[i]))),
-    minHeight,
+    rows.map((row) =>
+      row.includes(selected) ? Math.max(minHeight, selectedMinHeight) : minHeight,
+    ),
   );
   let y = 0;
   return rows.flatMap((row, r) => {
     const widths = distribute(
       width - gap * (row.length - 1),
       row.map((i) => weights[i]),
-      minWidth,
+      row.map((i) => (i === selected ? Math.max(minWidth, selectedMinWidth) : minWidth)),
     );
     let x = 0;
     const pieces = row.map((i, c) => {

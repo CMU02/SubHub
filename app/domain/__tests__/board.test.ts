@@ -86,6 +86,18 @@ describe("layoutBoard", () => {
     }
   });
 
+  test("고른 조각은 최소 크기를 지키고, 판이 그보다 좁아도 넘치지 않음", () => {
+    const flat = Array.from({ length: 3 }, (_, i) => ({
+      id: `s${i}`,
+      value: i === 2 ? 90000 : 100,
+    }));
+    const options = { ...PHONE, selectedId: "s0", selectedMinWidth: 150, selectedMinHeight: 116 };
+    const piece = byId(layoutBoard(flat, options), "s0");
+    expect(piece.width).toBeGreaterThanOrEqual(149.99);
+    expect(piece.height).toBeGreaterThanOrEqual(115.99);
+    expectTiled(layoutBoard(flat, { ...options, width: 100, height: 90 }), 100, 90, 6);
+  });
+
   test("금액을 모르거나 모두 0이어도 나눔", () => {
     const pieces = layoutBoard(
       ITEMS.map((i) => ({ ...i, value: 0 })),
