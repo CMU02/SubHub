@@ -9,9 +9,10 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { STORAGE_KEYS } from "../constants/storageKeys";
 import { getNextPaymentDate as computeNextPaymentDate, daysBetween } from "../domain/billing";
-import { paymentReminderText } from "../domain/paymentReminder";
+import { needsReminderRefresh, paymentReminderText } from "../domain/paymentReminder";
 import { defaultLocale, type SupportedLocale, supportedLocales, translations } from "../locales";
 import type { Subscription } from "../types/Subscription";
+import { getSubscriptions } from "./subscriptionService";
 
 // 알림 설정 저장 키
 const NOTIFICATION_SETTINGS_KEY = STORAGE_KEYS.NOTIFICATION_SETTINGS;
@@ -31,6 +32,8 @@ interface ScheduledNotification {
   subscriptionId: string;
   notificationId: string;
   scheduledDate: string;
+  /** 문구를 만든 언어. 문구가 한국어로 고정돼 있던 예전 버전의 기록에는 없음 */
+  locale?: SupportedLocale;
 }
 
 /**
@@ -195,6 +198,7 @@ export const schedulePaymentNotification = async (
       subscriptionId: subscription.id,
       notificationId,
       scheduledDate: notificationDate.toISOString(),
+      locale,
     });
 
     if (__DEV__) {
@@ -227,10 +231,42 @@ export const cancelPaymentNotification = async (subscriptionId: string): Promise
   }
 };
 
+// 전체 다시 예약은 한 번에 하나씩. 언어를 연달아 바꾸면 "모두 취소 → 예약"이 겹쳐 같은 알림이 두 번 예약됨
+let rescheduling: Promise<void> = Promise.resolve();
+const enqueueReschedule = (task: () => Promise<void>): Promise<void> => {
+  rescheduling = rescheduling.then(task);
+  return rescheduling;
+};
+
 /**
  * 모든 구독에 대한 알림 재스케줄링
  */
-export const rescheduleAllNotifications = async (subscriptions: Subscription[]): Promise<void> => {
+export const rescheduleAllNotifications = (subscriptions: Subscription[]): Promise<void> =>
+  enqueueReschedule(() => rescheduleAll(subscriptions));
+
+/**
+ * 예약된 알림과 Android 채널 이름을 지금 앱 언어로 맞춤 (앱을 켤 때, 언어를 바꿀 때)
+ * - 알림이 꺼져 있거나 OS 권한이 없으면 아무것도 하지 않음 (권한이 없을 때 취소하면 다시 예약하지 못함)
+ * - 이미 모두 지금 언어로 예약돼 있으면 그대로 둠
+ */
+export const syncReminderLanguage = (): Promise<void> =>
+  enqueueReschedule(async () => {
+    try {
+      const settings = await getNotificationSettings();
+      if (!settings.enabled || !(await hasNotificationPermission())) return;
+      await syncReminderChannel();
+
+      const locale = await getReminderLocale();
+      if (!needsReminderRefresh(await getScheduledNotifications(), locale)) return;
+      // 목록을 읽지 못하면 빈 목록이 오므로, 비어 있으면 기존 알림을 지우지 않음
+      const { data: subscriptions } = await getSubscriptions();
+      if (subscriptions?.length) await rescheduleAll(subscriptions);
+    } catch (error) {
+      console.error("[Notification] 알림 언어 맞추기 오류:", error);
+    }
+  });
+
+const rescheduleAll = async (subscriptions: Subscription[]): Promise<void> => {
   try {
     // 기존 알림 모두 취소
     await Notifications.cancelAllScheduledNotificationsAsync();

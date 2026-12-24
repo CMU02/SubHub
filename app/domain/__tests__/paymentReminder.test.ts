@@ -1,7 +1,7 @@
 // 결제 알림 문구 (domain/paymentReminder.ts): 세 언어, 통화별 금액, 결제까지 남은 날
 import { describe, expect, test } from "bun:test";
 import { supportedLocales } from "../../locales";
-import { paymentReminderText } from "../paymentReminder";
+import { needsReminderRefresh, paymentReminderText } from "../paymentReminder";
 
 const netflix = { serviceName: "Netflix", price: 13500, currency: "KRW" };
 
@@ -77,5 +77,20 @@ describe("paymentReminderText", () => {
         expect(`${title} ${body}`).not.toMatch(/[{}]|\p{Extended_Pictographic}/u);
       }
     }
+  });
+});
+
+describe("needsReminderRefresh", () => {
+  test("예약된 알림이 모두 지금 언어면 다시 예약하지 않음", () => {
+    expect(needsReminderRefresh([], "ko")).toBe(false);
+    expect(needsReminderRefresh([{ locale: "ko" }, { locale: "ko" }], "ko")).toBe(false);
+  });
+
+  test("다른 언어로 예약된 알림이 있으면 다시 예약", () => {
+    expect(needsReminderRefresh([{ locale: "en" }, { locale: "ko" }], "en")).toBe(true);
+  });
+
+  test("언어 기록이 없는 예전 버전의 알림은 다시 예약", () => {
+    expect(needsReminderRefresh([{}], "ko")).toBe(true);
   });
 });
