@@ -460,6 +460,14 @@
     "deniedNotice": "通知がオフになっています。\n設定で許可してください。",
     "openSettings": "設定を開く"
   },
+  "reminder": {
+    "titleToday": "今日は{{name}}の支払い日です",
+    "titleTomorrow": "明日は{{name}}の支払い日です",
+    "titleInDays": "{{name}}の支払い日まであと{{days}}日です",
+    "bodyToday": "今日、{{name}} {{amount}}の支払いがあります",
+    "bodyTomorrow": "明日、{{name}} {{amount}}の支払いがあります",
+    "bodyInDays": "{{days}}日後に{{name}} {{amount}}の支払いがあります"
+  },
   "analytics": {
     "title": "分析",
     "summary": "月 {{monthly}} · 年間 {{yearly}}",

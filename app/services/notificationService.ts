@@ -8,7 +8,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { STORAGE_KEYS } from "../constants/storageKeys";
-import { getNextPaymentDate as computeNextPaymentDate } from "../domain/billing";
+import { getNextPaymentDate as computeNextPaymentDate, daysBetween } from "../domain/billing";
+import { paymentReminderText } from "../domain/paymentReminder";
+import { defaultLocale, type SupportedLocale, supportedLocales, translations } from "../locales";
 import type { Subscription } from "../types/Subscription";
 
 // 알림 설정 저장 키
@@ -45,6 +47,24 @@ Notifications.setNotificationHandler({
   }),
 });
 
+/** 알림 문구에 쓸 앱 언어. LocalizationProvider가 저장한 값을 읽음 */
+const getReminderLocale = async (): Promise<SupportedLocale> => {
+  const saved = await AsyncStorage.getItem(STORAGE_KEYS.LOCALE_PREFERENCE);
+  return supportedLocales.find((locale) => locale === saved) ?? defaultLocale;
+};
+
+/** Android 알림 채널을 만들거나, 이미 있으면 이름을 앱 언어로 바꿈 (시스템 알림 설정에 보이는 이름) */
+const syncReminderChannel = async (): Promise<void> => {
+  if (Platform.OS !== "android") return;
+  const locale = await getReminderLocale();
+  await Notifications.setNotificationChannelAsync("payment-reminder", {
+    name: translations[locale].upcomingPayments.notificationToggle,
+    importance: Notifications.AndroidImportance.HIGH,
+    vibrationPattern: [0, 250, 250, 250],
+    lightColor: "#007AFF",
+  });
+};
+
 /**
  * 알림 권한 요청
  */
@@ -63,15 +83,7 @@ export const requestNotificationPermission = async (): Promise<boolean> => {
       return false;
     }
 
-    // Android 채널 설정
-    if (Platform.OS === "android") {
-      await Notifications.setNotificationChannelAsync("payment-reminder", {
-        name: "결제 알림",
-        importance: Notifications.AndroidImportance.HIGH,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: "#007AFF",
-      });
-    }
+    await syncReminderChannel();
 
     return true;
   } catch (error) {
@@ -156,11 +168,18 @@ export const schedulePaymentNotification = async (
       return null;
     }
 
+    const locale = await getReminderLocale();
+    const { title, body } = paymentReminderText(
+      subscription,
+      daysBetween(notificationDate, nextPaymentDate),
+      locale,
+    );
+
     // 알림 스케줄링
     const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: "💳 결제 예정 알림",
-        body: `${subscription.serviceName} 결제일이 ${settings.daysBefore}일 후입니다. (${subscription.price.toLocaleString()} ${subscription.currency})`,
+        title,
+        body,
         data: { subscriptionId: subscription.id },
         sound: true,
       },
