@@ -18,7 +18,24 @@ export type BoardSizes = { sm: BoardSize; md?: BoardSize; lg?: BoardSize };
 const GAP_WIDE = 12;
 const GAP_NARROW = 8;
 
-const layout = (pieces: readonly PieceView[], size: BoardSize, selectedId: string | null) =>
+/** 앱 홈의 치수 (app/domain/homeBoard.ts BOARD). 휴대폰 그림의 폭에 맞춰 줄여 씀 */
+const APP_WIDTH = 361;
+const appLayout = (pieces: readonly PieceView[], size: BoardSize, selectedId: string | null) => {
+  const unit = size.width / APP_WIDTH;
+  return layoutBoard(pieces, {
+    ...size,
+    gap: 6 * unit,
+    selectedId,
+    selectedShare: 0.38,
+    minShare: 0.05,
+    minWidth: 48 * unit,
+    minHeight: 56 * unit,
+    selectedMinWidth: 148 * unit,
+    selectedMinHeight: 116 * unit,
+  });
+};
+
+const wideLayout = (pieces: readonly PieceView[], size: BoardSize, selectedId: string | null) =>
   layoutBoard(pieces, {
     ...size,
     gap: size.width >= 600 ? GAP_WIDE : GAP_NARROW,
@@ -56,6 +73,7 @@ export default function Board({
   label,
   className = "",
   settle = false,
+  app = false,
 }: {
   pieces: readonly PieceView[];
   sizes: BoardSizes;
@@ -64,7 +82,10 @@ export default function Board({
   label: string;
   className?: string;
   settle?: boolean;
+  /** 앱 홈과 같은 모양: 고른 조각에만 이름과 D-n, 나머지는 아이콘과 금액 */
+  app?: boolean;
 }) {
+  const layout = app ? appLayout : wideLayout;
   const board = useRef<HTMLUListElement>(null);
   const [size, setSize] = useState<BoardSize | null>(null);
   // 창 크기가 바뀔 때는 바로 따라가고, 고를 때만 움직임
@@ -100,7 +121,13 @@ export default function Board({
     <ul
       ref={board}
       aria-label={label}
-      className={[styles.board, moving && styles.moving, settle && styles.settle, className]
+      className={[
+        styles.board,
+        moving && styles.moving,
+        settle && styles.settle,
+        app && styles.app,
+        className,
+      ]
         .filter(Boolean)
         .join(" ")}
     >
@@ -123,6 +150,7 @@ export default function Board({
             >
               <span className={styles.body}>
                 <ServiceGlyph icon={piece.icon} className={styles.icon} />
+                {app ? <span className={styles.dday}>{piece.dday}</span> : null}
                 <span className={styles.text}>
                   <span className={styles.name}>{piece.name}</span>
                   <span

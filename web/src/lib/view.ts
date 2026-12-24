@@ -1,6 +1,8 @@
 // 예시 구독을 화면에 쓸 문자열로 바꿈. 빌드할 때 서버에서만 계산해 브라우저와 표기가 어긋나지 않게 함
 import type { Locale } from "@/content/locales";
-import { SERVICES, type Service, type ServiceIcon } from "@/content/services";
+import { SERVICES, type Service, type ServiceIcon, TODAY } from "@/content/services";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const CURRENCY: Record<Locale, { symbol: string; digits: number }> = {
   ko: { symbol: "₩", digits: 0 },
@@ -50,6 +52,8 @@ export interface PieceView {
   amount: string;
   date: string;
   dateLong: string;
+  /** "D-12" */
+  dday: string;
 }
 
 export const pieceViews = (locale: Locale): PieceView[] =>
@@ -62,6 +66,7 @@ export const pieceViews = (locale: Locale): PieceView[] =>
     amount: formatMoney(locale, s.price),
     date: formatDate(locale, s.date),
     dateLong: formatDate(locale, s.date, { weekday: locale === "ko" ? "long" : "short" }),
+    dday: `D-${(Date.parse(s.date) - Date.parse(TODAY)) / DAY_MS}`,
   }));
 
 export interface UntilView {
@@ -81,7 +86,7 @@ export const untilViews = (locale: Locale, copy: { until: string; share: string 
     const percent = Math.round((amount / total) * 100);
     return {
       id: s.id,
-      label: fill(copy.until, { name: s.name, date: formatDate(locale, s.date) }),
+      label: fill(copy.until, { date: formatDate(locale, s.date) }),
       figure: formatNumber(locale, amount),
       percent,
       share: fill(copy.share, { percent }),

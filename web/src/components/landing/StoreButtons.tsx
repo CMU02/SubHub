@@ -66,29 +66,35 @@ export default function StoreButtons({
   onBrand?: boolean;
   className?: string;
 }) {
+  const appStore = (
+    <li key="app-store" className="flex">
+      {APP_STORE_URL ? (
+        <StoreLink href={APP_STORE_URL}>
+          <AppStoreIcon />
+          {copy.appStore}
+        </StoreLink>
+      ) : (
+        <p
+          className={`${BASE} border ${onBrand ? "border-on-brand/40" : "border-outline text-ink-2"}`}
+        >
+          <AppStoreIcon muted />
+          {copy.appStoreSoon}
+        </p>
+      )}
+    </li>
+  );
+  const googlePlay = (
+    <li key="google-play" className="flex">
+      <StoreLink href={GOOGLE_PLAY_URL}>
+        <GooglePlayIcon />
+        {copy.googlePlay}
+      </StoreLink>
+    </li>
+  );
   return (
     <ul className={`flex flex-wrap gap-3 max-sm:flex-col ${className}`}>
-      <li className="flex">
-        {APP_STORE_URL ? (
-          <StoreLink href={APP_STORE_URL}>
-            <AppStoreIcon />
-            {copy.appStore}
-          </StoreLink>
-        ) : (
-          <p
-            className={`${BASE} border ${onBrand ? "border-on-brand/40" : "border-outline text-ink-2"}`}
-          >
-            <AppStoreIcon muted />
-            {copy.appStoreSoon}
-          </p>
-        )}
-      </li>
-      <li className="flex">
-        <StoreLink href={GOOGLE_PLAY_URL}>
-          <GooglePlayIcon />
-          {copy.googlePlay}
-        </StoreLink>
-      </li>
+      {/* 지금 받을 수 있는 쪽을 앞에 둠 */}
+      {APP_STORE_URL ? [appStore, googlePlay] : [googlePlay, appStore]}
     </ul>
   );
 }

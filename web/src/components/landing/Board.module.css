@@ -176,6 +176,38 @@
   }
 }
 
+/* 앱 홈: 고른 조각은 이름, 금액, D-n. 나머지는 아이콘과 금액만 */
+.dday {
+  position: absolute;
+  top: var(--pad);
+  right: var(--pad);
+  font-size: clamp(14px, 16cqh, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.app .button[aria-pressed="false"] {
+  .name,
+  .date,
+  .dday {
+    display: none;
+  }
+
+  .amount {
+    font-size: clamp(11px, min((100cqw - var(--pad) * 2) / var(--chars), 24cqh), 17px);
+  }
+}
+
+.app .button[aria-pressed="true"] .date {
+  display: none;
+}
+
+@container (width >= 130px) and (height < 92px) {
+  .app .button[aria-pressed="false"] .text {
+    margin-left: auto;
+  }
+}
+
 .button:focus-visible {
   z-index: 1;
   outline: 3px solid var(--color-ink);

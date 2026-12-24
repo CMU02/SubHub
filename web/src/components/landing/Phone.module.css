@@ -72,7 +72,7 @@
 .board {
   --board-radius: calc(var(--u) * 20);
   width: calc(var(--u) * 361);
-  height: calc(var(--u) * 246);
+  height: calc(var(--u) * 272);
   margin-inline: auto;
 }
 

@@ -94,7 +94,7 @@ function Overview({ copy, locale }: SectionProps) {
     <section
       id="overview"
       aria-labelledby="overview-title"
-      className="overflow-hidden bg-surface pt-18 lg:h-[820px] lg:pt-24"
+      className="overflow-hidden bg-surface pt-18 lg:h-[852px] lg:pt-24"
     >
       <div className="wrap grid gap-9 md:grid-cols-[minmax(0,1fr)_340px] lg:grid-cols-[minmax(0,1fr)_496px] lg:gap-16 xl:pr-28">
         <div className="md:pt-12 lg:pt-21">
@@ -117,7 +117,7 @@ function Overview({ copy, locale }: SectionProps) {
           </dl>
         </div>
         {/* 휴대폰 아래쪽은 섹션 끝에서 잘림 */}
-        <div className="mx-auto aspect-[1/1.46] w-full max-w-104 overflow-hidden lg:aspect-auto lg:h-[724px] lg:max-w-none">
+        <div className="mx-auto aspect-[1/1.52] w-full max-w-104 overflow-hidden lg:aspect-auto lg:h-[756px] lg:max-w-none">
           <PhoneHome
             pieces={pieceViews(locale)}
             until={untilViews(locale, overview.phone)}

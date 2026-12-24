@@ -8,7 +8,7 @@ import Board from "./Board";
 import styles from "./Phone.module.css";
 import ServiceTile from "./ServiceTile";
 
-const BOARD_SIZES = { sm: { width: 361, height: 246 } };
+const BOARD_SIZES = { sm: { width: 361, height: 272 } };
 const DEMO_DELAY = 700;
 
 function RollingFigure({ figure }: { figure: string }) {
@@ -129,6 +129,7 @@ export default function PhoneHome({
           <p>{copy.yearly}</p>
         </div>
         <Board
+          app
           pieces={pieces}
           sizes={BOARD_SIZES}
           selectedId={selected}
