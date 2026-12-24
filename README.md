@@ -31,19 +31,19 @@ SubHub는 여러분의 모든 구독 서비스를 한눈에 관리할 수 있는
 
 ### 📊 지출 대시보드
 
-월간/연간 총 구독 지출을 확인하고, 다양한 통화(KRW, USD, EUR, JPY)로 환산하여 볼 수 있습니다.
+월간/연간 총 구독 지출을 확인하세요. 여러 통화(KRW, USD, EUR, JPY)로 결제하는 구독을 원화·달러·엔화 중 하나로 합쳐서 보여 줍니다.
 
 ## 🛠 기술 스택
 
 - **Framework**: React Native 0.88.1 + Expo SDK 58 (58.0.26)
-- **Language**: TypeScript 6.0.3 (strict mode)
+- **Language**: TypeScript 6.0.3 (strict mode, `server/`와 `web/`은 5.9)
 - **React**: React 19.3.0 + React Compiler
 - **UI/UX**: Uniwind (Tailwind CSS v4) + HeroUI Native, React Navigation 7.x
 - **Animation**: React Native Reanimated 4.x
 - **OCR**: Cloudflare Workers AI (`server/`의 `POST /api/ocr`)
 - **Storage**: AsyncStorage 2.2.0 (로컬 데이터 저장)
 - **State**: Zustand 5.x, TanStack Query 5.x, React Context API (테마·언어)
-- **Ads**: Google Mobile Ads (보상형 광고)
+- **Ads**: Google Mobile Ads (홈 배너, 보상형 광고)
 - **Notifications**: expo-notifications (로컬 푸시 알림)
 - **Internationalization**: 한국어, 영어, 일본어 지원
 
@@ -68,7 +68,7 @@ bun install
 # web·server 개발 서버 실행 (앱은 `cd app && bun run start`로 따로 실행)
 bun run dev
 
-# 전체 빌드
+# web·server 빌드 (앱은 EAS로 따로 빌드)
 bun run build
 
 # 전체 타입 검사
@@ -100,7 +100,7 @@ SubHub/
 ├── web/             # @subhub/web - Next.js 웹사이트
 ├── server/          # @subhub/server - Hono 기반 Cloudflare Workers API (OCR 등)
 ├── packages/
-│   └── shared/      # @subhub/shared - 공용 타입(OCR API 요청/응답), 빌드 없이 TS 소스 그대로 사용
+│   └── shared/      # @subhub/shared - 공용 타입(OCR 응답, 인기 서비스 목록), 빌드 없이 TS 소스 그대로 사용
 ├── docs/
 │   └── adr/         # 스택별 설계 결정 기록 (common, app, server, web, shared)
 ├── package.json     # 워크스페이스, Turborepo 스크립트, bun 전역 설정
@@ -131,7 +131,7 @@ app/
 
 - **앱 (EAS)**: `app/` 폴더에서 `eas build`를 실행합니다. expo.dev의 GitHub 연동 빌드를 쓴다면 기준 폴더를 `app/`으로 설정하세요.
 - **웹 (Cloudflare)**: `web/` 폴더에서 `bun run deploy`를 실행합니다. 정적 사이트로 빌드해 Worker `subhub-web`에 올립니다.
-- **서버 (Cloudflare)**: `server/` 폴더에서 `wrangler deploy`를 실행합니다. Worker 이름은 `subhub-server`입니다.
+- **서버 (Cloudflare)**: `server/` 폴더에서 `bunx wrangler deploy`를 실행합니다. Worker 이름은 `subhub-server`입니다.
 
 ## 🎨 주요 기능 상세
 
@@ -162,7 +162,7 @@ app/
 ### 지출 대시보드
 
 - 월간/연간 총 지출 확인
-- 실시간 환율 변환 (KRW, USD, EUR, JPY)
+- 환율 변환 (구독 요금은 KRW, USD, EUR, JPY, 합계는 KRW, USD, JPY)
 - 구독별 지출 비율 시각화
 
 ### 테마 설정
