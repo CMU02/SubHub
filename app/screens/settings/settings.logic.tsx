@@ -12,7 +12,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 import * as Application from "expo-application";
-import * as Notifications from "expo-notifications";
 import { useCallback, useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { useLocalization } from "../../context/LocalizationProvider";
@@ -23,6 +22,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 import { type SupportedLocale, translations } from "../../locales";
 import type { SettingsStackList, TabStackNavigationProp } from "../../navigations/types";
 import AdsConsentService from "../../services/adsConsentService";
+import { cancelAllReminders } from "../../services/notificationService";
 import { useAIPhotoStore } from "../../stores/useAIPhotoStore";
 import { showNotice } from "../../stores/useNoticeStore";
 import { useSettingsStore } from "../../stores/useSettingsStore";
@@ -164,7 +164,7 @@ const SettingsLogic = () => {
     try {
       await wipeLocalData({
         removeKeys: (keys) => AsyncStorage.multiRemove(keys),
-        cancelAllNotifications: () => Notifications.cancelAllScheduledNotificationsAsync(),
+        cancelAllNotifications: cancelAllReminders,
       });
     } catch (error) {
       console.error("모든 데이터 삭제 오류:", error);

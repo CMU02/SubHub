@@ -1,19 +1,24 @@
 /**
  * 결제 예정 알림 서비스
  * - expo-notifications를 사용한 로컬 알림 관리
- * - 구독 결제일 기반 알림 스케줄링
+ * - 앞으로의 결제 알림을 미리 예약 (어떤 알림인지는 domain/reminderPlan.ts)
  */
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { STORAGE_KEYS } from "../constants/storageKeys";
-import { getNextPaymentDate as computeNextPaymentDate } from "../domain/billing";
-import type { Subscription } from "../types/Subscription";
+import { paymentReminderText } from "../domain/paymentReminder";
+import { type PlannedReminder, planReminders, reminderSyncStamp } from "../domain/reminderPlan";
+import { defaultLocale, type SupportedLocale, supportedLocales, translations } from "../locales";
+import { getSubscriptions } from "./subscriptionService";
 
 // 알림 설정 저장 키
 const NOTIFICATION_SETTINGS_KEY = STORAGE_KEYS.NOTIFICATION_SETTINGS;
+// 마지막으로 예약을 채운 날과 언어 (reminderSyncStamp). 예전 버전은 여기에 알림 id 목록(JSON)을 저장했음
 const SCHEDULED_NOTIFICATIONS_KEY = STORAGE_KEYS.SCHEDULED_NOTIFICATIONS;
+
+const REMINDER_CHANNEL_ID = "payment-reminder";
 
 // 알림 기본 설정
 const DEFAULT_NOTIFICATION_DAYS_BEFORE = 1; // 결제일 1일 전 알림
@@ -23,12 +28,6 @@ interface NotificationSettings {
   enabled: boolean;
   daysBefore: number;
   hour: number;
-}
-
-interface ScheduledNotification {
-  subscriptionId: string;
-  notificationId: string;
-  scheduledDate: string;
 }
 
 /**
@@ -44,6 +43,23 @@ Notifications.setNotificationHandler({
     shouldShowList: true,
   }),
 });
+
+/** 알림 문구에 쓸 앱 언어. LocalizationProvider가 저장한 값을 읽음 */
+const getReminderLocale = async (): Promise<SupportedLocale> => {
+  const saved = await AsyncStorage.getItem(STORAGE_KEYS.LOCALE_PREFERENCE);
+  return supportedLocales.find((locale) => locale === saved) ?? defaultLocale;
+};
+
+/** Android 알림 채널을 만들거나, 이미 있으면 이름을 앱 언어로 바꿈 (시스템 알림 설정에 보이는 이름) */
+const syncReminderChannel = async (locale: SupportedLocale): Promise<void> => {
+  if (Platform.OS !== "android") return;
+  await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
+    name: translations[locale].upcomingPayments.notificationToggle,
+    importance: Notifications.AndroidImportance.HIGH,
+    vibrationPattern: [0, 250, 250, 250],
+    lightColor: "#007AFF",
+  });
+};
 
 /**
  * 알림 권한 요청
@@ -61,16 +77,6 @@ export const requestNotificationPermission = async (): Promise<boolean> => {
     if (finalStatus !== "granted") {
       console.log("[Notification] 알림 권한이 거부되었습니다");
       return false;
-    }
-
-    // Android 채널 설정
-    if (Platform.OS === "android") {
-      await Notifications.setNotificationChannelAsync("payment-reminder", {
-        name: "결제 알림",
-        importance: Notifications.AndroidImportance.HIGH,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: "#007AFF",
-      });
     }
 
     return true;
@@ -126,148 +132,75 @@ export const getNotificationSettings = async (): Promise<NotificationSettings> =
   };
 };
 
-/**
- * 다음 결제일 계산 (오늘이 결제일이면 오늘)
- * 계산 규칙은 domain/billing.ts 참고
- */
-export const getNextPaymentDate = (subscription: Subscription): Date | null =>
-  computeNextPaymentDate(subscription);
+// 예약을 바꾸는 일은 한 번에 하나씩. 겹치면 "모두 취소 → 예약"이 섞여 같은 알림이 두 번 예약됨
+let queue: Promise<unknown> = Promise.resolve();
+const enqueue = (task: () => Promise<void>): Promise<void> => {
+  const result = queue.then(task);
+  queue = result.catch(() => {});
+  return result;
+};
 
-/**
- * 구독에 대한 알림 스케줄링
- */
-export const schedulePaymentNotification = async (
-  subscription: Subscription,
-): Promise<string | null> => {
+/** 기록을 먼저 지워, 다시 예약하다 앱이 꺼져도 다음에 켤 때 처음부터 채우게 함 */
+const clearReminders = async (): Promise<void> => {
+  await AsyncStorage.removeItem(SCHEDULED_NOTIFICATIONS_KEY);
+  await Notifications.cancelAllScheduledNotificationsAsync();
+};
+
+/** 예약된 알림을 모두 취소 (모든 데이터 삭제). 실패하면 예외를 그대로 올림 */
+export const cancelAllReminders = (): Promise<void> => enqueue(clearReminders);
+
+const scheduleReminder = async (
+  { subscription, notifyAt, daysUntil }: PlannedReminder,
+  locale: SupportedLocale,
+): Promise<void> => {
   try {
-    const settings = await getNotificationSettings();
-    if (!settings.enabled) return null;
-
-    const nextPaymentDate = getNextPaymentDate(subscription);
-    if (!nextPaymentDate) return null;
-
-    // 알림 날짜 계산 (결제일 N일 전)
-    const notificationDate = new Date(nextPaymentDate);
-    notificationDate.setDate(notificationDate.getDate() - settings.daysBefore);
-    notificationDate.setHours(settings.hour, 0, 0, 0);
-
-    // 이미 지난 날짜면 스킵
-    if (notificationDate <= new Date()) {
-      return null;
-    }
-
-    // 알림 스케줄링
-    const notificationId = await Notifications.scheduleNotificationAsync({
+    await Notifications.scheduleNotificationAsync({
       content: {
-        title: "💳 결제 예정 알림",
-        body: `${subscription.serviceName} 결제일이 ${settings.daysBefore}일 후입니다. (${subscription.price.toLocaleString()} ${subscription.currency})`,
+        ...paymentReminderText(subscription, daysUntil, locale),
         data: { subscriptionId: subscription.id },
         sound: true,
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: notificationDate,
-        channelId: Platform.OS === "android" ? "payment-reminder" : undefined,
+        date: notifyAt,
+        channelId: Platform.OS === "android" ? REMINDER_CHANNEL_ID : undefined,
       },
     });
-
-    // 스케줄된 알림 정보 저장
-    await saveScheduledNotification({
-      subscriptionId: subscription.id,
-      notificationId,
-      scheduledDate: notificationDate.toISOString(),
-    });
-
-    if (__DEV__) {
-      console.log(
-        `[Notification] 알림 스케줄됨: ${subscription.serviceName} - ${notificationDate.toLocaleString()}`,
-      );
-    }
-
-    return notificationId;
   } catch (error) {
+    // 하나가 실패해도 나머지는 예약
     console.error("[Notification] 알림 스케줄링 오류:", error);
-    return null;
   }
 };
 
 /**
- * 구독의 기존 알림 취소
+ * 결제 알림을 모두 취소하고 저장된 구독으로 다시 채움. 알림 예약은 모두 이 함수를 거침
+ * - 앱을 켤 때·돌아올 때·언어를 바꿀 때: 오늘 이미 지금 언어로 채웠으면 그대로 둠
+ * - force: 구독이나 알림 설정이 바뀌었을 때. 바로 다시 채움
+ * - 알림이 꺼져 있거나 OS 권한이 없으면 취소만 함 (권한을 다시 허용하고 돌아오면 채워짐)
+ * 오류는 안에서 처리하므로 기다리지 않아도 됨
  */
-export const cancelPaymentNotification = async (subscriptionId: string): Promise<void> => {
-  try {
-    const scheduled = await getScheduledNotifications();
-    const notification = scheduled.find((n) => n.subscriptionId === subscriptionId);
+export const syncReminders = ({ force = false }: { force?: boolean } = {}): Promise<void> =>
+  enqueue(async () => {
+    try {
+      const now = new Date();
+      const locale = await getReminderLocale();
+      const stamp = reminderSyncStamp(now, locale);
+      // 예전 버전의 기록(알림 id 목록)은 stamp와 같을 수 없으므로 한 번 다시 채워짐
+      if (!force && (await AsyncStorage.getItem(SCHEDULED_NOTIFICATIONS_KEY)) === stamp) return;
 
-    if (notification) {
-      await Notifications.cancelScheduledNotificationAsync(notification.notificationId);
-      await removeScheduledNotification(subscriptionId);
+      await clearReminders();
+      const settings = await getNotificationSettings();
+      if (!settings.enabled || !(await hasNotificationPermission())) return;
+      await syncReminderChannel(locale);
+
+      const { data: subscriptions = [] } = await getSubscriptions();
+      const plan = planReminders(subscriptions, settings, now);
+      for (const reminder of plan) await scheduleReminder(reminder, locale);
+      // 목록을 읽지 못해도 빈 목록이 오므로, 비어 있으면 기록하지 않고 다음에 다시 확인
+      if (subscriptions.length > 0) await AsyncStorage.setItem(SCHEDULED_NOTIFICATIONS_KEY, stamp);
+
+      if (__DEV__) console.log(`[Notification] 결제 알림 ${plan.length}개 예약`);
+    } catch (error) {
+      console.error("[Notification] 알림 예약 오류:", error);
     }
-  } catch (error) {
-    console.error("[Notification] 알림 취소 오류:", error);
-  }
-};
-
-/**
- * 모든 구독에 대한 알림 재스케줄링
- */
-export const rescheduleAllNotifications = async (subscriptions: Subscription[]): Promise<void> => {
-  try {
-    // 기존 알림 모두 취소
-    await Notifications.cancelAllScheduledNotificationsAsync();
-    await AsyncStorage.removeItem(SCHEDULED_NOTIFICATIONS_KEY);
-
-    // 각 구독에 대해 알림 스케줄링
-    for (const subscription of subscriptions) {
-      await schedulePaymentNotification(subscription);
-    }
-
-    if (__DEV__) {
-      console.log(`[Notification] ${subscriptions.length}개 구독에 대한 알림 재스케줄링 완료`);
-    }
-  } catch (error) {
-    console.error("[Notification] 알림 재스케줄링 오류:", error);
-  }
-};
-
-/**
- * 스케줄된 알림 정보 저장
- */
-const saveScheduledNotification = async (notification: ScheduledNotification): Promise<void> => {
-  try {
-    const scheduled = await getScheduledNotifications();
-    const filtered = scheduled.filter((n) => n.subscriptionId !== notification.subscriptionId);
-    filtered.push(notification);
-    await AsyncStorage.setItem(SCHEDULED_NOTIFICATIONS_KEY, JSON.stringify(filtered));
-  } catch (error) {
-    console.error("[Notification] 스케줄 정보 저장 오류:", error);
-  }
-};
-
-/**
- * 스케줄된 알림 정보 불러오기
- */
-const getScheduledNotifications = async (): Promise<ScheduledNotification[]> => {
-  try {
-    const data = await AsyncStorage.getItem(SCHEDULED_NOTIFICATIONS_KEY);
-    if (data) {
-      return JSON.parse(data);
-    }
-  } catch (error) {
-    console.error("[Notification] 스케줄 정보 불러오기 오류:", error);
-  }
-  return [];
-};
-
-/**
- * 스케줄된 알림 정보 삭제
- */
-const removeScheduledNotification = async (subscriptionId: string): Promise<void> => {
-  try {
-    const scheduled = await getScheduledNotifications();
-    const filtered = scheduled.filter((n) => n.subscriptionId !== subscriptionId);
-    await AsyncStorage.setItem(SCHEDULED_NOTIFICATIONS_KEY, JSON.stringify(filtered));
-  } catch (error) {
-    console.error("[Notification] 스케줄 정보 삭제 오류:", error);
-  }
-};
+  });

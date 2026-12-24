@@ -459,6 +459,14 @@
     "deniedNotice": "알림 권한이 꺼져 있어요.\n설정에서 허용해 주세요.",
     "openSettings": "설정 열기"
   },
+  "reminder": {
+    "titleToday": "오늘은 {{name}} 결제일이에요",
+    "titleTomorrow": "내일은 {{name}} 결제일이에요",
+    "titleInDays": "{{name}} 결제일이 {{days}}일 남았어요",
+    "bodyToday": "오늘 {{name}} {{amount}} 결제 예정이에요",
+    "bodyTomorrow": "내일 {{name}} {{amount}} 결제 예정이에요",
+    "bodyInDays": "{{days}}일 뒤 {{name}} {{amount}} 결제 예정이에요"
+  },
   "analytics": {
     "title": "분석",
     "summary": "한 달 {{monthly}} · 연간 {{yearly}}",

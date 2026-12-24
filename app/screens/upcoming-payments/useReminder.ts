@@ -12,10 +12,9 @@ import {
   getNotificationSettings,
   hasNotificationPermission,
   requestNotificationPermission,
-  rescheduleAllNotifications,
   saveNotificationSettings,
+  syncReminders,
 } from "../../services/notificationService";
-import { getSubscriptions } from "../../services/subscriptionService";
 import type { DevUpcomingSample } from "./useUpcomingData";
 
 export interface ReminderState {
@@ -31,8 +30,7 @@ export interface ReminderState {
 const applyReminder = async (enabled: boolean) => {
   const current = await getNotificationSettings();
   await saveNotificationSettings({ ...current, enabled });
-  const response = await getSubscriptions();
-  await rescheduleAllNotifications(response.success && response.data ? response.data : []);
+  await syncReminders({ force: true });
 };
 
 export function useReminder(sample: DevUpcomingSample | null): ReminderState {
