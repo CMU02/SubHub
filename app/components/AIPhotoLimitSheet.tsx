@@ -3,7 +3,7 @@
 // - Android: M3 바텀 시트(끌개·Level 3는 Sheet가 그림), sheet-grouped 바탕, 왼쪽 제목(Title Medium), 같은 카드와 버튼. 좌우 24
 // - 안내: "이번 주 AI 촬영을 모두 썼어요. 11월 30일 (월)에 3회가 다시 생겨요."
 // - Primary "광고 보고 1회 더 촬영" (보상형 광고). 광고를 불러오는 중이거나 오늘 받을 수 있는 횟수를 다 쓰면 막고 이유를 라벨로 보여 줌
-//   보상은 촬영 1회뿐이며 게임 같은 보상 표현은 쓰지 않음 (PRODUCT.md)
+//   보상은 촬영 1회뿐이며 게임 같은 보상 표현은 쓰지 않음 (DESIGN.md Do's and Don'ts)
 
 import { X } from "lucide-react-native";
 import { Platform, Pressable, Text, View } from "react-native";

@@ -2,7 +2,7 @@
 // "2회 남았어요" + "2/3" → 남은 횟수만큼 민트로 찬 칸 → "일주일마다 다시 3회가 생겨요"
 // → 줄어들었을 때만 Secondary "광고 보고 1회 더 받기". 오늘 받을 수 있는 충전을 다 쓰면 막고 라벨로 이유를 알림
 //   광고를 불러오는 중이면 막고 "광고를 불러오고 있어요" (AIPhotoLimitSheet와 같음)
-// 보상은 촬영 1회뿐이며 게임 같은 보상 표현은 쓰지 않음 (PRODUCT.md)
+// 보상은 촬영 1회뿐이며 게임 같은 보상 표현은 쓰지 않음 (DESIGN.md Do's and Don'ts)
 import { Text, View } from "react-native";
 import { useTranslation } from "../hooks/useTranslation";
 import Button from "./Button";
