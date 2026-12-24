@@ -1,0 +1,192 @@
+/* 앱 홈 화면을 HTML로 그린 것. 앱의 393pt 폭을 기준으로 --u가 1pt이고, 휴대폰 폭에 따라 함께 커지고 줄어듦 */
+.frame {
+  container-type: inline-size;
+  position: relative;
+  border-radius: 48px;
+  background: var(--color-ink);
+}
+
+@media (width >= 64rem) {
+  .frame {
+    border-radius: 68px;
+  }
+}
+
+.screen {
+  /* 393pt 화면 + 양쪽 프레임 12pt */
+  --u: calc(100cqw / 417);
+  position: absolute;
+  inset: 0;
+  margin: calc(var(--u) * 12);
+  overflow: hidden;
+  border-radius: calc(var(--u) * 45);
+  background: var(--color-background);
+  font-size: calc(var(--u) * 15);
+  line-height: calc(var(--u) * 20);
+  color: var(--color-ink-2);
+}
+
+.status {
+  display: flex;
+  height: calc(var(--u) * 54);
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--u) * 6) calc(var(--u) * 26) 0 calc(var(--u) * 48);
+  color: var(--color-ink);
+  font-size: calc(var(--u) * 17);
+  font-weight: 600;
+}
+
+.statusIcons {
+  height: calc(var(--u) * 13);
+  width: auto;
+}
+
+.summary {
+  padding: calc(var(--u) * 2) calc(var(--u) * 20) calc(var(--u) * 20);
+}
+
+.heading {
+  font-size: calc(var(--u) * 17);
+  line-height: calc(var(--u) * 24);
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 4);
+  margin-block: calc(var(--u) * 4) calc(var(--u) * 6);
+  color: var(--color-ink);
+  font-size: calc(var(--u) * 52);
+  font-weight: 700;
+  line-height: calc(var(--u) * 56);
+  letter-spacing: -0.015em;
+}
+
+.symbol {
+  color: var(--color-ink-3);
+  font-size: 0.54em;
+  font-weight: 600;
+}
+
+.board {
+  --board-radius: calc(var(--u) * 20);
+  width: calc(var(--u) * 361);
+  height: calc(var(--u) * 246);
+  margin-inline: auto;
+}
+
+.until {
+  padding: calc(var(--u) * 20) calc(var(--u) * 20) calc(var(--u) * 20);
+}
+
+.untilRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.untilFigure {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 3);
+  color: var(--color-ink);
+  font-size: calc(var(--u) * 34);
+  font-weight: 700;
+  line-height: calc(var(--u) * 41);
+  letter-spacing: -0.015em;
+}
+
+.track {
+  height: calc(var(--u) * 6);
+  margin-top: calc(var(--u) * 9);
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--color-surface-2);
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-brand);
+}
+
+.listTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-inline: calc(var(--u) * 20);
+  font-size: calc(var(--u) * 13);
+}
+
+.listTitle strong {
+  color: var(--color-ink);
+  font-size: calc(var(--u) * 17);
+  font-weight: 600;
+  line-height: calc(var(--u) * 24);
+}
+
+.list {
+  margin: calc(var(--u) * 8) calc(var(--u) * 16) 0;
+  border-radius: calc(var(--u) * 16);
+  background: var(--color-surface);
+}
+
+.row {
+  display: flex;
+  height: calc(var(--u) * 64);
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  padding-inline: calc(var(--u) * 16);
+  color: var(--color-ink);
+  font-size: calc(var(--u) * 16);
+  font-weight: 600;
+}
+
+.row small {
+  display: block;
+  color: var(--color-ink-2);
+  font-size: calc(var(--u) * 13);
+  font-weight: 400;
+  line-height: calc(var(--u) * 18);
+}
+
+.row > :last-child {
+  margin-left: auto;
+}
+
+.row > :first-child {
+  width: calc(var(--u) * 36);
+  height: calc(var(--u) * 36);
+  border-radius: calc(var(--u) * 10);
+}
+
+/* 자리마다 0~9를 세로로 쌓고 밀어 올려 숫자를 굴림 */
+.digits {
+  display: inline-flex;
+}
+
+.digit {
+  height: 1lh;
+  overflow: hidden;
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--digit) * -10%));
+}
+
+.strip > span {
+  height: 1lh;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strip {
+    transition: transform 640ms var(--ease-settle);
+  }
+
+  .fill {
+    transition: width 640ms var(--ease-settle);
+  }
+}
