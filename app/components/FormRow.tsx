@@ -234,7 +234,7 @@ interface FormSegmentRowProps {
 /** 라벨 + 오른쪽 기본 세그먼트 (결제 주기). 세그먼트는 행의 오른쪽 끝(16)까지 */
 export function FormSegmentRow({ label, provenance, children }: FormSegmentRowProps) {
   return (
-    <View className="min-h-[52px] flex-row items-center gap-3 pl-4 pr-4 py-1.5">
+    <View className="min-h-[52px] flex-row items-center gap-2 pl-4 pr-4 py-1.5">
       <View className="flex-1 min-w-0">
         <Label text={label} provenance={provenance} />
       </View>

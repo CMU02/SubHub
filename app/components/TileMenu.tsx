@@ -14,13 +14,12 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { EASE, MOTION } from "../constants/motion";
-import { menuPlace, type Rect } from "../domain/homeGrid";
+import { MENU_FONT_SCALE, menuPlace, menuWidth, type Rect } from "../domain/homeGrid";
 import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
 import { useTokenColors } from "./useTokenColors";
 
 const IS_ANDROID = Platform.OS === "android";
-const WIDTH = 220;
 const ITEM = IS_ANDROID ? 48 : 44;
 const PAD = IS_ANDROID ? 8 : 6;
 // SelectMenu와 같은 그림자 (DESIGN.md Shadow Vocabulary)
@@ -56,7 +55,7 @@ export default function TileMenu({ content, onClose }: TileMenuProps) {
   const { t } = useTranslation();
   const { ink, danger, ripple } = useTokenColors();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
   const visible = content != null;
   // 닫히는 동안에도 내용이 남아 있게 함
@@ -103,14 +102,15 @@ export default function TileMenu({ content, onClose }: TileMenuProps) {
 
   if (!shown) return null;
   const { rect, title, lifted, actions } = shown;
+  const boxWidth = menuWidth({ fontScale, screenWidth: width });
   const place = menuPlace({
     anchor: rect,
-    menu: { width: WIDTH, height: actions.length * ITEM + PAD * 2 },
+    menu: { width: boxWidth, height: actions.length * ITEM + PAD * 2 },
     screen: { width, height },
     top: insets.top,
     bottom: Math.max(insets.bottom, 16),
   });
-  const originX = Math.max(0, Math.min(rect.x + rect.width / 2 - place.x, WIDTH));
+  const originX = Math.max(0, Math.min(rect.x + rect.width / 2 - place.x, boxWidth));
 
   return (
     <Modal
@@ -152,7 +152,7 @@ export default function TileMenu({ content, onClose }: TileMenuProps) {
             {
               left: place.x,
               top: place.y,
-              width: WIDTH,
+              width: boxWidth,
               paddingVertical: PAD,
               transformOrigin: `${originX}px ${place.above ? "100%" : "0%"}`,
             },
@@ -179,7 +179,7 @@ export default function TileMenu({ content, onClose }: TileMenuProps) {
               <Text
                 className={`flex-1 ${IS_ANDROID ? "type-body" : "type-body-17"} ${action.destructive ? "text-danger" : "text-ink"}`}
                 numberOfLines={1}
-                maxFontSizeMultiplier={1.3}
+                maxFontSizeMultiplier={MENU_FONT_SCALE}
               >
                 {action.label}
               </Text>

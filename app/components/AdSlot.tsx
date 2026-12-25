@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { type LayoutChangeEvent, Platform, View } from "react-native";
 import { BannerAd, BannerAdSize, TestIds } from "react-native-google-mobile-ads";
+import { adRequestOptions } from "../services/adRequest";
 import AdsConsentService from "../services/adsConsentService";
 
 // 개발 중에는 테스트 광고 단위
@@ -13,6 +14,9 @@ const AD_UNIT_ID = __DEV__
       ios: "ca-app-pub-8997458763895605/5156088323",
       android: "ca-app-pub-8997458763895605/3287316968",
     }) as string);
+
+// 배너가 다시 그려질 때 새로 요청하지 않도록 한 번만 만듦
+const REQUEST_OPTIONS = adRequestOptions(Platform.OS);
 
 // 높이가 60을 넘지 않는 배너. 크기 이름이 플랫폼마다 달리 풀려 따로 고름
 // - iOS: 앵커 적응형. 폭을 채우고 높이가 늘 같음(폭 370에서 58). 인라인 적응형은 높이가 25~90으로 들쭉날쭉함.
@@ -69,6 +73,7 @@ export default function AdSlot({ className = "" }: AdSlotProps) {
           size={bannerSize(width)}
           width={width}
           maxHeight={MAX_HEIGHT}
+          requestOptions={REQUEST_OPTIONS}
           onAdFailedToLoad={(error) => {
             if (__DEV__) console.log("[AdSlot] 광고 로드 실패:", error);
             setFailed(true);

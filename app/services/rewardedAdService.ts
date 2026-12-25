@@ -11,6 +11,7 @@ import {
   RewardedInterstitialAd,
   TestIds,
 } from "react-native-google-mobile-ads";
+import { adRequestOptions } from "./adRequest";
 import AdsConsentService from "./adsConsentService";
 
 // 광고 단위 ID는 플랫폼(AdMob 앱)마다 다름
@@ -54,6 +55,7 @@ class RewardedAdService {
     this.cleanup();
 
     this.ad = RewardedInterstitialAd.createForAdRequest(AD_UNIT_ID, {
+      ...adRequestOptions(Platform.OS),
       keywords: ["subscription", "management", "finance"],
     });
 
