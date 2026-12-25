@@ -3,7 +3,6 @@ import {
   GRID,
   gridColumns,
   gridRows,
-  initialOpenId,
   isSoon,
   menuPlace,
   openPanelBottom,
@@ -43,18 +42,6 @@ describe("isSoon", () => {
   });
 });
 
-describe("initialOpenId", () => {
-  test("한 줄에 다 들어가면 다음 결제를 펼쳐 둠", () => {
-    expect(initialOpenId(["a"], 4)).toBe("a");
-    expect(initialOpenId(["a", "b", "c", "d"], 4)).toBe("a");
-  });
-
-  test("두 줄부터는 모두 접어 둠", () => {
-    expect(initialOpenId(["a", "b", "c", "d", "e"], 4)).toBeNull();
-    expect(initialOpenId([], 4)).toBeNull();
-  });
-});
-
 describe("openPanelBottom", () => {
   test("그 줄까지의 칸과 간격에 카드를 더한 높이", () => {
     expect(openPanelBottom({ row: 0, cellHeight: 100 })).toBe(100 + 12 + 132);
@@ -65,11 +52,11 @@ describe("openPanelBottom", () => {
 describe("rowsPerPage", () => {
   const fits = (space: number) => rowsPerPage({ space, cellHeight: 100 });
 
-  test("탭 바 위에 다 보이는 줄 수. 페이지 점 자리도 비움", () => {
-    // 세 줄 324 + 점 28
-    expect(fits(352)).toBe(3);
-    expect(fits(351)).toBe(2);
-    expect(fits(464)).toBe(4);
+  test("탭 바 위에 다 보이는 줄 수", () => {
+    // 세 줄 = 100 × 3 + 간격 12 × 2
+    expect(fits(324)).toBe(3);
+    expect(fits(323)).toBe(2);
+    expect(fits(436)).toBe(4);
   });
 
   test("화면이 아주 낮아도 두 줄은 둠", () => {

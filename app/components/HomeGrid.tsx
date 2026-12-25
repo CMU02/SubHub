@@ -5,7 +5,7 @@
 // - 칸 수와 높이 계산은 domain/homeGrid.ts
 import * as Haptics from "expo-haptics";
 import { Info, Pencil, Trash2 } from "lucide-react-native";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 import {
   Platform,
   ScrollView,
@@ -13,18 +13,12 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import Animated, {
-  type SharedValue,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated";
+import Animated, { type SharedValue, useAnimatedScrollHandler } from "react-native-reanimated";
 import type { HomeRow } from "../domain/home";
 import {
   GRID,
   gridColumns,
   gridRows,
-  initialOpenId,
   openPanelBottom,
   type Rect,
   rowsPerPage,
@@ -50,6 +44,16 @@ interface HomeGridProps {
   onReveal: (bottom: number) => void;
   /** 판 위에서 탭 바(와 + 버튼) 위까지. 이만큼에 다 보이게 페이지를 나눔 */
   space: number;
+  /** 옆으로 넘긴 거리. 화면 아래에 고정된 페이지 점(PageDots)이 따라감 */
+  scrollX: SharedValue<number>;
+  /** 페이지 수나 지금 페이지가 바뀔 때 */
+  onPages: (pages: { count: number; page: number }) => void;
+  ref?: Ref<HomeGridHandle>;
+}
+
+export interface HomeGridHandle {
+  /** 한 페이지 앞뒤로 넘김 (페이지 점의 스크린 리더 동작) */
+  step: (by: 1 | -1) => void;
 }
 
 /** D-n 표시가 타일 위로 나오는 만큼. 옆으로 넘기는 영역이 밖을 잘라 안쪽에 비워 둠 */
@@ -66,6 +70,9 @@ export default function HomeGrid({
   onDeleteSubscription,
   onReveal,
   space,
+  scrollX,
+  onPages,
+  ref,
 }: HomeGridProps) {
   const { width } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
@@ -73,8 +80,8 @@ export default function HomeGrid({
   const columns = gridColumns(width);
   const ids = rows.map((r) => r.subscription.id);
 
-  // undefined: 아직 누른 적 없음(처음 상태를 따름), null: 모두 접음
-  const [chosen, setChosen] = useState<string | null | undefined>(undefined);
+  /** 누른 구독. 없으면 모두 접음 */
+  const [chosen, setChosen] = useState<string | null>(null);
   const [seenNewId, setSeenNewId] = useState<string | null>(null);
   // 저장 직후에는 id가 목록보다 먼저 올 수 있으므로, 그 구독이 목록에 생겼을 때 한 번만 펼침
   if (newSubscriptionId == null) {
@@ -83,11 +90,8 @@ export default function HomeGrid({
     setSeenNewId(newSubscriptionId);
     setChosen(newSubscriptionId);
   }
-  // 펼친 구독을 지웠으면 처음 상태로
-  const openId =
-    chosen === undefined || (chosen !== null && !ids.includes(chosen))
-      ? initialOpenId(ids, columns)
-      : chosen;
+  // 펼친 구독을 지웠으면 접힌 상태로
+  const openId = chosen !== null && ids.includes(chosen) ? chosen : null;
 
   // 글자 크기 설정에 따라 칸 높이가 달라지므로 첫 줄을 재어 씀
   const [cellHeight, setCellHeight] = useState(0);
@@ -95,9 +99,8 @@ export default function HomeGrid({
   const pages = gridRows(gridRows(rows, columns), perPage);
 
   const pagerRef = useRef<ScrollViewInstance>(null);
-  const x = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
-    x.set(e.contentOffset.x);
+    scrollX.set(e.contentOffset.x);
   });
   const [turned, setTurned] = useState(0);
   // 구독을 지워 페이지가 줄면 마지막 페이지로
@@ -110,8 +113,15 @@ export default function HomeGrid({
     setChosen(null);
   };
 
-  // 하나뿐이면 칸과 카드가 같은 말을 두 번 하므로 카드만 둠
-  const only = rows.length === 1 ? rows[0] : null;
+  const count = pages.length;
+  useEffect(() => onPages({ count, page }), [count, page, onPages]);
+  useImperativeHandle(ref, () => ({
+    step: (by) => {
+      const next = Math.min(Math.max(page + by, 0), count - 1);
+      pagerRef.current?.scrollTo({ x: next * width, animated: !reduceMotion });
+      settle(next * width);
+    },
+  }));
 
   const toggle = (id: string, line: number) => {
     const next = id === openId ? null : id;
@@ -177,24 +187,6 @@ export default function HomeGrid({
       run: (name) => actions.find((a) => a.key === name)?.onPress(),
     };
   };
-  const tileMenu = <TileMenu content={menu} onClose={() => setMenu(null)} />;
-
-  if (only) {
-    return (
-      <View className="mx-4" style={{ marginTop: -GRID.rowGap }}>
-        <GridPanel
-          row={only}
-          origin={0.5}
-          isNew={only.subscription.id === newSubscriptionId}
-          display={display}
-          onOpenSubscription={onOpenSubscription}
-          onMenu={openCardMenu}
-          a11yActions={a11yActions}
-        />
-        {tileMenu}
-      </View>
-    );
-  }
 
   return (
     <View style={{ marginTop: -BADGE_OVERHANG }}>
@@ -266,64 +258,7 @@ export default function HomeGrid({
           </View>
         ))}
       </AnimatedPager>
-      {pages.length > 1 ? (
-        <PageDots
-          count={pages.length}
-          page={page}
-          x={x}
-          width={width}
-          onStep={(step) => {
-            const next = Math.min(Math.max(page + step, 0), pages.length - 1);
-            pagerRef.current?.scrollTo({ x: next * width, animated: !reduceMotion });
-            settle(next * width);
-          }}
-        />
-      ) : null}
-      {tileMenu}
+      <TileMenu content={menu} onClose={() => setMenu(null)} />
     </View>
   );
-}
-
-/** 페이지 점. 넘기는 만큼 지금 페이지의 점이 길어짐. 스크린 리더에서는 위아래로 쓸어 넘김 */
-function PageDots({
-  count,
-  page,
-  x,
-  width,
-  onStep,
-}: {
-  count: number;
-  page: number;
-  x: SharedValue<number>;
-  width: number;
-  onStep: (step: 1 | -1) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <View
-      className="flex-row justify-center items-end gap-1.5"
-      style={{ height: GRID.dots }}
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={t("home.blocks.a11yPage", {
-        page: String(page + 1),
-        count: String(count),
-      })}
-      accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-      onAccessibilityAction={(e) => onStep(e.nativeEvent.actionName === "increment" ? 1 : -1)}
-    >
-      {Array.from({ length: count }, (_, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: 페이지 번호가 곧 점의 정체
-        <Dot key={i} index={i} x={x} width={width} />
-      ))}
-    </View>
-  );
-}
-
-function Dot({ index, x, width }: { index: number; x: SharedValue<number>; width: number }) {
-  const style = useAnimatedStyle(() => {
-    const near = Math.max(0, 1 - Math.abs(x.get() / width - index));
-    return { width: 8 + near * 12, opacity: 0.25 + near * 0.75 };
-  });
-  return <Animated.View className="h-2 rounded-full bg-ink" style={style} />;
 }

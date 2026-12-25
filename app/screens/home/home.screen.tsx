@@ -4,14 +4,23 @@
 // 추가 행동: iOS는 하단 탭 옆 버튼(components/GlassTabBar.tsx), Android는 오른쪽 아래 FAB 메뉴
 import { useScrollToTop } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
+import {
+  Platform,
+  ScrollView,
+  type ScrollViewInstance,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddFlowOverlays, { FAB_CLEARANCE } from "../../components/AddFlowOverlays";
 import AdSlot from "../../components/AdSlot";
 import Button from "../../components/Button";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import HomeEmptyCard from "../../components/HomeEmptyCard";
-import HomeGrid from "../../components/HomeGrid";
+import HomeGrid, { type HomeGridHandle } from "../../components/HomeGrid";
+import PageDots from "../../components/PageDots";
 import TopAppBar from "../../components/TopAppBar";
 import TopRow from "../../components/TopRow";
 import TotalBlock from "../../components/TotalBlock";
@@ -73,6 +82,11 @@ export default function HomeScreen({
   const [viewport, setViewport] = useState(0);
   const [gridTop, setGridTop] = useState(0);
   const scrollY = useRef(0);
+  // 페이지 점은 스크롤과 상관없이 탭 바 위에 고정
+  const { width } = useWindowDimensions();
+  const pagerX = useSharedValue(0);
+  const [pager, setPager] = useState({ count: 1, page: 0 });
+  const gridRef = useRef<HomeGridHandle>(null);
   const revealTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const visible = viewport - bottomPadding;
   const reveal = useCallback(
@@ -198,6 +212,9 @@ export default function HomeScreen({
               onDeleteSubscription={onDeleteSubscription}
               onReveal={reveal}
               space={visible - gridTop}
+              scrollX={pagerX}
+              onPages={setPager}
+              ref={gridRef}
             />
           </View>
         ) : null}
@@ -208,6 +225,16 @@ export default function HomeScreen({
         className="absolute top-0 left-0 right-0 bg-background"
         style={{ height: insets.top }}
       />
+
+      {ready && !error && !isEmpty ? (
+        <PageDots
+          count={pager.count}
+          page={pager.page}
+          x={pagerX}
+          pageWidth={width}
+          onStep={(by) => gridRef.current?.step(by)}
+        />
+      ) : null}
 
       <AddFlowOverlays add={add} />
 
