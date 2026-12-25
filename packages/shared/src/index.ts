@@ -1,5 +1,5 @@
-export type { BoardColor, BoardItem, BoardOptions, BoardPiece } from "./board";
-export { boardColor, layoutBoard } from "./board";
+export type { BoardColor } from "./board";
+export { boardColor } from "./board";
 export type {
   OcrBillingCycle,
   OcrCategory,
