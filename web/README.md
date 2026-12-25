@@ -24,6 +24,8 @@ bun run deploy     # 빌드하고 배포
 
 - **가격, 날짜, 서비스**: `src/content/services.ts`. 합계와 비율, D-n, 막대, 영수증, 공유 이미지는 여기 값으로 계산한다.
 - **문구**: `src/content/landing.ts`. 개인정보처리방침 문구는 앱과 같은 `app/locales/*.json`에서 고친다.
+- **검색 노출**: 사이트맵은 `src/app/sitemap.ts`가 `src/content/locales.ts`의 `PATHS`로 만들고, 앱 정보(schema.org)는 `src/components/landing/StructuredData.tsx`에 있다. `public/robots.txt`에는 사이트맵 주소만 적는다. 크롤러 규칙은 Cloudflare 대시보드에서 관리한다.
+- **응답 헤더**: `public/_headers`. 이름에 해시가 없는 파일에는 `immutable`을 붙이지 않는다.
 - **App Store 주소**: 공개되면 `src/content/landing.ts`의 `APP_STORE_URL`에 넣는다. 넣기 전에는 "출시 예정"으로 보이고 눌리지 않는다.
 - **색**: `src/app/globals.css`. 앱 토큰(`DESIGN.md`)과 같은 값을 쓴다.
 - **아이콘 판**: 앱 홈과 같은 모양을 `src/components/landing/IconGrid.tsx`와 CSS로 그린다. 치수는 첫 화면이 `Hero.module.css`, 휴대폰 그림이 `Phone.module.css`에 있다. 앱 홈(`app/domain/homeGrid.ts`의 `GRID`)의 치수를 바꾸면 휴대폰 그림도 함께 고친다. 타일 색은 앱과 같은 `@subhub/shared`의 `boardColor`로 계산한다.
