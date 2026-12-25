@@ -83,9 +83,9 @@ export interface LandingCopy {
 export const LANDING: Record<Locale, LandingCopy> = {
   ko: {
     meta: {
-      title: "SubHub | 구독료와 결제일을 한눈에",
+      title: "SubHub | 구독료와 결제일을 한눈에 보는 구독 관리 앱",
       description:
-        "구독마다 다른 결제일과 금액을 한 화면에 모아 보여드려요. 결제일 전날 알려드리고, 가입 없이 쓸 수 있어요.",
+        "구독마다 다른 결제일과 금액을 한 화면에 모아 보는 구독 관리 앱이에요. 결제일 전날 알려드리고, 가입 없이 쓸 수 있어요.",
     },
     shareTitle: "이번 달 구독료,\n언제 얼마나\n나가는지 한눈에",
     skip: "본문으로 건너뛰기",
@@ -105,7 +105,7 @@ export const LANDING: Record<Locale, LandingCopy> = {
     },
     hero: {
       title: "이번 달 구독료,\n언제 얼마나\n나가는지 한눈에",
-      lead: "구독마다 다른 결제일과 금액을 한 화면에 모아 보여드려요.",
+      lead: "구독마다 다른 결제일과 금액을\n한 화면에 모아 보는 구독 관리 앱이에요.",
       grid: "한 달 구독료 예시",
     },
     overview: {
@@ -180,9 +180,9 @@ export const LANDING: Record<Locale, LandingCopy> = {
   },
   en: {
     meta: {
-      title: "SubHub | Every subscription and payment date at a glance",
+      title: "SubHub | Subscription tracker with payment reminders",
       description:
-        "See every payment date and amount on one screen. Get a reminder the day before you pay, with no account needed.",
+        "A subscription tracker that shows every payment date and amount on one screen. Get a reminder the day before you pay, with no account needed.",
     },
     shareTitle: "Every subscription,\nwhen it bills\nand how much",
     skip: "Skip to content",
@@ -202,7 +202,7 @@ export const LANDING: Record<Locale, LandingCopy> = {
     },
     hero: {
       title: "Every subscription,\nwhen it bills\nand how much",
-      lead: "See every payment date and amount on one screen.",
+      lead: "A subscription tracker that shows every\npayment date and amount on one screen.",
       grid: "Example of a month of subscriptions",
     },
     overview: {
@@ -277,9 +277,9 @@ export const LANDING: Record<Locale, LandingCopy> = {
   },
   ja: {
     meta: {
-      title: "SubHub | サブスク料と支払日がひと目でわかる",
+      title: "SubHub | 料金と支払日がひと目でわかるサブスク管理アプリ",
       description:
-        "支払日も金額もばらばらなサブスクを、ひとつの画面にまとめます。支払日の前日にお知らせ。登録なしで使えます。",
+        "支払日も金額もばらばらな契約を、ひとつの画面にまとめるサブスク管理アプリです。支払日の前日にお知らせ。登録なしで使えます。",
     },
     shareTitle: "今月のサブスク料が\nひと目でわかる",
     skip: "本文へ移動",
@@ -299,7 +299,7 @@ export const LANDING: Record<Locale, LandingCopy> = {
     },
     hero: {
       title: "今月のサブスク料、\nいつ、いくらかが\nひと目でわかる",
-      lead: "支払日も金額もばらばらなサブスクを、\nひとつの画面にまとめます。",
+      lead: "支払日も金額もばらばらな契約を、\nひとつの画面にまとめるサブスク管理アプリです。",
       grid: "1か月のサブスク料の例",
     },
     overview: {

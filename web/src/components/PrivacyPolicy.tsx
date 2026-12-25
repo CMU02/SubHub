@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import SubHubLogo from "@/components/SubHubLogo";
 import { LANGUAGE_NAMES, LOCALES, type Locale, PATHS } from "@/content/locales";
 import { pageMetadata } from "@/lib/metadata";
-import { POLICY_MESSAGES, POLICY_TITLES } from "@/lib/policy";
+import { POLICY_DESCRIPTIONS, POLICY_MESSAGES, POLICY_TITLES } from "@/lib/policy";
 
 // 앱 화면과 같은 문의처
 const DEVELOPER = "CMU02";
@@ -14,7 +14,7 @@ const CONTACT_EMAIL = "hyeonjun1968@naver.com";
 export function privacyMetadata(locale: Locale): Metadata {
   return pageMetadata("privacy", locale, {
     title: `${POLICY_TITLES[locale]} | SubHub`,
-    description: POLICY_MESSAGES[locale].intro,
+    description: POLICY_DESCRIPTIONS[locale],
   });
 }
 
