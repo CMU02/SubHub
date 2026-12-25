@@ -14,7 +14,7 @@ import { convertMoney, DEFAULT_DISPLAY_CURRENCY, type DisplayCurrency, roundMone
 import { unseenPriceChangeIds } from "./priceChange";
 import { ROUTE_WINDOW_DAYS, type RoutePayment } from "./route";
 
-/** 결제 한 번 (주간 결제는 30일 안에 여러 번 나옴). 홈의 판은 homeBoard.ts가 놓음 */
+/** 결제 한 번 (주간 결제는 30일 안에 여러 번 나옴) */
 export interface HomePayment extends RoutePayment {
   subscriptionId: string;
   /** 원래 통화의 결제 금액 */
@@ -72,8 +72,6 @@ export interface BuildHomeOptions {
    * 생략하면 저장된 요금 변경 기록(previousPrice·priceChangeSeen)으로 정함 (개발 샘플은 직접 넘김)
    */
   changedIds?: ReadonlySet<string>;
-  /** 방금 추가한 구독 id. 그 구독의 가장 가까운 결제 한 번만 "방금 추가"로 표시 */
-  newIds?: ReadonlySet<string>;
 }
 
 const FALLBACK_COLOR = "#8E8E93";
@@ -91,7 +89,7 @@ const validPrice = (sub: Subscription): boolean =>
 
 export const buildHomeModel = (
   subscriptions: readonly Subscription[],
-  { today, rates, display = DEFAULT_DISPLAY_CURRENCY, changedIds, newIds }: BuildHomeOptions,
+  { today, rates, display = DEFAULT_DISPLAY_CURRENCY, changedIds }: BuildHomeOptions,
 ): HomeModel => {
   const base = startOfDay(today);
   const windowEnd = new Date(
@@ -124,9 +122,7 @@ export const buildHomeModel = (
 
   const payments: HomePayment[] = subs.flatMap((sub) => {
     const amount = convertMoney(sub.price, currencyOf(sub), display, rates);
-    const isNew = newIds?.has(sub.id) ?? false;
-    // 결제 날짜는 빠른 순이므로 첫 번째가 가장 가까운 결제 (주간 결제도 한 번만 표시)
-    return getPaymentDatesInRange(sub, base, windowEnd).map((date, index) => ({
+    return getPaymentDatesInRange(sub, base, windowEnd).map((date) => ({
       id: `${sub.id}@${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`,
       subscriptionId: sub.id,
       name: sub.serviceName,
@@ -137,7 +133,6 @@ export const buildHomeModel = (
       icon: sub.icon,
       daysUntil: daysBetween(base, date),
       changed: changed.has(sub.id),
-      ...(isNew && index === 0 ? { isNew: true } : null),
     }));
   });
 

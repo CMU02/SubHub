@@ -5,11 +5,14 @@ import { useCallback, useMemo, useState } from "react";
 import { buildHomeModel, type HomeModel } from "../../domain/home";
 import { useExchangeRate } from "../../hooks/useExchangeRate";
 import { useToday } from "../../hooks/useToday";
+import { syncReminders } from "../../services/notificationService";
+import { deleteSubscription } from "../../services/subscriptionService";
 import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
 import { useDisplayCurrency } from "../../stores/useSettingsStore";
 import { useSubscriptionStore } from "../../stores/useSubscriptionStore";
 import type { ExchangeRates } from "../../types/Currency";
 import { FALLBACK_RATES } from "../../types/Currency";
+import type { Subscription } from "../../types/Subscription";
 
 // 타입만 가져오므로 릴리스 번들에는 영향 없음
 type DevSampleHook = typeof import("./devSample").useDevHomeSample;
@@ -27,7 +30,9 @@ export interface HomeData {
   ready: boolean;
   error: string | null;
   retry: () => void;
-  /** 방금 추가한 구독 id (그 조각을 고름). 없으면 null */
+  /** 구독을 지움. 성공 여부 */
+  remove: (subscription: Subscription) => Promise<boolean>;
+  /** 방금 추가한 구독 id (그 아이콘을 펼침). 없으면 null */
   newSubscriptionId: string | null;
   /** 개발 빌드에서 샘플 상태를 바꾸는 함수 (릴리스에서는 undefined) */
   devCycleSample?: () => void;
@@ -58,10 +63,6 @@ export function useHomeData(): HomeData {
   const source = sample?.subscriptions ?? subscriptions;
   const changedIds = sample?.changedIds;
   const newSubscriptionId = sample ? (sample.newId ?? null) : justAddedId;
-  const newIds = useMemo(
-    () => (newSubscriptionId ? new Set([newSubscriptionId]) : undefined),
-    [newSubscriptionId],
-  );
 
   const model = useMemo(
     () =>
@@ -70,13 +71,25 @@ export function useHomeData(): HomeData {
         rates: usedRates,
         display: displayCurrency,
         changedIds,
-        newIds,
       }),
-    [source, usedToday, usedRates, displayCurrency, changedIds, newIds],
+    [source, usedToday, usedRates, displayCurrency, changedIds],
+  );
+
+  const remove = useCallback(
+    async ({ id }: Subscription): Promise<boolean> => {
+      const result = await deleteSubscription(id);
+      if (!result.success) return false;
+      // 지운 구독의 알림이 남지 않게 모두 취소하고 남은 구독으로 다시 채움
+      void syncReminders({ force: true });
+      await loadSubscriptions();
+      return true;
+    },
+    [loadSubscriptions],
   );
 
   return {
     model,
+    remove,
     today: usedToday,
     rates: usedRates,
     // 저장된 표시 통화를 읽기 전에는 합계를 원화로 잠깐 보여 주지 않게 기다림

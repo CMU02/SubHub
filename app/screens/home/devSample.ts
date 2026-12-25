@@ -1,7 +1,7 @@
 // ⚠️ 개발 전용: 홈 화면 상태(Figma default·dense·today·changed·empty)를 실제 저장소를 건드리지 않고 확인하는 샘플.
 // - useHomeData가 `if (__DEV__)` 분기 안에서만 require하므로 릴리스 번들에는 들어가지 않음
 // - AsyncStorage(@subhub_subscriptions)에 쓰지 않고 메모리에서 목록만 바꿔 보여 줌
-// - 개발 빌드에서 상단 제목을 길게 누르면 실제 데이터 → default → changed → today → dense → empty → edge → completion → sameDay 순으로 바뀜
+// - 개발 빌드에서 상단 제목을 길게 누르면 실제 데이터 → default → changed → today → dense → many → empty → edge → completion → sameDay 순으로 바뀜
 // 지울 때: 이 파일과 useHomeData.ts의 __DEV__ 분기만 지우면 됨
 import { useMemo } from "react";
 import { create } from "zustand";
@@ -13,6 +13,7 @@ export type DevHomeSampleName =
   | "changed"
   | "today"
   | "dense"
+  | "many"
   | "empty"
   | "edge"
   | "completion"
@@ -103,6 +104,18 @@ const DENSE = [
   sub("chatgpt", "ChatGPT Plus", 20, 21, C.teal, "sparkles", "productivity", "USD"), // D-28
 ];
 
+// 20개: 한 화면에 다 들어가는지, 마지막 줄에서 펼쳤을 때 가리지 않는지
+const MANY = [
+  ...DENSE,
+  sub("millie", "밀리의 서재", 9900, 16, C.yellow, "book", "other"),
+  sub("baemin", "배민클럽", 3990, 17, C.teal, "shopping", "shopping"),
+  sub("canva", "Canva", 14000, 19, C.purple, "sparkles", "productivity"),
+  sub("nintendo", "닌텐도", 3900, 20, C.red, "gamepad", "other"),
+  sub("gym", "헬스장", 59000, 20, C.blue, "shield", "other"),
+  sub("welaaa", "윌라", 9900, 22, C.pink, "headphones", "music"),
+  sub("small", "아주 싼 구독", 500, 22, C.green, "cloud", "cloud"),
+];
+
 // 경계 확인용 (Figma에 없는 조합): 같은 날 두 건, 먼 묶음, 긴 이름, 엔화, 연간, 색·아이콘 없음
 // 연간 구독이 있어 합계 위에 "월 환산" 라벨이 붙음 (매월만인 default 등에서는 없음)
 // (주간 결제는 30일에 4번 찍혀 촘촘한 상태가 되므로 "dense"에서 확인)
@@ -139,6 +152,8 @@ const build = (name: DevHomeSampleName): DevHomeSample => {
       return { ...base, subscriptions: FIGMA_SIX, today: day(11, 25) };
     case "dense":
       return { ...base, subscriptions: DENSE, today: day(11, 23) };
+    case "many":
+      return { ...base, subscriptions: MANY, today: day(11, 23) };
     case "empty":
       return { ...base, subscriptions: [], today: day(11, 23) };
     case "completion":
@@ -173,6 +188,7 @@ const ORDER: (DevHomeSampleName | null)[] = [
   "changed",
   "today",
   "dense",
+  "many",
   "empty",
   "edge",
   "completion",

@@ -22,6 +22,8 @@ export type SubscriptionDetailParams = {
   subscriptionId: string;
   /** 아이콘 선택 화면에서 돌아올 때 고른 아이콘 */
   selectedIconId?: string;
+  /** 열자마자 수정 상태로 (홈의 꾹 누르기 메뉴) */
+  edit?: boolean;
 };
 
 export type IconSelectionParams = {

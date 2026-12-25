@@ -12,6 +12,8 @@ import mobileAds, {
 type AdsReadyListener = (canRequestAds: boolean) => void;
 
 let canRequestAds = false;
+/** 동의 확인이 끝났는지. 끝났는데 canRequestAds가 false면 이번 실행에서는 광고가 없음 */
+let settled = false;
 let privacyOptionsRequired = false;
 let initializePromise: Promise<boolean> | null = null;
 let sdkInitPromise: Promise<void> | null = null;
@@ -95,6 +97,7 @@ const initialize = (): Promise<boolean> => {
       console.error("[AdsConsent] 동의 정보 조회 실패:", error);
     }
 
+    settled = true;
     notify();
     return canRequestAds;
   })();
@@ -130,6 +133,7 @@ const subscribe = (listener: AdsReadyListener): (() => void) => {
 const AdsConsentService = {
   initialize,
   canRequestAds: () => canRequestAds,
+  isSettled: () => settled,
   isPrivacyOptionsRequired,
   showPrivacyOptionsForm,
   subscribe,

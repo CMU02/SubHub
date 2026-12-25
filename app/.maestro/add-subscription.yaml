@@ -1,4 +1,4 @@
-# 직접 입력으로 구독 하나를 추가하고 홈 목록에 보이는지 확인
+# 직접 입력으로 구독 하나를 추가하고 홈에 보이는지 확인
 # 값 바꾸기: -e NAME=… -e PRICE=… -e DAY=… (매월 결제일)
 appId: com.hyeonjun1968.SubHub
 name: 구독 직접 추가
@@ -57,7 +57,7 @@ env:
 - extendedWaitUntil:
     notVisible: ${NAME_FIELD}
     timeout: 10000
-# 목록 행은 "이름, 주기, 금액"을 한 접근성 라벨로 읽으므로 이름이 들어간 요소를 찾음
+# 홈의 아이콘은 "날짜, 이름, 요금, 남은 일수"를 한 접근성 라벨로 읽으므로 이름이 들어간 요소를 찾음
 - extendedWaitUntil:
     visible: .*${NAME}.*
     timeout: 10000

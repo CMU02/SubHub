@@ -1,30 +1,37 @@
 // 홈 (DESIGN.md Layout → Home order)
-// 상단 줄(iOS 캡션 / Android 탑 앱 바) → 합계 → 한 판과 고른 결제까지의 금액 → 광고 → "전체 구독 · 결제일 순" 목록.
+// 상단 줄(iOS 캡션 / Android 탑 앱 바) → 합계 → 광고 → 아이콘 판(결제일 순, 누르면 그 자리에서 펼침).
+// 구독이 없을 때만 광고가 첫 구독 추가 카드 아래에 옴.
 // 추가 행동: iOS는 하단 탭 옆 버튼(components/GlassTabBar.tsx), Android는 오른쪽 아래 FAB 메뉴
 import { useScrollToTop } from "@react-navigation/native";
-import { useEffect, useRef } from "react";
-import { Platform, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Platform,
+  ScrollView,
+  type ScrollViewInstance,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddFlowOverlays, { FAB_CLEARANCE } from "../../components/AddFlowOverlays";
 import AdSlot from "../../components/AdSlot";
 import Button from "../../components/Button";
+import ConfirmDialog from "../../components/ConfirmDialog";
 import HomeEmptyCard from "../../components/HomeEmptyCard";
-import ListGroup from "../../components/ListGroup";
-import PaymentBoard from "../../components/PaymentBoard";
-import SectionHeader from "../../components/SectionHeader";
-import SubscriptionRow from "../../components/SubscriptionRow";
+import HomeGrid, { type HomeGridHandle } from "../../components/HomeGrid";
+import PageDots, { usePageDotsTop } from "../../components/PageDots";
 import TopAppBar from "../../components/TopAppBar";
 import TopRow from "../../components/TopRow";
 import TotalBlock from "../../components/TotalBlock";
-import type { HomeRow } from "../../domain/home";
 import { currencySymbol, formatFigure, formatMoney } from "../../domain/money";
 import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
+import type { useConfirmDelete } from "../../hooks/useConfirmDelete";
 import { useReduceMotion } from "../../hooks/useReduceMotion";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
-import { billingWhenLabel } from "../../utils/billingLabel";
+import type { Subscription } from "../../types/Subscription";
 import { countKey } from "../../utils/countKey";
-import { dateParams, ddayLabel } from "../../utils/dayLabel";
 import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
 import { templateParts } from "../../utils/templateParts";
 import type { HomeData } from "./useHomeData";
@@ -37,22 +44,27 @@ const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_T
 interface HomeScreenProps {
   data: HomeData;
   onOpenSubscription: (subscriptionId: string) => void;
+  onEditSubscription: (subscriptionId: string) => void;
+  /** 삭제 확인을 띄움 */
+  onDeleteSubscription: (subscription: Subscription) => void;
+  deleteDialog: ReturnType<typeof useConfirmDelete>["dialog"];
   /** 구독 추가 흐름 (빈 화면 버튼, Android FAB 메뉴) */
   add: AddSubscriptionFlow;
 }
 
-type T = (key: string, params?: Record<string, string>) => string;
+/** 카드가 거의 다 펼쳐진 뒤에 스크롤함. 먼저 하면 아직 짧은 내용 끝에서 멈춤 */
+const REVEAL_DELAY = 240;
+/** FAB_CLEARANCE에 든 버튼 위 여백 가운데 칸이 들어와도 되는 만큼 */
+const FAB_GAP = 12;
 
-/** "11월 25일 · D-2". 결제일을 모르면 결제 주기만 */
-const rowDetail = (row: HomeRow, t: T): string =>
-  row.nextDate == null || row.daysUntil == null
-    ? billingWhenLabel(row.subscription, t)
-    : t("home.blocks.daysLeft", {
-        date: t("detail.dateShort", dateParams(row.nextDate, t)),
-        dday: ddayLabel(row.daysUntil, t),
-      });
-
-export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreenProps) {
+export default function HomeScreen({
+  data,
+  onOpenSubscription,
+  onEditSubscription,
+  onDeleteSubscription,
+  deleteDialog,
+  add,
+}: HomeScreenProps) {
   const insets = useSafeAreaInsets();
   const bottomPadding = useBottomContentPadding(FAB_CLEARANCE);
   const { t } = useTranslation();
@@ -63,10 +75,40 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
   // 홈 탭을 다시 누르면 맨 위로
   useScrollToTop(scrollRef);
 
-  // 구독을 추가하고 돌아오면 방금 추가한 조각이 보이도록 맨 위로 (분석 탭에서 추가해 스크롤된 홈으로 올 수 있음)
+  // 구독을 추가하고 돌아오면 방금 추가한 구독이 보이도록 맨 위로 (분석 탭에서 추가해 스크롤된 홈으로 올 수 있음)
   useEffect(() => {
     if (data.newSubscriptionId) scrollRef.current?.scrollTo({ y: 0, animated: !reduceMotion });
   }, [data.newSubscriptionId, reduceMotion]);
+
+  // 펼친 카드가 탭 바에 가리면 보이는 데까지 스크롤
+  const [viewport, setViewport] = useState(0);
+  const [gridTop, setGridTop] = useState(0);
+  const scrollY = useRef(0);
+  // 페이지 점은 스크롤과 상관없이 탭 바 위에 고정
+  const { width } = useWindowDimensions();
+  const dotsTop = usePageDotsTop();
+  const pagerX = useSharedValue(0);
+  const [pager, setPager] = useState({ count: 1, page: 0 });
+  const gridRef = useRef<HomeGridHandle>(null);
+  const revealTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [cardOpen, setCardOpen] = useState(false);
+  const visible = viewport - bottomPadding;
+  const reveal = useCallback(
+    (bottom: number) => {
+      clearTimeout(revealTimer.current);
+      revealTimer.current = setTimeout(
+        () => {
+          const y = gridTop + bottom - visible;
+          if (visible > 0 && y > scrollY.current) {
+            scrollRef.current?.scrollTo({ y, animated: !reduceMotion });
+          }
+        },
+        reduceMotion ? 50 : REVEAL_DELAY,
+      );
+    },
+    [gridTop, visible, reduceMotion],
+  );
+  useEffect(() => () => clearTimeout(revealTimer.current), []);
 
   useEffect(() => {
     if (DEV_SCROLL_TO_END && ready) {
@@ -105,6 +147,11 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
     <View className="flex-1 bg-background">
       <ScrollView
         ref={scrollRef}
+        onLayout={(e) => setViewport(e.nativeEvent.layout.height)}
+        onScroll={(e) => {
+          scrollY.current = e.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={32}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
         // Android FAB 메뉴가 열려 있는 동안 TalkBack이 뒤 화면으로 빠져나가지 않게
@@ -113,7 +160,8 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
         }
         contentContainerStyle={{
           paddingTop: insets.top,
-          paddingBottom: bottomPadding,
+          // 모두 접혀 있으면 판이 화면을 꽉 채우고 스크롤되지 않음. 펼치면 + 버튼까지 비켜 스크롤함
+          paddingBottom: cardOpen || model.rows.length === 0 ? bottomPadding : dotsTop,
         }}
       >
         {IS_ANDROID ? (
@@ -146,61 +194,37 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
           />
         ) : null}
 
+        {ready && !error && !isEmpty ? <AdSlot className="mb-6" /> : null}
+
         {error ? (
           <View className="mx-4 p-4 rounded-panel bg-surface gap-3">
             <Text className="type-headline text-ink">{t("home.loadError")}</Text>
             <Button variant="outline" label={t("home.retry")} onPress={retry} />
           </View>
         ) : isEmpty ? (
-          <HomeEmptyCard onCapture={add.handleSelectCamera} onManual={add.handleSelectManual} />
+          <>
+            <HomeEmptyCard onCapture={add.handleSelectCamera} onManual={add.handleSelectManual} />
+            <AdSlot className="mt-6" />
+          </>
         ) : ready ? (
-          <PaymentBoard
-            payments={model.payments}
-            today={today}
-            display={display}
-            newSubscriptionId={data.newSubscriptionId}
-            onOpenSubscription={onOpenSubscription}
-          />
-        ) : null}
-
-        <AdSlot className="mt-6" />
-
-        {model.rows.length > 0 ? (
-          <View className="mt-6">
-            <SectionHeader title={t("home.list.title")} note={t("home.list.order")} />
-            <ListGroup>
-              {model.rows.map((row) => {
-                const sub = row.subscription;
-                const amount = formatMoney(sub.price, sub.currency || "KRW");
-                // 원래 통화가 표시 통화와 다를 때만 "≈ 표시 통화" 줄 (같거나 환율이 없으면 null)
-                const converted =
-                  row.converted != null
-                    ? t("home.list.converted", { amount: formatMoney(row.converted, display) })
-                    : undefined;
-                const detail = rowDetail(row, t);
-                const changedLabel = row.changed ? t("home.blocks.changed") : undefined;
-                return (
-                  <SubscriptionRow
-                    key={sub.id}
-                    name={sub.serviceName}
-                    detail={detail}
-                    amount={amount}
-                    converted={converted}
-                    color={sub.color}
-                    icon={sub.icon}
-                    changedLabel={changedLabel}
-                    onPress={() => onOpenSubscription(sub.id)}
-                    accessibilityLabel={[
-                      t("home.list.a11yRow", { name: sub.serviceName, detail, amount }),
-                      converted,
-                      changedLabel,
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
-                  />
-                );
-              })}
-            </ListGroup>
+          <View onLayout={(e) => setGridTop(e.nativeEvent.layout.y)}>
+            <HomeGrid
+              rows={model.rows}
+              display={display}
+              newSubscriptionId={data.newSubscriptionId}
+              onOpenSubscription={onOpenSubscription}
+              onEditSubscription={onEditSubscription}
+              onDeleteSubscription={onDeleteSubscription}
+              onReveal={reveal}
+              space={viewport - dotsTop - gridTop}
+              cornerSpace={
+                IS_ANDROID ? viewport - bottomPadding + FAB_GAP - gridTop : Number.POSITIVE_INFINITY
+              }
+              onOpenChange={setCardOpen}
+              scrollX={pagerX}
+              onPages={setPager}
+              ref={gridRef}
+            />
           </View>
         ) : null}
       </ScrollView>
@@ -211,7 +235,30 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
         style={{ height: insets.top }}
       />
 
+      {ready && !error && !isEmpty ? (
+        <PageDots
+          count={pager.count}
+          page={pager.page}
+          x={pagerX}
+          pageWidth={width}
+          onStep={(by) => gridRef.current?.step(by)}
+        />
+      ) : null}
+
       <AddFlowOverlays add={add} />
+
+      {IS_ANDROID ? (
+        <ConfirmDialog
+          isOpen={deleteDialog.open}
+          onOpenChange={deleteDialog.onOpenChange}
+          title={t("detail.deleteTitle", { name: deleteDialog.name })}
+          message={t("detail.deleteMessage")}
+          cancelLabel={t("detail.cancel")}
+          confirmLabel={t("detail.deleteConfirm")}
+          destructive
+          onConfirm={deleteDialog.onConfirm}
+        />
+      ) : null}
     </View>
   );
 }
