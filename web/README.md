@@ -22,11 +22,12 @@ bun run deploy     # 빌드하고 배포
 
 ## 고칠 곳
 
-- **가격, 날짜, 서비스**: `src/content/services.ts`. 합계와 비율, 막대, 영수증, 공유 이미지는 여기 값으로 계산한다.
+- **가격, 날짜, 서비스**: `src/content/services.ts`. 합계와 비율, D-n, 막대, 영수증, 공유 이미지는 여기 값으로 계산한다.
 - **문구**: `src/content/landing.ts`. 개인정보처리방침 문구는 앱과 같은 `app/locales/*.json`에서 고친다.
 - **App Store 주소**: 공개되면 `src/content/landing.ts`의 `APP_STORE_URL`에 넣는다. 넣기 전에는 "출시 예정"으로 보이고 눌리지 않는다.
 - **색**: `src/app/globals.css`. 앱 토큰(`DESIGN.md`)과 같은 값을 쓴다.
-- **조각 배치와 색 계산**: `@subhub/shared`의 `layoutBoard`, `boardColor`. 앱 홈과 함께 쓴다.
+- **아이콘 판**: 앱 홈과 같은 모양을 `src/components/landing/IconGrid.tsx`와 CSS로 그린다. 치수는 첫 화면이 `Hero.module.css`, 휴대폰 그림이 `Phone.module.css`에 있다. 앱 홈(`app/domain/homeGrid.ts`의 `GRID`)의 치수를 바꾸면 휴대폰 그림도 함께 고친다. 타일 색은 앱과 같은 `@subhub/shared`의 `boardColor`로 계산한다.
+- **공유 이미지**: `src/app/og/[file]/route.tsx`. 이미지 렌더러가 `lucide-react` 컴포넌트를 그리지 못해 `src/lib/glyphNodes.ts`에서 선 정보만 꺼내 쓴다. 아이콘을 추가하면 `src/lib/icons.tsx`와 함께 고친다.
 
 ## 글꼴
 
