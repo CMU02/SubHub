@@ -1,0 +1,248 @@
+/* 자리는 --x/y/w/h(퍼센트)로 받음. JS가 돌기 전에는 폭마다 미리 계산한 값(-sm/-md/-lg)을 씀 */
+.board {
+  position: relative;
+}
+
+.piece {
+  position: absolute;
+  left: var(--x, var(--x-sm));
+  top: var(--y, var(--y-sm));
+  width: var(--w, var(--w-sm));
+  height: var(--h, var(--h-sm));
+}
+
+@media (width >= 40rem) {
+  .piece {
+    left: var(--x, var(--x-md, var(--x-sm)));
+    top: var(--y, var(--y-md, var(--y-sm)));
+    width: var(--w, var(--w-md, var(--w-sm)));
+    height: var(--h, var(--h-md, var(--h-sm)));
+  }
+}
+
+@media (width >= 64rem) {
+  .piece {
+    left: var(--x, var(--x-lg, var(--x-sm)));
+    top: var(--y, var(--y-lg, var(--y-sm)));
+    width: var(--w, var(--w-lg, var(--w-sm)));
+    height: var(--h, var(--h-lg, var(--h-sm)));
+  }
+}
+
+/* 글자 크기와 보여 줄 내용을 조각 크기에 맞추려고 크기 컨테이너로 씀 */
+.button {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--board-radius, 28px);
+  background: var(--piece);
+  color: var(--color-white);
+  text-align: left;
+  cursor: pointer;
+}
+
+.button[data-text="dark"] {
+  color: var(--color-on-brand);
+}
+
+.body {
+  --pad: clamp(8px, min(9cqw, 14cqh), 24px);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: var(--pad);
+}
+
+.icon {
+  flex: none;
+  width: clamp(16px, min(14cqw, 16cqh), 44px);
+  height: clamp(16px, min(14cqw, 16cqh), 44px);
+}
+
+.text {
+  display: none;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.name,
+.date,
+.amount {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name,
+.date {
+  display: none;
+  font-size: clamp(13px, min(6cqw, 11.5cqh), 20px);
+  line-height: 1.35;
+}
+
+.name {
+  font-weight: 600;
+}
+
+/* --chars: 금액의 너비(em). 조각이 좁으면 금액이 다 들어갈 만큼 줄임 */
+.amount {
+  font-size: clamp(12px, min((100cqw - var(--pad) * 2) / var(--chars), 20cqh), 40px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+/* 좁고 긴 조각은 둥근 모서리에 붙지 않게 위아래를 띄움 */
+@container (width < 130px) and (height >= 92px) {
+  .body {
+    padding-block: 14px;
+  }
+}
+
+/* 아이콘만 들어가는 좁은 조각 */
+@container (width < 76px) {
+  .body {
+    align-items: center;
+    padding-block: 14px;
+  }
+}
+
+@container (width >= 76px) and (height >= 64px) {
+  .text {
+    display: block;
+  }
+}
+
+@container (width >= 112px) and (height >= 92px) {
+  .name {
+    display: block;
+  }
+}
+
+/* 납작한 조각은 아이콘 옆에 글을 놓음 */
+@container (width >= 130px) and (height < 92px) {
+  .text {
+    display: block;
+  }
+
+  .body {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .name {
+    display: block;
+  }
+
+  .amount {
+    /* 아이콘(18px)과 사이(8px)를 뺀 자리 */
+    font-size: clamp(12px, min((100cqw - var(--pad) * 2 - 26px) / var(--chars), 26cqh), 20px);
+  }
+}
+
+/* 고른 조각은 요일까지 자세히 */
+.button[aria-pressed="true"] {
+  .amount {
+    font-size: clamp(15px, min((100cqw - var(--pad) * 2) / var(--chars), 18cqh), 56px);
+  }
+
+  .name,
+  .date {
+    font-size: clamp(13px, min(6cqw, 10cqh), 22px);
+  }
+
+  .date {
+    display: block;
+  }
+}
+
+/* 긴 이름은 높이가 남으면 두 줄로 */
+@container (height >= 112px) {
+  .name {
+    white-space: normal;
+  }
+}
+
+@container (width >= 230px) and (height >= 190px) {
+  .date {
+    display: block;
+  }
+}
+
+/* 앱 홈: 고른 조각은 이름, 금액, D-n. 나머지는 아이콘과 금액만 */
+.dday {
+  position: absolute;
+  top: var(--pad);
+  right: var(--pad);
+  font-size: clamp(14px, 16cqh, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.app .button[aria-pressed="false"] {
+  .name,
+  .date,
+  .dday {
+    display: none;
+  }
+
+  .amount {
+    font-size: clamp(11px, min((100cqw - var(--pad) * 2) / var(--chars), 24cqh), 17px);
+  }
+}
+
+.app .button[aria-pressed="true"] .date {
+  display: none;
+}
+
+@container (width >= 130px) and (height < 92px) {
+  .app .button[aria-pressed="false"] .text {
+    margin-left: auto;
+  }
+}
+
+.button:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .button:hover .icon {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon {
+    transition: transform 160ms var(--ease-settle);
+  }
+
+  .moving .piece {
+    transition:
+      left 480ms var(--ease-settle),
+      top 480ms var(--ease-settle),
+      width 480ms var(--ease-settle),
+      height 480ms var(--ease-settle);
+  }
+
+  /* 첫 화면: 조각이 결제일 순서로 자리 잡음 */
+  .settle .button {
+    animation: settle 640ms var(--ease-settle) both;
+    animation-delay: calc(260ms + var(--i) * 70ms);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.94);
+  }
+}

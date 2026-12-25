@@ -7,9 +7,12 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
+    "fonts": "uv run scripts/build-fonts.py",
     "deploy": "next build && wrangler deploy"
   },
   "dependencies": {
+    "@subhub/shared": "workspace:*",
+    "lucide-react": "^1.96.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

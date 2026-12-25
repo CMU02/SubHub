@@ -1,0 +1,74 @@
+/* 화면에 들어올 때 재생하는 움직임. data-entrance는 useEntrance가 정함 (still은 마지막 모습) */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* 첫 화면 문구. JS 없이 CSS만으로 나타남 */
+  .rise {
+    animation: rise 560ms var(--ease-settle) both;
+    animation-delay: calc(var(--step, 0) * 80ms);
+  }
+
+  /* 촬영: 영수증이 놓이고, 입력 화면의 칸이 차례로 채워짐 */
+  [data-entrance="wait"] :is(.receipt, .form, .field) {
+    opacity: 0;
+  }
+
+  [data-entrance="play"] .receipt {
+    animation: drop 640ms var(--ease-settle) both;
+  }
+
+  [data-entrance="play"] .form {
+    animation: rise 480ms var(--ease-settle) both 420ms;
+  }
+
+  [data-entrance="play"] .field {
+    animation: rise 480ms var(--ease-settle) both;
+    animation-delay: calc(640ms + var(--step) * 120ms);
+  }
+
+  /* 분석: 막대가 60ms 간격으로 자라고 비율이 나타남 */
+  [data-entrance="wait"] .bar {
+    clip-path: inset(100% 0 0 0 round 16px);
+  }
+
+  [data-entrance="wait"] .percent {
+    opacity: 0;
+  }
+
+  [data-entrance="play"] .bar {
+    animation: grow 720ms var(--ease-settle) both;
+    animation-delay: calc(var(--step) * 60ms);
+  }
+
+  [data-entrance="play"] .percent {
+    animation: fade 320ms var(--ease-settle) both;
+    animation-delay: calc(360ms + var(--step) * 60ms);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) rotate(-5deg);
+  }
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(100% 0 0 0 round 16px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 16px);
+  }
+}

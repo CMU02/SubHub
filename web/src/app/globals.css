@@ -1,28 +1,122 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* 색은 앱의 라이트 토큰(DESIGN.md, app/global.css)과 같은 값. 바꿀 때 함께 고침. 웹은 라이트만 씀 */
+@theme {
+  --color-background: #f3f5f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #e9edf1;
+  --color-ink: #0f172a;
+  --color-ink-2: #4d5b6e;
+  --color-ink-3: #5b6b80;
+  --color-separator: #e6e8ec;
+  --color-outline: #c5ced8;
+  --color-brand: #1fd1a7;
+  --color-on-brand: #062b25;
+  --color-brand-ink: #0b7a61;
+  --color-brand-container: #c9f2e6;
+  --color-block-ground: #dfe4ea;
+  /* 짙은 바탕(ink) 위의 글자. 앱 다크 토큰의 ink, ink-2 */
+  --color-inverse-ink: #e8eef5;
+  --color-inverse-ink-2: #aebaca;
+
+  --radius-tile: 10px;
+  --radius-panel: 16px;
+  --radius-circle: 22px;
+  --radius-dialog: 28px;
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-sans:
+    "Paperlogy", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR",
+    sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    background: var(--color-background);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* 한국어는 어절 단위로 줄을 바꿈. 일본어는 띄어쓰기가 없어 keep-all이면 쉼표에서만 끊기므로 문절 단위를 씀 */
+  html:lang(ko) {
+    word-break: keep-all;
+  }
+
+  /* Paperlogy에 없는 、。（） 같은 글자는 일본어 글꼴로 */
+  html:lang(ja) {
+    --font-sans:
+      "Paperlogy", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP",
+      Meiryo, sans-serif;
+    word-break: auto-phrase;
+  }
+
+  body {
+    overflow-wrap: break-word;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family:
-    var(--font-sans), system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR",
-    "Hiragino Sans", sans-serif;
+/* 섹션 안쪽 폭: 1440에서 좌우 80, 최대 1280 */
+@utility wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 48rem) {
+    padding-inline: 40px;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 80px;
+  }
+}
+
+@utility title-section {
+  font-size: 28px;
+  line-height: 38px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  /* 영어는 글자가 넓음 */
+  &:lang(en) {
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+  @media (width >= 64rem) {
+    &,
+    &:lang(en) {
+      font-size: 34px;
+      line-height: 44px;
+      letter-spacing: -0.015em;
+    }
+  }
+  @media (width >= 80rem) {
+    &,
+    &:lang(en) {
+      font-size: 44px;
+      line-height: 56px;
+    }
+  }
+}
+
+@utility text-reading {
+  font-size: 16px;
+  line-height: 26px;
+  @media (width >= 64rem) {
+    font-size: 17px;
+    line-height: 28px;
+  }
 }
