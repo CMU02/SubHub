@@ -47,6 +47,26 @@ export const planReminders = (
     .slice(0, MAX_REMINDERS);
 };
 
-/** 마지막으로 예약을 채운 날과 언어. 저장된 값과 같으면 오늘은 다시 채우지 않아도 됨 */
+/** 마지막으로 예약을 채운 날과 언어. shouldRefillReminders가 저장된 값과 비교함 */
 export const reminderSyncStamp = (now: Date, locale: SupportedLocale): string =>
   `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()} ${locale}`;
+
+/**
+ * 예약을 다시 채워야 하는지. 오늘 지금 언어로 채웠으면(savedStamp === stamp) 그대로 둠
+ * - force: 구독이나 알림 설정이 바뀜
+ * - osMayDropReminders: 앱을 강제 종료하면 OS가 예약을 지우는 기기(Android). 지워졌는지 앱에서 알 수 없지만
+ *   강제 종료 뒤에는 반드시 앱이 새로 켜지므로, 새로 켠 뒤 한 번(filledSinceLaunch가 false)은 다시 채움
+ */
+export const shouldRefillReminders = ({
+  force,
+  savedStamp,
+  stamp,
+  osMayDropReminders,
+  filledSinceLaunch,
+}: {
+  force: boolean;
+  savedStamp: string | null;
+  stamp: string;
+  osMayDropReminders: boolean;
+  filledSinceLaunch: boolean;
+}): boolean => force || savedStamp !== stamp || (osMayDropReminders && !filledSinceLaunch);

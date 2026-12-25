@@ -69,7 +69,7 @@ function ThemedApp() {
     useSettingsStore.getState().loadDisplayCurrency();
   }, []);
 
-  // 앱을 켤 때와 돌아올 때 앞으로의 결제 알림을 다시 채움 (하루에 한 번이면 충분해 나머지는 안에서 건너뜀)
+  // 앱을 켤 때와 돌아올 때 앞으로의 결제 알림을 다시 채움 (언제 건너뛸지는 syncReminders가 판단)
   useEffect(() => {
     void syncReminders();
     const subscription = AppState.addEventListener("change", (state) => {

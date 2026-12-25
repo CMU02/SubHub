@@ -9,7 +9,12 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { STORAGE_KEYS } from "../constants/storageKeys";
 import { paymentReminderText } from "../domain/paymentReminder";
-import { type PlannedReminder, planReminders, reminderSyncStamp } from "../domain/reminderPlan";
+import {
+  type PlannedReminder,
+  planReminders,
+  reminderSyncStamp,
+  shouldRefillReminders,
+} from "../domain/reminderPlan";
 import { defaultLocale, type SupportedLocale, supportedLocales, translations } from "../locales";
 import { getSubscriptions } from "./subscriptionService";
 
@@ -140,6 +145,9 @@ const enqueue = (task: () => Promise<void>): Promise<void> => {
   return result;
 };
 
+// 이번에 앱을 켠 뒤로 예약을 채운 적이 있는지. 앱이 꺼지면 사라져야 하므로 저장하지 않음
+let filledSinceLaunch = false;
+
 /** 기록을 먼저 지워, 다시 예약하다 앱이 꺼져도 다음에 켤 때 처음부터 채우게 함 */
 const clearReminders = async (): Promise<void> => {
   await AsyncStorage.removeItem(SCHEDULED_NOTIFICATIONS_KEY);
@@ -175,6 +183,9 @@ const scheduleReminder = async (
 /**
  * 결제 알림을 모두 취소하고 저장된 구독으로 다시 채움. 알림 예약은 모두 이 함수를 거침
  * - 앱을 켤 때·돌아올 때·언어를 바꿀 때: 오늘 이미 지금 언어로 채웠으면 그대로 둠
+ * - Android는 앱을 새로 켠 뒤 한 번은 오늘 채웠어도 다시 채움. 강제 종료하면 OS가 예약을 모두 지우는데,
+ *   getAllScheduledNotificationsAsync는 OS가 아니라 expo-notifications가 따로 저장한 목록을 돌려줘서
+ *   사라진 예약도 남아 있다고 나옴 (개수를 세어서는 알 수 없음)
  * - force: 구독이나 알림 설정이 바뀌었을 때. 바로 다시 채움
  * - 알림이 꺼져 있거나 OS 권한이 없으면 취소만 함 (권한을 다시 허용하고 돌아오면 채워짐)
  * 오류는 안에서 처리하므로 기다리지 않아도 됨
@@ -186,7 +197,12 @@ export const syncReminders = ({ force = false }: { force?: boolean } = {}): Prom
       const locale = await getReminderLocale();
       const stamp = reminderSyncStamp(now, locale);
       // 예전 버전의 기록(알림 id 목록)은 stamp와 같을 수 없으므로 한 번 다시 채워짐
-      if (!force && (await AsyncStorage.getItem(SCHEDULED_NOTIFICATIONS_KEY)) === stamp) return;
+      const savedStamp = await AsyncStorage.getItem(SCHEDULED_NOTIFICATIONS_KEY);
+      const osMayDropReminders = Platform.OS === "android";
+      if (
+        !shouldRefillReminders({ force, savedStamp, stamp, osMayDropReminders, filledSinceLaunch })
+      )
+        return;
 
       await clearReminders();
       const settings = await getNotificationSettings();
@@ -197,7 +213,10 @@ export const syncReminders = ({ force = false }: { force?: boolean } = {}): Prom
       const plan = planReminders(subscriptions, settings, now);
       for (const reminder of plan) await scheduleReminder(reminder, locale);
       // 목록을 읽지 못해도 빈 목록이 오므로, 비어 있으면 기록하지 않고 다음에 다시 확인
-      if (subscriptions.length > 0) await AsyncStorage.setItem(SCHEDULED_NOTIFICATIONS_KEY, stamp);
+      if (subscriptions.length > 0) {
+        await AsyncStorage.setItem(SCHEDULED_NOTIFICATIONS_KEY, stamp);
+        filledSinceLaunch = true;
+      }
 
       if (__DEV__) console.log(`[Notification] 결제 알림 ${plan.length}개 예약`);
     } catch (error) {
