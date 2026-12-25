@@ -8,6 +8,7 @@ import LanguageMenu from "@/components/landing/LanguageMenu";
 import PhoneHome from "@/components/landing/PhoneHome";
 import Spending from "@/components/landing/Spending";
 import StoreButtons from "@/components/landing/StoreButtons";
+import StructuredData from "@/components/landing/StructuredData";
 import SubHubLogo from "@/components/SubHubLogo";
 import { LANDING, type LandingCopy } from "@/content/landing";
 import { LANGUAGE_NAMES, LOCALES, type Locale, PATHS } from "@/content/locales";
@@ -272,6 +273,7 @@ export default function Landing({ locale }: { locale: Locale }) {
   const copy = LANDING[locale];
   return (
     <>
+      <StructuredData locale={locale} />
       <a
         href="#main"
         className="sr-only rounded-panel bg-ink px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-30"

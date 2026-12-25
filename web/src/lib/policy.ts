@@ -15,3 +15,10 @@ export const POLICY_TITLES: Record<Locale, string> = {
   en: en.settings.privacyPolicy,
   ja: ja.settings.privacyPolicy,
 };
+
+/** 검색 결과와 공유에 쓰는 짧은 설명. 방침 첫 문단은 길어서 잘림 */
+export const POLICY_DESCRIPTIONS: Record<Locale, string> = {
+  ko: "SubHub 앱이 구독 정보, AI 촬영 사진, 광고와 오류 분석에 쓰는 기기 정보를 어떻게 처리하는지 안내합니다.",
+  en: "How the SubHub app handles your subscription data, AI capture photos, and the device information used for ads and error reports.",
+  ja: "SubHubアプリがサブスク情報、AI撮影の写真、広告とエラー分析に使う端末情報をどう扱うかを説明します。",
+};

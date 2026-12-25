@@ -1,8 +1,9 @@
 /* 화면에 들어올 때 재생하는 움직임. data-entrance는 useEntrance가 정함 (still은 마지막 모습) */
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* 첫 화면 문구. JS 없이 CSS만으로 나타남 */
+  /* 첫 화면 문구. JS 없이 CSS만으로 올라옴.
+     투명하게 시작하면 브라우저가 제목을 LCP로 세지 않아 더 늦게 펼쳐지는 카드가 LCP가 됨 */
   .rise {
-    animation: rise 560ms var(--ease-settle) both;
+    animation: slide 560ms var(--ease-settle) both;
     animation-delay: calc(var(--step, 0) * 80ms);
   }
 
@@ -41,6 +42,12 @@
   [data-entrance="play"] .percent {
     animation: fade 320ms var(--ease-settle) both;
     animation-delay: calc(360ms + var(--step) * 60ms);
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateY(12px);
   }
 }
 

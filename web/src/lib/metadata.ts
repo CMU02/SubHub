@@ -4,6 +4,12 @@ import { LOCALES, type Locale, PATHS, type Page, SITE_URL } from "@/content/loca
 
 const OG_LOCALE: Record<Locale, string> = { ko: "ko_KR", en: "en_US", ja: "ja_JP" };
 
+// 세 언어 밖의 방문자에게는 영어 페이지를 권함
+export const languageAlternates = (paths: Record<Locale, string>) => ({
+  ...paths,
+  "x-default": paths.en,
+});
+
 export function pageMetadata(
   page: Page,
   locale: Locale,
@@ -15,8 +21,7 @@ export function pageMetadata(
     ...text,
     alternates: {
       canonical: paths[locale],
-      // 세 언어 밖의 방문자에게는 영어 페이지를 권함
-      languages: { ...paths, "x-default": paths.en },
+      languages: languageAlternates(paths),
     },
     openGraph: {
       ...text,
