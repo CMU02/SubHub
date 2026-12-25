@@ -14,19 +14,11 @@ const AD_UNIT_ID = __DEV__
       android: "ca-app-pub-8997458763895605/3287316968",
     }) as string);
 
-// 자리 폭을 꽉 채우는 크기가 플랫폼마다 달라 따로 고름
-// - iOS: 앵커 적응형은 높이가 늘 같고(폭 370에서 58) 광고가 폭을 채움.
-//   인라인 적응형은 높이가 광고마다 25~90으로 달라 얇은 띠로 보일 때가 있고, 대형 앵커(116)는 작은 광고에 위아래 검은 띠가 큼.
-//   SDK가 지원 중단(deprecated)으로 표시했으므로, SDK에서 빠지면 대형 앵커로 옮길 것
-// - Android: 인라인 적응형은 320×100을 양옆 검은 띠와 함께 받고, 대형 앵커가 폭에 맞게 채움
-//   (Android SDK는 일반 앵커 적응형을 지원 중단하고 대형 앵커로 옮김)
-const BANNER_SIZE =
-  Platform.OS === "ios"
-    ? BannerAdSize.ANCHORED_ADAPTIVE_BANNER
-    : BannerAdSize.LARGE_ANCHORED_ADAPTIVE_BANNER;
-
-// 배너가 뜨기 전에 잡아 둘 높이. 위 크기로 휴대폰 폭에서 받는 배너 높이
-const RESERVED = Platform.OS === "ios" ? "min-h-[58px]" : "min-h-[116px]";
+// 앵커 적응형 배너: 자리 폭을 채우고 높이가 늘 같음 (휴대폰 폭에서 60 안팎).
+// - 인라인 적응형은 높이가 광고마다 25~90으로 달라 얇은 띠로 보일 때가 있고,
+//   대형 앵커(116)는 합계 아래에서 자리를 많이 차지하고 작은 광고에 위아래 검은 띠가 큼
+// - SDK가 지원 중단(deprecated)으로 표시했으므로, SDK에서 빠지면 대형 앵커로 옮길 것
+const BANNER_SIZE = BannerAdSize.ANCHORED_ADAPTIVE_BANNER;
 
 interface AdSlotProps {
   className?: string;
@@ -59,7 +51,7 @@ export default function AdSlot({ className = "" }: AdSlotProps) {
   return (
     <View
       onLayout={onLayout}
-      className={`mx-4 ${RESERVED} rounded-panel bg-surface-2 items-center justify-center overflow-hidden ${className}`}
+      className={`mx-4 min-h-[58px] rounded-panel bg-surface-2 items-center justify-center overflow-hidden ${className}`}
     >
       {canRequestAds && width > 0 ? (
         <BannerAd
