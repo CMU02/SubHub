@@ -40,11 +40,6 @@
   line-height: var(--name-line);
 }
 
-/* 펼친 구독은 카드가 대신 보여 주므로 칸은 옅게 */
-.cell[aria-expanded="true"] .face {
-  opacity: 0.35;
-}
-
 /* 앱과 같은 비율: 타일 64에 둥글기 22, 글리프 32 */
 .tile {
   position: relative;
@@ -56,6 +51,12 @@
   border-radius: calc(var(--tile) * 0.344);
   background: var(--color);
   color: var(--color-white);
+}
+
+/* 펼친 구독은 카드가 대신 보여 주므로 타일은 옅게. 이름과 요금은 읽을 수 있게 그대로 둠.
+   opacity는 처음 나타나는 움직임(appear)이 쓰므로 filter로 함 */
+.cell[aria-expanded="true"] .tile {
+  filter: opacity(0.35);
 }
 
 [data-text="dark"] :is(.tile, .card) {
@@ -184,12 +185,10 @@
     transition: translate 420ms var(--ease-settle);
   }
 
-  .face {
-    transition: opacity 260ms var(--ease-settle);
-  }
-
   .tile {
-    transition: scale 120ms var(--ease-settle);
+    transition:
+      scale 120ms var(--ease-settle),
+      filter 260ms var(--ease-settle);
   }
 
   .glyph {
@@ -224,8 +223,10 @@
     animation: push 520ms var(--ease-settle) 940ms backwards;
   }
 
-  .intro .cell[aria-expanded="true"] .face {
-    animation: dim 260ms var(--ease-settle) 940ms backwards;
+  .intro .cell[aria-expanded="true"] .tile {
+    animation:
+      appear 420ms var(--ease-settle) calc(160ms + (var(--line) + var(--col)) * 80ms) backwards,
+      dim 260ms var(--ease-settle) 940ms backwards;
   }
 
   .intro .card[data-open] {
@@ -254,7 +255,7 @@
 
 @keyframes dim {
   from {
-    opacity: 1;
+    filter: opacity(1);
   }
 }
 

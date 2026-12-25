@@ -50,7 +50,8 @@ export default function LanguageMenu({
       <summary className="flex h-11 cursor-pointer list-none items-center gap-1.5 rounded-xl bg-surface px-2.5 text-[14px] sm:px-3 sm:text-[15px] font-semibold select-none [&::-webkit-details-marker]:hidden">
         <Globe aria-hidden className="size-[18px] shrink-0 text-ink-2" />
         <span className="sr-only">{label}: </span>
-        {LANGUAGE_NAMES[locale]}
+        {/* 아주 좁은 화면에서는 지구본만 보임. 이름까지 두면 영어 페이지의 메뉴가 화면을 넘침 */}
+        <span className="max-[359px]:sr-only">{LANGUAGE_NAMES[locale]}</span>
         <ChevronDown
           aria-hidden
           className="size-4 shrink-0 text-ink-2 max-[374px]:hidden group-open:rotate-180 motion-safe:transition-transform"
