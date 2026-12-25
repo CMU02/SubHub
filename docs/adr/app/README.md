@@ -11,5 +11,6 @@
 | [0005](0005-on-device-data-without-account.md) | 계정 없이 구독 데이터는 기기에만 둔다 | 확정 | 2026-11-24 |
 | [0006](0006-keep-brand-assets-and-typeface.md) | 디자인을 바꿔도 로고·민트색·Paperlogy는 유지한다 | 확정 | 2026-11-24 |
 | [0007](0007-payment-board-home.md) | 홈은 한 달 구독료를 한 판에 놓고 금액만큼 나눠 보여 준다 | 확정 | 2026-12-24 |
+| [0008](0008-iphone-only.md) | 첫 App Store 출시는 iPhone만 지원한다 | 확정 | 2026-12-25 |
 
 쓰는 법은 [ADR 안내](../README.md)를 본다.
