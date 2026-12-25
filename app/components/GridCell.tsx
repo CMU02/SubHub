@@ -12,7 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { EASE, MOTION } from "../constants/motion";
 import type { HomeRow } from "../domain/home";
-import { GRID, isSoon, type Rect } from "../domain/homeGrid";
+import { isSoon, type Rect } from "../domain/homeGrid";
 import { formatMoney } from "../domain/money";
 import { FALLBACK_TILE_COLOR } from "../domain/tileGlyph";
 import { useReduceMotion } from "../hooks/useReduceMotion";
@@ -31,6 +31,10 @@ interface GridCellProps {
   /** 처음 나타나는 차례 */
   order: number;
   open: boolean;
+  /** 타일 한 변 */
+  tile: number;
+  /** 이름과 요금의 높이. 첫 칸에서만 잼 */
+  onLabelHeight?: (height: number) => void;
   onPress: () => void;
   /** 꾹 누름. 창 안에서 타일의 자리 */
   onMenu: (rect: Rect) => void;
@@ -47,6 +51,8 @@ export default function GridCell({
   row,
   order,
   open,
+  tile: tileSize,
+  onLabelHeight,
   onPress,
   onMenu,
   a11yActions,
@@ -111,7 +117,7 @@ export default function GridCell({
           accessibilityElementsHidden
         >
           <View ref={tileRef} collapsable={false}>
-            <TileFace row={row} />
+            <TileFace row={row} size={tileSize} />
             {isSoon(row.daysUntil) ? (
               <View className="absolute -top-2 -right-3 rounded-circle border-2 border-background bg-inverse-surface px-1.5 py-px">
                 <Text
@@ -126,17 +132,22 @@ export default function GridCell({
               </View>
             ) : null}
           </View>
-          <Text {...TEXT} className="type-caption-strong text-ink text-center self-stretch mt-1.5">
-            {sub.serviceName}
-          </Text>
-          <View className="flex-row items-center justify-center self-stretch gap-1">
-            {row.changed ? <View className="size-1.5 rounded-full bg-changed-ink" /> : null}
-            <Text
-              {...TEXT}
-              className={`type-caption shrink ${row.changed ? "text-changed-ink" : "text-ink-2"}`}
-            >
-              {formatMoney(sub.price, sub.currency || "KRW")}
+          <View
+            className="self-stretch pt-1.5"
+            onLayout={onLabelHeight ? (e) => onLabelHeight(e.nativeEvent.layout.height) : undefined}
+          >
+            <Text {...TEXT} className="type-caption-strong text-ink text-center">
+              {sub.serviceName}
             </Text>
+            <View className="flex-row items-center justify-center self-stretch gap-1">
+              {row.changed ? <View className="size-1.5 rounded-full bg-changed-ink" /> : null}
+              <Text
+                {...TEXT}
+                className={`type-caption shrink ${row.changed ? "text-changed-ink" : "text-ink-2"}`}
+              >
+                {formatMoney(sub.price, sub.currency || "KRW")}
+              </Text>
+            </View>
           </View>
         </Animated.View>
       </Pressable>
@@ -145,18 +156,18 @@ export default function GridCell({
 }
 
 /** 구독 색 타일과 글리프. 꾹 눌렀을 때 떠오르는 그림에도 씀 */
-export function TileFace({ row }: { row: HomeRow }) {
+export function TileFace({ row, size }: { row: HomeRow; size: number }) {
   const { onLightTile, onSub } = useTokenColors();
   const { background, text } = boardColor(row.subscription.color || FALLBACK_TILE_COLOR);
   return (
     <View
       className="rounded-circle items-center justify-center"
       // 구독 색은 사용자 데이터라 인라인 style로 칠함
-      style={{ width: GRID.tile, height: GRID.tile, backgroundColor: background }}
+      style={{ width: size, height: size, backgroundColor: background }}
     >
       <SubscriptionGlyph
         icon={row.subscription.icon}
-        size={32}
+        size={size / 2}
         color={text === "dark" ? onLightTile : onSub}
       />
     </View>

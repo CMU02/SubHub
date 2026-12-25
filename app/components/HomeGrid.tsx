@@ -99,9 +99,10 @@ export default function HomeGrid({
   // 펼친 구독을 지웠으면 접힌 상태로
   const openId = chosen !== null && ids.includes(chosen) ? chosen : null;
 
-  // 글자 크기 설정에 따라 칸 높이가 달라지므로 첫 줄을 재어 씀
-  const [cellHeight, setCellHeight] = useState(0);
-  const { gap, size } = fitPage({ space, cornerSpace, cellHeight, columns });
+  // 이름과 요금의 높이는 글자 크기 설정에 따라 달라지므로 첫 칸을 재어 씀
+  const [labelHeight, setLabelHeight] = useState(0);
+  const { gap, size, tile } = fitPage({ space, cornerSpace, labelHeight, columns });
+  const cellHeight = labelHeight > 0 ? tile + labelHeight : 0;
   const pages = gridRows(rows, size).map((page) => gridRows(page, columns));
 
   const pagerRef = useRef<ScrollViewInstance>(null);
@@ -221,15 +222,7 @@ export default function HomeGrid({
               const at = line.findIndex((row) => row.subscription.id === openId);
               return (
                 <View key={line[0].subscription.id} style={{ marginTop: r === 0 ? 0 : gap }}>
-                  <View
-                    className="flex-row"
-                    style={{ gap: GRID.gap }}
-                    onLayout={
-                      p === 0 && r === 0
-                        ? (e) => setCellHeight(Math.round(e.nativeEvent.layout.height * 10) / 10)
-                        : undefined
-                    }
-                  >
+                  <View className="flex-row" style={{ gap: GRID.gap }}>
                     {line.map((row, c) => (
                       <GridCell
                         key={row.subscription.id}
@@ -237,8 +230,10 @@ export default function HomeGrid({
                         // 왼쪽 위부터 비스듬히 차례로 나타남
                         order={r + c}
                         open={row.subscription.id === openId}
+                        tile={tile}
+                        onLabelHeight={p === 0 && r === 0 && c === 0 ? setLabelHeight : undefined}
                         onPress={() => toggle(row.subscription.id, r)}
-                        onMenu={(rect) => openMenu(row, rect, <TileFace row={row} />)}
+                        onMenu={(rect) => openMenu(row, rect, <TileFace row={row} size={tile} />)}
                         a11yActions={a11yActions(row)}
                       />
                     ))}

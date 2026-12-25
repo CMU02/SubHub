@@ -12,8 +12,10 @@ export const GRID = {
   rowGap: 12,
   /** 줄 사이는 화면 높이에 맞춰 이 안에서 정함 */
   minRowGap: 8,
-  maxRowGap: 32,
+  maxRowGap: 48,
+  /** 타일. 한 줄이 더 들어가면 minTile까지 줄임 */
   tile: 64,
+  minTile: 56,
   /** 펼친 카드 */
   panelHeight: 132,
   /** 네 칸으로 나눌 때 칸이 이보다 좁으면 세 칸 */
@@ -55,35 +57,42 @@ export interface PageFit {
   gap: number;
   /** 한 페이지의 구독 수 */
   size: number;
+  tile: number;
 }
 
 /**
- * 모두 접었을 때 스크롤하지 않고 탭 바 위를 꽉 채우는 페이지.
- * 줄 사이를 조금 줄여 한 줄이 더 들어가면 줄이고, 남으면 벌림
+ * 모두 접었을 때 스크롤하지 않고 탭 바 위를 꽉 채우는 페이지. 화면 크기마다 줄 수가 달라짐.
+ * 줄 사이와 타일을 조금 줄여 한 줄이 더 들어가면 넣고, 남는 높이는 줄 사이에 나눔
  */
 export const fitPage = ({
   space,
   cornerSpace,
-  cellHeight,
+  labelHeight,
   columns,
 }: {
   /** 판 위에서 페이지 점 위까지 */
   space: number;
   /** 판 위에서 오른쪽 아래 + 버튼 위까지 (Android). 버튼이 판 밖이면 Infinity */
   cornerSpace: number;
-  cellHeight: number;
+  /** 타일 아래 이름과 요금의 높이. 글자 크기 설정에 따라 다름 */
+  labelHeight: number;
   columns: number;
 }): PageFit => {
-  if (cellHeight <= 0) {
-    return { rows: DEFAULT_ROWS, gap: GRID.rowGap, size: DEFAULT_ROWS * columns };
+  const { tile: full, minTile, minRowGap, maxRowGap, rowGap } = GRID;
+  if (labelHeight <= 0) {
+    return { rows: DEFAULT_ROWS, gap: rowGap, size: DEFAULT_ROWS * columns, tile: full };
   }
-  const { minRowGap, maxRowGap } = GRID;
-  const rows = Math.max(MIN_ROWS, Math.floor((space + minRowGap) / (cellHeight + minRowGap)));
-  const even = (space - rows * cellHeight) / (rows - 1);
-  const gap = Math.max(minRowGap, Math.min(even, maxRowGap));
+  const rows = Math.max(
+    MIN_ROWS,
+    Math.floor((space + minRowGap) / (minTile + labelHeight + minRowGap)),
+  );
+  const roomPerTile = (space - (rows - 1) * minRowGap) / rows - labelHeight;
+  const tile = Math.max(minTile, Math.min(Math.floor(roomPerTile), full));
+  const cells = rows * (tile + labelHeight);
+  const gap = Math.max(minRowGap, Math.min((space - cells) / (rows - 1), maxRowGap));
   // 마지막 칸이 + 버튼에 가리면 비워 둠. 버튼이 그 자리에 앉은 것처럼 보임
-  const cornerCovered = rows * cellHeight + (rows - 1) * gap > cornerSpace;
-  return { rows, gap, size: rows * columns - (cornerCovered ? 1 : 0) };
+  const cornerCovered = cells + (rows - 1) * gap > cornerSpace;
+  return { rows, gap, size: rows * columns - (cornerCovered ? 1 : 0), tile };
 };
 
 export interface Rect {

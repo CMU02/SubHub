@@ -50,24 +50,28 @@ describe("openPanelBottom", () => {
 });
 
 describe("fitPage", () => {
+  // 이름과 요금 36 + 타일 64 = 칸 100
   const fit = (space: number, cornerSpace = Number.POSITIVE_INFINITY) =>
-    fitPage({ space, cornerSpace, cellHeight: 100, columns: 4 });
+    fitPage({ space, cornerSpace, labelHeight: 36, columns: 4 });
 
   test("남는 높이를 줄 사이에 나눠 판을 꽉 채움", () => {
-    expect(fit(441)).toEqual({ rows: 4, gap: 41 / 3, size: 16 });
+    expect(fit(441)).toEqual({ rows: 4, gap: 41 / 3, size: 16, tile: 64 });
   });
 
-  test("줄 사이를 줄여서 한 줄이 더 들어가면 넣음", () => {
-    expect(fit(424)).toEqual({ rows: 4, gap: 8, size: 16 });
-    expect(fit(423).rows).toBe(3);
+  test("타일을 조금 줄여 한 줄이 더 들어가면 넣음", () => {
+    expect(fit(424)).toEqual({ rows: 4, gap: 8, size: 16, tile: 64 });
+    expect(fit(392)).toEqual({ rows: 4, gap: 8, size: 16, tile: 56 });
+    expect(fit(391).rows).toBe(3);
+    expect(fit(391).tile).toBe(64);
   });
 
-  test("줄 사이는 너무 벌어지지 않고, 판은 자리를 넘지 않음", () => {
-    for (let space = 208; space <= 900; space += 1) {
-      const { rows, gap } = fit(space);
+  test("세 줄 이상이면 어떤 높이든 빈틈없이 채우고 넘치지 않음", () => {
+    for (let space = 292; space <= 900; space += 1) {
+      const { rows, gap, tile } = fit(space);
+      const used = rows * (tile + 36) + (rows - 1) * gap;
+      expect(rows).toBeGreaterThanOrEqual(3);
+      expect(used).toBeCloseTo(space, 5);
       expect(gap).toBeGreaterThanOrEqual(8);
-      expect(gap).toBeLessThanOrEqual(32);
-      expect(rows * 100 + (rows - 1) * gap).toBeLessThanOrEqual(space + 1e-6);
     }
   });
 
@@ -77,14 +81,15 @@ describe("fitPage", () => {
   });
 
   test("화면이 아주 낮아도 두 줄은 둠", () => {
-    expect(fit(100)).toEqual({ rows: 2, gap: 8, size: 8 });
+    expect(fit(100)).toEqual({ rows: 2, gap: 8, size: 8, tile: 56 });
   });
 
   test("아직 재지 못했으면 네 줄", () => {
-    expect(fitPage({ space: 0, cornerSpace: 0, cellHeight: 0, columns: 4 })).toEqual({
+    expect(fitPage({ space: 0, cornerSpace: 0, labelHeight: 0, columns: 4 })).toEqual({
       rows: 4,
       gap: 12,
       size: 16,
+      tile: 64,
     });
   });
 });
