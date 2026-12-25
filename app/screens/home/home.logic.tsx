@@ -1,6 +1,7 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback } from "react";
 import { useAddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
+import { useConfirmDelete } from "../../hooks/useConfirmDelete";
 import type { HomeStackList, TabStackNavigationProp } from "../../navigations/types";
 import { useAddCompletionStore } from "../../stores/useAddCompletionStore";
 import HomeScreen from "./home.screen";
@@ -20,7 +21,23 @@ const HomeLogic = () => {
     navigation.navigate("SubscriptionDetail", { subscriptionId });
   };
 
-  return <HomeScreen data={data} onOpenSubscription={handleOpenSubscription} add={add} />;
+  /** 꾹 누르기 메뉴 → 수정. 상세가 수정 상태로 열림 */
+  const handleEditSubscription = (subscriptionId: string) => {
+    navigation.navigate("SubscriptionDetail", { subscriptionId, edit: true });
+  };
+
+  const deletion = useConfirmDelete({ remove: data.remove });
+
+  return (
+    <HomeScreen
+      data={data}
+      onOpenSubscription={handleOpenSubscription}
+      onEditSubscription={handleEditSubscription}
+      onDeleteSubscription={deletion.ask}
+      deleteDialog={deletion.dialog}
+      add={add}
+    />
+  );
 };
 
 export default HomeLogic;

@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddFlowOverlays, { FAB_CLEARANCE } from "../../components/AddFlowOverlays";
 import AdSlot from "../../components/AdSlot";
 import Button from "../../components/Button";
+import ConfirmDialog from "../../components/ConfirmDialog";
 import HomeEmptyCard from "../../components/HomeEmptyCard";
 import HomeGrid from "../../components/HomeGrid";
 import TopAppBar from "../../components/TopAppBar";
@@ -16,9 +17,11 @@ import TopRow from "../../components/TopRow";
 import TotalBlock from "../../components/TotalBlock";
 import { currencySymbol, formatFigure, formatMoney } from "../../domain/money";
 import type { AddSubscriptionFlow } from "../../hooks/useAddSubscriptionFlow";
+import type { useConfirmDelete } from "../../hooks/useConfirmDelete";
 import { useReduceMotion } from "../../hooks/useReduceMotion";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useBottomContentPadding } from "../../navigations/tabBarInset";
+import type { Subscription } from "../../types/Subscription";
 import { countKey } from "../../utils/countKey";
 import { spokenMoney, totalsFxNote } from "../../utils/subscriptionLabels";
 import { templateParts } from "../../utils/templateParts";
@@ -32,6 +35,10 @@ const DEV_SCROLL_TO_END: boolean = __DEV__ ? require("./devSample").DEV_SCROLL_T
 interface HomeScreenProps {
   data: HomeData;
   onOpenSubscription: (subscriptionId: string) => void;
+  onEditSubscription: (subscriptionId: string) => void;
+  /** 삭제 확인을 띄움 */
+  onDeleteSubscription: (subscription: Subscription) => void;
+  deleteDialog: ReturnType<typeof useConfirmDelete>["dialog"];
   /** 구독 추가 흐름 (빈 화면 버튼, Android FAB 메뉴) */
   add: AddSubscriptionFlow;
 }
@@ -39,7 +46,14 @@ interface HomeScreenProps {
 /** 카드가 거의 다 펼쳐진 뒤에 스크롤함. 먼저 하면 아직 짧은 내용 끝에서 멈춤 */
 const REVEAL_DELAY = 240;
 
-export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreenProps) {
+export default function HomeScreen({
+  data,
+  onOpenSubscription,
+  onEditSubscription,
+  onDeleteSubscription,
+  deleteDialog,
+  add,
+}: HomeScreenProps) {
   const insets = useSafeAreaInsets();
   const bottomPadding = useBottomContentPadding(FAB_CLEARANCE);
   const { t } = useTranslation();
@@ -180,6 +194,8 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
               display={display}
               newSubscriptionId={data.newSubscriptionId}
               onOpenSubscription={onOpenSubscription}
+              onEditSubscription={onEditSubscription}
+              onDeleteSubscription={onDeleteSubscription}
               onReveal={reveal}
               space={visible - gridTop}
             />
@@ -194,6 +210,19 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
       />
 
       <AddFlowOverlays add={add} />
+
+      {IS_ANDROID ? (
+        <ConfirmDialog
+          isOpen={deleteDialog.open}
+          onOpenChange={deleteDialog.onOpenChange}
+          title={t("detail.deleteTitle", { name: deleteDialog.name })}
+          message={t("detail.deleteMessage")}
+          cancelLabel={t("detail.cancel")}
+          confirmLabel={t("detail.deleteConfirm")}
+          destructive
+          onConfirm={deleteDialog.onConfirm}
+        />
+      ) : null}
     </View>
   );
 }

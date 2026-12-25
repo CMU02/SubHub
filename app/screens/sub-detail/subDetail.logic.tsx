@@ -7,10 +7,7 @@
 
 import { type RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState } from "react";
-// biome-ignore lint/correctness/useReactNativePlatformComponents: ActionSheetIOS는 Platform.OS === "ios"일 때만 부름
-import { ActionSheetIOS, Alert, BackHandler, Platform } from "react-native";
-import { useCSSVariable } from "uniwind";
-import { useTheme } from "../../context/ThemeProvider";
+import { Alert, BackHandler, Platform } from "react-native";
 import {
   buildUpdateInput,
   type FormErrors,
@@ -21,6 +18,7 @@ import {
   sanitizePriceInput,
   validateForm,
 } from "../../domain/subscriptionForm";
+import { useConfirmDelete } from "../../hooks/useConfirmDelete";
 import { useTranslation } from "../../hooks/useTranslation";
 import type { DetailStackList, TabStackNavigationProp } from "../../navigations/types";
 import { showNotice } from "../../stores/useNoticeStore";
@@ -38,10 +36,8 @@ type ErrorField = keyof FormErrors;
 const SubDetailLogic = () => {
   const navigation = useNavigation<TabStackNavigationProp<DetailStackList, "SubscriptionDetail">>();
   const route = useRoute<RouteProp<DetailStackList, "SubscriptionDetail">>();
-  const { subscriptionId, selectedIconId } = route.params;
+  const { subscriptionId, selectedIconId, edit } = route.params;
   const { t } = useTranslation();
-  const { isDark } = useTheme();
-  const brandInk = useCSSVariable("--color-brand-ink") as string;
   const data = useSubscriptionDetail(subscriptionId);
   const { subscription } = data;
 
@@ -52,7 +48,6 @@ const SubDetailLogic = () => {
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [openMenu, setOpenMenu] = useState<DetailMenuKey | null>(null);
-  const [deleteOpen, setDeleteOpen] = useState(false);
   const [colorOpen, setColorOpen] = useState(false);
 
   const errors = form ? validateForm(form) : {};
@@ -130,40 +125,19 @@ const SubDetailLogic = () => {
     if (navigation.canGoBack()) navigation.goBack();
   }, [navigation]);
 
-  const confirmDelete = useCallback(async () => {
-    setDeleteOpen(false);
-    if (!subscription) return;
-    const ok = await data.remove();
-    if (!ok) {
-      Alert.alert(t("common.error"), t("detail.deleteError"));
-      return;
-    }
-    showNotice(t("detail.deleted"));
-    goBack();
-  }, [subscription, data, t, goBack]);
-
+  const { remove } = data;
+  const deletion = useConfirmDelete({ remove, onDeleted: goBack });
+  const { ask } = deletion;
   const askDelete = useCallback(() => {
-    if (!subscription) return;
-    if (!IS_IOS) {
-      setDeleteOpen(true);
-      return;
-    }
-    // iOS: 아래에서 올라오는 OS 액션 시트 (Figma detail-delete-ios). 취소는 brand-ink, 삭제는 OS 위험 색
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        title: t("detail.deleteTitle", { name: subscription.serviceName }),
-        message: t("detail.deleteMessage"),
-        options: [t("detail.delete"), t("detail.cancel")],
-        destructiveButtonIndex: 0,
-        cancelButtonIndex: 1,
-        tintColor: brandInk,
-        userInterfaceStyle: isDark ? "dark" : "light",
-      },
-      (index) => {
-        if (index === 0) confirmDelete();
-      },
-    );
-  }, [subscription, t, brandInk, isDark, confirmDelete]);
+    if (subscription) ask(subscription);
+  }, [subscription, ask]);
+
+  // 홈의 꾹 누르기 메뉴에서 "수정"으로 왔으면 바로 수정 상태로 (한 번만)
+  useEffect(() => {
+    if (!edit || data.status !== "ready") return;
+    startEdit();
+    navigation.setParams({ edit: undefined });
+  }, [edit, data.status, startEdit, navigation]);
 
   // 수정 중에는 밀어서 뒤로를 막고(iOS), 뒤로 키는 수정 취소로 바꿈(Android).
   // 뒤로 키는 화면이 스택 맨 아래여도 앱이 닫히지 않도록 BackHandler로 먼저 받음.
@@ -251,7 +225,7 @@ const SubDetailLogic = () => {
         close: () => setColorOpen(false),
         onSelect: (color) => update("color", color),
       }}
-      deleteDialog={{ open: deleteOpen, onOpenChange: setDeleteOpen, onConfirm: confirmDelete }}
+      deleteDialog={deletion.dialog}
       onLongPressTitle={devCycleSample}
     />
   );

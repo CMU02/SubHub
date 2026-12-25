@@ -5,6 +5,7 @@ import {
   gridRows,
   initialOpenId,
   isSoon,
+  menuPlace,
   openPanelBottom,
   rowsPerPage,
 } from "../homeGrid";
@@ -78,5 +79,35 @@ describe("rowsPerPage", () => {
 
   test("아직 재지 못했으면 세 줄", () => {
     expect(rowsPerPage({ space: 0, cellHeight: 0 })).toBe(3);
+  });
+});
+
+describe("menuPlace", () => {
+  const base = {
+    menu: { width: 220, height: 150 },
+    screen: { width: 393, height: 852 },
+    top: 59,
+    bottom: 34,
+  };
+  const tile = (x: number, y: number) => ({ x, y, width: 64, height: 64 });
+
+  test("자리가 있으면 아이콘 바로 아래, 왼쪽을 맞춤", () => {
+    expect(menuPlace({ ...base, anchor: tile(25, 300) })).toEqual({ x: 25, y: 376, above: false });
+  });
+
+  test("오른쪽 끝에서는 화면 안으로 당김", () => {
+    expect(menuPlace({ ...base, anchor: tile(304, 300) }).x).toBe(393 - 16 - 220);
+  });
+
+  test("아래가 모자라면 위에", () => {
+    expect(menuPlace({ ...base, anchor: tile(25, 660) })).toEqual({ x: 25, y: 498, above: true });
+  });
+
+  test("어디에 두어도 상태 표시줄과 홈 막대에 걸치지 않음", () => {
+    for (let y = 0; y <= 788; y += 1) {
+      const place = menuPlace({ ...base, anchor: tile(25, y) });
+      expect(place.y).toBeGreaterThanOrEqual(59);
+      expect(place.y + 150).toBeLessThanOrEqual(852 - 34);
+    }
   });
 });

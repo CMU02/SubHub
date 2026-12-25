@@ -58,3 +58,39 @@ export const rowsPerPage = ({
         MIN_ROWS,
         Math.floor((space - GRID.dots + GRID.rowGap) / (cellHeight + GRID.rowGap)),
       );
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** 꾹 눌러 여는 메뉴와 누른 아이콘 사이 */
+const MENU_GAP = 12;
+
+/** 메뉴의 자리: 누른 것 바로 아래. 모자라면 위. 화면 밖이나 상태 표시줄로 나가지 않음 */
+export const menuPlace = ({
+  anchor,
+  menu,
+  screen,
+  top,
+  bottom,
+}: {
+  anchor: Rect;
+  menu: { width: number; height: number };
+  screen: { width: number; height: number };
+  /** 위아래 안전 영역 */
+  top: number;
+  bottom: number;
+}): { x: number; y: number; above: boolean } => {
+  const below = anchor.y + anchor.height + MENU_GAP;
+  const lowest = screen.height - bottom - menu.height;
+  const above = below > lowest;
+  const y = above ? anchor.y - MENU_GAP - menu.height : below;
+  return {
+    x: Math.max(GRID.inset, Math.min(anchor.x, screen.width - GRID.inset - menu.width)),
+    y: Math.max(top, Math.min(y, lowest)),
+    above,
+  };
+};

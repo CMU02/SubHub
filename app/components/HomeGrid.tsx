@@ -3,8 +3,16 @@
 // - 한 페이지에 다 안 들어가면 옆으로 넘김. 넘기면 펼친 카드는 접음
 // - 한 번에 하나만 펼침. 같은 칸을 다시 누르면 접음. 방금 추가한 구독은 펼쳐서 보여 줌
 // - 칸 수와 높이 계산은 domain/homeGrid.ts
-import { useEffect, useRef, useState } from "react";
-import { ScrollView, type ScrollViewInstance, useWindowDimensions, View } from "react-native";
+import * as Haptics from "expo-haptics";
+import { Info, Pencil, Trash2 } from "lucide-react-native";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  Platform,
+  ScrollView,
+  type ScrollViewInstance,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import Animated, {
   type SharedValue,
   useAnimatedScrollHandler,
@@ -18,13 +26,16 @@ import {
   gridRows,
   initialOpenId,
   openPanelBottom,
+  type Rect,
   rowsPerPage,
 } from "../domain/homeGrid";
 import type { DisplayCurrency } from "../domain/money";
 import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
-import GridCell from "./GridCell";
-import GridPanel from "./GridPanel";
+import type { Subscription } from "../types/Subscription";
+import GridCell, { type GridA11yActions, TileFace } from "./GridCell";
+import GridPanel, { Card } from "./GridPanel";
+import TileMenu, { type MenuAction, type MenuContent } from "./TileMenu";
 
 interface HomeGridProps {
   /** 결제일 순 */
@@ -33,6 +44,8 @@ interface HomeGridProps {
   /** 방금 추가한 구독 id. 그 구독을 펼침 */
   newSubscriptionId: string | null;
   onOpenSubscription: (subscriptionId: string) => void;
+  onEditSubscription: (subscriptionId: string) => void;
+  onDeleteSubscription: (subscription: Subscription) => void;
   /** 카드를 펼쳤을 때, 그 카드의 아래 끝 (판 위에서부터) */
   onReveal: (bottom: number) => void;
   /** 판 위에서 탭 바(와 + 버튼) 위까지. 이만큼에 다 보이게 페이지를 나눔 */
@@ -49,11 +62,14 @@ export default function HomeGrid({
   display,
   newSubscriptionId,
   onOpenSubscription,
+  onEditSubscription,
+  onDeleteSubscription,
   onReveal,
   space,
 }: HomeGridProps) {
   const { width } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
+  const { t } = useTranslation();
   const columns = gridColumns(width);
   const ids = rows.map((r) => r.subscription.id);
 
@@ -116,6 +132,53 @@ export default function HomeGrid({
     onReveal(newBottom);
   }, [newBottom, newPage, width, reduceMotion, onReveal]);
 
+  // 꾹 누르면 뜨는 메뉴
+  const [menu, setMenu] = useState<MenuContent | null>(null);
+  const actionsOf = (row: HomeRow): MenuAction[] => {
+    const sub = row.subscription;
+    return [
+      {
+        key: "detail",
+        label: t("home.blocks.menuDetail"),
+        Icon: Info,
+        onPress: () => onOpenSubscription(sub.id),
+      },
+      {
+        key: "edit",
+        label: t("detail.edit"),
+        Icon: Pencil,
+        onPress: () => onEditSubscription(sub.id),
+      },
+      {
+        key: "delete",
+        label: t("detail.delete"),
+        Icon: Trash2,
+        destructive: true,
+        onPress: () => onDeleteSubscription(sub),
+      },
+    ];
+  };
+  const openMenu = (row: HomeRow, rect: Rect, lifted: ReactNode) => {
+    if (Platform.OS === "ios") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    else Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Long_Press);
+    setMenu({ rect, title: row.subscription.serviceName, lifted, actions: actionsOf(row) });
+  };
+  const openCardMenu = (row: HomeRow, rect: Rect) =>
+    openMenu(
+      row,
+      rect,
+      <Card row={row} isNew={row.subscription.id === newSubscriptionId} display={display} />,
+    );
+  // 스크린 리더는 꾹 누르지 않고 행동 목록에서 바로 고름
+  const a11yActions = (row: HomeRow): GridA11yActions => {
+    const actions = actionsOf(row);
+    return {
+      actions: actions.map(({ key, label }) => ({ name: key, label })),
+      run: (name) => actions.find((a) => a.key === name)?.onPress(),
+    };
+  };
+  const tileMenu = <TileMenu content={menu} onClose={() => setMenu(null)} />;
+
   if (only) {
     return (
       <View className="mx-4" style={{ marginTop: -GRID.rowGap }}>
@@ -125,7 +188,10 @@ export default function HomeGrid({
           isNew={only.subscription.id === newSubscriptionId}
           display={display}
           onOpenSubscription={onOpenSubscription}
+          onMenu={openCardMenu}
+          a11yActions={a11yActions}
         />
+        {tileMenu}
       </View>
     );
   }
@@ -175,6 +241,8 @@ export default function HomeGrid({
                         order={r + c}
                         open={row.subscription.id === openId}
                         onPress={() => toggle(row.subscription.id, r)}
+                        onMenu={(rect) => openMenu(row, rect, <TileFace row={row} />)}
+                        a11yActions={a11yActions(row)}
                       />
                     ))}
                     {/* 마지막 줄의 남은 칸: 다른 줄과 칸 폭을 맞춤 */}
@@ -189,6 +257,8 @@ export default function HomeGrid({
                     isNew={at >= 0 && line[at].subscription.id === newSubscriptionId}
                     display={display}
                     onOpenSubscription={onOpenSubscription}
+                    onMenu={openCardMenu}
+                    a11yActions={a11yActions}
                   />
                 </View>
               );
@@ -209,6 +279,7 @@ export default function HomeGrid({
           }}
         />
       ) : null}
+      {tileMenu}
     </View>
   );
 }

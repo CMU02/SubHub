@@ -2,7 +2,7 @@
 // 줄마다 자리가 하나씩 있고, 펼치면 높이가 생기며 아래 줄을 밀어냄. 누르면 구독 상세로 감
 import { boardColor } from "@subhub/shared";
 import { ChevronRight } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, {
   FadeIn,
@@ -15,13 +15,14 @@ import Animated, {
 import { EASE, MOTION } from "../constants/motion";
 import { normalizeBillingCycle } from "../domain/billing";
 import type { HomeRow } from "../domain/home";
-import { GRID } from "../domain/homeGrid";
+import { GRID, type Rect } from "../domain/homeGrid";
 import { type DisplayCurrency, formatMoney } from "../domain/money";
 import { FALLBACK_TILE_COLOR } from "../domain/tileGlyph";
 import { useReduceMotion } from "../hooks/useReduceMotion";
 import { useTranslation } from "../hooks/useTranslation";
 import { dateParams, ddayLabel } from "../utils/dayLabel";
 import { subscriptionA11y } from "../utils/gridLabels";
+import { type GridA11yActions, LONG_PRESS } from "./GridCell";
 import SubscriptionGlyph from "./SubscriptionGlyph";
 import { useTokenColors } from "./useTokenColors";
 
@@ -35,6 +36,8 @@ interface GridPanelProps {
   isNew: boolean;
   display: DisplayCurrency;
   onOpenSubscription: (subscriptionId: string) => void;
+  onMenu: (row: HomeRow, rect: Rect) => void;
+  a11yActions: (row: HomeRow) => GridA11yActions;
 }
 
 export default function GridPanel({
@@ -43,6 +46,8 @@ export default function GridPanel({
   isNew,
   display,
   onOpenSubscription,
+  onMenu,
+  a11yActions,
 }: GridPanelProps) {
   const reduceMotion = useReduceMotion();
   const open = row != null;
@@ -95,24 +100,37 @@ export default function GridPanel({
           entering={fade ? FadeIn.duration(fade) : undefined}
           exiting={fade ? FadeOut.duration(fade) : undefined}
         >
-          <Card row={last.row} isNew={last.isNew} display={display} onPress={onOpenSubscription} />
+          <Card
+            row={last.row}
+            isNew={last.isNew}
+            display={display}
+            onPress={onOpenSubscription}
+            onMenu={onMenu}
+            a11yActions={a11yActions(last.row)}
+          />
         </Animated.View>
       </Animated.View>
     </Animated.View>
   );
 }
 
-function Card({
+/** 펼친 카드. onPress가 없으면 그림만 (꾹 눌렀을 때 떠오르는 모습) */
+export function Card({
   row,
   isNew,
   display,
   onPress,
+  onMenu,
+  a11yActions,
 }: {
   row: HomeRow;
   isNew: boolean;
   display: DisplayCurrency;
-  onPress: (subscriptionId: string) => void;
+  onPress?: (subscriptionId: string) => void;
+  onMenu?: (row: HomeRow, rect: Rect) => void;
+  a11yActions?: GridA11yActions;
 }) {
+  const ref = useRef<ComponentRef<typeof View>>(null);
   const { t } = useTranslation();
   const { onLightTile, onSub } = useTokenColors();
   const sub = row.subscription;
@@ -128,7 +146,16 @@ function Card({
 
   return (
     <Pressable
-      onPress={() => onPress(sub.id)}
+      ref={ref}
+      onPress={() => onPress?.(sub.id)}
+      onLongPress={() =>
+        ref.current?.measureInWindow((x, y, width, height) =>
+          onMenu?.(row, { x, y, width, height }),
+        )
+      }
+      delayLongPress={LONG_PRESS}
+      accessibilityActions={a11yActions?.actions}
+      onAccessibilityAction={(e) => a11yActions?.run(e.nativeEvent.actionName)}
       className="flex-1 rounded-circle overflow-hidden active:opacity-90"
       style={{ backgroundColor: background }}
       accessibilityRole="button"
