@@ -2,14 +2,10 @@
 .frame {
   container-type: inline-size;
   position: relative;
-  border-radius: 48px;
+  /* 393×716pt 화면 + 프레임 12pt */
+  aspect-ratio: 417 / 740;
+  border-radius: 14% / 7.9%;
   background: var(--color-ink);
-}
-
-@media (width >= 64rem) {
-  .frame {
-    border-radius: 68px;
-  }
 }
 
 .screen {
@@ -46,6 +42,11 @@
   padding: calc(var(--u) * 2) calc(var(--u) * 20) calc(var(--u) * 20);
 }
 
+.summary strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
 .heading {
   font-size: calc(var(--u) * 17);
   line-height: calc(var(--u) * 24);
@@ -69,124 +70,93 @@
   font-weight: 600;
 }
 
-.board {
-  --board-radius: calc(var(--u) * 20);
-  width: calc(var(--u) * 361);
-  height: calc(var(--u) * 272);
-  margin-inline: auto;
+/* 치수는 앱 홈과 같음 (app/domain/homeGrid.ts의 GRID) */
+.grid {
+  --columns: 4;
+  --rows: 2;
+  --tile: calc(var(--u) * 64);
+  --label-top: calc(var(--u) * 6);
+  --name: calc(var(--u) * 12);
+  --name-line: calc(var(--u) * 16);
+  --badge: calc(var(--u) * 12);
+  --row-gap: calc(var(--u) * 20);
+  --column-gap: calc(var(--u) * 11);
+  --panel: calc(var(--u) * 132);
+  --panel-gap: calc(var(--u) * 12);
+  margin-inline: calc(var(--u) * 16);
 }
 
-.until {
-  padding: calc(var(--u) * 20) calc(var(--u) * 20) calc(var(--u) * 20);
-}
-
-.untilRow {
+.tabBar {
+  position: absolute;
+  right: calc(var(--u) * 20);
+  bottom: calc(var(--u) * 20);
+  left: calc(var(--u) * 20);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.untilFigure {
-  display: flex;
-  align-items: baseline;
-  gap: calc(var(--u) * 3);
+  gap: calc(var(--u) * 10);
   color: var(--color-ink);
-  font-size: calc(var(--u) * 34);
-  font-weight: 700;
-  line-height: calc(var(--u) * 41);
-  letter-spacing: -0.015em;
 }
 
-.track {
-  height: calc(var(--u) * 6);
-  margin-top: calc(var(--u) * 9);
-  overflow: hidden;
+.tabs {
+  display: flex;
+  height: calc(var(--u) * 62);
+  flex: 1;
+  padding: calc(var(--u) * 4);
   border-radius: 99px;
-  background: var(--color-surface-2);
-}
-
-.fill {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-brand);
-}
-
-.listTitle {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-inline: calc(var(--u) * 20);
-  font-size: calc(var(--u) * 13);
-}
-
-.listTitle strong {
-  color: var(--color-ink);
-  font-size: calc(var(--u) * 17);
-  font-weight: 600;
-  line-height: calc(var(--u) * 24);
-}
-
-.list {
-  margin: calc(var(--u) * 8) calc(var(--u) * 16) 0;
-  border-radius: calc(var(--u) * 16);
   background: var(--color-surface);
 }
 
-.row {
+.tab {
   display: flex;
-  height: calc(var(--u) * 64);
-  align-items: center;
-  gap: calc(var(--u) * 12);
-  padding-inline: calc(var(--u) * 16);
-  color: var(--color-ink);
-  font-size: calc(var(--u) * 16);
-  font-weight: 600;
-}
-
-.row small {
-  display: block;
-  color: var(--color-ink-2);
-  font-size: calc(var(--u) * 13);
-  font-weight: 400;
-  line-height: calc(var(--u) * 18);
-}
-
-.row > :last-child {
-  margin-left: auto;
-}
-
-.row > :first-child {
-  width: calc(var(--u) * 36);
-  height: calc(var(--u) * 36);
-  border-radius: calc(var(--u) * 10);
-}
-
-/* 자리마다 0~9를 세로로 쌓고 밀어 올려 숫자를 굴림 */
-.digits {
-  display: inline-flex;
-}
-
-.digit {
-  height: 1lh;
-  overflow: hidden;
-}
-
-.strip {
-  display: flex;
+  min-width: 0;
+  flex: 1;
   flex-direction: column;
-  transform: translateY(calc(var(--digit) * -10%));
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 4);
+  border-radius: 99px;
+  font-size: calc(var(--u) * 11);
+  line-height: calc(var(--u) * 13);
+  white-space: nowrap;
 }
 
-.strip > span {
-  height: 1lh;
+.tab:first-child {
+  background: var(--color-surface-2);
+  color: var(--color-brand-ink);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .strip {
-    transition: transform 640ms var(--ease-settle);
+.tab svg {
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 22);
+}
+
+.add {
+  display: grid;
+  width: calc(var(--u) * 62);
+  height: calc(var(--u) * 62);
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.add svg {
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 24);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .frame[data-entrance="wait"] .grid button {
+    opacity: 0;
   }
 
-  .fill {
-    transition: width 640ms var(--ease-settle);
+  .frame[data-entrance="play"] .grid li {
+    animation: appear 420ms var(--ease-settle) backwards;
+    animation-delay: calc((var(--line) + var(--col)) * 60ms);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }

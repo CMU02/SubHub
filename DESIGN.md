@@ -577,7 +577,7 @@ There are two platform exceptions, and each stays on its own platform:
 ### Named Rules
 **The Flat Color Rule.** No gradients, no decorative shadows, no glows. Separation comes from tone, a hairline or a scrim. The only exceptions are the platform's own: iOS Liquid Glass and native control rendering, and M3 Level 2 and 3 on Android menus, dialogs and bottom sheets.
 
-**The Platform Material Rule.** Liquid Glass belongs to iOS system chrome: the tab bar, NavBar buttons and system menus. M3 elevation belongs to Android menus, dialogs and bottom sheets. Never put glass or elevation on cards, lists, board pieces or the ground, and never borrow one platform's material for the other.
+**The Platform Material Rule.** Liquid Glass belongs to iOS system chrome: the tab bar, NavBar buttons and system menus. M3 elevation belongs to Android menus, dialogs and bottom sheets. Never put glass or elevation on cards, lists, grid tiles or the ground, and never borrow one platform's material for the other.
 
 ## Shapes
 
@@ -586,7 +586,7 @@ Seven radii, each tied to a scale of object:
 - **Thumb** (6px): the iOS segmented thumb (concentric inside the 10px track, with a 4pt inset) and compact chips.
 - **Tile** (10px): 36x36 icon tiles, the 48x48 tile on the Detail block, the 40x40 calendar day, the iOS segmented track and icon-picker wells.
 - **Panel** (16px): calendar card, grouped lists, buttons and the Android FAB.
-- **Circle** (22px): the glass NavBar buttons (a circle for back, capsules for text), the grid tiles, the open card, the Detail block and the add-menu tiles. The tab-bar capsule and the add button are fully round (31 on 62), with a 27 selected bubble. A board piece that is not selected is 16.
+- **Circle** (22px): the glass NavBar buttons (a circle for back, capsules for text), the grid tiles, the open card, the Detail block and the add-menu tiles. The tab-bar capsule and the add button are fully round (31 on 62), with a 27 selected bubble.
 - **Dialog** (28px): Android dialogs, bottom-sheet top corners and iOS 26 alerts.
 - **Sheet** (38px): iOS sheet top corners.
 

@@ -1,0 +1,50 @@
+/* 첫 화면의 아이콘 판 치수. --u는 기준 폭(350, 688, 660)에서 1px이고, 칸의 폭에 따라 함께 커지고 줄어듦 */
+.box {
+  container-type: inline-size;
+}
+
+.grid {
+  --u: calc(100cqw / 350);
+  --columns: 3;
+  --rows: 2;
+  --tile: calc(var(--u) * 96);
+  --label-top: calc(var(--u) * 7);
+  --name: max(12px, calc(var(--u) * 13));
+  --name-line: calc(var(--name) * 1.4);
+  --badge: calc(var(--u) * 14);
+  --row-gap: calc(var(--u) * 16);
+  --column-gap: 0px;
+  --panel: calc(var(--u) * 126);
+  --panel-gap: calc(var(--u) * 12);
+}
+
+/* 태블릿: 여섯 칸을 한 줄로 */
+@media (width >= 40rem) {
+  .grid {
+    --u: calc(100cqw / 688);
+    --columns: 6;
+    --rows: 1;
+    --stacked: 0;
+    --tile: calc(var(--u) * 98);
+    --panel: calc(var(--u) * 164);
+    --panel-gap: calc(var(--u) * 18);
+  }
+}
+
+@media (width >= 64rem) {
+  .grid {
+    --u: calc(100cqw / 660);
+    --columns: 3;
+    --rows: 2;
+    --stacked: 1;
+    --tile: calc(var(--u) * 172);
+    --label-top: calc(var(--u) * 11);
+    --name: calc(var(--u) * 19);
+    --name-line: calc(var(--u) * 26);
+    --badge: calc(var(--u) * 23);
+    --row-gap: calc(var(--u) * 24);
+    --column-gap: calc(var(--u) * 12);
+    --panel: calc(var(--u) * 196);
+    --panel-gap: calc(var(--u) * 20);
+  }
+}

@@ -5,7 +5,7 @@ import ko from "../../app/locales/ko.json";
 import { LANDING } from "../src/content/landing";
 import { LANGUAGE_NAMES, LOCALES } from "../src/content/locales";
 import { SERVICES } from "../src/content/services";
-import { pieceViews, receiptDate } from "../src/lib/view";
+import { receiptDate, tileViews } from "../src/lib/view";
 
 const APP = { ko, en, ja };
 
@@ -24,7 +24,7 @@ console.log(
     landing: Object.fromEntries(
       LOCALES.map((l) => [
         l,
-        text(LANDING[l]) + text(pieceViews(l)) + receiptDate(l, SERVICES[l][0].date),
+        text(LANDING[l]) + text(tileViews(l)) + receiptDate(l, SERVICES[l][0].date),
       ]),
     ),
     privacy: Object.fromEntries(LOCALES.map((l) => [l, text(APP[l].privacyPolicy)])),
