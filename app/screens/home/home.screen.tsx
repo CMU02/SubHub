@@ -20,7 +20,7 @@ import Button from "../../components/Button";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import HomeEmptyCard from "../../components/HomeEmptyCard";
 import HomeGrid, { type HomeGridHandle } from "../../components/HomeGrid";
-import PageDots from "../../components/PageDots";
+import PageDots, { usePageDotsTop } from "../../components/PageDots";
 import TopAppBar from "../../components/TopAppBar";
 import TopRow from "../../components/TopRow";
 import TotalBlock from "../../components/TotalBlock";
@@ -54,6 +54,8 @@ interface HomeScreenProps {
 
 /** 카드가 거의 다 펼쳐진 뒤에 스크롤함. 먼저 하면 아직 짧은 내용 끝에서 멈춤 */
 const REVEAL_DELAY = 240;
+/** FAB_CLEARANCE에 든 버튼 위 여백 가운데 칸이 들어와도 되는 만큼 */
+const FAB_GAP = 12;
 
 export default function HomeScreen({
   data,
@@ -84,10 +86,12 @@ export default function HomeScreen({
   const scrollY = useRef(0);
   // 페이지 점은 스크롤과 상관없이 탭 바 위에 고정
   const { width } = useWindowDimensions();
+  const dotsTop = usePageDotsTop();
   const pagerX = useSharedValue(0);
   const [pager, setPager] = useState({ count: 1, page: 0 });
   const gridRef = useRef<HomeGridHandle>(null);
   const revealTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [cardOpen, setCardOpen] = useState(false);
   const visible = viewport - bottomPadding;
   const reveal = useCallback(
     (bottom: number) => {
@@ -156,7 +160,8 @@ export default function HomeScreen({
         }
         contentContainerStyle={{
           paddingTop: insets.top,
-          paddingBottom: bottomPadding,
+          // 모두 접혀 있으면 판이 화면을 꽉 채우고 스크롤되지 않음. 펼치면 + 버튼까지 비켜 스크롤함
+          paddingBottom: cardOpen || model.rows.length === 0 ? bottomPadding : dotsTop,
         }}
       >
         {IS_ANDROID ? (
@@ -211,7 +216,11 @@ export default function HomeScreen({
               onEditSubscription={onEditSubscription}
               onDeleteSubscription={onDeleteSubscription}
               onReveal={reveal}
-              space={visible - gridTop}
+              space={viewport - dotsTop - gridTop}
+              cornerSpace={
+                IS_ANDROID ? viewport - bottomPadding + FAB_GAP - gridTop : Number.POSITIVE_INFINITY
+              }
+              onOpenChange={setCardOpen}
               scrollX={pagerX}
               onPages={setPager}
               ref={gridRef}

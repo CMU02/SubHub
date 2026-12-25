@@ -16,12 +16,12 @@ import {
 import Animated, { type SharedValue, useAnimatedScrollHandler } from "react-native-reanimated";
 import type { HomeRow } from "../domain/home";
 import {
+  fitPage,
   GRID,
   gridColumns,
   gridRows,
   openPanelBottom,
   type Rect,
-  rowsPerPage,
 } from "../domain/homeGrid";
 import type { DisplayCurrency } from "../domain/money";
 import { useReduceMotion } from "../hooks/useReduceMotion";
@@ -42,12 +42,16 @@ interface HomeGridProps {
   onDeleteSubscription: (subscription: Subscription) => void;
   /** 카드를 펼쳤을 때, 그 카드의 아래 끝 (판 위에서부터) */
   onReveal: (bottom: number) => void;
-  /** 판 위에서 탭 바(와 + 버튼) 위까지. 이만큼에 다 보이게 페이지를 나눔 */
+  /** 판 위에서 페이지 점 위까지. 접힌 판이 이만큼을 채우게 페이지를 나눔 */
   space: number;
+  /** 판 위에서 오른쪽 아래 + 버튼 위까지 (Android) */
+  cornerSpace: number;
   /** 옆으로 넘긴 거리. 화면 아래에 고정된 페이지 점(PageDots)이 따라감 */
   scrollX: SharedValue<number>;
   /** 페이지 수나 지금 페이지가 바뀔 때 */
   onPages: (pages: { count: number; page: number }) => void;
+  /** 카드를 펼치거나 접을 때 */
+  onOpenChange: (open: boolean) => void;
   ref?: Ref<HomeGridHandle>;
 }
 
@@ -70,8 +74,10 @@ export default function HomeGrid({
   onDeleteSubscription,
   onReveal,
   space,
+  cornerSpace,
   scrollX,
   onPages,
+  onOpenChange,
   ref,
 }: HomeGridProps) {
   const { width } = useWindowDimensions();
@@ -95,8 +101,8 @@ export default function HomeGrid({
 
   // 글자 크기 설정에 따라 칸 높이가 달라지므로 첫 줄을 재어 씀
   const [cellHeight, setCellHeight] = useState(0);
-  const perPage = rowsPerPage({ space, cellHeight });
-  const pages = gridRows(gridRows(rows, columns), perPage);
+  const { gap, size } = fitPage({ space, cornerSpace, cellHeight, columns });
+  const pages = gridRows(rows, size).map((page) => gridRows(page, columns));
 
   const pagerRef = useRef<ScrollViewInstance>(null);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -115,6 +121,8 @@ export default function HomeGrid({
 
   const count = pages.length;
   useEffect(() => onPages({ count, page }), [count, page, onPages]);
+  const isOpen = openId != null;
+  useEffect(() => onOpenChange(isOpen), [isOpen, onOpenChange]);
   useImperativeHandle(ref, () => ({
     step: (by) => {
       const next = Math.min(Math.max(page + by, 0), count - 1);
@@ -126,7 +134,7 @@ export default function HomeGrid({
   const toggle = (id: string, line: number) => {
     const next = id === openId ? null : id;
     setChosen(next);
-    if (next && cellHeight > 0) onReveal(openPanelBottom({ row: line, cellHeight }));
+    if (next && cellHeight > 0) onReveal(openPanelBottom({ row: line, cellHeight, gap }));
   };
 
   // 방금 추가한 구독이 있는 페이지로 넘기고, 아래쪽 줄이면 그 카드가 보이는 데까지 스크롤
@@ -134,7 +142,7 @@ export default function HomeGrid({
   const newPage = pages.findIndex((p) => p.some(isNewLine));
   const newLine = newPage < 0 ? -1 : pages[newPage].findIndex(isNewLine);
   const newBottom =
-    newLine < 0 || cellHeight === 0 ? 0 : openPanelBottom({ row: newLine, cellHeight });
+    newLine < 0 || cellHeight === 0 ? 0 : openPanelBottom({ row: newLine, cellHeight, gap });
   useEffect(() => {
     if (newBottom === 0) return;
     setTurned(newPage);
@@ -212,10 +220,7 @@ export default function HomeGrid({
             {lines.map((line, r) => {
               const at = line.findIndex((row) => row.subscription.id === openId);
               return (
-                <View
-                  key={line[0].subscription.id}
-                  style={{ marginTop: r === 0 ? 0 : GRID.rowGap }}
-                >
+                <View key={line[0].subscription.id} style={{ marginTop: r === 0 ? 0 : gap }}>
                   <View
                     className="flex-row"
                     style={{ gap: GRID.gap }}

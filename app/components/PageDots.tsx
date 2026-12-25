@@ -8,6 +8,20 @@ import { ANDROID_NAV_BAR, IOS_TAB_BAR_HEIGHT, iosTabBarBottom } from "../navigat
 
 /** 탭 바 위로 띄우는 거리 */
 const GAP = 8;
+/** 점을 담은 알약의 높이와 그 위 여백 */
+const PILL = 20;
+const CLEARANCE = 4;
+
+/** 화면 아래에서 탭 바 위까지 */
+function useTabBarTop(): number {
+  const insets = useSafeAreaInsets();
+  return Platform.OS === "ios"
+    ? iosTabBarBottom(insets.bottom) + IOS_TAB_BAR_HEIGHT
+    : insets.bottom + ANDROID_NAV_BAR;
+}
+
+/** 화면 아래에서 페이지 점 위까지. 접힌 판은 여기까지 참 */
+export const usePageDotsTop = (): number => useTabBarTop() + GAP + PILL + CLEARANCE;
 
 interface PageDotsProps {
   count: number;
@@ -21,12 +35,8 @@ interface PageDotsProps {
 
 export default function PageDots({ count, page, x, pageWidth, onStep }: PageDotsProps) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
+  const tabTop = useTabBarTop();
   if (count < 2) return null;
-  const tabTop =
-    Platform.OS === "ios"
-      ? iosTabBarBottom(insets.bottom) + IOS_TAB_BAR_HEIGHT
-      : insets.bottom + ANDROID_NAV_BAR;
   return (
     <View
       className="absolute self-center flex-row gap-1.5 rounded-full bg-background/85 px-2 py-1.5"

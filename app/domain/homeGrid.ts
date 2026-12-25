@@ -8,7 +8,11 @@ export const GRID = {
   /** 화면 양 끝 여백 */
   inset: 16,
   gap: 11,
+  /** 칸과 펼친 카드 사이, 재기 전의 줄 사이 */
   rowGap: 12,
+  /** 줄 사이는 화면 높이에 맞춰 이 안에서 정함 */
+  minRowGap: 8,
+  maxRowGap: 32,
   tile: 64,
   /** 펼친 카드 */
   panelHeight: 132,
@@ -31,24 +35,56 @@ export const isSoon = (daysUntil: number | null): daysUntil is number =>
   daysUntil != null && daysUntil >= 0 && daysUntil <= SOON_DAYS;
 
 /** row번째 줄 아래에 펼친 카드의 아래 끝 (판 위에서부터, 움직임이 끝난 뒤) */
-export const openPanelBottom = ({ row, cellHeight }: { row: number; cellHeight: number }): number =>
-  (row + 1) * (cellHeight + GRID.rowGap) + GRID.panelHeight;
+export const openPanelBottom = ({
+  row,
+  cellHeight,
+  gap,
+}: {
+  row: number;
+  cellHeight: number;
+  gap: number;
+}): number => (row + 1) * cellHeight + row * gap + GRID.rowGap + GRID.panelHeight;
 
 const MIN_ROWS = 2;
-const DEFAULT_ROWS = 3;
+/** 재기 전에 쓰는 값. 대부분의 휴대폰에서 맞는 줄 수 */
+const DEFAULT_ROWS = 4;
 
-/** 한 페이지의 줄 수: 스크롤하지 않고 탭 바 위에 다 보이는 만큼 */
-export const rowsPerPage = ({
+export interface PageFit {
+  rows: number;
+  /** 줄 사이. 남는 높이를 나눠 가져 접힌 판이 탭 바 위까지 참 */
+  gap: number;
+  /** 한 페이지의 구독 수 */
+  size: number;
+}
+
+/**
+ * 모두 접었을 때 스크롤하지 않고 탭 바 위를 꽉 채우는 페이지.
+ * 줄 사이를 조금 줄여 한 줄이 더 들어가면 줄이고, 남으면 벌림
+ */
+export const fitPage = ({
   space,
+  cornerSpace,
   cellHeight,
+  columns,
 }: {
-  /** 판 위에서 탭 바(와 + 버튼) 위까지 */
+  /** 판 위에서 페이지 점 위까지 */
   space: number;
+  /** 판 위에서 오른쪽 아래 + 버튼 위까지 (Android). 버튼이 판 밖이면 Infinity */
+  cornerSpace: number;
   cellHeight: number;
-}): number =>
-  cellHeight <= 0
-    ? DEFAULT_ROWS
-    : Math.max(MIN_ROWS, Math.floor((space + GRID.rowGap) / (cellHeight + GRID.rowGap)));
+  columns: number;
+}): PageFit => {
+  if (cellHeight <= 0) {
+    return { rows: DEFAULT_ROWS, gap: GRID.rowGap, size: DEFAULT_ROWS * columns };
+  }
+  const { minRowGap, maxRowGap } = GRID;
+  const rows = Math.max(MIN_ROWS, Math.floor((space + minRowGap) / (cellHeight + minRowGap)));
+  const even = (space - rows * cellHeight) / (rows - 1);
+  const gap = Math.max(minRowGap, Math.min(even, maxRowGap));
+  // 마지막 칸이 + 버튼에 가리면 비워 둠. 버튼이 그 자리에 앉은 것처럼 보임
+  const cornerCovered = rows * cellHeight + (rows - 1) * gap > cornerSpace;
+  return { rows, gap, size: rows * columns - (cornerCovered ? 1 : 0) };
+};
 
 export interface Rect {
   x: number;

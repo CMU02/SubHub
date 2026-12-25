@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import {
+  fitPage,
   GRID,
   gridColumns,
   gridRows,
   isSoon,
   menuPlace,
   openPanelBottom,
-  rowsPerPage,
 } from "../homeGrid";
 
 describe("gridColumns", () => {
@@ -44,28 +44,48 @@ describe("isSoon", () => {
 
 describe("openPanelBottom", () => {
   test("그 줄까지의 칸과 간격에 카드를 더한 높이", () => {
-    expect(openPanelBottom({ row: 0, cellHeight: 100 })).toBe(100 + 12 + 132);
-    expect(openPanelBottom({ row: 2, cellHeight: 100 })).toBe(300 + 36 + 132);
+    expect(openPanelBottom({ row: 0, cellHeight: 100, gap: 20 })).toBe(100 + 12 + 132);
+    expect(openPanelBottom({ row: 2, cellHeight: 100, gap: 20 })).toBe(300 + 40 + 12 + 132);
   });
 });
 
-describe("rowsPerPage", () => {
-  const fits = (space: number) => rowsPerPage({ space, cellHeight: 100 });
+describe("fitPage", () => {
+  const fit = (space: number, cornerSpace = Number.POSITIVE_INFINITY) =>
+    fitPage({ space, cornerSpace, cellHeight: 100, columns: 4 });
 
-  test("탭 바 위에 다 보이는 줄 수", () => {
-    // 세 줄 = 100 × 3 + 간격 12 × 2
-    expect(fits(324)).toBe(3);
-    expect(fits(323)).toBe(2);
-    expect(fits(436)).toBe(4);
+  test("남는 높이를 줄 사이에 나눠 판을 꽉 채움", () => {
+    expect(fit(441)).toEqual({ rows: 4, gap: 41 / 3, size: 16 });
+  });
+
+  test("줄 사이를 줄여서 한 줄이 더 들어가면 넣음", () => {
+    expect(fit(424)).toEqual({ rows: 4, gap: 8, size: 16 });
+    expect(fit(423).rows).toBe(3);
+  });
+
+  test("줄 사이는 너무 벌어지지 않고, 판은 자리를 넘지 않음", () => {
+    for (let space = 208; space <= 900; space += 1) {
+      const { rows, gap } = fit(space);
+      expect(gap).toBeGreaterThanOrEqual(8);
+      expect(gap).toBeLessThanOrEqual(32);
+      expect(rows * 100 + (rows - 1) * gap).toBeLessThanOrEqual(space + 1e-6);
+    }
+  });
+
+  test("+ 버튼에 가리는 마지막 칸은 비움", () => {
+    expect(fit(441, 400).size).toBe(15);
+    expect(fit(441, 441).size).toBe(16);
   });
 
   test("화면이 아주 낮아도 두 줄은 둠", () => {
-    expect(fits(100)).toBe(2);
-    expect(fits(-50)).toBe(2);
+    expect(fit(100)).toEqual({ rows: 2, gap: 8, size: 8 });
   });
 
-  test("아직 재지 못했으면 세 줄", () => {
-    expect(rowsPerPage({ space: 0, cellHeight: 0 })).toBe(3);
+  test("아직 재지 못했으면 네 줄", () => {
+    expect(fitPage({ space: 0, cornerSpace: 0, cellHeight: 0, columns: 4 })).toEqual({
+      rows: 4,
+      gap: 12,
+      size: 16,
+    });
   });
 });
 
