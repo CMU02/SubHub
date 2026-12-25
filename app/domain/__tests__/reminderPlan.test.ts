@@ -1,7 +1,12 @@
 // 결제 알림 예약 계획 (domain/reminderPlan.ts): 어떤 결제의 알림을 언제로 예약할지
 import { describe, expect, test } from "bun:test";
 import type { Subscription } from "../../types/Subscription";
-import { MAX_REMINDERS, planReminders, reminderSyncStamp } from "../reminderPlan";
+import {
+  MAX_REMINDERS,
+  planReminders,
+  reminderSyncStamp,
+  shouldRefillReminders,
+} from "../reminderPlan";
 
 const timing = { daysBefore: 1, hour: 9 };
 
@@ -109,5 +114,33 @@ describe("reminderSyncStamp", () => {
     expect(reminderSyncStamp(new Date(2026, 11, 24, 23, 59), "ko")).toBe(stamp);
     expect(reminderSyncStamp(new Date(2026, 11, 25), "ko")).not.toBe(stamp);
     expect(reminderSyncStamp(new Date(2026, 11, 24), "en")).not.toBe(stamp);
+  });
+});
+
+describe("shouldRefillReminders", () => {
+  const stamp = "2026-12-25 ko";
+  const filledToday = {
+    force: false,
+    savedStamp: stamp,
+    stamp,
+    osMayDropReminders: true,
+    filledSinceLaunch: true,
+  };
+
+  test("오늘 지금 언어로 채웠고 이번에 켠 뒤에도 채웠으면 그대로 둠", () => {
+    expect(shouldRefillReminders(filledToday)).toBe(false);
+  });
+
+  test("구독·설정이 바뀌었거나, 기록이 없거나, 날·언어가 바뀌었으면 다시 채움", () => {
+    expect(shouldRefillReminders({ ...filledToday, force: true })).toBe(true);
+    expect(shouldRefillReminders({ ...filledToday, savedStamp: null })).toBe(true);
+    expect(shouldRefillReminders({ ...filledToday, savedStamp: "2026-12-24 ko" })).toBe(true);
+    expect(shouldRefillReminders({ ...filledToday, savedStamp: "2026-12-25 en" })).toBe(true);
+  });
+
+  test("앱을 새로 켠 뒤 첫 번째: OS가 예약을 지울 수 있는 기기(Android)만 다시 채움", () => {
+    const launched = { ...filledToday, filledSinceLaunch: false };
+    expect(shouldRefillReminders(launched)).toBe(true);
+    expect(shouldRefillReminders({ ...launched, osMayDropReminders: false })).toBe(false);
   });
 });

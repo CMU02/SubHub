@@ -4,6 +4,7 @@ import { STORAGE_KEYS } from "../../constants/storageKeys";
 
 const storage = new Map<string, string>();
 const scheduled = new Map<string, { id: string; body: string }>(); // 알림 id → 구독 id와 본문
+const platform = { OS: "android" };
 const channelNames: string[] = [];
 let permission = "granted";
 let nextId = 0;
@@ -21,7 +22,7 @@ mock.module("@react-native-async-storage/async-storage", () => ({
     removeItem: async (key: string) => void storage.delete(key),
   },
 }));
-mock.module("react-native", () => ({ Platform: { OS: "android" } }));
+mock.module("react-native", () => ({ Platform: platform }));
 mock.module("expo-notifications", () => ({
   AndroidImportance: { HIGH: 6 },
   SchedulableTriggerInputTypes: { DATE: "date" },
@@ -42,6 +43,13 @@ mock.module("expo-notifications", () => ({
 Object.assign(globalThis, { __DEV__: false });
 
 const { cancelAllReminders, syncReminders } = await import("../notificationService");
+
+let launches = 0;
+/** 앱이 꺼졌다가 새로 켜진 것처럼 서비스를 새로 불러옴 (저장소는 그대로, 메모리에 있던 값만 사라짐) */
+const relaunch = async (): Promise<typeof import("../notificationService")> => {
+  launches += 1;
+  return import(`../notificationService?launch=${launches}`);
+};
 
 const OLD_BODY = "Netflix 결제일이 1일 후입니다. (13,500 KRW)";
 const setEnabled = (enabled: boolean) =>
@@ -71,6 +79,7 @@ const keys = () => [...scheduled.keys()];
 
 /** 예전 버전이 한국어로 하나만 예약해 둔 상태 (기록은 알림 id 목록) */
 beforeEach(() => {
+  platform.OS = "android";
   storage.clear();
   scheduled.clear();
   channelNames.length = 0;
@@ -148,6 +157,55 @@ describe("syncReminders", () => {
     permission = "granted";
     await syncReminders();
     expect(countOf("a")).toBeGreaterThan(0);
+  });
+});
+
+describe("앱을 새로 켰을 때", () => {
+  test("Android에서 강제 종료로 예약이 사라졌으면 같은 날이라도 다시 채움", async () => {
+    const before = await relaunch();
+    await before.syncReminders();
+    const count = scheduled.size;
+    expect(count).toBeGreaterThan(0);
+
+    scheduled.clear(); // 강제 종료: OS가 예약을 모두 지움. 오늘 채웠다는 기록은 남음
+    const after = await relaunch();
+    await after.syncReminders();
+    expect(scheduled.size).toBe(count);
+  });
+
+  test("Android에서 예약이 남아 있어도 한 벌만 남고, 그 뒤로는 돌아올 때마다 다시 채우지 않음", async () => {
+    await (await relaunch()).syncReminders();
+    const count = scheduled.size;
+
+    const app = await relaunch();
+    await Promise.all([app.syncReminders(), app.syncReminders(), app.syncReminders()]);
+    expect(scheduled.size).toBe(count);
+
+    const filled = keys();
+    scheduled.delete(filled[0]); // 알림 하나가 울려서 줄어듦
+    await app.syncReminders();
+    expect(keys()).toEqual(filled.slice(1));
+  });
+
+  test("iOS는 예약이 그대로이므로 같은 날에는 다시 채우지 않음", async () => {
+    platform.OS = "ios";
+    await (await relaunch()).syncReminders();
+    const filled = keys();
+    await (await relaunch()).syncReminders();
+    expect(keys()).toEqual(filled);
+  });
+
+  test("Android라도 스위치 꺼짐·권한 없음·구독 0개면 아무것도 예약하지 않음", async () => {
+    const lastId = nextId;
+    setEnabled(false);
+    await (await relaunch()).syncReminders();
+    setEnabled(true);
+    permission = "denied";
+    await (await relaunch()).syncReminders();
+    permission = "granted";
+    setSubscriptions();
+    await (await relaunch()).syncReminders();
+    expect(nextId).toBe(lastId);
   });
 });
 
