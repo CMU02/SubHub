@@ -542,7 +542,7 @@
       "a11yToday": "due today",
       "a11yInDays": "in {{days}} days",
       "a11yInDaysOne": "in {{days}} day",
-      "a11yOpenDay": "Shows the amount due by this day",
+      "a11yOpenDay": "Shows the payment date and price",
       "a11yOpenDetail": "Opens subscription details",
       "a11yMore": "See {{count}} more payments",
       "a11yUntil": "{{amount}} due by {{date}}",

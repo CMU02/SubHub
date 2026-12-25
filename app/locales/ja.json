@@ -543,7 +543,7 @@
       "a11yToday": "本日支払い",
       "a11yInDays": "{{days}}日後",
       "a11yInDaysOne": "{{days}}日後",
-      "a11yOpenDay": "この日までの支払い額を表示します",
+      "a11yOpenDay": "支払日と料金を表示します",
       "a11yOpenDetail": "サブスクの詳細を開きます",
       "a11yMore": "支払いをさらに{{count}}件見る",
       "a11yUntil": "{{date}}までに{{amount}}の支払い",

@@ -1,0 +1,54 @@
+import { describe, expect, test } from "bun:test";
+import { GRID, gridColumns, gridRows, initialOpenId, isSoon, openPanelBottom } from "../homeGrid";
+
+describe("gridColumns", () => {
+  test("보통 휴대폰은 네 칸, 아주 좁은 화면은 세 칸", () => {
+    expect([320, 360, 393, 430].map((w) => gridColumns(w))).toEqual([3, 4, 4, 4]);
+  });
+
+  test("칸은 늘 타일보다 넓음", () => {
+    for (let w = 320; w <= 480; w += 1) {
+      const n = gridColumns(w);
+      const cell = (w - GRID.inset * 2 - GRID.gap * (n - 1)) / n;
+      expect(cell).toBeGreaterThanOrEqual(GRID.tile);
+    }
+  });
+});
+
+describe("gridRows", () => {
+  test("순서를 지키며 줄로 나누고 하나도 빠뜨리지 않음", () => {
+    const items = Array.from({ length: 21 }, (_, i) => i);
+    const rows = gridRows(items, 4);
+    expect(rows.map((r) => r.length)).toEqual([4, 4, 4, 4, 4, 1]);
+    expect(rows.flat()).toEqual(items);
+  });
+
+  test("구독이 없으면 줄도 없음", () => {
+    expect(gridRows([], 4)).toEqual([]);
+  });
+});
+
+describe("isSoon", () => {
+  test("오늘부터 7일 뒤까지만", () => {
+    expect([0, 1, 7, 8, null].map((d) => isSoon(d))).toEqual([true, true, true, false, false]);
+  });
+});
+
+describe("initialOpenId", () => {
+  test("한 줄에 다 들어가면 다음 결제를 펼쳐 둠", () => {
+    expect(initialOpenId(["a"], 4)).toBe("a");
+    expect(initialOpenId(["a", "b", "c", "d"], 4)).toBe("a");
+  });
+
+  test("두 줄부터는 모두 접어 둠", () => {
+    expect(initialOpenId(["a", "b", "c", "d", "e"], 4)).toBeNull();
+    expect(initialOpenId([], 4)).toBeNull();
+  });
+});
+
+describe("openPanelBottom", () => {
+  test("그 줄까지의 칸과 간격에 카드를 더한 높이", () => {
+    expect(openPanelBottom({ row: 0, cellHeight: 100 })).toBe(100 + 12 + 132);
+    expect(openPanelBottom({ row: 2, cellHeight: 100 })).toBe(300 + 36 + 132);
+  });
+});
