@@ -28,11 +28,11 @@ export default function TotalBlock({
     <View className="px-5 pt-1 pb-5" accessible accessibilityLabel={accessibilityLabel}>
       {label ? <Text className="type-callout text-ink-2">{label}</Text> : null}
       <View className="flex-row items-baseline">
-        <Text className="type-title text-ink-3 mr-0.5" maxFontSizeMultiplier={1.2}>
+        <Text className="type-title text-ink-3 pr-0.5" maxFontSizeMultiplier={1.2}>
           {currencyMark}
         </Text>
         <Text
-          className="type-display text-ink shrink"
+          className="type-display figure-edge text-ink shrink"
           numberOfLines={1}
           adjustsFontSizeToFit
           maxFontSizeMultiplier={1.2}

@@ -184,7 +184,7 @@ export function Card({
           ) : null}
           <View className="flex-1" />
           {row.daysUntil == null ? null : (
-            <Text {...FIXED} className={`type-countdown ${ink}`}>
+            <Text {...FIXED} className={`type-countdown figure-edge ${ink}`}>
               {ddayLabel(row.daysUntil, t)}
             </Text>
           )}
@@ -209,7 +209,7 @@ export function Card({
                 {converted}
               </Text>
             ) : null}
-            <Text {...FIXED} className={`type-title ${ink}`}>
+            <Text {...FIXED} className={`type-title figure-edge ${ink}`}>
               {formatMoney(sub.price, sub.currency || "KRW")}
             </Text>
           </View>
