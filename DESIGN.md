@@ -651,7 +651,7 @@ One easing, `cubic-bezier(0.22, 1, 0.36, 1)`, and values in `app/constants/motio
 ### Total Block
 - **Label:** "이번 달 구독료" (Callout, ink-2). On Home the top row names the total, so the label is hidden, with one exception below.
 - **Monthly Equivalent qualifier:** the Home figure is a monthly equivalent (yearly ÷ 12, weekly × 52/12). When any subscription counted in the total has a non-monthly cycle, Home shows the label slot as "월 환산" (en "Monthly equivalent", ja "月換算") in the same Callout ink-2, and the spoken label becomes "월 환산 구독료 …" instead of "11월 구독료 …". With monthly-only subscriptions (or none), nothing changes. No new color, weight or icon; the figure stays tabular. Subscriptions left out of the total (no exchange rate, invalid price) do not trigger it. The flag comes from `domain/home.ts` (`monthlyEquivalent`).
-- **Figure:** the ₩ mark (Title, ink-3) beside the figure (Display, ink).
+- **Figure:** the ₩ mark (Title, ink-3) beside the figure (Display, ink). A tracked figure whose box hugs it (this one, the detail D-day, the Home panel's D-day and amount) takes `figure-edge`, so its last digit is not cut; the position stays the same.
 - **Sub line:** "연간 ₩980,160 · 다음 결제까지 2일" in Callout ink-2, with the figures in Callout Strong ink.
 - **FX note:** optional, Footnote ink-3.
 

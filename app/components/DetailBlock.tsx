@@ -92,7 +92,7 @@ export function DetailBlock({ subscription: sub, model, today, display, fill }: 
           <Text
             {...BIG}
             adjustsFontSizeToFit
-            className={`type-large-title text-right shrink ${tone.ink}`}
+            className={`type-large-title figure-edge text-right shrink ${tone.ink}`}
           >
             {ddayLabel(payment.daysUntil, t)}
           </Text>
