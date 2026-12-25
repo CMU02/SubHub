@@ -5,7 +5,7 @@
 ## 구조
 
 - `app/`: Expo SDK 58 · React Native 0.88 앱 (본체)
-  - `domain/`: 화면과 무관한 순수 계산(결제일, 홈의 한 판, 금액). 테스트는 `domain/__tests__/`
+  - `domain/`: 화면과 무관한 순수 계산(결제일, 홈의 아이콘 판, 금액). 테스트는 `domain/__tests__/`
   - `screens/<화면>/`: `*.logic.tsx`(상태·핸들러) + `*.screen.tsx`(그리기) + `use*Data.ts`, 개발용 `devSample.ts`
   - `components/`: 공용 UI (Uniwind className + HeroUI Native)
   - `stores/`: zustand, `services/`: 광고·알림·OCR·환율·저장소
@@ -38,8 +38,8 @@ cd app && bun run start  # Metro (dev client)
 - 기준 문서: `DESIGN.md`(토큰·컴포넌트 규칙). 바꾸지 않기로 한 제품·브랜드 결정은 `docs/adr/app/`(0005 기기에만 저장, 0006 브랜드 유지).
 - 색·둥글기·타입 토큰을 바꿀 때는 `DESIGN.md`와 `app/global.css`를 함께 고친다. 같은 색이 `global.css`의 라이트·다크 블록마다 HeroUI 변수(`--accent` 등)와 토큰(`--color-brand` 등)에 있으니 모두 바꾼다.
 - 색은 토큰 className(`bg-surface`, `text-ink-2` 등)만 쓴다. hex를 코드에 박지 않는다.
-- 민트(brand)는 주요 동작·선택에만. 구독 색은 식별 표시(한 판의 조각, 상세 블록, 달력의 결제일, 아이콘 타일, 색 견본)에만. 행·카드 옆에 세로 색 막대를 두지 않는다.
-- 모션은 사용자가 일으킨 변화를 설명할 때만(조각 키우기, 숫자 굴림, 추가 메뉴). 값은 `app/constants/motion.ts`. Reanimated 사용, 동작 줄이기(`useReducedMotion`) 함께 처리.
+- 민트(brand)는 주요 동작·선택에만. 구독 색은 식별 표시(아이콘 타일, 홈에서 펼친 카드, 상세 블록, 달력의 결제일, 색 견본)에만. 행·카드 옆에 세로 색 막대를 두지 않는다.
+- 모션은 사용자가 일으킨 변화를 설명할 때만(카드 펼치기, 페이지 넘기기, 추가 메뉴). 값은 `app/constants/motion.ts`. Reanimated 사용, 동작 줄이기(`useReducedMotion`) 함께 처리.
 - iOS는 HIG, Android는 Material 3 구조. 문구는 해요체.
 
 ## 코드 규칙
