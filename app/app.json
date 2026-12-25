@@ -10,7 +10,10 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.hyeonjun1968.SubHub",
-      "appleTeamId": "5JKMP6D4C5"
+      "appleTeamId": "5JKMP6D4C5",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "icon": "./assets/images/app_icon.png",
