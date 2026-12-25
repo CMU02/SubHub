@@ -58,7 +58,7 @@ function IosSegmented<T extends string>({
             <Tabs.Trigger
               key={option.value}
               value={option.value}
-              className="flex-1 h-full px-2 py-0"
+              className="flex-1 h-full px-1 py-0"
               accessibilityLabel={optionA11y(option.label, groupLabel)}
             >
               {({ isSelected }) => (

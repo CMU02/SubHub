@@ -68,7 +68,7 @@
     "currency": "Currency",
     "selectCurrency": "Select Currency",
     "paymentInfo": "Payment Information",
-    "paymentCycle": "Payment Cycle",
+    "paymentCycle": "Billing Cycle",
     "monthlyPaymentDate": "Monthly Payment Date",
     "paymentDatePlaceholder": "15",
     "paymentMethod": "Payment Method",

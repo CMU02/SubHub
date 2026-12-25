@@ -102,6 +102,25 @@ export interface Rect {
   height: number;
 }
 
+/** 메뉴에서 글자를 뺀 폭: 양옆 여백 16씩, 아이콘 20, 사이 12 */
+const MENU_CHROME = 64;
+/** 가장 긴 행동 문구(영어 "Delete Subscription", 17pt에서 170)가 들어가는 폭 */
+const MENU_LABEL = 176;
+/** 메뉴 글자를 키우는 한도 (TileMenu maxFontSizeMultiplier) */
+export const MENU_FONT_SCALE = 1.3;
+
+/** 꾹 눌러 여는 메뉴의 폭. 글자 크기를 키우면 함께 넓어짐 */
+export const menuWidth = ({
+  fontScale,
+  screenWidth,
+}: {
+  fontScale: number;
+  screenWidth: number;
+}): number => {
+  const scale = Math.min(Math.max(fontScale, 1), MENU_FONT_SCALE);
+  return Math.min(MENU_CHROME + Math.ceil(MENU_LABEL * scale), screenWidth - GRID.inset * 2);
+};
+
 /** 꾹 눌러 여는 메뉴와 누른 아이콘 사이 */
 const MENU_GAP = 12;
 

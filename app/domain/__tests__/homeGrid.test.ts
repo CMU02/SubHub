@@ -6,6 +6,7 @@ import {
   gridRows,
   isSoon,
   menuPlace,
+  menuWidth,
   openPanelBottom,
 } from "../homeGrid";
 
@@ -91,6 +92,26 @@ describe("fitPage", () => {
       size: 16,
       tile: 64,
     });
+  });
+});
+
+describe("menuWidth", () => {
+  test("가장 긴 문구(영어 Delete Subscription, 170)가 아이콘·여백(64)과 함께 들어감", () => {
+    expect(menuWidth({ fontScale: 1, screenWidth: 393 }) - 64).toBeGreaterThanOrEqual(170);
+  });
+
+  test("글자를 키우면 함께 넓어지되 글자 배율 한도(1.3)까지만", () => {
+    expect(menuWidth({ fontScale: 1.3, screenWidth: 393 }) - 64).toBeGreaterThanOrEqual(170 * 1.3);
+    expect(menuWidth({ fontScale: 3, screenWidth: 393 })).toBe(
+      menuWidth({ fontScale: 1.3, screenWidth: 393 }),
+    );
+  });
+
+  test("글자를 줄여도 좁아지지 않고, 좁은 화면에서는 양옆 여백을 남김", () => {
+    expect(menuWidth({ fontScale: 0.8, screenWidth: 393 })).toBe(
+      menuWidth({ fontScale: 1, screenWidth: 393 }),
+    );
+    expect(menuWidth({ fontScale: 1.3, screenWidth: 280 })).toBe(280 - 16 * 2);
   });
 });
 
