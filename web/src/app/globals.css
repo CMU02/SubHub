@@ -16,6 +16,7 @@
   --color-brand-ink: #0b7a61;
   --color-brand-container: #c9f2e6;
   --color-block-ground: #dfe4ea;
+  --color-inverse-surface: #1e2835;
   /* 짙은 바탕(ink) 위의 글자. 앱 다크 토큰의 ink, ink-2 */
   --color-inverse-ink: #e8eef5;
   --color-inverse-ink-2: #aebaca;

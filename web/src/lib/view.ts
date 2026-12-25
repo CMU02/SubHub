@@ -43,56 +43,44 @@ const formatDate = (
     ...options,
   }).format(new Date(`${date}T00:00:00Z`));
 
-export interface PieceView {
+/** 앱처럼 이 날수 안의 결제에만 타일에 D-n을 붙임 (app/domain/homeGrid.ts SOON_DAYS) */
+const SOON_DAYS = 7;
+
+/** 예시 구독은 모두 매월 결제. 앱의 addSubscription.cycles.monthly와 같은 말 */
+const MONTHLY: Record<Locale, string> = { ko: "매월", en: "Monthly", ja: "毎月" };
+
+export interface TileView {
   id: string;
   name: string;
-  value: number;
   color: string;
   icon: ServiceIcon;
   amount: string;
-  date: string;
   dateLong: string;
+  /** 펼친 카드의 날짜와 주기: "12월 5일 · 매월" */
+  schedule: string;
+  /** 결제까지 남은 날 */
+  days: number;
   /** "D-12" */
   dday: string;
+  soon: boolean;
 }
 
-export const pieceViews = (locale: Locale): PieceView[] =>
-  SERVICES[locale].map((s) => ({
-    id: s.id,
-    name: s.name,
-    value: s.price,
-    color: s.color,
-    icon: s.icon,
-    amount: formatMoney(locale, s.price),
-    date: formatDate(locale, s.date),
-    dateLong: formatDate(locale, s.date, { weekday: locale === "ko" ? "long" : "short" }),
-    dday: `D-${(Date.parse(s.date) - Date.parse(TODAY)) / DAY_MS}`,
-  }));
-
-export interface UntilView {
-  id: string;
-  label: string;
-  figure: string;
-  percent: number;
-  share: string;
-}
-
-/** 결제일 순으로, 그날까지 빠져나갈 금액과 합계에서 차지하는 비율 */
-export const untilViews = (locale: Locale, copy: { until: string; share: string }): UntilView[] => {
-  const services = SERVICES[locale];
-  const total = sumPrices(services);
-  return services.map((s, i) => {
-    const amount = sumPrices(services.slice(0, i + 1));
-    const percent = Math.round((amount / total) * 100);
+export const tileViews = (locale: Locale): TileView[] =>
+  SERVICES[locale].map((s) => {
+    const days = (Date.parse(s.date) - Date.parse(TODAY)) / DAY_MS;
     return {
       id: s.id,
-      label: fill(copy.until, { date: formatDate(locale, s.date) }),
-      figure: formatNumber(locale, amount),
-      percent,
-      share: fill(copy.share, { percent }),
+      name: s.name,
+      color: s.color,
+      icon: s.icon,
+      amount: formatMoney(locale, s.price),
+      dateLong: formatDate(locale, s.date, { weekday: locale === "ko" ? "long" : "short" }),
+      schedule: `${formatDate(locale, s.date)} · ${MONTHLY[locale]}`,
+      days,
+      dday: `D-${days}`,
+      soon: days <= SOON_DAYS,
     };
   });
-};
 
 export const totals = (locale: Locale) => {
   const month = sumPrices(SERVICES[locale]);

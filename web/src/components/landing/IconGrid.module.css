@@ -1,0 +1,266 @@
+/* 쓰는 쪽에서 주는 값
+   --columns, --rows      칸과 줄 수
+   --tile                 타일 한 변
+   --label                타일 아래 이름과 요금의 높이 (--label-top + 두 줄)
+   --name, --name-line    이름과 요금의 글자 크기, 줄 높이
+   --badge                D-n 글자 크기
+   --row-gap, --column-gap
+   --panel, --panel-gap   펼친 카드의 높이와 칸 사이 간격
+   --stacked              모든 칸이 한 줄이면 0
+   펼친 카드의 자리는 늘 비워 두고 아래 줄은 translate로만 움직여, 펼쳐도 페이지가 밀리지 않음 */
+.grid {
+  --label: calc(var(--label-top) + var(--name-line) * 2);
+  --cell: calc(var(--tile) + var(--label));
+  --slot: calc(var(--panel) + var(--panel-gap));
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  align-content: start;
+  gap: var(--row-gap) var(--column-gap);
+  height: calc(var(--rows) * var(--cell) + (var(--rows) - 1) * var(--row-gap) + var(--slot));
+}
+
+.cell {
+  display: block;
+  width: 100%;
+  height: var(--cell);
+  border-radius: calc(var(--tile) * 0.2);
+  cursor: pointer;
+}
+
+.cell[data-below] {
+  translate: 0 calc(var(--slot) * var(--stacked, 1));
+}
+
+.face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: var(--name);
+  line-height: var(--name-line);
+}
+
+/* 펼친 구독은 카드가 대신 보여 주므로 칸은 옅게 */
+.cell[aria-expanded="true"] .face {
+  opacity: 0.35;
+}
+
+/* 앱과 같은 비율: 타일 64에 둥글기 22, 글리프 32 */
+.tile {
+  position: relative;
+  display: grid;
+  width: var(--tile);
+  height: var(--tile);
+  margin-bottom: var(--label-top);
+  place-items: center;
+  border-radius: calc(var(--tile) * 0.344);
+  background: var(--color);
+  color: var(--color-white);
+}
+
+[data-text="dark"] :is(.tile, .card) {
+  color: var(--color-on-brand);
+}
+
+.glyph {
+  width: 50%;
+  height: 50%;
+}
+
+.badge {
+  position: absolute;
+  top: -0.7em;
+  right: -0.95em;
+  padding: 0.1em 0.5em;
+  border: max(2px, 0.14em) solid var(--color-background);
+  border-radius: 99px;
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-ink);
+  font-size: var(--badge);
+  font-weight: 600;
+  line-height: 1.33;
+}
+
+.name,
+.amount {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.amount {
+  color: var(--color-ink-2);
+}
+
+/* 펼친 카드. --c는 앱의 1pt (높이 132) */
+.card {
+  --c: calc(var(--panel) / 132);
+  --row: calc(var(--line) * var(--stacked, 1));
+  /* 누른 칸의 가로 위치에서 커짐 */
+  --x: calc(var(--col) + (var(--i) - var(--col)) * (1 - var(--stacked, 1)));
+  position: absolute;
+  top: calc((var(--row) + 1) * var(--cell) + var(--row) * var(--row-gap) + var(--panel-gap));
+  left: 0;
+  display: flex;
+  width: 100%;
+  height: var(--panel);
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--c) * 16) calc(var(--c) * 20) calc(var(--c) * 14);
+  border-radius: calc(var(--c) * 22);
+  background: var(--color);
+  color: var(--color-white);
+  transform-origin: calc((var(--x) + 0.5) / var(--columns) * 100%) 0;
+}
+
+.card:not([data-open]) {
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.9;
+}
+
+.grid[data-swap] .card {
+  scale: 1;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: calc(var(--c) * 22);
+  font-weight: 700;
+  line-height: calc(var(--c) * 26);
+}
+
+.cardGlyph {
+  width: calc(var(--c) * 32);
+  height: calc(var(--c) * 32);
+}
+
+.cardBottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--c) * 12);
+}
+
+.cardName {
+  min-width: 0;
+  font-size: calc(var(--c) * 13);
+  line-height: calc(var(--c) * 18);
+}
+
+.cardName strong {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--c) * 2);
+  font-size: calc(var(--c) * 17);
+  font-weight: 600;
+  line-height: calc(var(--c) * 24);
+}
+
+.chevron {
+  width: calc(var(--c) * 18);
+  height: calc(var(--c) * 18);
+}
+
+.cardAmount {
+  font-size: calc(var(--c) * 28);
+  font-weight: 700;
+  line-height: calc(var(--c) * 34);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* 앱의 움직임 값(app/constants/motion.ts): 펼치기 420, 접기 260, 누르기 120 */
+@media (prefers-reduced-motion: no-preference) {
+  .cell {
+    transition: translate 420ms var(--ease-settle);
+  }
+
+  .face {
+    transition: opacity 260ms var(--ease-settle);
+  }
+
+  .tile {
+    transition: scale 120ms var(--ease-settle);
+  }
+
+  .glyph {
+    transition: scale 160ms var(--ease-settle);
+  }
+
+  .card {
+    transition:
+      opacity 260ms var(--ease-settle),
+      scale 420ms var(--ease-settle),
+      visibility 0s;
+  }
+
+  .card:not([data-open]) {
+    transition-duration: 160ms, 260ms, 0s;
+    transition-delay: 0s, 0s, 260ms;
+  }
+
+  /* 첫 화면: 왼쪽 위부터 비스듬히 나타나고, 다 놓이면 카드가 펼쳐짐 */
+  .intro .tile,
+  .intro .name,
+  .intro .amount {
+    animation: appear 420ms var(--ease-settle) backwards;
+    animation-delay: calc(160ms + (var(--line) + var(--col)) * 80ms);
+  }
+
+  .cell:active .tile {
+    scale: 0.94;
+  }
+
+  .intro .cell[data-below] {
+    animation: push 520ms var(--ease-settle) 940ms backwards;
+  }
+
+  .intro .cell[aria-expanded="true"] .face {
+    animation: dim 260ms var(--ease-settle) 940ms backwards;
+  }
+
+  .intro .card[data-open] {
+    animation: unfold 520ms var(--ease-settle) 940ms backwards;
+  }
+}
+
+@media (hover: hover) {
+  .cell:hover .glyph {
+    scale: 1.08;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+}
+
+@keyframes push {
+  from {
+    translate: 0 0;
+  }
+}
+
+@keyframes dim {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}

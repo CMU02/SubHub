@@ -3,7 +3,7 @@
 import Lines from "@/components/Lines";
 import { Calendar } from "@/components/landing/Calendar";
 import Capture from "@/components/landing/Capture";
-import HeroBoard from "@/components/landing/HeroBoard";
+import HeroGrid from "@/components/landing/HeroGrid";
 import LanguageMenu from "@/components/landing/LanguageMenu";
 import PhoneHome from "@/components/landing/PhoneHome";
 import Spending from "@/components/landing/Spending";
@@ -13,7 +13,7 @@ import { LANDING, type LandingCopy } from "@/content/landing";
 import { LANGUAGE_NAMES, LOCALES, type Locale, PATHS } from "@/content/locales";
 import { PHONE_SERVICE_ID } from "@/content/services";
 import { POLICY_TITLES } from "@/lib/policy";
-import { fill, pieceViews, totals, untilViews } from "@/lib/view";
+import { fill, tileViews, totals } from "@/lib/view";
 import motion from "./motion.module.css";
 
 interface SectionProps {
@@ -82,22 +82,26 @@ function Hero({ copy, locale }: SectionProps) {
           <StoreButtons copy={copy.stores} />
         </div>
       </div>
-      <HeroBoard pieces={pieceViews(locale)} label={copy.hero.board} />
+      <HeroGrid tiles={tileViews(locale)} label={copy.hero.grid} />
     </section>
   );
 }
 
+/** 문구의 {자리}에 값을 굵게 넣음 */
+const emphasize = (template: string, values: Record<string, string>) =>
+  template.split(/\{(\w+)\}/).map((part, i) =>
+    // 홀수 번째가 자리 이름
+    i % 2 === 1 ? <strong key={part}>{values[part]}</strong> : part,
+  );
+
 function Overview({ copy, locale }: SectionProps) {
   const { overview } = copy;
   const total = totals(locale);
+  const tiles = tileViews(locale);
   return (
-    <section
-      id="overview"
-      aria-labelledby="overview-title"
-      className="overflow-hidden bg-surface pt-18 lg:h-[852px] lg:pt-24"
-    >
-      <div className="wrap grid gap-9 md:grid-cols-[minmax(0,1fr)_340px] lg:grid-cols-[minmax(0,1fr)_496px] lg:gap-16 xl:pr-28">
-        <div className="md:pt-12 lg:pt-21">
+    <section id="overview" aria-labelledby="overview-title" className="bg-surface py-18 lg:py-24">
+      <div className="wrap grid items-center gap-9 md:grid-cols-[minmax(0,1fr)_340px] lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16 xl:pr-36">
+        <div>
           <h2 id="overview-title" className="title-section">
             <Lines text={overview.title} locale={locale} />
           </h2>
@@ -111,25 +115,32 @@ function Overview({ copy, locale }: SectionProps) {
                 className="grid grid-cols-[100px_1fr] py-4 xl:grid-cols-[160px_1fr] text-[16px] leading-[22px]"
               >
                 <dt className="font-semibold">{row.term}</dt>
-                <dd className="text-ink-2">{row.detail}</dd>
+                <dd className="text-ink-2">
+                  {/* "D-day"가 붙임표에서 줄이 나뉘지 않게 */}
+                  {row.detail.split(/(D-day)/).map((part) => (
+                    <span key={part} className={part === "D-day" ? "whitespace-nowrap" : undefined}>
+                      {part}
+                    </span>
+                  ))}
+                </dd>
               </div>
             ))}
           </dl>
         </div>
-        {/* 휴대폰 아래쪽은 섹션 끝에서 잘림 */}
-        <div className="mx-auto aspect-[1/1.52] w-full max-w-104 overflow-hidden lg:aspect-auto lg:h-[756px] lg:max-w-none">
+        <div className="mx-auto w-full max-w-88 lg:max-w-105">
           <PhoneHome
-            pieces={pieceViews(locale)}
-            until={untilViews(locale, overview.phone)}
+            tiles={tiles}
             finalId={PHONE_SERVICE_ID}
             copy={{
               label: overview.phone.label,
               heading: fill(overview.phone.heading, { count: total.count }),
               symbol: total.symbol,
               total: total.figure,
-              yearly: fill(overview.phone.yearly, { amount: total.year }),
-              all: overview.phone.all,
-              sorted: overview.phone.sorted,
+              summary: emphasize(overview.phone.summary, {
+                amount: total.year,
+                days: fill(overview.phone.days, { days: tiles[0].days }),
+              }),
+              tabs: overview.phone.tabs,
             }}
           />
         </div>

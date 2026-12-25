@@ -1,38 +1,15 @@
 "use client";
-// 휴대폰 안의 앱 홈. 조각을 누르면 그날까지 빠져나갈 금액과 막대가 바뀜.
-// 화면에 들어오면 첫 결제에서 다음 조각으로 한 번 바꿔 보여 줌. 그 전에 직접 누르면 하지 않음
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+// 휴대폰 안의 앱 홈. 구독을 누르면 그 줄 아래에 카드가 펼쳐짐.
+// 화면에 들어오면 타일이 차례로 나타난 뒤 하나를 펼쳐 보여 줌. 그 전에 직접 누르면 하지 않음
+import { CalendarClock, ChartColumn, House, type LucideIcon, Plus, Settings } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useEntrance } from "@/lib/useEntrance";
-import type { PieceView, UntilView } from "@/lib/view";
-import Board from "./Board";
+import type { TileView } from "@/lib/view";
+import IconGrid from "./IconGrid";
 import styles from "./Phone.module.css";
-import ServiceTile from "./ServiceTile";
 
-const BOARD_SIZES = { sm: { width: 361, height: 272 } };
-const DEMO_DELAY = 700;
-
-function RollingFigure({ figure }: { figure: string }) {
-  const digits = [..."0123456789"];
-  return (
-    <span aria-hidden className={styles.digits}>
-      {[...figure].map((c, i) => {
-        // 자릿수가 늘어도 같은 자리끼리 이어지게 오른쪽부터 셈
-        const place = figure.length - i;
-        return digits.includes(c) ? (
-          <span key={place} className={styles.digit}>
-            <span className={styles.strip} style={{ "--digit": c } as CSSProperties}>
-              {digits.map((d) => (
-                <span key={d}>{d}</span>
-              ))}
-            </span>
-          </span>
-        ) : (
-          <span key={place}>{c}</span>
-        );
-      })}
-    </span>
-  );
-}
+const DEMO_DELAY = 900;
+const TAB_ICONS: LucideIcon[] = [House, CalendarClock, ChartColumn, Settings];
 
 function StatusIcons() {
   return (
@@ -66,46 +43,34 @@ export interface PhoneCopy {
   heading: string;
   symbol: string;
   total: string;
-  yearly: string;
-  all: string;
-  sorted: string;
+  summary: ReactNode;
+  /** 하단 탭 네 개의 이름 */
+  tabs: readonly string[];
 }
 
 export default function PhoneHome({
-  pieces,
-  until,
+  tiles,
   finalId,
   copy,
 }: {
-  pieces: readonly PieceView[];
-  until: readonly UntilView[];
+  tiles: readonly TileView[];
+  /** 마지막에 펼쳐져 있는 구독 */
   finalId: string;
   copy: PhoneCopy;
 }) {
   const [ref, entrance] = useEntrance<HTMLDivElement>();
-  const [selected, setSelected] = useState(finalId);
-  // 직접 누른 뒤에만 바뀐 금액을 읽어 줌
-  const [touched, setTouched] = useState(false);
-  const touchedRef = useRef(false);
-  const firstId = pieces[0].id;
+  const [openId, setOpenId] = useState<string | null>(finalId);
+  const touched = useRef(false);
 
   useEffect(() => {
-    if (touchedRef.current) return;
-    if (entrance === "wait") setSelected(firstId);
+    if (touched.current) return;
+    if (entrance === "wait") setOpenId(null);
     if (entrance !== "play") return;
     const timer = setTimeout(() => {
-      if (!touchedRef.current) setSelected(finalId);
+      if (!touched.current) setOpenId(finalId);
     }, DEMO_DELAY);
     return () => clearTimeout(timer);
-  }, [entrance, firstId, finalId]);
-
-  const onSelect = (id: string) => {
-    touchedRef.current = true;
-    setTouched(true);
-    setSelected(id);
-  };
-
-  const current = until.find((u) => u.id === selected) ?? until[0];
+  }, [entrance, finalId]);
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: 입력 묶음이 아니라 예시 화면이라 fieldset이 맞지 않음
@@ -113,7 +78,8 @@ export default function PhoneHome({
       ref={ref}
       role="group"
       aria-label={copy.label}
-      className={`${styles.frame} aspect-[417/876]`}
+      data-entrance={entrance}
+      className={styles.frame}
     >
       <div className={styles.screen}>
         <div aria-hidden className={styles.status}>
@@ -126,51 +92,37 @@ export default function PhoneHome({
             <span className={styles.symbol}>{copy.symbol}</span>
             {copy.total}
           </p>
-          <p>{copy.yearly}</p>
+          <p>{copy.summary}</p>
         </div>
-        <Board
-          app
-          pieces={pieces}
-          sizes={BOARD_SIZES}
-          selectedId={selected}
-          onSelect={onSelect}
+        <IconGrid
+          chevron
+          tiles={tiles}
+          columns={4}
+          openId={openId}
+          onOpen={(id) => {
+            touched.current = true;
+            setOpenId(id);
+          }}
           label={copy.heading}
-          className={styles.board}
+          className={styles.grid}
         />
-        <div className={styles.until}>
-          <p className="sr-only" aria-live={touched ? "polite" : undefined}>
-            {`${current.label} ${copy.symbol}${current.figure}, ${current.share}`}
-          </p>
-          <div aria-hidden>
-            <p>{current.label}</p>
-            <div className={styles.untilRow}>
-              <p className={styles.untilFigure}>
-                <span className={styles.symbol}>{copy.symbol}</span>
-                <RollingFigure figure={current.figure} />
-              </p>
-              <p>{current.share}</p>
-            </div>
-            <div className={styles.track}>
-              <div className={styles.fill} style={{ width: `${current.percent}%` }} />
-            </div>
+        {/* 하단 탭과 추가 버튼은 그림. 웹에서는 누를 일이 없어 버튼으로 만들지 않음 */}
+        <div aria-hidden className={styles.tabBar}>
+          <div className={styles.tabs}>
+            {copy.tabs.map((tab, i) => {
+              const Icon = TAB_ICONS[i];
+              return (
+                <span key={tab} className={styles.tab}>
+                  <Icon strokeWidth={1.75} />
+                  {tab}
+                </span>
+              );
+            })}
           </div>
+          <span className={styles.add}>
+            <Plus />
+          </span>
         </div>
-        <p className={styles.listTitle}>
-          <strong>{copy.all}</strong>
-          <span>{copy.sorted}</span>
-        </p>
-        <ul className={styles.list}>
-          {pieces.map((p) => (
-            <li key={p.id} className={styles.row}>
-              <ServiceTile color={p.color} icon={p.icon} />
-              <span>
-                {p.name}
-                <small>{p.date}</small>
-              </span>
-              <span>{p.amount}</span>
-            </li>
-          ))}
-        </ul>
       </div>
     </div>
   );

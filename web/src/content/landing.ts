@@ -26,7 +26,7 @@ export interface LandingCopy {
     appStoreSoon: string;
     googlePlay: string;
   };
-  hero: { title: string; lead: string; board: string };
+  hero: { title: string; lead: string; grid: string };
   overview: {
     title: string;
     body: string;
@@ -34,11 +34,11 @@ export interface LandingCopy {
     phone: {
       label: string;
       heading: string;
-      yearly: string;
-      until: string;
-      share: string;
-      all: string;
-      sorted: string;
+      summary: string;
+      /** summary의 {days} */
+      days: string;
+      /** 앱 하단 탭 네 개 (app/locales의 tabs) */
+      tabs: readonly string[];
     };
   };
   reminders: {
@@ -106,24 +106,22 @@ export const LANDING: Record<Locale, LandingCopy> = {
     hero: {
       title: "이번 달 구독료,\n언제 얼마나\n나가는지 한눈에",
       lead: "구독마다 다른 결제일과 금액을 한 화면에 모아 보여드려요.",
-      board: "한 달 구독료 예시",
+      grid: "한 달 구독료 예시",
     },
     overview: {
-      title: "넓은 조각일수록\n많이 나가요",
-      body: "한 달 구독료를 한 판에 놓고 금액만큼 나눠요.\n조각을 누르면 커지면서 그날까지 빠져나갈 금액을 알려줘요.",
+      title: "모든 구독이\n같은 크기로 보여요",
+      body: "구독마다 아이콘 하나씩, 이름과 금액을 함께 보여드려요.\n누르면 결제일과 주기가 바로 아래에 펼쳐져요.",
       rows: [
-        { term: "넓이", detail: "구독마다 나가는 금액" },
-        { term: "순서", detail: "가까운 결제일부터" },
+        { term: "순서", detail: "가까운 결제부터, 7일 안이면 D-day 표시" },
+        { term: "꾹 누르기", detail: "바로 수정하거나 삭제할 수 있어요" },
         { term: "다른 통화", detail: "원, 달러, 엔 중 하나로 합쳐요" },
       ],
       phone: {
         label: "SubHub 앱 홈 화면 예시",
         heading: "11월 구독료 · {count}개",
-        yearly: "연간 {amount}",
-        until: "{date}까지 빠져나가요",
-        share: "30일 결제의 {percent}%",
-        all: "전체 구독",
-        sorted: "결제일 순",
+        summary: "연간 {amount} · 다음 결제까지 {days}",
+        days: "{days}일",
+        tabs: ["홈", "결제 예정", "분석", "설정"],
       },
     },
     reminders: {
@@ -205,24 +203,22 @@ export const LANDING: Record<Locale, LandingCopy> = {
     hero: {
       title: "Every subscription,\nwhen it bills\nand how much",
       lead: "See every payment date and amount on one screen.",
-      board: "Example of a month of subscriptions",
+      grid: "Example of a month of subscriptions",
     },
     overview: {
-      title: "The bigger the piece,\nthe more you pay",
-      body: "Your month is one board, divided by price.\nTap a piece to see how much is due by that day.",
+      title: "Every subscription,\nthe same size",
+      body: "Each one gets an icon with its name and price.\nTap it and the payment date opens right below.",
       rows: [
-        { term: "Size", detail: "What each subscription costs" },
-        { term: "Order", detail: "Soonest payment first" },
+        { term: "Order", detail: "Soonest first, with a 7-day countdown" },
+        { term: "Long press", detail: "Edit or delete right there" },
         { term: "Currencies", detail: "Totaled in won, dollars or yen" },
       ],
       phone: {
         label: "Example of the SubHub home screen",
         heading: "November · {count} subscriptions",
-        yearly: "{amount} a year",
-        until: "Due by {date}",
-        share: "{percent}% of the next 30 days",
-        all: "All subscriptions",
-        sorted: "By payment date",
+        summary: "{amount} a year · next payment in {days}",
+        days: "{days}d",
+        tabs: ["Home", "Upcoming", "Analytics", "Settings"],
       },
     },
     reminders: {
@@ -304,24 +300,22 @@ export const LANDING: Record<Locale, LandingCopy> = {
     hero: {
       title: "今月のサブスク料、\nいつ、いくらかが\nひと目でわかる",
       lead: "支払日も金額もばらばらなサブスクを、\nひとつの画面にまとめます。",
-      board: "1か月のサブスク料の例",
+      grid: "1か月のサブスク料の例",
     },
     overview: {
-      title: "ピースが大きいほど\n支払いが多くなります",
-      body: "1か月のサブスク料をひとつの板に並べ、金額の分だけ分けます。\nタップすると、その日までの支払い額がわかります。",
+      title: "どのサブスクも\n同じ大きさで並びます",
+      body: "サブスクごとにアイコンをひとつ、名前と金額を添えて表示します。\nタップすると、すぐ下に支払日と周期が開きます。",
       rows: [
-        { term: "広さ", detail: "サブスクごとの金額" },
-        { term: "順番", detail: "支払日が近い順" },
+        { term: "順番", detail: "支払いが近い順。7日以内はD-dayを表示" },
+        { term: "長押し", detail: "その場で編集や削除ができます" },
         { term: "別の通貨", detail: "ウォン、ドル、円のどれかで合計" },
       ],
       phone: {
         label: "SubHubアプリのホーム画面の例",
         heading: "11月のサブスク料 · {count}件",
-        yearly: "年間 {amount}",
-        until: "{date}までの支払い",
-        share: "30日間の{percent}%",
-        all: "すべてのサブスク",
-        sorted: "支払日順",
+        summary: "年間 {amount} · 次の支払いまで {days}",
+        days: "{days}日",
+        tabs: ["ホーム", "支払い予定", "分析", "設定"],
       },
     },
     reminders: {
