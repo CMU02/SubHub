@@ -522,37 +522,26 @@
     "route": {
       "today": "Today",
       "todayPayment": "Due today",
-      "dDay": "D-{{days}}",
-      "badge": "+{{count}}"
+      "dDay": "D-{{days}}"
     },
     "blocks": {
       "dateFull": "{{weekday}}, {{monthShort}} {{day}}",
-      "until": "Due by {{monthShort}} {{day}}",
-      "share": "{{percent}}% of the next 30 days",
-      "restTitle": "{{count}} more payments",
       "moreShort": "+{{count}}",
       "changed": "Price changed",
       "new": "Just added",
       "daysLeft": "{{date}} · {{dday}}",
-      "none": "No payments in the next 30 days",
       "emptyTitle": "No subscriptions yet",
       "emptySubtitle": "Add your first subscription",
       "a11yBlock": "{{date}}, {{names}}, {{amount}}, {{when}}",
-      "a11yExpanded": "expanded",
       "a11yToday": "due today",
       "a11yInDays": "in {{days}} days",
       "a11yInDaysOne": "in {{days}} day",
       "menuDetail": "View details",
       "a11yPage": "Page {{page}} of {{count}}",
       "a11yOpenDay": "Shows the payment date and price",
-      "a11yOpenDetail": "Opens subscription details",
-      "a11yMore": "See {{count}} more payments",
-      "a11yUntil": "{{amount}} due by {{date}}",
-      "a11yShare": "{{percent}}% of payments in the next 30 days"
+      "a11yOpenDetail": "Opens subscription details"
     },
     "list": {
-      "title": "All subscriptions",
-      "order": "By payment date",
       "converted": "≈ {{amount}}",
       "monthly": "Monthly on day {{day}}",
       "yearly": "Yearly on {{month}}/{{day}}",

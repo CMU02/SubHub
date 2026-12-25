@@ -20,6 +20,7 @@ env:
   EDIT_SAVE_IOS: "완료|Done|完了"
   EDIT_SAVE_ANDROID: "저장|Save|保存"
   BACK: "뒤로|Back|戻る"
+  MENU_DETAIL: "자세히 보기|View details|詳細を見る"
   DELETE_ROW: "구독 삭제|Delete Subscription|サブスクを削除"
   DELETE_CONFIRM_ANDROID: "삭제|Delete|削除"
 ---
@@ -31,10 +32,10 @@ env:
     leftOf: ${UPCOMING_TAB}
 - waitForAnimationToEnd
 
-# 대상 구독이 목록에 없으면 먼저 직접 입력으로 추가
+# 대상 구독이 홈에 없으면 먼저 직접 입력으로 추가
 - runFlow:
     when:
-      notVisible: ^${NAME}(,|、).*
+      notVisible: ^(.*(, |、))?${NAME}(,|、).*
     commands:
       - runFlow:
           when:
@@ -64,14 +65,15 @@ env:
           notVisible: ${NAME_FIELD}
           timeout: 10000
 
-# 홈 목록에서 대상 구독 행을 찾아 상세 화면 진입 (판의 조각 라벨과 구분되도록 쉼표/독점 포함 패턴 사용)
+# 홈의 아이콘을 꾹 눌러 메뉴에서 상세 화면 진입 (라벨은 "날짜, 이름, 요금, 남은 일수")
 - scrollUntilVisible:
     element:
-      text: ^${NAME}(,|、).*
+      text: ^(.*(, |、))?${NAME}(,|、).*
     direction: DOWN
     timeout: 10000
-- tapOn:
-    text: ^${NAME}(,|、).*
+- longPressOn:
+    text: ^(.*(, |、))?${NAME}(,|、).*
+- tapOn: ${MENU_DETAIL}
 - extendedWaitUntil:
     visible: ${EDIT}
     timeout: 10000
@@ -119,21 +121,21 @@ env:
 - waitForAnimationToEnd
 - takeScreenshot: 3-detail-updated
 
-# 홈 목록으로 돌아가 수정 반영 확인
+# 홈으로 돌아가 수정 반영 확인
 - tapOn: ${BACK}
 - extendedWaitUntil:
     visible: ${UPCOMING_TAB}
     timeout: 10000
 - scrollUntilVisible:
     element:
-      text: ^${EDITED_NAME}(,|、).*
+      text: ^(.*(, |、))?${EDITED_NAME}(,|、).*
     direction: DOWN
     timeout: 10000
 - takeScreenshot: 4-home-updated
 
 # 다시 상세로 들어가 삭제 진행
 - tapOn:
-    text: ^${EDITED_NAME}(,|、).*
+    text: ^(.*(, |、))?${EDITED_NAME}(,|、).*
 - extendedWaitUntil:
     visible: ${EDIT}
     timeout: 10000

@@ -523,37 +523,26 @@
     "route": {
       "today": "今日",
       "todayPayment": "本日支払い",
-      "dDay": "D-{{days}}",
-      "badge": "+{{count}}"
+      "dDay": "D-{{days}}"
     },
     "blocks": {
       "dateFull": "{{month}}月{{day}}日 {{weekday}}",
-      "until": "{{month}}月{{day}}日までの支払い",
-      "share": "30日間の{{percent}}%",
-      "restTitle": "残りの支払い {{count}}件",
       "moreShort": "+{{count}}",
       "changed": "料金変更",
       "new": "追加しました",
       "daysLeft": "{{date}} · {{dday}}",
-      "none": "今後30日間の支払いはありません",
       "emptyTitle": "まだサブスクがありません",
       "emptySubtitle": "最初のサブスクを追加しましょう",
       "a11yBlock": "{{date}}、{{names}}、{{amount}}、{{when}}",
-      "a11yExpanded": "展開中",
       "a11yToday": "本日支払い",
       "a11yInDays": "{{days}}日後",
       "a11yInDaysOne": "{{days}}日後",
       "menuDetail": "詳細を見る",
       "a11yPage": "{{count}}ページ中{{page}}ページ",
       "a11yOpenDay": "支払日と料金を表示します",
-      "a11yOpenDetail": "サブスクの詳細を開きます",
-      "a11yMore": "支払いをさらに{{count}}件見る",
-      "a11yUntil": "{{date}}までに{{amount}}の支払い",
-      "a11yShare": "今後30日間の支払いの{{percent}}%"
+      "a11yOpenDetail": "サブスクの詳細を開きます"
     },
     "list": {
-      "title": "すべてのサブスク",
-      "order": "支払日順",
       "converted": "≈ {{amount}}",
       "monthly": "毎月{{day}}日",
       "yearly": "毎年{{month}}月{{day}}日",

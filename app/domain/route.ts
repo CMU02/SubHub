@@ -1,4 +1,4 @@
-// 앞으로 30일의 결제: 홈의 한 판(homeBoard.ts)이 쓰는 창과 타입
+// 앞으로 30일의 결제: 홈 모델(home.ts)이 쓰는 창과 타입
 
 /** 오늘을 포함한 창의 날수 */
 export const ROUTE_WINDOW_DAYS = 30;
@@ -13,5 +13,4 @@ export interface RoutePayment {
   /** 0 = 오늘 */
   daysUntil: number;
   changed?: boolean;
-  isNew?: boolean;
 }

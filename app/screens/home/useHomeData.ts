@@ -32,7 +32,7 @@ export interface HomeData {
   retry: () => void;
   /** 구독을 지움. 성공 여부 */
   remove: (subscription: Subscription) => Promise<boolean>;
-  /** 방금 추가한 구독 id (그 조각을 고름). 없으면 null */
+  /** 방금 추가한 구독 id (그 아이콘을 펼침). 없으면 null */
   newSubscriptionId: string | null;
   /** 개발 빌드에서 샘플 상태를 바꾸는 함수 (릴리스에서는 undefined) */
   devCycleSample?: () => void;
@@ -63,10 +63,6 @@ export function useHomeData(): HomeData {
   const source = sample?.subscriptions ?? subscriptions;
   const changedIds = sample?.changedIds;
   const newSubscriptionId = sample ? (sample.newId ?? null) : justAddedId;
-  const newIds = useMemo(
-    () => (newSubscriptionId ? new Set([newSubscriptionId]) : undefined),
-    [newSubscriptionId],
-  );
 
   const model = useMemo(
     () =>
@@ -75,9 +71,8 @@ export function useHomeData(): HomeData {
         rates: usedRates,
         display: displayCurrency,
         changedIds,
-        newIds,
       }),
-    [source, usedToday, usedRates, displayCurrency, changedIds, newIds],
+    [source, usedToday, usedRates, displayCurrency, changedIds],
   );
 
   const remove = useCallback(
