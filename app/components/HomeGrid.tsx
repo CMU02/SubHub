@@ -122,6 +122,12 @@ export default function HomeGrid({
 
   const count = pages.length;
   useEffect(() => onPages({ count, page }), [count, page, onPages]);
+  // 페이지가 줄어 지금 자리가 없어졌으면 스크롤도 마지막 페이지로 옮김 (OS가 늘 당겨 주지는 않음)
+  useEffect(() => {
+    if (count === 0 || turned < count) return;
+    setTurned(count - 1);
+    pagerRef.current?.scrollTo({ x: (count - 1) * width, animated: false });
+  }, [count, turned, width]);
   const isOpen = openId != null;
   useEffect(() => onOpenChange(isOpen), [isOpen, onOpenChange]);
   useImperativeHandle(ref, () => ({
