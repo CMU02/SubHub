@@ -542,6 +542,7 @@
       "a11yToday": "오늘 결제",
       "a11yInDays": "{{days}}일 후",
       "a11yInDaysOne": "{{days}}일 후",
+      "a11yPage": "{{count}}페이지 중 {{page}}페이지",
       "a11yOpenDay": "눌러서 결제일과 요금 보기",
       "a11yOpenDetail": "눌러서 구독 상세 보기",
       "a11yMore": "결제 {{count}}개 더 보기",

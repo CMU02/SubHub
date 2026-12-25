@@ -1,5 +1,6 @@
 // 홈의 "아이콘 판" (DESIGN.md "Icon Grid"). 화면과 무관한 순수 함수.
 // - 구독마다 같은 크기의 칸 하나. 결제일 순. 싼 구독도, 구독이 많아도 숨지 않음
+// - 한 페이지에 다 안 들어가면 휴대폰 홈 화면처럼 옆으로 넘김. 가까운 결제가 늘 첫 페이지에 옴
 // - 누른 칸의 줄 바로 아래에 카드가 펼쳐짐. 한 번에 하나만
 
 /** 치수 (pt) */
@@ -13,6 +14,8 @@ export const GRID = {
   panelHeight: 132,
   /** 네 칸으로 나눌 때 칸이 이보다 좁으면 세 칸 */
   minCell: 72,
+  /** 페이지 점과 그 위 여백 */
+  dots: 28,
 } as const;
 
 /** 이 날수 안의 결제에는 타일에 D-n을 붙임 */
@@ -36,3 +39,22 @@ export const initialOpenId = (ids: readonly string[], columns: number): string |
 /** row번째 줄 아래에 펼친 카드의 아래 끝 (판 위에서부터, 움직임이 끝난 뒤) */
 export const openPanelBottom = ({ row, cellHeight }: { row: number; cellHeight: number }): number =>
   (row + 1) * (cellHeight + GRID.rowGap) + GRID.panelHeight;
+
+const MIN_ROWS = 2;
+const DEFAULT_ROWS = 3;
+
+/** 한 페이지의 줄 수: 스크롤하지 않고 탭 바 위에 다 보이는 만큼 */
+export const rowsPerPage = ({
+  space,
+  cellHeight,
+}: {
+  /** 판 위에서 탭 바(와 + 버튼) 위까지 */
+  space: number;
+  cellHeight: number;
+}): number =>
+  cellHeight <= 0
+    ? DEFAULT_ROWS
+    : Math.max(
+        MIN_ROWS,
+        Math.floor((space - GRID.dots + GRID.rowGap) / (cellHeight + GRID.rowGap)),
+      );

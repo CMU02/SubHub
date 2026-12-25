@@ -1,5 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { GRID, gridColumns, gridRows, initialOpenId, isSoon, openPanelBottom } from "../homeGrid";
+import {
+  GRID,
+  gridColumns,
+  gridRows,
+  initialOpenId,
+  isSoon,
+  openPanelBottom,
+  rowsPerPage,
+} from "../homeGrid";
 
 describe("gridColumns", () => {
   test("보통 휴대폰은 네 칸, 아주 좁은 화면은 세 칸", () => {
@@ -50,5 +58,25 @@ describe("openPanelBottom", () => {
   test("그 줄까지의 칸과 간격에 카드를 더한 높이", () => {
     expect(openPanelBottom({ row: 0, cellHeight: 100 })).toBe(100 + 12 + 132);
     expect(openPanelBottom({ row: 2, cellHeight: 100 })).toBe(300 + 36 + 132);
+  });
+});
+
+describe("rowsPerPage", () => {
+  const fits = (space: number) => rowsPerPage({ space, cellHeight: 100 });
+
+  test("탭 바 위에 다 보이는 줄 수. 페이지 점 자리도 비움", () => {
+    // 세 줄 324 + 점 28
+    expect(fits(352)).toBe(3);
+    expect(fits(351)).toBe(2);
+    expect(fits(464)).toBe(4);
+  });
+
+  test("화면이 아주 낮아도 두 줄은 둠", () => {
+    expect(fits(100)).toBe(2);
+    expect(fits(-50)).toBe(2);
+  });
+
+  test("아직 재지 못했으면 세 줄", () => {
+    expect(rowsPerPage({ space: 0, cellHeight: 0 })).toBe(3);
   });
 });

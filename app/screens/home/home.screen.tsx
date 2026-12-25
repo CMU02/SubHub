@@ -181,6 +181,7 @@ export default function HomeScreen({ data, onOpenSubscription, add }: HomeScreen
               newSubscriptionId={data.newSubscriptionId}
               onOpenSubscription={onOpenSubscription}
               onReveal={reveal}
+              space={visible - gridTop}
             />
           </View>
         ) : null}
